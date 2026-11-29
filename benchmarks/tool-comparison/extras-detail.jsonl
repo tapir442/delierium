@@ -258,3 +258,14 @@
 {"name": "Nucci, Sanchini (45): linearizable third order equation", "n": 2, "wrong": [], "generators": ["(1, 0)", "(0, u)"]}
 {"name": "Abd-el-Malek, Amin (46): u_t + u**n u_x + delta u/t + t**(lam (1 - delta n) - delta n) u_xxx = 0", "n": 1, "wrong": [], "generators": ["(1, 0, 0)"]}
 {"name": "Broadbridge (6): psi_t = Laplace psi + c psi log psi in 3-D", "n": 7, "wrong": [], "generators": ["(1, 0, 0, 0, 0)", "(y, -x, 0, 0, 0)", "(z, 0, -x, 0, 0)", "(0, 1, 0, 0, 0)", "(0, z, -y, 0, 0)", "(0, 0, 1, 0, 0)", "(0, 0, 0, 1, 0)"]}
+{"name": "Orhan (10): fin equation (k(y) y')' = h(y), h = c y**n, k = h'/m**2", "n": 2, "wrong": [], "generators": ["(1, 0)", "(0, y)"]}
+{"name": "Orhan (10): fin equation (k(y) y')' = h(y), h = c y**2 + r y**4, k = h'/m**2", "n": 1, "wrong": [], "generators": ["(1, 0)"]}
+{"name": "Huang, Li, Yu, Table 1.7: u_tt + (K u_xxx)_x - (D u_x)_x = F, K = u**(-4), D = d*u**(-4), F = w*u/4 + f*u**(-3)", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
+{"name": "Huang, Li, Yu, Table 1.10: u_tt + (K u_xxx)_x - (D u_x)_x = F, K = u**(-4), D = 0, F = f*u", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)", "(0, x, -u)"]}
+{"name": "Cherniha, Serov, Pliukhin, Table 1.2: u_t = Derivative(exp(u)*Derivative(u, x), x) + p", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)", "(0, x, 2)"]}
+{"name": "Cherniha, Serov, Pliukhin, Table 1.3: u_t = Derivative(exp(u)*Derivative(u, x), x) + exp(u)*Derivative(u, x) + 2*exp(u)/9", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(t, 0, -1)", "(0, 1, 0)"]}
+{"name": "Cherniha, Serov, Pliukhin, Table 1.4: u_t = Derivative(exp(u)*Derivative(u, x), x) + exp(u)*Derivative(u, x) + 2*exp(u)/9 + p", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
+{"name": "Cherniha, Serov, Pliukhin, Table 1.5: u_t = Derivative(exp(u)*Derivative(u, x), x) + l3*exp(u)*Derivative(u, x) + l6*exp(u) + p", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
+{"name": "Bruzon, Garrido, Recio (6): ZK with n = 1, m = q = -1/3, f1/h1 < 0", "n": 4, "wrong": [], "generators": ["(1, 0, 0, 0)", "(t, 2*f2*t/3 + x/3, 0, a/2 + u/2)", "(0, 1, 0, 0)", "(0, 0, 1, 0)"]}
+{"name": "Batsukh, Zunderiya, Theorem 2.1 b): f = k3 exp(k2 u) + k5, g = k1 exp(k2 u)", "n": 1, "wrong": [], "generators": ["(0, 1, 0)"]}
+{"name": "Batsukh, Zunderiya, Theorem 2.1 c): f = k5, g = k1 exp(k2 u)", "n": 2, "wrong": [], "generators": ["(x, 0, 2/k2)", "(0, 1, 0)"]}

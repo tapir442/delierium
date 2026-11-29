@@ -1,10 +1,10 @@
 # delierium compared with other tools
 
 How delierium 2.7.2 compares with other programs for Lie point symmetries, Janet bases and
-Lie algebras, on the 992 equations of its catalogue (`tests/symmetry_catalog.py`: 461 ODEs,
-59 ODE systems, 472 PDEs from textbooks, handbooks, EqWorld and machine-learning
+Lie algebras, on the 1044 equations of its catalogue (`tests/symmetry_catalog.py`: 463 ODEs,
+59 ODE systems, 522 PDEs from textbooks, handbooks, EqWorld and machine-learning
 benchmarks, each with the dimension of its symmetry algebra and the published generators,
-2804 in all; 800 entries have a finite algebra).
+3048 in all; 845 entries have a finite algebra).
 
 Every difference between a tool and delierium was checked against delierium's determining
 equations: a generator is a symmetry if and only if it satisfies them, and the dimension is
@@ -20,7 +20,8 @@ the Kamke equations of chapters 1 and 2 are those of SymPy's test suite.
 **Setup.** 2026-11-28; AMD Ryzen 9 7900X (12 cores, 24 threads), 29 GB, Linux 7.0;
 Python 3.14.4, SymPy 1.14.0, python-flint 0.9.0; delierium 2.7.2 + #121. The 21 entries from
 Cherniha (ed.), Lie and non-Lie Symmetries, were added on 2026-11-29 with the same setup
-(delierium 2.7.3, src unchanged; add-entries.sh).
+(delierium 2.7.3, src unchanged; add-entries.sh), the 52 entries from articles of the
+journal Symmetry (MDPI) and related preprints on 2026-11-29 too (delierium 2.7.4, src unchanged).
 Every entry in its own process with a time limit (60 to 300 s, given per tool) and a memory
 limit, at most 3 processes at a time, nice 19. The scripts are in `benchmarks/`, the raw
 results in `benchmarks/tool-comparison/`; tools that may not be redistributed (MathLie,
@@ -37,17 +38,17 @@ paragraph.
 | tool | computes | entries compared | same as delierium | differ |
 |---|---|---|---|---|
 | SymPy 1.14 | some generators of first order ODEs | first order ODEs only | see below | see below |
-| sympy-extras fbca643a | generators, polynomial ansatz of degree ≤ 2 | 795 | 535 | 0 wrong; fewer by design |
-| LIEPDE (REDUCE) | generators (CRACK) | 926 | 866 | 60 |
-| ReLie 3.0 (REDUCE) | generators (CRACK) | 915 | 874 | 41 |
-| DIMSYM 2.3 (REDUCE) | generators | 899 | 897 | 2 |
-| SPDE 1986 (REDUCE) | generators | 754 | 569 | 185 |
-| MathLie 3.0 (Mathematica 15.0) | generators | 707 | 648 | 59 |
-| symmgrp2020 (Maxima) | determining equations | 839 | 821 | 18 |
-| BLAD (DifferentialAlgebra) | Rosenfeld-Groebner, dimension | 635 | 635 | 0 |
+| sympy-extras fbca643a | generators, polynomial ansatz of degree ≤ 2 | 839 | 568 | 0 wrong; fewer by design |
+| LIEPDE (REDUCE) | generators (CRACK) | 974 | 913 | 61 |
+| ReLie 3.0 (REDUCE) | generators (CRACK) | 963 | 922 | 41 |
+| DIMSYM 2.3 (REDUCE) | generators | 949 | 945 | 4 |
+| SPDE 1986 (REDUCE) | generators | 797 | 594 | 203 |
+| MathLie 3.0 (Mathematica 15.0) | generators | 748 | 688 | 60 |
+| symmgrp2020 (Maxima) | determining equations | 886 | 868 | 18 |
+| BLAD (DifferentialAlgebra) | Rosenfeld-Groebner, dimension | 660 | 660 | 0 |
 | CoCoA 5.4, Singular 4 | Janet bases of polynomial ideals | 207 systems | 207 | 0 |
 | Singular Plural | Groebner bases in the Weyl algebra | 199 systems | 199 | 0 |
-| GAP 4 | Lie algebra invariants | 552 algebras | 552 | 0 |
+| GAP 4 | Lie algebra invariants | 594 algebras | 594 | 0 |
 
 
 ## Performance
@@ -58,19 +59,19 @@ Generators: delierium's `lie_symmetries(...).generators()` (finite entries, 300 
 
 | tool | computes | entries | median s | 90 % s | total s | delierium median s | 90 % s | total s | tool faster | tool failed (limit) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| sympy-extras fbca643a | generators (ansatz) | 791 | 0.17 | 0.46 | 303 | 0.43 | 2.23 | 2134 | 643 | 4 (60 s) |
-| LIEPDE | generators | 785 | 0.090 | 0.30 | 236 | 0.43 | 1.93 | 1679 | 699 | 11 (120 s) |
-| ReLie 3.0 | generators | 783 | 0.12 | 0.55 | 327 | 0.43 | 1.91 | 1664 | 666 | 13 (120 s) |
-| DIMSYM 2.3 | generators | 713 | 0.13 | 0.38 | 281 | 0.44 | 1.93 | 1763 | 617 | 8 (120 s) |
-| SPDE 1986 | generators | 572 | 0.070 | 0.21 | 157 | 0.41 | 6.12 | 2008 | 495 | 184 (120 s) |
-| MathLie 3.0 | generators | 665 | 0.19 | 2.82 | 1632 | 0.38 | 1.56 | 1385 | 459 | 102 (120 s, 8 GB) |
+| sympy-extras fbca643a | generators (ansatz) | 835 | 0.17 | 0.48 | 412 | 0.45 | 2.42 | 2505 | 675 | 5 (60 s) |
+| LIEPDE | generators | 830 | 0.090 | 0.30 | 241 | 0.45 | 2.17 | 2060 | 744 | 11 (120 s) |
+| ReLie 3.0 | generators | 828 | 0.13 | 0.55 | 427 | 0.45 | 2.13 | 2044 | 706 | 13 (120 s) |
+| DIMSYM 2.3 | generators | 756 | 0.14 | 0.39 | 302 | 0.46 | 2.17 | 2142 | 656 | 8 (120 s) |
+| SPDE 1986 | generators | 608 | 0.070 | 0.21 | 160 | 0.43 | 6.40 | 2384 | 531 | 193 (120 s) |
+| MathLie 3.0 | generators | 704 | 0.19 | 2.68 | 1671 | 0.40 | 1.57 | 1671 | 492 | 108 (120 s, 8 GB) |
 
 Determining equations and dimension: delierium's determining equations (`overdetermined_system_pde`) for symmgrp; delierium's determining equations and Janet basis (the dimension) for BLAD, whose time includes delierium's determining equations, its input.
 
 | tool | computes | entries | median s | 90 % s | total s | delierium median s | 90 % s | total s | tool faster | tool failed (limit) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| symmgrp2020 (Maxima) | determining equations | 943 | 0.18 | 0.24 | 233 | 0.060 | 0.25 | 125 | 135 | 38 (120 s) |
-| BLAD (DifferentialAlgebra) | dimension (Rosenfeld-Groebner) | 635 | 0.050 | 0.18 | 243 | 0.063 | 0.19 | 88 | 563 | 10 (300 s) |
+| symmgrp2020 (Maxima) | determining equations | 995 | 0.18 | 0.25 | 265 | 0.060 | 0.27 | 214 | 161 | 38 (120 s) |
+| BLAD (DifferentialAlgebra) | dimension (Rosenfeld-Groebner) | 659 | 0.050 | 0.18 | 250 | 0.065 | 0.20 | 95 | 581 | 10 (300 s) |
 
 Janet bases and Lie algebras:
 
@@ -79,7 +80,7 @@ Janet bases and Lie algebras:
 | CoCoA 5.4 (CPU time) | Janet basis of a polynomial ideal | 207 | < 0.001 | < 0.001 | 0.069 | 0.004 | 0.034 | 26 | 207 | 0 (–) |
 | Singular 4 `rJanet` | Janet basis of a polynomial ideal | 207 | < 0.001 | < 0.001 | 0.019 | 0.004 | 0.034 | 26 | 206 | 0 (–) |
 | Singular Plural | Groebner basis in the Weyl algebra | 199 | < 0.001 | 0.001 | 9.34 | 0.002 | 0.007 | 0.78 | 188 | 6 (60 s) |
-| GAP 4 (CPU time) | Lie algebra invariants (GAP: and Levi decomposition) | 552 | 0.001 | 0.002 | 0.52 | 0.003 | 0.096 | 31 | 426 | 0 (–) |
+| GAP 4 (CPU time) | Lie algebra invariants (GAP: and Levi decomposition) | 594 | < 0.001 | 0.002 | 0.52 | 0.003 | 0.095 | 32 | 465 | 0 (–) |
 
 - SymPy 1.14 (`infinitesimals(hint="all")`, 60 s): 53 entries answered, median 0.52 s; for the others it raises at once (NotImplementedError and errors) or times out (26).
 - delierium's `integrate_ode` (300 s): the 142 solved ODEs median 1.10 s, 90 % 7.20 s.
@@ -93,12 +94,12 @@ Janet bases and Lie algebras:
 
 SymPy 1.14.0 (`infinitesimals`, `checkinfsol`): some generators of first order ODEs by heuristics; everything else raises NotImplementedError (`benchmarks/sympy_symmetries.py`, 60 s per task).
 
-Catalogue (992 entries), `infinitesimals(hint="all")`:
+Catalogue (1044 entries), `infinitesimals(hint="all")`:
 
 | result | entries |
 |---|---|
-| error | 506 |
-| notimpl | 407 |
+| error | 556 |
+| notimpl | 409 |
 | ok | 53 |
 | timeout | 26 |
 
@@ -179,21 +180,21 @@ sympy-extras fbca643a (master after 0.0.3; `symmetries`, `check_symmetry`): expl
 
 | | entries |
 |---|---|
-| finite catalogue entries answered | 795 of 800 |
-| as many generators as the dimension | 535 |
-| fewer, all correct (degree ≤ 2) | 260 |
+| finite catalogue entries answered | 839 of 845 |
+| as many generators as the dimension | 568 |
+| fewer, all correct (degree ≤ 2) | 271 |
 | wrong generators | 0 |
-| published generators rejected by `check_symmetry` | 38 entries |
+| published generators rejected by `check_symmetry` | 43 entries |
 
 ### Wrong generators (0)
 
 None.
 
-### Published generators rejected (38)
+### Published generators rejected (43)
 
 sympy-extras' `check_symmetry` rejects published generators that delierium confirms.
 
-#### Regression after 0.0.3 (37)
+#### Regression after 0.0.3 (42)
 
 sympy-extras 0.0.3 accepts these generators, fbca643a rejects them; most equations have an arbitrary function of a compound argument, e.g. y'' = f(x + y) with (1, -1) (Upabjojr/sympy-extras#76).
 
@@ -236,6 +237,11 @@ sympy-extras 0.0.3 accepts these generators, fbca643a rejects them; most equatio
 | CRC 3, 8.3.3, L3;8 I | y''' - 3 y''<sup>2</sup>/y' - y'<sup>4</sup> f((2 x y'' + y')/y'<sup>3</sup>)/x<sup>2</sup> = 0 | 3 | 3 | 2 | (x, y), (2 x y, y<sup>2</sup>) |
 | CRC 3, 8.3.3, L3;8 II | -3 y' y''<sup>2</sup>/(y'<sup>2</sup> + 1) + y''' - (y'<sup>2</sup> + 1)<sup>2</sup> f((x y'' - y'<sup>3</sup> - y')/(y'<sup>2</sup> + 1)<sup>3/2</sup>)/x<sup>2</sup> = 0 | 3 | 3 | 2 | (x, y), (2 x y, -x<sup>2</sup> + y<sup>2</sup>) |
 | CRC 3, 8.3.3, L3;8 III | -3 y' y''<sup>2</sup>/(y'<sup>2</sup> - 1) + y''' - (y'<sup>2</sup> - 1)<sup>2</sup> f((x y'' + y'<sup>3</sup> - y')/(1 - y'<sup>2</sup>)<sup>3/2</sup>)/x<sup>2</sup> = 0 | 3 | 3 | 2 | (x, y), (2 x y, x<sup>2</sup> + y<sup>2</sup>) |
+| Orhan (10) | (c n y<sup>n - 1</sup> y'/m<sup>2</sup>)' - c y<sup>n</sup> = 0 | 8 | 8 | 2 | (sinh(2 m x), m y<sup>n</sup> y<sup>1 - n</sup> cosh(2 m x)/n), (cosh(2 m x), m y<sup>n</sup> y<sup>1 - n</sup> sinh(2 m x)/n) |
+| Marquez, Bruzon, case 2 | -(((f1 + u)<sup>p</sup>)<sub>x</sub> c<sub>1</sub>)<sub>x</sub> - (u<sub>tx</sub> (b1 x + b2))<sub>x</sub> + u<sub>tt</sub> = 0 | 2 | 2 | 1 | (b1 x + b2, b1 t, 0) |
+| Marquez, Bruzon, case 5 | -(((f1 + u)<sup>p</sup>)<sub>x</sub> c<sub>1</sub>)<sub>x</sub> - (b1 u<sub>tx</sub>)<sub>x</sub> + u<sub>tt</sub> = 0 | 3 | 3 | 1 | (x, 2 t, (2 f1 + 2 u)/(1 - p)) |
+| Bruzon, Garrido, Recio (6) | (f1 (a + u)<sup>m</sup> + f2 u)<sub>x</sub> + (g1 (a + u)<sup>n</sup>)<sub>xxx</sub> + (h1 (a + u)<sup>q</sup>)<sub>xyy</sub> + u<sub>t</sub> = 0 | 4 | 4 | 1 | (t (3 m - n - 2), 2 f2 t (m - 1) + x (m - n), y (m - q), -2 a - 2 u) |
+| Marquez, Recio, Gandarias (2) | -(a (c + u)<sup>p</sup> - u<sub>xx</sub>)<sub>xx</sub> + ν u<sub>t</sub> = 0 | 3 | 3 | 1 | (x, 4 t, (-2 c - 2 u)/(p - 1)) |
 
 #### Simplification without assumptions (1)
 
@@ -245,9 +251,9 @@ The residue has ((1 - x)/(1 + x))<sup>A</sup> next to (1 + x)<sup>A + 2</sup> (1
 |---|---|---|---|---|---|
 | Bluman-Anco (4.64) | u<sub>tt</sub> - u<sub>xx</sub> (1 - x)<sup>2 - A</sup> (x + 1)<sup>A + 2</sup> = 0 | infinite | 4 | 1 | (t (1 - x<sup>2</sup>), -A t<sup>2</sup>/2 - ((1 - x)/(x + 1))<sup>A</sup>/(2 A), t u (A/2 - x)) |
 
-### Fewer generators than the dimension (260)
+### Fewer generators than the dimension (271)
 
-#### Polynomial ansatz of degree ≤ 2 (260)
+#### Polynomial ansatz of degree ≤ 2 (271)
 
 sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the generators of higher degree or with other functions; the ones it finds are correct. Where the published list has the missing generators, they are named.
 
@@ -513,6 +519,17 @@ sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the gene
 | Nucci, Sanchini (45): linearizable third order equation | -c<sup>2</sup> u' + u''' - 9 u' u''/(2 u) + 15 u'<sup>3</sup>/(4 u<sup>2</sup>) = 0 | 7 | 2 | (e<sup>c t</sup>, -2 c u e<sup>c t</sup>), (e<sup>-c t</sup>, 2 c u e<sup>-c t</sup>), (0, u<sup>3/2</sup> e<sup>c t</sup>) ... |
 | Abd-el-Malek, Amin (46) | δ u/t + t<sup>-δ n + lam (-δ n + 1)</sup> u<sub>xxx</sub> + u<sup>n</sup> u<sub>x</sub> + u<sub>t</sub> = 0 | 2 | 1 | – |
 | Broadbridge (6) | -c u log(u) + u<sub>t</sub> - u<sub>xx</sub> - u<sub>yy</sub> - u<sub>zz</sub> = 0 | 11 | 7 | (0, 0, 0, 0, u e<sup>c t</sup>), (e<sup>c t</sup>, 0, 0, 0, -c u x e<sup>c t</sup>/2), (0, e<sup>c t</sup>, 0, 0, -c u y e<sup>c t</sup>/2) ... |
+| Orhan (10) | (c n y<sup>n - 1</sup> y'/m<sup>2</sup>)' - c y<sup>n</sup> = 0 | 8 | 2 | (0, y<sup>1 - n</sup> cosh(m x)/(c n)), (0, y<sup>1 - n</sup> sinh(m x)/(c n)), (0, y<sup>n</sup> y<sup>1 - n</sup>/n) ... |
+| Orhan (10) | (y' (2 c y + 4 r y<sup>3</sup>)/m<sup>2</sup>)' - c y<sup>2</sup> - r y<sup>4</sup> = 0 | 8 | 1 | (0, cosh(m x)/(2 c y + 4 r y<sup>3</sup>)), (0, sinh(m x)/(2 c y + 4 r y<sup>3</sup>)), (0, (c y<sup>2</sup> + r y<sup>4</sup>)/(2 c y + 4 r y<sup>3</sup>)) ... |
+| Huang, Li, Yu, Table 1.7 | -(d u<sub>x</sub>/u<sup>4</sup>)<sub>x</sub> + (u<sub>xxx</sub>/u<sup>4</sup>)<sub>x</sub> - f/u<sup>3</sup> - u w/4 + u<sub>tt</sub> = 0 | 4 | 2 | (e<sup>t √w</sup>, 0, u √w e<sup>t √w</sup>/2), (e<sup>-t √w</sup>, 0, -u √w e<sup>-t √w</sup>/2) |
+| Huang, Li, Yu, Table 1.10 | -(0)<sub>x</sub> + (u<sub>xxx</sub>/u<sup>4</sup>)<sub>x</sub> - f u + u<sub>tt</sub> = 0 | 5 | 3 | (e<sup>2 √f t</sup>, 0, √f u e<sup>2 √f t</sup>), (e<sup>-2 √f t</sup>, 0, -√f u e<sup>-2 √f t</sup>) |
+| Cherniha, Serov, Pliukhin, Table 1.2 | -(u<sub>x</sub> e<sup>u</sup>)<sub>x</sub> - p + u<sub>t</sub> = 0 | 4 | 3 | (e<sup>-p t</sup>, 0, p e<sup>-p t</sup>) |
+| Cherniha, Serov, Pliukhin, Table 1.3 | -(u<sub>x</sub> e<sup>u</sup>)<sub>x</sub> + u<sub>t</sub> - u<sub>x</sub> e<sup>u</sup> - 2 e<sup>u</sup>/9 = 0 | 4 | 3 | (0, e<sup>-x/3</sup>, -2 e<sup>-x/3</sup>/3) |
+| Cherniha, Serov, Pliukhin, Table 1.4 | -(u<sub>x</sub> e<sup>u</sup>)<sub>x</sub> - p + u<sub>t</sub> - u<sub>x</sub> e<sup>u</sup> - 2 e<sup>u</sup>/9 = 0 | 4 | 2 | (e<sup>-p t</sup>, 0, p e<sup>-p t</sup>), (0, e<sup>-x/3</sup>, -2 e<sup>-x/3</sup>/3) |
+| Cherniha, Serov, Pliukhin, Table 1.5 | -(u<sub>x</sub> e<sup>u</sup>)<sub>x</sub> - l3 u<sub>x</sub> e<sup>u</sup> - l6 e<sup>u</sup> - p + u<sub>t</sub> = 0 | 3 | 2 | (e<sup>-p t</sup>, 0, p e<sup>-p t</sup>) |
+| Bruzon, Garrido, Recio (6) | (f2 u - h1 s<sup>2</sup>/(a + u)<sup>1/3</sup>)<sub>x</sub> + (g1 u)<sub>xxx</sub> + (h1/(a + u)<sup>1/3</sup>)<sub>xyy</sub> + u<sub>t</sub> = 0 | 6 | 4 | (0, 0, e<sup>2 s y</sup>, -3 s (a + u) e<sup>2 s y</sup>), (0, 0, e<sup>-2 s y</sup>, 3 s (a + u) e<sup>-2 s y</sup>) |
+| Batsukh, Zunderiya, Theorem 2.1 b) | -(k1 u<sub>x</sub> x e<sup>k2 u</sup>)<sub>x</sub>/x - k3 e<sup>k2 u</sup> - k5 + u<sub>t</sub> = 0 | 2 | 1 | (0, e<sup>-k2 k5 t</sup>, k5 e<sup>-k2 k5 t</sup>) |
+| Batsukh, Zunderiya, Theorem 2.1 c) | -(k1 u<sub>x</sub> x e<sup>k2 u</sup>)<sub>x</sub>/x - k5 + u<sub>t</sub> = 0 | 3 | 2 | (0, e<sup>-k2 k5 t</sup>, k5 e<sup>-k2 k5 t</sup>) |
 
 ### Kamke chapters 1 and 2
 
@@ -529,11 +546,11 @@ Thomas Wolf's LIEPDE, the determining equations solved by CRACK (REDUCE CSL rev.
 
 | result | entries |
 |---|---|
-| same dimension | 866 |
-| different dimension | 60 |
-| LIEPDE needs a solved form | 35 |
+| same dimension | 913 |
+| different dimension | 61 |
+| LIEPDE needs a solved form | 37 |
 | timeout | 15 |
-| comparison crashed: exit code -9 | 8 |
+| comparison crashed: exit code -9 | 10 |
 | comparison crashed: exit code -6 | 4 |
 | read back failed: RecursionError: Stack overflow (used 8156 kB) during compilation | 1 |
 | comparison timeout | 1 |
@@ -541,7 +558,7 @@ Thomas Wolf's LIEPDE, the determining equations solved by CRACK (REDUCE CSL rev.
 | read back failed: ValueError: -u*Derivative(noint(g0038 - 64*t*c<sub>142</sub>(t, x, y, z, u) - 16*t*c<sub>62</sub>(t, x, y, z, u) | 1 |
 
 
-### Entries that differ (60)
+### Entries that differ (61)
 
 #### Arbitrary function of an expression (36)
 
@@ -652,6 +669,14 @@ Linearizable (u = int e<sup>-int f dy</sup> dy gives u'' = g(x) u'); LIEPDE find
 |---|---|---|---|
 | EqWorld ODE 3.47 | -y'<sup>2</sup> f(y) - y' g(x) + y'' = 0 | 8 | dimension 0 |
 
+#### Fractional power (u + a)**(-1/3) (1)
+
+LIEPDE multiplies the equation out with (u + a)<sup>17/3</sup> and finds only the translations; ReLie, also with CRACK, finds all six generators.
+
+| entry | equation | dimension | result |
+|---|---|---|---|
+| Bruzon, Garrido, Recio (6) | (f2 u - h1 s<sup>2</sup>/(a + u)<sup>1/3</sup>)<sub>x</sub> + (g1 u)<sub>xxx</sub> + (h1/(a + u)<sup>1/3</sup>)<sub>xyy</sub> + u<sub>t</sub> = 0 | 6 | dimension 3. Missing: (-4 t, -8 f2 t/3 - 4 x/3, 0, -2 a - 2 u), (0, 0, e<sup>2 s y</sup>, -3 s (a + u) e<sup>2 s y</sup>), (0, 0, e<sup>-2 s y</sup>, 3 s (a + u) e<sup>-2 s y</sup>) |
+
 
 ---
 
@@ -663,12 +688,12 @@ Francesco Oliveri's ReLie 3.0, also with CRACK (`benchmarks/relie_symmetries.py`
 
 | result | entries |
 |---|---|
-| same dimension | 874 |
+| same dimension | 922 |
 | different dimension | 41 |
 | several roots for the leading derivative (one<sub>of</sub>), not solved | 25 |
 | timeout | 17 |
-| no result | 14 |
-| comparison crashed: exit code -9 | 12 |
+| no result | 16 |
+| comparison crashed: exit code -9 | 14 |
 | comparison crashed: exit code -6 | 6 |
 | comparison timeout | 3 |
 
@@ -762,14 +787,15 @@ DIMSYM 2.3 (Sherring, Prince, Jerie), with its own solver (`benchmarks/dimsym_sy
 
 | result | entries |
 |---|---|
-| same dimension | 898 |
+| same dimension | 946 |
 | not converted: 3 solutions for the leading derivative | 23 |
 | timeout | 10 |
-| not converted: 2 solutions for the leading derivative | 6 |
+| not converted: 2 solutions for the leading derivative | 8 |
 | not converted: 4 solutions for the leading derivative | 4 |
 | comparison crashed: exit code -6 | 4 |
 | not converted: arbitrary function of _ξ_1 | 4 |
 | comparison crashed: exit code -9 | 3 |
+| different dimension | 3 |
 | not converted: arbitrary function of x<sup>n</sup> e<sup>a y</sup> | 3 |
 | not converted: arbitrary function of u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup> | 3 |
 | not converted: 6 solutions for the leading derivative | 2 |
@@ -777,7 +803,6 @@ DIMSYM 2.3 (Sherring, Prince, Jerie), with its own solver (`benchmarks/dimsym_sy
 | not converted: arbitrary function of y e<sup>a x</sup> | 2 |
 | not converted: arbitrary function of x y'' | 2 |
 | not converted: arbitrary function of e t | 1 |
-| different dimension | 1 |
 | not converted: arbitrary function of a y + b x + c | 1 |
 | not converted: arbitrary function of a x<sup>2</sup> + b x + c + y | 1 |
 | not converted: arbitrary function of y/√x | 1 |
@@ -804,7 +829,7 @@ DIMSYM 2.3 (Sherring, Prince, Jerie), with its own solver (`benchmarks/dimsym_sy
 | not converted: arbitrary function of (x y'' + y'<sup>3</sup> - y')/(1 - y'<sup>2</sup>)<sup>3/2</sup> | 1 |
 
 
-### Entries that differ (2)
+### Entries that differ (4)
 
 #### Trigonometric functions taken as independent (1)
 
@@ -822,6 +847,22 @@ DIMSYM's generators contain abs(A); for every real A they are the published ones
 |---|---|---|---|
 | CRC 2, 9.8, soil water II.1, C = 0, B = A<sup>2</sup>/4 | -(u<sub>x</sub> e<sup>u</sup>)<sub>x</sub> - (u<sub>z</sub> e<sup>u</sup>)<sub>z</sub> - A<sup>2</sup> e<sup>u</sup>/4 - A u<sub>z</sub> e<sup>u</sup> + u<sub>t</sub> = 0 | 6 | (0, 4 e<sup>-A z/4</sup> cos(x Abs(A)/4) Abs(A)/A<sup>2</sup>, 4 e<sup>-A z/4</sup> sin(x Abs(A)/4)/A, -2 e<sup>-A z/4</sup> sin(x Abs(A)/4) Abs(A)<sup>2</sup>/A<sup>2</sup>), (0, -4 e<sup>-A z/4</sup> sin(x Abs(A)/4) Abs(A)/A<sup>2</sup>, 4 e<sup>-A z/4</sup> cos(x Abs(A)/4)/A, -2 e<sup>-A z/4</sup> cos(x Abs(A)/4) Abs(A)<sup>2</sup>/A<sup>2</sup>). Missing: (0, e<sup>-A z/4</sup> sin(A x/4), -e<sup>-A z/4</sup> cos(A x/4), A e<sup>-A z/4</sup> cos(A x/4)/2), (0, e<sup>-A z/4</sup> cos(A x/4), e<sup>-A z/4</sup> sin(A x/4), -A e<sup>-A z/4</sup> sin(A x/4)/2). Not closed |
 
+#### Determining equations left unsolved (1)
+
+With the symbolic power y<sup>n</sup> DIMSYM stops with four determining equations unsolved (its log: 'integrals left in'); the dimension of what it returns is 6, the equation is linearizable, dimension 8.
+
+| entry | equation | dimension | result |
+|---|---|---|---|
+| Orhan (10) | (c n y<sup>n - 1</sup> y'/m<sup>2</sup>)' - c y<sup>n</sup> = 0 | 8 | dimension 6 |
+
+#### abs() in DIMSYM's own solution (1)
+
+DIMSYM solves the determining equations with e<sup>abs(s) y</sup> (its log: 'found special function: e<sup>abs(p4)*x(3)</sup>'), then requires e<sup>4 abs(s) y</sup> and 1 to be linearly independent and loses the two generators e<sup>+-2 s y</sup> (d/dy -+ 3 s (u + a) d/du).
+
+| entry | equation | dimension | result |
+|---|---|---|---|
+| Bruzon, Garrido, Recio (6) | (f2 u - h1 s<sup>2</sup>/(a + u)<sup>1/3</sup>)<sub>x</sub> + (g1 u)<sub>xxx</sub> + (h1/(a + u)<sup>1/3</sup>)<sub>xyy</sub> + u<sub>t</sub> = 0 | 6 | dimension 4. Missing: (0, 0, e<sup>2 s y</sup>, -3 s (a + u) e<sup>2 s y</sup>), (0, 0, e<sup>-2 s y</sup>, 3 s (a + u) e<sup>-2 s y</sup>) |
+
 
 ---
 
@@ -833,9 +874,9 @@ Fritz Schwarz's SPDE (1986), part of REDUCE (`benchmarks/spde_symmetries.py`); c
 
 | result | entries |
 |---|---|
-| same dimension | 664 |
-| timeout | 190 |
-| different dimension | 90 |
+| same dimension | 695 |
+| timeout | 199 |
+| different dimension | 102 |
 | not converted: arbitrary function of _ξ_1 | 4 |
 | comparison timeout | 3 |
 | not converted: arbitrary function of x<sup>n</sup> e<sup>a y</sup> | 3 |
@@ -873,9 +914,9 @@ Fritz Schwarz's SPDE (1986), part of REDUCE (`benchmarks/spde_symmetries.py`); c
 | read back failed: SyntaxError: expression cannot contain assignment, perhaps you meant "=="? (<string>, line 1) | 1 |
 
 
-### Entries that differ (185)
+### Entries that differ (203)
 
-#### Wrong η components (95)
+#### Wrong η components (101)
 
 SPDE (version of November 1986) computes wrong η components in today's REDUCE, by its own result(): y'' = 0 gives x<sup>2</sup> d/dx - x y d/dy instead of + x y d/dy. The dimension is right, the generators are not.
 
@@ -976,8 +1017,74 @@ SPDE (version of November 1986) computes wrong η components in today's REDUCE, 
 | CRC 3, 9.1.1.2 | -A/u<sup>3</sup> + u'' = 0 | 3 | (-2 θ, 1), (-θ<sup>2</sup>, θ) | (θ<sup>2</sup>, θ u), (2 θ, u) | yes |
 | Abd-el-Malek, Amin, Table 3.2 | (u<sup>2</sup>)<sub>x</sub> α - b t u<sub>xxx</sub> + u<sub>t</sub> + u<sub>xx</sub> = 0 | 3 | (t, 0, -1/(2 α)), (t x, 1, (2 α t u - x)/(2 α)) | (t, 0, 1/(2 α)), (t x, t<sup>2</sup>, (-2 α t u + x)/(2 α)) | no |
 | Abd-el-Malek, Amin, Table 3.3 | (u<sup>2</sup>)<sub>x</sub> α - b u<sub>xxx</sub> + u<sub>t</sub> + u<sub>xx</sub> = 0 | 3 | (-2 α t, 0, 1) | (t, 0, 1/(2 α)) | yes |
+| Lu, Zhang (1) | u<sub>t</sub> u<sub>xx</sub> + u<sub>tt</sub> - u<sub>tx</sub> u<sub>x</sub> - 1 = 0 | 5 | (-3 x/4, t/2, u), (t/2, 0, x) | (-t/2, 0, x), (3 x/2, t, 2 u) | no |
+| Aliyu et al. (1): sixth-order Ramani equation | -15 u<sub>t</sub> u<sub>xx</sub> - 5 u<sub>tt</sub> + 45 u<sub>x</sub><sup>2</sup> u<sub>xx</sub> - 15 u<sub>x</sub> u<sub>xt</sub> + 15 u<sub>x</sub> u<sub>xxxx</sub> + 15 u<sub>xx</sub> u<sub>xxx</sub> - 5 u<sub>xxxt</sub> + u_xxxxxx = 0 | 4 | (-x/2, -3 t, u) | (x, 3 t, -u) | yes |
+| Huang, Li, Yu, Table 1.6 | -(d u<sub>x</sub>/u<sup>4</sup>)<sub>x</sub> + (u<sub>xxx</sub>/u<sup>4</sup>)<sub>x</sub> - f/u<sup>3</sup> + u<sub>tt</sub> = 0 | 4 | (2 t, 0, 1), (t<sup>2</sup>, 0, t) | (t, 0, u/2), (t<sup>2</sup>, 0, t u) | yes |
+| Huang, Li, Yu, Table 1.9 | -(0)<sub>x</sub> + (u<sub>xxx</sub>/u<sup>4</sup>)<sub>x</sub> + u<sub>tt</sub> = 0 | 5 | (2 t, 0, 1), (t<sup>2</sup>, 0, t) | (t, 0, u/2), (t<sup>2</sup>, 0, t u), (0, -x, u) | yes |
+| Samina et al. (2) | r (n + w)<sup>m</sup> + w<sub>xx</sub> w<sub>yy</sub> - w<sub>xy</sub><sup>2</sup> = 0 | 6 | (0, -m y/2, 1) | (0, y (2 - m)/2, n + w) | yes |
+| Marquez, Bruzon, case 2 | -(((f1 + u)<sup>p</sup>)<sub>x</sub> c<sub>1</sub>)<sub>x</sub> - (u<sub>tx</sub> (b1 x + b2))<sub>x</sub> + u<sub>tt</sub> = 0 | 2 | (1/b1, t, 0) | (b1 x + b2, b1 t, 0) | yes |
 
-#### Remaining conditions incomplete (45)
+#### Generators that depend on the parameters lost (53)
+
+SPDE solves the determining equations for generic values of the parameters and loses the generators that depend on them: scalings whose exponents combine the parameters, factors like e<sup>-b m t</sup>.
+
+| entry | equation | dimension | result | note |
+|---|---|---|---|---|
+| CRC 1, 10.3 | v<sub>t</sub> - v<sub>xx</sub> e<sup>n atan(v<sub>x</sub>)</sup>/(v<sub>x</sub><sup>2</sup> + 1) = 0 | 5 | dimension 4. Missing: (v, n t, -x) | Parameters: n. |
+| CRC 1, 10.5 | -(u<sup>σ</sup> u<sub>x</sub>)<sub>x</sub> - a u<sup>n</sup> + u<sub>t</sub> = 0 | 3 | dimension 2. Missing: (x (n - σ - 1), t (2 n - 2), -2 u) | Parameters: a, n, σ. |
+| CRC 1, 10.5 | -(u<sup>σ</sup> u<sub>x</sub>)<sub>x</sub> - d u + u<sub>t</sub> = 0 | 4 | dimension 2. Missing: (σ x, 0, 2 u), (0, e<sup>-d σ t</sup>, d u e<sup>-d σ t</sup>) | Parameters: d, σ. |
+| CRC 1, 10.11 | -(lam u<sub>x</sub> (μ + u)<sup>ν</sup>)<sub>x</sub> + u<sub>t</sub> + u<sub>tt</sub> = 0 | 3 | dimension 2. Missing: (ν x, 0, 2 μ + 2 u) | Parameters: lam, μ, ν. |
+| CRC 1, 11.6 | -(u<sup>2 m</sup> u<sub>x</sub>)<sub>x</sub> + u u<sub>x</sub> + u<sub>t</sub> = 0 | 3 | dimension 2. Missing: (x (2 m - 1), t (2 m - 2), u) | Parameters: m. |
+| CRC 1, 12.4 | -(k u<sup>σ</sup> u<sub>x</sub>)<sub>x</sub> + u<sub>tt</sub> = 0 | 4 | dimension 3. Missing: (x, 0, 2 u/σ) | Parameters: k, σ. |
+| CRC 1, 12.4 | -(k u<sub>x</sub>/u<sup>4/3</sup>)<sub>x</sub> + u<sub>tt</sub> = 0 | 5 | dimension 3 | Parameters: k. |
+| EqWorld 1.2.2 | -(w<sup>m</sup> w<sub>x</sub>)<sub>x</sub> a - b w + w<sub>t</sub> = 0 | 4 | dimension 2. Missing: (m x, 0, 2 w), (0, e<sup>-b m t</sup>, b w e<sup>-b m t</sup>) | Parameters: a, b, m. |
+| EqWorld 1.2.3 | -(w<sup>m</sup> w<sub>x</sub>)<sub>x</sub> a - b w<sup>m + 1</sup> + w<sub>t</sub> = 0 | 3 | dimension 2. Missing: (0, -m t, w) | Parameters: a, b, m. |
+| EqWorld 1.2.4 | -(w<sup>m</sup> w<sub>x</sub>)<sub>x</sub> a - b w<sup>1 - m</sup> + w<sub>t</sub> = 0 | 3 | dimension 2. Missing: (m x, m t, w) | Parameters: a, b, m. |
+| EqWorld 1.2.5 | -(w<sup>2 n</sup> w<sub>x</sub>)<sub>x</sub> a - b w<sup>1 - n</sup> + w<sub>t</sub> = 0 | 3 | dimension 2. Missing: (3 n x, 2 n t, 2 w) | Parameters: a, b, n. |
+| EqWorld 2.2.2 | -(w<sup>n</sup> w<sub>x</sub>)<sub>x</sub> a - b w<sup>k</sup> + w<sub>tt</sub> = 0 | 3 | dimension 2. Missing: (x (-k + n + 1), t (1 - k), 2 w) | Parameters: a, b, k, n. |
+| Cherniha, King, Kovalenko 10 | -e<sub>2</sub> u + u<sub>t</sub> - u<sub>x</sub><sup>k</sup> u<sub>xx</sub> = 0 | 5 | dimension 3 | Parameters: e<sub>2</sub>, k. |
+| AIMS 2026 I-(1) | -(u<sup>m</sup> u<sub>x</sub><sup>n</sup>)<sub>x</sub> - e u<sup>r</sup> + u<sub>t</sub> = 0 | 3 | dimension 2 | Parameters: e, m, n, r. |
+| AIMS 2026 I-(2) | -(u<sup>m</sup> u<sub>x</sub><sup>n</sup>)<sub>x</sub> - e<sub>2</sub> u<sup>m + n</sup> + e<sub>3</sub> u/(m + n - 1) + u<sub>t</sub> = 0 | 3 | dimension 2 | Parameters: e<sub>2</sub>, e<sub>3</sub>, m, n. |
+| AIMS 2026 I-(4) | -(u<sup>m</sup> u<sub>x</sub><sup>n</sup>)<sub>x</sub> - e<sub>2</sub> u + u<sub>t</sub> = 0 | 4 | dimension 2. Missing: (x (m + n - 1)/(n + 1), 0, u), (0, e<sup>e<sub>2</sub> t (-m - n + 1)</sup>, e<sub>2</sub> u e<sup>e<sub>2</sub> t (-m - n + 1)</sup>) | Parameters: e<sub>2</sub>, m, n. |
+| AIMS 2026 I-(5) | -(u<sup>1 - n</sup> u<sub>x</sub><sup>n</sup>)<sub>x</sub> - e<sub>2</sub> u + u<sub>t</sub> = 0 | 4 | dimension 2. Missing: (0, 0, u), (x, t (n + 1), e<sub>2</sub> t u (n + 1)) | Parameters: e<sub>2</sub>, n. |
+| AIMS 2026 II-(1) | -(u<sub>x</sub><sup>n</sup> e<sup>u</sup>)<sub>x</sub> - e<sub>2</sub> e<sup>q u</sup> + u<sub>t</sub> = 0 | 3 | dimension 2 | Parameters: e<sub>2</sub>, n, q. |
+| Bihlo, Dos Santos Cardoso-Bihlo, Popovych 7 | -δ u<sub>x</sub><sup>2 p</sup> u<sub>xx</sub> e<sup>2 x</sup> - ν u<sub>x</sub><sup>2 p + 1</sup> e<sup>2 x</sup> + u<sub>tt</sub> = 0 | 5 | dimension 4. Rejected: (1, t, 0). Missing: (p, 0, -u), (-1, t, 0) | Parameters: δ, ν, p. |
+| Bihlo, Dos Santos Cardoso-Bihlo, Popovych 15 | -δ u<sub>x</sub><sup>2 p</sup> u<sub>xx</sub> - ε u<sub>x</sub><sup>p + 1/2</sup> + u<sub>tt</sub> - 2 x = 0 | 5 | dimension 4. Rejected: (1, 0, -t<sup>2</sup>). Missing: (1, 0, t<sup>2</sup>), (x (2 p + 1), t, u (2 p + 3)) | Parameters: δ, ε, p. |
+| Kamke 6.128 | a y'<sup>2</sup> + b y y' + c y<sup>2</sup> + d y<sup>1 - a</sup> + y y'' = 0 | 8 | dimension 1 | Parameters: a, b, c, d. |
+| CRC 2, 8.16.1 (8.389) | -c (u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup>)<sup>3/2</sup> - u<sub>t</sub><sup>2</sup> u<sub>tt</sub> + 2 u<sub>t</sub> u<sub>tx</sub> u<sub>x</sub> + 2 u<sub>t</sub> u<sub>ty</sub> u<sub>y</sub> - u<sub>x</sub><sup>2</sup> u<sub>xx</sub> - 2 u<sub>x</sub> u<sub>xy</sub> u<sub>y</sub> - u<sub>y</sub><sup>2</sup> u<sub>yy</sub> + (u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup>) (u<sub>tt</sub> - u<sub>xx</sub> - u<sub>yy</sub>) = 0 | infinite | dimension 4. Missing: (0, y, -x, 0), (x, t, 0, 0), (y, 0, t, 0), (0, 0, 0, u<sup>2</sup>), (u, 0, 0, 0), (0, u<sup>2</sup>, 0, 0)  | Parameters: c. |
+| CRC 2, 8.16.1 (8.392) | u<sub>tt</sub> - u<sub>xx</sub> - u<sub>yy</sub> - (u<sub>t</sub><sup>2</sup> u<sub>tt</sub> - 2 u<sub>t</sub> u<sub>tx</sub> u<sub>x</sub> - 2 u<sub>t</sub> u<sub>ty</sub> u<sub>y</sub> + u<sub>x</sub><sup>2</sup> u<sub>xx</sub> + 2 u<sub>x</sub> u<sub>xy</sub> u<sub>y</sub> + u<sub>y</sub><sup>2</sup> u<sub>yy</sub>)/(u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup> + 1) - (-3 k √(u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup> + 1) - 3)/u = 0 | 10 | dimension 4. Rejected: (t, x, y, 1). Missing: (0, y, -x, 0), (x, t, 0, 0), (y, 0, t, 0), (t<sup>2</sup> - u<sup>2</sup> + x<sup>2</sup> + y<sup>2</sup>, 2 t x, 2 t y, 2 t u), (2 t x, t<sup>2</sup> + u<sup>2</sup> + x<sup>2</sup> - y<sup>2</sup>, 2 x y, 2 u x), (2 t y, 2 x y, t<sup>2</sup> + u<sup>2</sup> - x<sup>2</sup> + y<sup>2</sup>, 2 u y)  | Parameters: k. |
+| CRC 2, 8.16.1 (8.393) | -c √(u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup> + 1) + u<sub>tt</sub> - u<sub>xx</sub> - u<sub>yy</sub> - (u<sub>t</sub><sup>2</sup> u<sub>tt</sub> - 2 u<sub>t</sub> u<sub>tx</sub> u<sub>x</sub> - 2 u<sub>t</sub> u<sub>ty</sub> u<sub>y</sub> + u<sub>x</sub><sup>2</sup> u<sub>xx</sub> + 2 u<sub>x</sub> u<sub>xy</sub> u<sub>y</sub> + u<sub>y</sub><sup>2</sup> u<sub>yy</sub>)/(u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup> + 1) = 0 | 10 | dimension 4. Missing: (0, y, -x, 0), (x, t, 0, 0), (y, 0, t, 0), (u, 0, 0, -t), (0, u, 0, x), (0, 0, u, y) | Parameters: c. |
+| CRC 2, 9.3.1, glacier case 3 | -(H<sup>2</sup> (H ((A log(x))<sub>x</sub> + H<sub>x</sub>))<sup>α</sup>)<sub>x</sub> + H<sub>t</sub> = 0 | 2 | dimension 1. Missing: (x, t (α + 1), 0) | Parameters: A, α. |
+| CRC 2, 9.3.1, glacier case 6 | -(H<sup>2</sup> (H ((0)<sub>x</sub> + H<sub>x</sub>))<sup>α</sup>)<sub>x</sub> - C H<sup>2 α + 2</sup> - D H/(2 α + 1) + H<sub>t</sub> = 0 | 3 | dimension 2. Missing: (0, e<sup>-D t</sup>/D, H e<sup>-D t</sup>/(2 α + 1)) | Parameters: C, D, α. |
+| CRC 2, 9.3.1, glacier case 6, C = 0 | -(H<sup>2</sup> (H ((0)<sub>x</sub> + H<sub>x</sub>))<sup>α</sup>)<sub>x</sub> - D H/(2 α + 1) + H<sub>t</sub> = 0 | 4 | dimension 2. Missing: (0, e<sup>-D t</sup>/D, H e<sup>-D t</sup>/(2 α + 1)), (x (2 α + 1), 0, H (α + 1)) | Parameters: D, α. |
+| CRC 2, 9.3.1, glacier case 7 | -(H<sup>2</sup> (H ((0)<sub>x</sub> + H<sub>x</sub>))<sup>α</sup>)<sub>x</sub> + H<sub>t</sub> = 0 | 4 | dimension 3. Rejected: (x, -α t, 1). Missing: (2 x, t, H), (x, t (α + 1), 0) | Parameters: α. |
+| CRC 2, 9.7 | (φ<sup>n</sup> (1 - (φ<sub>t</sub>/φ<sup>m</sup>)<sub>z</sub>))<sub>z</sub> + φ<sub>t</sub> = 0 | 3 | dimension 2 | Parameters: m, n. |
+| CRC 3, 8.2.2, L3;7 | -C (y'<sup>2</sup> + 1)<sup>3/2</sup> e<sup>b atan(y')</sup> + y'' = 0 | 3 | dimension 2. Missing: (b x + y, b y - x) | Parameters: C, b. |
+| CRC 3, 8.3.3, L4;5 II | -C (2 x y'' + y')<sup>3/2</sup>/(x<sup>2</sup> √(y')) + y''' - 3 y''<sup>2</sup>/y' = 0 | 4 | dimension 1. Missing: (x, y), (2 x y, y<sup>2</sup>), (x, 0) | Parameters: C. |
+| CRC 3, 9.2.1.4.1 | -(u<sup>σ</sup> u<sub>x</sub>)<sub>x</sub> + ε u<sup>ν</sup> u<sub>t</sub> + u<sub>tt</sub> = 0 | 3 | dimension 2. Missing: (x (1 - σ/(2 ν)), t, -u/ν) | Parameters: ε, ν, σ. |
+| CRC 3, 9.2.2.1.2 | -(u<sup>σ</sup> u<sub>x</sub>)<sub>x</sub> - (u<sup>σ</sup> u<sub>y</sub>)<sub>y</sub> + ε u<sub>t</sub> + u<sub>tt</sub> = 0 | 5 | dimension 4. Rejected: (0, y/2, -x, 0). Missing: (0, y, -x, 0), (0, x, y, 2 u/σ) | Parameters: ε, σ. |
+| CRC 3, 9.2.2.2.1 | -(u<sup>m</sup> u<sub>y</sub>)<sub>y</sub> + u<sub>tt</sub> - u<sub>xx</sub> = 0 | 6 | dimension 5. Missing: (0, 0, y, 2 u/m) | Parameters: m. |
+| CRC 3, 9.2.2.2.2 | -(u<sup>m</sup> u<sub>y</sub>)<sub>y</sub> + ε u<sub>t</sub> + u<sub>tt</sub> - u<sub>xx</sub> = 0 | 4 | dimension 3. Missing: (0, 0, y, 2 u/m) | Parameters: ε, m. |
+| CRC 3, 9.2.3.1.1 | -(u<sup>σ</sup> u<sub>x</sub>)<sub>x</sub> - (u<sup>σ</sup> u<sub>y</sub>)<sub>y</sub> - (u<sup>σ</sup> u<sub>z</sub>)<sub>z</sub> + u<sub>tt</sub> = 0 | 9 | dimension 8. Rejected: (t, -x, -y, -z, 0). Missing: (t, x, y, z, 0), (0, σ x, σ y, σ z, 2 u) | Parameters: σ. |
+| CRC 3, 9.2.3.1.2 | -(u<sup>σ</sup> u<sub>x</sub>)<sub>x</sub> - (u<sup>σ</sup> u<sub>y</sub>)<sub>y</sub> - (u<sup>σ</sup> u<sub>z</sub>)<sub>z</sub> + ε u<sub>t</sub> + u<sub>tt</sub> = 0 | 8 | dimension 7. Rejected: (0, y/2, x, 0, 0), (0, z/2, 0, x, 0). Missing: (0, y, -x, 0, 0), (0, z, 0, -x, 0), (0, σ x, σ y, σ z, 2 u) | Parameters: ε, σ. |
+| CRC 3, 9.2.3.2.1 | -(u<sup>ν</sup> u<sub>x</sub>)<sub>x</sub> - (u<sup>ν</sup> u<sub>y</sub>)<sub>y</sub> + u<sub>tt</sub> - u<sub>zz</sub> = 0 | 8 | dimension 7. Missing: (0, x, y, 0, 2 u/ν) | Parameters: ν. |
+| CRC 3, 9.2.3.2.1 | -(u<sup>m</sup> u<sub>z</sub>)<sub>z</sub> + u<sub>tt</sub> - u<sub>xx</sub> - u<sub>yy</sub> = 0 | 9 | dimension 8. Rejected: (-t, -x, -y, z, 0). Missing: (t, x, y, z, 0), (0, 0, 0, z, 2 u/m) | Parameters: m. |
+| CRC 3, 9.2.3.2.2 | -(u<sup>ν</sup> u<sub>x</sub>)<sub>x</sub> - (u<sup>ν</sup> u<sub>y</sub>)<sub>y</sub> + ε u<sub>t</sub> + u<sub>tt</sub> - u<sub>zz</sub> = 0 | 6 | dimension 5. Rejected: (0, y/2, -x, 0, 0). Missing: (0, y, -x, 0, 0), (0, x, y, 0, 2 u/ν) | Parameters: ε, ν. |
+| CRC 3, 9.2.3.2.2 | -(u<sup>m</sup> u<sub>z</sub>)<sub>z</sub> + ε u<sub>t</sub> + u<sub>tt</sub> - u<sub>xx</sub> - u<sub>yy</sub> = 0 | 6 | dimension 5. Missing: (0, 0, 0, z, 2 u/m) | Parameters: ε, m. |
+| Abd-el-Malek, Amin, Table 1.4 | (u<sup>n</sup>)<sub>x</sub> α - (u<sup>n</sup>)<sub>xx</sub> b + u<sub>t</sub> = 0 | 3 | dimension 2 | Parameters: α, b, n. |
+| Abd-el-Malek, Amin, Table 3.1 | (u<sup>2</sup>)<sub>x</sub> α - b √t u<sub>xxx</sub> + u<sub>t</sub> + u<sub>xx</sub> = 0 | 3 | dimension 2 | Parameters: α, b. |
+| Orhan (10) | (c n y<sup>n - 1</sup> y'/m<sup>2</sup>)' - c y<sup>n</sup> = 0 | 8 | dimension 1 | Parameters: c, m, n. |
+| Huang, Li, Yu, Table 1.12 | -(0)<sub>x</sub> + (u<sup>m</sup> u<sub>xxx</sub>)<sub>x</sub> + u<sub>tt</sub> = 0 | 4 | dimension 3. Missing: (-m t/2, 0, u) | Parameters: m. |
+| Huang, Li, Yu, Table 1.13 | -(0)<sub>x</sub> + (u<sup>m</sup> u<sub>xxx</sub>)<sub>x</sub> - f u<sup>g</sup> + u<sub>tt</sub> = 0 | 3 | dimension 2. Missing: (t (1 - g)/2, x (-g + m + 1)/4, u) | Parameters: f, g, m. |
+| Huang, Li, Yu, Table 1.14 | -(d u<sup>n</sup> u<sub>x</sub>)<sub>x</sub> + (u<sup>m</sup> u<sub>xxx</sub>)<sub>x</sub> - f u<sup>-m + 2 n + 1</sup> + u<sub>tt</sub> = 0 | 3 | dimension 2. Missing: (t (m - 2 n)/2, x (m - n)/2, u) | Parameters: d, f, m, n. |
+| Marquez, Bruzon, case 5 | -(((f1 + u)<sup>p</sup>)<sub>x</sub> c<sub>1</sub>)<sub>x</sub> - (b1 u<sub>tx</sub>)<sub>x</sub> + u<sub>tt</sub> = 0 | 3 | dimension 2. Missing: (x, 2 t, (2 f1 + 2 u)/(1 - p)) | Parameters: b1, c<sub>1</sub>, f1, p. |
+| Marquez, Bruzon, case 6 | -(((f2 + u)<sup>p</sup>)<sub>x</sub> c<sub>2</sub> (c<sub>1</sub> - x)<sup>n</sup>)<sub>x</sub> - (b1 u<sub>tx</sub>)<sub>x</sub> + u<sub>tt</sub> = 0 | 2 | dimension 1. Missing: (c<sub>1</sub> - x, -2 t, (f2 + u) (n + 2)/(p - 1)) | Parameters: b1, c<sub>1</sub>, c<sub>2</sub>, f2, n, p. |
+| Marquez, Bruzon, case 7 | -(((f1 + u)<sup>p</sup>)<sub>x</sub> c<sub>2</sub>/(b2 - x)<sup>m</sup>)<sub>x</sub> - (b3 u<sub>tx</sub> (b2 - x)<sup>n</sup>)<sub>x</sub> + u<sub>tt</sub> = 0 | 2 | dimension 1 | Parameters: b2, b3, c<sub>2</sub>, f1, m, n, p. |
+| Bruzon, Garrido, Recio (6) | (f1 (a + u)<sup>m</sup> + f2 u)<sub>x</sub> + (g1 (a + u)<sup>n</sup>)<sub>xxx</sub> + (h1 (a + u)<sup>q</sup>)<sub>xyy</sub> + u<sub>t</sub> = 0 | 4 | dimension 3 | Parameters: a, f1, f2, g1, h1, m, n, q. |
+| Bruzon, Garrido, Recio (6) | (f2 u - h1 s<sup>2</sup>/(a + u)<sup>1/3</sup>)<sub>x</sub> + (g1 u)<sub>xxx</sub> + (h1/(a + u)<sup>1/3</sup>)<sub>xyy</sub> + u<sub>t</sub> = 0 | 6 | dimension 3 | Parameters: a, f2, g1, h1, s. |
+| Marquez, Recio, Gandarias (2) | -(a (c + u)<sup>p</sup> - u<sub>xx</sub>)<sub>xx</sub> + ν u<sub>t</sub> = 0 | 3 | dimension 2. Missing: (x, 4 t, (-2 c - 2 u)/(p - 1)) | Parameters: a, c, ν, p. |
+
+#### Remaining conditions incomplete (46)
 
 SPDE's remaining conditions are incomplete, so it reports more generators than there are (its wrong η components enter too).
 
@@ -1028,56 +1135,7 @@ SPDE's remaining conditions are incomplete, so it reports more generators than t
 | CRC 3, 8.3.3, L2;1 I | y''' - f(y', y'') = 0 | 2 | dimension 4 |
 | CRC 3, 8.3.3, L2;1 II | y''' - f(x, y'') = 0 | 2 | dimension 5 |
 | CRC 3, 8.3.3, L3;2 | y''' - f(y'') = 0 | 3 | dimension 5 |
-
-#### Generators that depend on the parameters lost (43)
-
-SPDE solves the determining equations for generic values of the parameters and loses the generators that depend on them: scalings whose exponents combine the parameters, factors like e<sup>-b m t</sup>.
-
-| entry | equation | dimension | result | note |
-|---|---|---|---|---|
-| CRC 1, 10.3 | v<sub>t</sub> - v<sub>xx</sub> e<sup>n atan(v<sub>x</sub>)</sup>/(v<sub>x</sub><sup>2</sup> + 1) = 0 | 5 | dimension 4. Missing: (v, n t, -x) | Parameters: n. |
-| CRC 1, 10.5 | -(u<sup>σ</sup> u<sub>x</sub>)<sub>x</sub> - a u<sup>n</sup> + u<sub>t</sub> = 0 | 3 | dimension 2. Missing: (x (n - σ - 1), t (2 n - 2), -2 u) | Parameters: a, n, σ. |
-| CRC 1, 10.5 | -(u<sup>σ</sup> u<sub>x</sub>)<sub>x</sub> - d u + u<sub>t</sub> = 0 | 4 | dimension 2. Missing: (σ x, 0, 2 u), (0, e<sup>-d σ t</sup>, d u e<sup>-d σ t</sup>) | Parameters: d, σ. |
-| CRC 1, 10.11 | -(lam u<sub>x</sub> (μ + u)<sup>ν</sup>)<sub>x</sub> + u<sub>t</sub> + u<sub>tt</sub> = 0 | 3 | dimension 2. Missing: (ν x, 0, 2 μ + 2 u) | Parameters: lam, μ, ν. |
-| CRC 1, 11.6 | -(u<sup>2 m</sup> u<sub>x</sub>)<sub>x</sub> + u u<sub>x</sub> + u<sub>t</sub> = 0 | 3 | dimension 2. Missing: (x (2 m - 1), t (2 m - 2), u) | Parameters: m. |
-| CRC 1, 12.4 | -(k u<sup>σ</sup> u<sub>x</sub>)<sub>x</sub> + u<sub>tt</sub> = 0 | 4 | dimension 3. Missing: (x, 0, 2 u/σ) | Parameters: k, σ. |
-| CRC 1, 12.4 | -(k u<sub>x</sub>/u<sup>4/3</sup>)<sub>x</sub> + u<sub>tt</sub> = 0 | 5 | dimension 3 | Parameters: k. |
-| EqWorld 1.2.2 | -(w<sup>m</sup> w<sub>x</sub>)<sub>x</sub> a - b w + w<sub>t</sub> = 0 | 4 | dimension 2. Missing: (m x, 0, 2 w), (0, e<sup>-b m t</sup>, b w e<sup>-b m t</sup>) | Parameters: a, b, m. |
-| EqWorld 1.2.3 | -(w<sup>m</sup> w<sub>x</sub>)<sub>x</sub> a - b w<sup>m + 1</sup> + w<sub>t</sub> = 0 | 3 | dimension 2. Missing: (0, -m t, w) | Parameters: a, b, m. |
-| EqWorld 1.2.4 | -(w<sup>m</sup> w<sub>x</sub>)<sub>x</sub> a - b w<sup>1 - m</sup> + w<sub>t</sub> = 0 | 3 | dimension 2. Missing: (m x, m t, w) | Parameters: a, b, m. |
-| EqWorld 1.2.5 | -(w<sup>2 n</sup> w<sub>x</sub>)<sub>x</sub> a - b w<sup>1 - n</sup> + w<sub>t</sub> = 0 | 3 | dimension 2. Missing: (3 n x, 2 n t, 2 w) | Parameters: a, b, n. |
-| EqWorld 2.2.2 | -(w<sup>n</sup> w<sub>x</sub>)<sub>x</sub> a - b w<sup>k</sup> + w<sub>tt</sub> = 0 | 3 | dimension 2. Missing: (x (-k + n + 1), t (1 - k), 2 w) | Parameters: a, b, k, n. |
-| Cherniha, King, Kovalenko 10 | -e<sub>2</sub> u + u<sub>t</sub> - u<sub>x</sub><sup>k</sup> u<sub>xx</sub> = 0 | 5 | dimension 3 | Parameters: e<sub>2</sub>, k. |
-| AIMS 2026 I-(1) | -(u<sup>m</sup> u<sub>x</sub><sup>n</sup>)<sub>x</sub> - e u<sup>r</sup> + u<sub>t</sub> = 0 | 3 | dimension 2 | Parameters: e, m, n, r. |
-| AIMS 2026 I-(2) | -(u<sup>m</sup> u<sub>x</sub><sup>n</sup>)<sub>x</sub> - e<sub>2</sub> u<sup>m + n</sup> + e<sub>3</sub> u/(m + n - 1) + u<sub>t</sub> = 0 | 3 | dimension 2 | Parameters: e<sub>2</sub>, e<sub>3</sub>, m, n. |
-| AIMS 2026 I-(4) | -(u<sup>m</sup> u<sub>x</sub><sup>n</sup>)<sub>x</sub> - e<sub>2</sub> u + u<sub>t</sub> = 0 | 4 | dimension 2. Missing: (x (m + n - 1)/(n + 1), 0, u), (0, e<sup>e<sub>2</sub> t (-m - n + 1)</sup>, e<sub>2</sub> u e<sup>e<sub>2</sub> t (-m - n + 1)</sup>) | Parameters: e<sub>2</sub>, m, n. |
-| AIMS 2026 I-(5) | -(u<sup>1 - n</sup> u<sub>x</sub><sup>n</sup>)<sub>x</sub> - e<sub>2</sub> u + u<sub>t</sub> = 0 | 4 | dimension 2. Missing: (0, 0, u), (x, t (n + 1), e<sub>2</sub> t u (n + 1)) | Parameters: e<sub>2</sub>, n. |
-| AIMS 2026 II-(1) | -(u<sub>x</sub><sup>n</sup> e<sup>u</sup>)<sub>x</sub> - e<sub>2</sub> e<sup>q u</sup> + u<sub>t</sub> = 0 | 3 | dimension 2 | Parameters: e<sub>2</sub>, n, q. |
-| Bihlo, Dos Santos Cardoso-Bihlo, Popovych 7 | -δ u<sub>x</sub><sup>2 p</sup> u<sub>xx</sub> e<sup>2 x</sup> - ν u<sub>x</sub><sup>2 p + 1</sup> e<sup>2 x</sup> + u<sub>tt</sub> = 0 | 5 | dimension 4. Rejected: (1, t, 0). Missing: (p, 0, -u), (-1, t, 0) | Parameters: δ, ν, p. |
-| Bihlo, Dos Santos Cardoso-Bihlo, Popovych 15 | -δ u<sub>x</sub><sup>2 p</sup> u<sub>xx</sub> - ε u<sub>x</sub><sup>p + 1/2</sup> + u<sub>tt</sub> - 2 x = 0 | 5 | dimension 4. Rejected: (1, 0, -t<sup>2</sup>). Missing: (1, 0, t<sup>2</sup>), (x (2 p + 1), t, u (2 p + 3)) | Parameters: δ, ε, p. |
-| Kamke 6.128 | a y'<sup>2</sup> + b y y' + c y<sup>2</sup> + d y<sup>1 - a</sup> + y y'' = 0 | 8 | dimension 1 | Parameters: a, b, c, d. |
-| CRC 2, 8.16.1 (8.389) | -c (u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup>)<sup>3/2</sup> - u<sub>t</sub><sup>2</sup> u<sub>tt</sub> + 2 u<sub>t</sub> u<sub>tx</sub> u<sub>x</sub> + 2 u<sub>t</sub> u<sub>ty</sub> u<sub>y</sub> - u<sub>x</sub><sup>2</sup> u<sub>xx</sub> - 2 u<sub>x</sub> u<sub>xy</sub> u<sub>y</sub> - u<sub>y</sub><sup>2</sup> u<sub>yy</sub> + (u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup>) (u<sub>tt</sub> - u<sub>xx</sub> - u<sub>yy</sub>) = 0 | infinite | dimension 4. Missing: (0, y, -x, 0), (x, t, 0, 0), (y, 0, t, 0), (0, 0, 0, u<sup>2</sup>), (u, 0, 0, 0), (0, u<sup>2</sup>, 0, 0)  | Parameters: c. |
-| CRC 2, 8.16.1 (8.392) | u<sub>tt</sub> - u<sub>xx</sub> - u<sub>yy</sub> - (u<sub>t</sub><sup>2</sup> u<sub>tt</sub> - 2 u<sub>t</sub> u<sub>tx</sub> u<sub>x</sub> - 2 u<sub>t</sub> u<sub>ty</sub> u<sub>y</sub> + u<sub>x</sub><sup>2</sup> u<sub>xx</sub> + 2 u<sub>x</sub> u<sub>xy</sub> u<sub>y</sub> + u<sub>y</sub><sup>2</sup> u<sub>yy</sub>)/(u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup> + 1) - (-3 k √(u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup> + 1) - 3)/u = 0 | 10 | dimension 4. Rejected: (t, x, y, 1). Missing: (0, y, -x, 0), (x, t, 0, 0), (y, 0, t, 0), (t<sup>2</sup> - u<sup>2</sup> + x<sup>2</sup> + y<sup>2</sup>, 2 t x, 2 t y, 2 t u), (2 t x, t<sup>2</sup> + u<sup>2</sup> + x<sup>2</sup> - y<sup>2</sup>, 2 x y, 2 u x), (2 t y, 2 x y, t<sup>2</sup> + u<sup>2</sup> - x<sup>2</sup> + y<sup>2</sup>, 2 u y)  | Parameters: k. |
-| CRC 2, 8.16.1 (8.393) | -c √(u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup> + 1) + u<sub>tt</sub> - u<sub>xx</sub> - u<sub>yy</sub> - (u<sub>t</sub><sup>2</sup> u<sub>tt</sub> - 2 u<sub>t</sub> u<sub>tx</sub> u<sub>x</sub> - 2 u<sub>t</sub> u<sub>ty</sub> u<sub>y</sub> + u<sub>x</sub><sup>2</sup> u<sub>xx</sub> + 2 u<sub>x</sub> u<sub>xy</sub> u<sub>y</sub> + u<sub>y</sub><sup>2</sup> u<sub>yy</sub>)/(u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup> + 1) = 0 | 10 | dimension 4. Missing: (0, y, -x, 0), (x, t, 0, 0), (y, 0, t, 0), (u, 0, 0, -t), (0, u, 0, x), (0, 0, u, y) | Parameters: c. |
-| CRC 2, 9.3.1, glacier case 3 | -(H<sup>2</sup> (H ((A log(x))<sub>x</sub> + H<sub>x</sub>))<sup>α</sup>)<sub>x</sub> + H<sub>t</sub> = 0 | 2 | dimension 1. Missing: (x, t (α + 1), 0) | Parameters: A, α. |
-| CRC 2, 9.3.1, glacier case 6 | -(H<sup>2</sup> (H ((0)<sub>x</sub> + H<sub>x</sub>))<sup>α</sup>)<sub>x</sub> - C H<sup>2 α + 2</sup> - D H/(2 α + 1) + H<sub>t</sub> = 0 | 3 | dimension 2. Missing: (0, e<sup>-D t</sup>/D, H e<sup>-D t</sup>/(2 α + 1)) | Parameters: C, D, α. |
-| CRC 2, 9.3.1, glacier case 6, C = 0 | -(H<sup>2</sup> (H ((0)<sub>x</sub> + H<sub>x</sub>))<sup>α</sup>)<sub>x</sub> - D H/(2 α + 1) + H<sub>t</sub> = 0 | 4 | dimension 2. Missing: (0, e<sup>-D t</sup>/D, H e<sup>-D t</sup>/(2 α + 1)), (x (2 α + 1), 0, H (α + 1)) | Parameters: D, α. |
-| CRC 2, 9.3.1, glacier case 7 | -(H<sup>2</sup> (H ((0)<sub>x</sub> + H<sub>x</sub>))<sup>α</sup>)<sub>x</sub> + H<sub>t</sub> = 0 | 4 | dimension 3. Rejected: (x, -α t, 1). Missing: (2 x, t, H), (x, t (α + 1), 0) | Parameters: α. |
-| CRC 2, 9.7 | (φ<sup>n</sup> (1 - (φ<sub>t</sub>/φ<sup>m</sup>)<sub>z</sub>))<sub>z</sub> + φ<sub>t</sub> = 0 | 3 | dimension 2 | Parameters: m, n. |
-| CRC 3, 8.2.2, L3;7 | -C (y'<sup>2</sup> + 1)<sup>3/2</sup> e<sup>b atan(y')</sup> + y'' = 0 | 3 | dimension 2. Missing: (b x + y, b y - x) | Parameters: C, b. |
-| CRC 3, 8.3.3, L4;5 II | -C (2 x y'' + y')<sup>3/2</sup>/(x<sup>2</sup> √(y')) + y''' - 3 y''<sup>2</sup>/y' = 0 | 4 | dimension 1. Missing: (x, y), (2 x y, y<sup>2</sup>), (x, 0) | Parameters: C. |
-| CRC 3, 9.2.1.4.1 | -(u<sup>σ</sup> u<sub>x</sub>)<sub>x</sub> + ε u<sup>ν</sup> u<sub>t</sub> + u<sub>tt</sub> = 0 | 3 | dimension 2. Missing: (x (1 - σ/(2 ν)), t, -u/ν) | Parameters: ε, ν, σ. |
-| CRC 3, 9.2.2.1.2 | -(u<sup>σ</sup> u<sub>x</sub>)<sub>x</sub> - (u<sup>σ</sup> u<sub>y</sub>)<sub>y</sub> + ε u<sub>t</sub> + u<sub>tt</sub> = 0 | 5 | dimension 4. Rejected: (0, y/2, -x, 0). Missing: (0, y, -x, 0), (0, x, y, 2 u/σ) | Parameters: ε, σ. |
-| CRC 3, 9.2.2.2.1 | -(u<sup>m</sup> u<sub>y</sub>)<sub>y</sub> + u<sub>tt</sub> - u<sub>xx</sub> = 0 | 6 | dimension 5. Missing: (0, 0, y, 2 u/m) | Parameters: m. |
-| CRC 3, 9.2.2.2.2 | -(u<sup>m</sup> u<sub>y</sub>)<sub>y</sub> + ε u<sub>t</sub> + u<sub>tt</sub> - u<sub>xx</sub> = 0 | 4 | dimension 3. Missing: (0, 0, y, 2 u/m) | Parameters: ε, m. |
-| CRC 3, 9.2.3.1.1 | -(u<sup>σ</sup> u<sub>x</sub>)<sub>x</sub> - (u<sup>σ</sup> u<sub>y</sub>)<sub>y</sub> - (u<sup>σ</sup> u<sub>z</sub>)<sub>z</sub> + u<sub>tt</sub> = 0 | 9 | dimension 8. Rejected: (t, -x, -y, -z, 0). Missing: (t, x, y, z, 0), (0, σ x, σ y, σ z, 2 u) | Parameters: σ. |
-| CRC 3, 9.2.3.1.2 | -(u<sup>σ</sup> u<sub>x</sub>)<sub>x</sub> - (u<sup>σ</sup> u<sub>y</sub>)<sub>y</sub> - (u<sup>σ</sup> u<sub>z</sub>)<sub>z</sub> + ε u<sub>t</sub> + u<sub>tt</sub> = 0 | 8 | dimension 7. Rejected: (0, y/2, x, 0, 0), (0, z/2, 0, x, 0). Missing: (0, y, -x, 0, 0), (0, z, 0, -x, 0), (0, σ x, σ y, σ z, 2 u) | Parameters: ε, σ. |
-| CRC 3, 9.2.3.2.1 | -(u<sup>ν</sup> u<sub>x</sub>)<sub>x</sub> - (u<sup>ν</sup> u<sub>y</sub>)<sub>y</sub> + u<sub>tt</sub> - u<sub>zz</sub> = 0 | 8 | dimension 7. Missing: (0, x, y, 0, 2 u/ν) | Parameters: ν. |
-| CRC 3, 9.2.3.2.1 | -(u<sup>m</sup> u<sub>z</sub>)<sub>z</sub> + u<sub>tt</sub> - u<sub>xx</sub> - u<sub>yy</sub> = 0 | 9 | dimension 8. Rejected: (-t, -x, -y, z, 0). Missing: (t, x, y, z, 0), (0, 0, 0, z, 2 u/m) | Parameters: m. |
-| CRC 3, 9.2.3.2.2 | -(u<sup>ν</sup> u<sub>x</sub>)<sub>x</sub> - (u<sup>ν</sup> u<sub>y</sub>)<sub>y</sub> + ε u<sub>t</sub> + u<sub>tt</sub> - u<sub>zz</sub> = 0 | 6 | dimension 5. Rejected: (0, y/2, -x, 0, 0). Missing: (0, y, -x, 0, 0), (0, x, y, 0, 2 u/ν) | Parameters: ε, ν. |
-| CRC 3, 9.2.3.2.2 | -(u<sup>m</sup> u<sub>z</sub>)<sub>z</sub> + ε u<sub>t</sub> + u<sub>tt</sub> - u<sub>xx</sub> - u<sub>yy</sub> = 0 | 6 | dimension 5. Missing: (0, 0, 0, z, 2 u/m) | Parameters: ε, m. |
-| Abd-el-Malek, Amin, Table 1.4 | (u<sup>n</sup>)<sub>x</sub> α - (u<sup>n</sup>)<sub>xx</sub> b + u<sub>t</sub> = 0 | 3 | dimension 2 | Parameters: α, b, n. |
-| Abd-el-Malek, Amin, Table 3.1 | (u<sup>2</sup>)<sub>x</sub> α - b √t u<sub>xxx</sub> + u<sub>t</sub> + u<sub>xx</sub> = 0 | 3 | dimension 2 | Parameters: α, b. |
+| Papamikos, Pryer (2.1) | u<sub>xx</sub><sup>2</sup> + 2 u<sub>xy</sub><sup>2</sup> + u<sub>yy</sub><sup>2</sup> - 1 = 0 | 7 | dimension 8 |
 
 #### Non-polynomial function of a derivative (2)
 
@@ -1087,6 +1145,14 @@ SPDE splits the determining equations only by polynomial dependence on the deriv
 |---|---|---|---|
 | CRC 1, 12.4 | w<sub>tt</sub> - F(w<sub>xx</sub>) = 0 | 7 | dimension 0 |
 | Gabel et al. 6 | u<sub>t</sub> - u<sub>xx</sub> e<sup>3 atan(u<sub>x</sub>)</sup>/(u<sub>x</sub><sup>2</sup> + 1) = 0 | 5 | dimension 4. Missing: (u, 3 t, -x) |
+
+#### Generators lost (1)
+
+SPDE's solution of the determining equations loses generators; not traced further.
+
+| entry | equation | dimension | result |
+|---|---|---|---|
+| Papamikos, Pryer (1.6): two-dimensional infinity-Polylaplacian | (u<sub>xx</sub><sup>2</sup> + 2 u<sub>xy</sub><sup>2</sup> + u<sub>yy</sub><sup>2</sup>)<sub>x</sub><sup>2</sup> u<sub>xx</sub> + 2 (u<sub>xx</sub><sup>2</sup> + 2 u<sub>xy</sub><sup>2</sup> + u<sub>yy</sub><sup>2</sup>)<sub>x</sub> (u<sub>xx</sub><sup>2</sup> + 2 u<sub>xy</sub><sup>2</sup> + u<sub>yy</sub><sup>2</sup>)<sub>y</sub> u<sub>xy</sub> + (u<sub>xx</sub><sup>2</sup> + 2 u<sub>xy</sub><sup>2</sup> + u<sub>yy</sub><sup>2</sup>)<sub>y</sub><sup>2</sup> u<sub>yy</sub> = 0 | 8 | dimension 7. Missing: (x, y, 0), (0, 0, u) |
 
 
 ---
@@ -1099,17 +1165,17 @@ Baumann's MathLie 3.0 under Mathematica 15.0, one kernel per entry, 120 s and 8 
 
 | result | entries |
 |---|---|
-| same dimension | 648 |
+| same dimension | 688 |
 | first order ODE: not supported | 125 |
-| timeout | 90 |
-| different | 59 |
-| remaining conditions not solvable for the comparison | 36 |
-| out of memory | 25 |
+| timeout | 94 |
+| different | 60 |
+| remaining conditions not solvable for the comparison | 37 |
+| out of memory | 31 |
 | unexpected | 9 |
 
-### Entries that differ (59)
+### Entries that differ (60)
 
-#### Generators that depend on the parameters lost (26)
+#### Generators that depend on the parameters lost (27)
 
 MathLie solves the determining equations for generic values of the parameters and misses the generators whose exponents or factors combine them.
 
@@ -1141,6 +1207,7 @@ MathLie solves the determining equations for generic values of the parameters an
 | CRC 2, 9.8, soil water III.2 | -(u<sup>s</sup> u<sub>x</sub>)<sub>x</sub> - (u<sup>s</sup> u<sub>z</sub>)<sub>z</sub> - A u<sup>2 μ - s + 1</sup> - C u<sup>μ</sup> u<sub>z</sub> + u<sub>t</sub> = 0 | 4 | dimension 3. Missing: (t (2 μ - s), x (μ - s), z (μ - s), -u) | Parameters: A, C, μ, s. |
 | CRC 3, 9.2.1.3.2 | ε w<sub>t</sub> + w<sub>tt</sub> - 1/w<sub>xx</sub><sup>1/3</sup> = 0 | 8 | dimension 6. Missing: (0, 0, e<sup>-ε t</sup>), (0, 0, x e<sup>-ε t</sup>) | Parameters: ε. |
 | CRC 3, 9.2.1.3.2 | ε w<sub>t</sub> + w<sub>tt</sub> - log(w<sub>xx</sub>) = 0 | 7 | dimension 4. Missing: (0, 0, e<sup>-ε t</sup>), (0, 0, x e<sup>-ε t</sup>), (x, 0, -2 t/ε) | Parameters: ε. |
+| Cherniha, Serov, Pliukhin, Table 1.6 | -(u<sub>x</sub> e<sup>n u</sup>)<sub>x</sub> - l2 u<sub>x</sub> e<sup>m u</sup> - l3 e<sup>u (2 m - n)</sup> + u<sub>t</sub> = 0 | 3 | dimension 2. Missing: (t (-4 m + 2 n), x (-2 m + 2 n), 2) | Parameters: l2, l3, m, n. |
 
 #### Determining equations not solved completely (22)
 
@@ -1214,8 +1281,8 @@ Hereman's symmgrp2020.max (Champagne, Hereman, Winternitz) computes the determin
 
 | result | entries |
 |---|---|
-| same dimension | 821 |
-| symmgrp left derivatives of u in its equations | 105 |
+| same dimension | 868 |
+| symmgrp left derivatives of u in its equations | 110 |
 | symmgrp timeout | 38 |
 | different dimension | 18 |
 | Janet basis timeout | 8 |
@@ -1261,9 +1328,9 @@ Boulier's BLAD through DifferentialAlgebra: the Rosenfeld-Groebner decomposition
 
 | result | entries |
 |---|---|
-| agree | 635 |
-| not supported (function) | 239 |
-| not supported (power) | 108 |
+| agree | 660 |
+| not supported (function) | 253 |
+| not supported (power) | 121 |
 | RuntimeError: out of memory error | 6 |
 | RuntimeError: out of time error | 4 |
 
@@ -1287,21 +1354,21 @@ None.
   left ideals of the Weyl algebra (the Leibniz rule); each basis reduces the other to zero,
   and the leading derivatives agree. 205 systems: 199 agree, 0 differ, 6 Plural timeouts
   (60 s).
-- **GAP 4** (`benchmarks/gap_lie_algebra.py`): for the 553 complete generator lists of finite
+- **GAP 4** (`benchmarks/gap_lie_algebra.py`): for the 597 complete generator lists of finite
   algebras in the catalogue, delierium's structure constants as
   `LieAlgebraByStructureConstants`: derived and lower central series, solvability,
-  nilpotency, center and Killing form agree for all 552 that GAP can take (1 skipped: the
+  nilpotency, center and Killing form agree for all 594 that GAP can take (3 skipped: the
   constants are not rational at the parameter values).
 
 
 ## delierium alone
 
-- Dimension: right for all 992 entries (`pytest -m slow`); all 2804 published generators
+- Dimension: right for all 1044 entries (`pytest -m slow`); all 3048 published generators
   confirmed by its determining equations.
-- Generators by its solver (`lie_symmetries(...).generators()`): complete for 699 of the 800
+- Generators by its solver (`lie_symmetries(...).generators()`): complete for 741 of the 845
   finite entries; every generator it returns is verified (4 errors).
-- `integrate_ode` with the catalogue's generators: 142 of the 236 ODEs solved
-  (79 unsolved, 12 timeouts at 300 s, 3 errors).
+- `integrate_ode` with the catalogue's generators: 142 of the 238 ODEs solved
+  (81 unsolved, 12 timeouts at 300 s, 3 errors).
 - Not supported: systems of PDEs (#21); Painleve VI and EqWorld ODE 3.11 (the Janet basis
   exceeds 6 GB).
 

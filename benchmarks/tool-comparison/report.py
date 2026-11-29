@@ -337,6 +337,21 @@ def reduce_cause(tool, e, row, has_abs):
         return ("Linearizable ODE, no symmetry found",
                 "Linearizable (u = int exp(-int f dy) dy gives u'' = g(x) u'); LIEPDE finds no "
                 "symmetry, ReLie (also CRACK) the right dimension; not traced further.", "")
+    if name.startswith("Bruzon, Garrido, Recio (6): ZK with n = 1, m = q = -1/3"):
+        if tool == "dimsym":
+            return ("abs() in DIMSYM's own solution",
+                    "DIMSYM solves the determining equations with e**(abs(s) y) (its log: 'found "
+                    "special function: e**(abs(p4)*x(3))'), then requires e**(4 abs(s) y) and 1 "
+                    "to be linearly independent and loses the two generators exp(+-2 s y) "
+                    "(d/dy -+ 3 s (u + a) d/du).", "")
+        return ("Fractional power (u + a)**(-1/3)",
+                f"{label} multiplies the equation out with (u + a)**(17/3) and finds only the "
+                f"translations; ReLie, also with CRACK, finds all six generators.", "")
+    if tool == "dimsym" and name.startswith("Orhan (10): fin equation (k(y) y')' = h(y), h = c y**n"):
+        return ("Determining equations left unsolved",
+                "With the symbolic power y**n DIMSYM stops with four determining equations "
+                "unsolved (its log: 'integrals left in'); the dimension of what it returns is 6, "
+                "the equation is linearizable, dimension 8.", "")
     return ("Not traced", "", "")
 
 
@@ -960,7 +975,8 @@ the Kamke equations of chapters 1 and 2 are those of SymPy's test suite.
 **Setup.** 2026-11-28; AMD Ryzen 9 7900X (12 cores, 24 threads), 29 GB, Linux 7.0;
 Python 3.14.4, SymPy 1.14.0, python-flint 0.9.0; {deli} + #121. The 21 entries from
 Cherniha (ed.), Lie and non-Lie Symmetries, were added on 2026-11-29 with the same setup
-(delierium 2.7.3, src unchanged; add-entries.sh).
+(delierium 2.7.3, src unchanged; add-entries.sh), the 52 entries from articles of the
+journal Symmetry (MDPI) and related preprints on 2026-11-29 too (delierium 2.7.4, src unchanged).
 Every entry in its own process with a time limit (60 to 300 s, given per tool) and a memory
 limit, at most 3 processes at a time, nice 19. The scripts are in `benchmarks/`, the raw
 results in `benchmarks/tool-comparison/`; tools that may not be redistributed (MathLie,
