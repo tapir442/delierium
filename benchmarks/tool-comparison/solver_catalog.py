@@ -1,5 +1,6 @@
 """lie_symmetries(...).generators() per finite catalogue entry, with the solver's final
-state: one process each, 3 at a time, RLIMIT_AS 6 GB, 300 s.  python solver_catalog.py OUT"""
+state: one process each, 3 at a time, RLIMIT_AS 6 GB, 300 s.  python solver_catalog.py OUT [ONLY]
+(ONLY: comma separated, the entries whose names contain one)"""
 import json, multiprocessing as mp, resource, sys, time
 REPO = "/home/tapir/research-disk/delierium"; OUT, TIMEOUT = sys.argv[1], 300
 sys.path[:0] = [REPO + "/src", REPO]
@@ -38,7 +39,9 @@ def run(i, q):
 
 if __name__ == "__main__":
     from tests.symmetry_catalog import CATALOG
-    todo = [i for i, e in enumerate(CATALOG) if isinstance(e.dimension, int)]
+    only = sys.argv[2].split(",") if len(sys.argv) > 2 else [""]
+    todo = [i for i, e in enumerate(CATALOG)
+            if isinstance(e.dimension, int) and any(o in e.name for o in only)]
     ctx = mp.get_context("fork"); running = {}
     with open(OUT, "w") as out:
         while todo or running:

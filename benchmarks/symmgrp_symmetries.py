@@ -228,7 +228,7 @@ def main():
     parser.add_argument("--out", default=str(HERE / "symmgrp.jsonl"))
     args = parser.parse_args()
     signal.signal(signal.SIGALRM, _alarm)
-    idx = [i for i, e in enumerate(CATALOG) if args.only in e.name]
+    idx = [i for i, e in enumerate(CATALOG) if any(o in e.name for o in args.only.split(","))]
     t0 = time.time()
     with ThreadPoolExecutor(8) as pool:
         rows = list(pool.map(run_entry, [(i, args.timeout) for i in idx]))

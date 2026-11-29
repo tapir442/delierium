@@ -45,6 +45,9 @@ Sources:
   Differential Equations, Vol. 2 (Applications in Engineering and Physical
   Sciences, 1995) and Vol. 3 (New Trends in Theoretical Developments and
   Computational Methods, 1996); cited with section and page.
+- Cherniha: R. M. Cherniha (ed.), Lie and non-Lie Symmetries: Theory and
+  Applications for Solving Nonlinear Models, MDPI 2017, the reprint of the
+  Symmetry special issue (2015); cited with the article.
 - classical: standard results found in any textbook (Lie, Ovsiannikov, Olver,
   Ibragimov); the entry says which.
 """
@@ -168,6 +171,10 @@ HASHEMI_BALEANU_SOURCE = (
 NBM_SOURCE = (
     "Nadjafikhah, Bakhshandeh Chamazkoti, Mahdipour-Shirayeh, A symmetry classification for a "
     "class of (2 + 1)-nonlinear wave equation, arXiv:0907.4858 (2009)"
+)
+CHERNIHA_SOURCE = (
+    "Cherniha (ed.), Lie and non-Lie Symmetries: Theory and Applications for Solving "
+    "Nonlinear Models, MDPI 2017 (Symmetry special issue, 2015)"
 )
 # Arrigo's exercises ask for the symmetries without giving them
 ARRIGO_EXERCISE = (
@@ -10414,6 +10421,242 @@ CRC_VOL3 = [
 ]
 
 
+# Cherniha (ed.), Lie and non-Lie Symmetries (Symmetry special issue, 2015):
+# the equations with explicit maximal algebras. The boundary value problems of
+# the issue are left out, only their governing equations are here; so are the
+# PDE systems (Didovych's Keller-Segel, Torrisi-Tracina), not supported yet (#21).
+_NUCCI = (
+    "Derivative(u(t), (t, 2)) - (2*a - h)*Derivative(u(t), t)**2/(a*u(t)) "
+    "+ (a + c - 2*h)*Derivative(u(t), t) + a*c*u(t)**2/K - a*(c - h)*u(t)"
+)
+_GBURGERS = "Derivative(u(x, t), t) + alpha*Derivative(u(x, t)**n, x) - b*{g}*Derivative(u(x, t)**n, (x, 2))"
+_GBKDV = "Derivative(u(x, t), t) + alpha*Derivative(u(x, t)**{n}, x) + Derivative(u(x, t), (x, 2)) - b*{g}*Derivative(u(x, t), (x, 3))"
+_GKDV = (
+    "Derivative(u(x, t), t) + u(x, t)**n*Derivative(u(x, t), x) + {g}*Derivative(u(x, t), (x, 3))"
+)
+_NUCCI_ARTICLE = f"{CHERNIHA_SOURCE}: Nucci, Sanchini, Easter Island population model"
+_AMIN_ARTICLE = (
+    f"{CHERNIHA_SOURCE}: Abd-el-Malek, Amin, generalized Burgers', Burgers'-KdV and KdV "
+    "equations with time-dependent variable coefficients"
+)
+CHERNIHA = [
+    ode(
+        "Nucci, Sanchini (24): Easter Island model as a second order ODE",
+        _NUCCI,
+        1,
+        [("1", "0")],
+        f"{_NUCCI_ARTICLE}, (24) and (28)",
+        note="a, c, h, K generic; the second symmetry needs (29) or (36)",
+        x="t",
+        y="u",
+    ),
+    ode(
+        "Nucci, Sanchini (24), case A: h = a (2 a - c)/(3 a - 2 c)",
+        _NUCCI.replace("h", "(a*(2*a - c)/(3*a - 2*c))"),
+        2,
+        [("1", "0"), ("exp((a - c)*t)", "-2*(a - c)*exp((a - c)*t)*u")],
+        f"{_NUCCI_ARTICLE}, (29)-(30)",
+        x="t",
+        y="u",
+    ),
+    ode(
+        "Nucci, Sanchini (24), case B: a = 2 c",
+        "Derivative(u(t), (t, 2)) - (4*c - h)*Derivative(u(t), t)**2/(2*c*u(t)) "
+        "+ (3*c - 2*h)*Derivative(u(t), t) + 2*c**2*u(t)**2/K - 2*c*(c - h)*u(t)",
+        2,
+        [("1", "0"), ("exp(-c*t)", "2*c*exp(-c*t)*u")],
+        f"{_NUCCI_ARTICLE}, (36)-(37)",
+        x="t",
+        y="u",
+    ),
+    ode(
+        "Nucci, Sanchini (42): a = 2 c, h = 3 c/2",
+        "Derivative(u(t), (t, 2)) - 5*Derivative(u(t), t)**2/(4*u(t)) + 2*c**2*u(t)**2/K + c**2*u(t)",
+        3,
+        [("1", "0"), ("exp(-c*t)", "2*c*exp(-c*t)*u"), ("exp(c*t)", "-2*c*exp(c*t)*u")],
+        f"{_NUCCI_ARTICLE}, (41)-(43)",
+        note="sl(2, R)",
+        x="t",
+        y="u",
+    ),
+    ode(
+        "Nucci, Sanchini (45): linearizable third order equation",
+        "Derivative(u(t), (t, 3)) - c**2*Derivative(u(t), t) - 9*Derivative(u(t), t)*Derivative(u(t), (t, 2))/(2*u(t)) + 15*Derivative(u(t), t)**3/(4*u(t)**2)",
+        7,
+        [
+            ("exp(c*t)", "-2*c*exp(c*t)*u"),
+            ("exp(-c*t)", "2*c*exp(-c*t)*u"),
+            ("1", "0"),
+            ("0", "u"),
+            ("0", "u**(3/2)*exp(c*t)"),
+            ("0", "u**(3/2)*exp(-c*t)"),
+            ("0", "u**(3/2)"),
+        ],
+        f"{_NUCCI_ARTICLE}, (44)-(46)",
+        note="(42) with 1/K eliminated",
+        x="t",
+        y="u",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Table 1.1: u_t + alpha (u**n)_x = b g(t) (u**n)_xx",
+        _GBURGERS.format(g="g(t)"),
+        ("x", "t"),
+        1,
+        [("1", "0", "0")],
+        f"{_AMIN_ARTICLE}, (1), Table 1, case 1",
+        note="g arbitrary",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Table 1.2: u_t + alpha (u**n)_x = b t**lam (u**n)_xx",
+        _GBURGERS.format(g="t**lam"),
+        ("x", "t"),
+        2,
+        [("1", "0", "0"), ("lam*x", "t", "(lam - 1)*u/(n - 1)")],
+        f"{_AMIN_ARTICLE}, (1), Table 1, case 2",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Table 1.3: u_t + alpha (u**n)_x = b exp(t) (u**n)_xx",
+        _GBURGERS.format(g="exp(t)"),
+        ("x", "t"),
+        2,
+        [("1", "0", "0"), ("x", "1", "u/(n - 1)")],
+        f"{_AMIN_ARTICLE}, (1), Table 1, case 3",
+        note="the table has eta = (lam - 1) u/(n - 1), lam undefined there; u/(n - 1) solves "
+        "the determining equations",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Table 1.4: u_t + alpha (u**n)_x = b (u**n)_xx",
+        _GBURGERS.format(g="1"),
+        ("x", "t"),
+        3,
+        [("1", "0", "0"), ("0", "1", "0"), ("0", "t", "-u/(n - 1)")],
+        f"{_AMIN_ARTICLE}, (1), Table 1, case 4",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Table 2.1: u_t + alpha (u**n)_x + u_xx = b sqrt(t) u_xxx",
+        _GBKDV.format(n="n", g="sqrt(t)"),
+        ("x", "t"),
+        2,
+        [("1", "0", "0"), ("x/2", "t", "-u/(2*(n - 1))")],
+        f"{_AMIN_ARTICLE}, (19), Table 2, case 1",
+        note="n != 2",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Table 2.2: u_t + alpha (u**n)_x + u_xx = b u_xxx",
+        _GBKDV.format(n="n", g="1"),
+        ("x", "t"),
+        2,
+        [("1", "0", "0"), ("0", "1", "0")],
+        f"{_AMIN_ARTICLE}, (19), Table 2, case 2",
+        note="n != 2",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Table 3.1: u_t + alpha (u**2)_x + u_xx = b sqrt(t) u_xxx",
+        _GBKDV.format(n="2", g="sqrt(t)"),
+        ("x", "t"),
+        3,
+        [("1", "0", "0"), ("t", "0", "1/(2*alpha)"), ("x/2", "t", "-u/2")],
+        f"{_AMIN_ARTICLE}, (19), Table 3, case 1",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Table 3.2: u_t + alpha (u**2)_x + u_xx = b t u_xxx",
+        _GBKDV.format(n="2", g="t"),
+        ("x", "t"),
+        3,
+        [
+            ("1", "0", "0"),
+            ("t", "0", "1/(2*alpha)"),
+            ("x*t", "t**2", "(x - 2*alpha*t*u)/(2*alpha)"),
+        ],
+        f"{_AMIN_ARTICLE}, (19), Table 3, case 2",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Table 3.3: u_t + alpha (u**2)_x + u_xx = b u_xxx",
+        _GBKDV.format(n="2", g="1"),
+        ("x", "t"),
+        3,
+        [("1", "0", "0"), ("0", "1", "0"), ("t", "0", "1/(2*alpha)")],
+        f"{_AMIN_ARTICLE}, (19), Table 3, case 3",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Table 3.4: u_t + alpha (u**2)_x + u_xx = b g(t) u_xxx",
+        _GBKDV.format(n="2", g="g(t)"),
+        ("x", "t"),
+        2,
+        [("1", "0", "0"), ("t", "0", "1/(2*alpha)")],
+        f"{_AMIN_ARTICLE}, (19), Table 3, case 4",
+        note="g arbitrary",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Table 4.1: u_t + u**n u_x + g(t) u_xxx = 0",
+        _GKDV.format(g="g(t)"),
+        ("x", "t"),
+        1,
+        [("1", "0", "0")],
+        f"{_AMIN_ARTICLE}, (41), Table 4, case 1",
+        note="g arbitrary",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Table 4.2: u_t + u**n u_x + t**lam u_xxx = 0",
+        _GKDV.format(g="t**lam"),
+        ("x", "t"),
+        2,
+        [("1", "0", "0"), ("(lam + 1)*x/3", "t", "(lam - 2)*u/(3*n)")],
+        f"{_AMIN_ARTICLE}, (41), Table 4, case 2",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Table 4.3: u_t + u**n u_x + exp(t) u_xxx = 0",
+        _GKDV.format(g="exp(t)"),
+        ("x", "t"),
+        2,
+        [("1", "0", "0"), ("x/3", "1", "u/(3*n)")],
+        f"{_AMIN_ARTICLE}, (41), Table 4, case 3",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Table 4.4: u_t + u**n u_x + u_xxx = 0",
+        _GKDV.format(g="1"),
+        ("x", "t"),
+        3,
+        [("1", "0", "0"), ("0", "1", "0"), ("x/3", "t", "-2*u/(3*n)")],
+        f"{_AMIN_ARTICLE}, (41), Table 4, case 4",
+    ),
+    pde(
+        "Abd-el-Malek, Amin (46): u_t + u**n u_x + delta u/t + t**(lam (1 - delta n) - delta n) u_xxx = 0",
+        "Derivative(u(x, t), t) + u(x, t)**n*Derivative(u(x, t), x) + delta*u(x, t)/t "
+        "+ t**(lam*(1 - delta*n) - delta*n)*Derivative(u(x, t), (x, 3))",
+        ("x", "t"),
+        2,
+        [
+            ("1", "0", "0"),
+            ("(lam + 1)*x/3", "t/(1 - delta*n)", "((lam - 2)/(3*n) - delta/(1 - delta*n))*u"),
+        ],
+        f"{_AMIN_ARTICLE}, (45)-(47)",
+    ),
+    pde(
+        "Broadbridge (6): psi_t = Laplace psi + c psi log psi in 3-D",
+        "Derivative(u(x, y, z, t), t) - Derivative(u(x, y, z, t), (x, 2)) - Derivative(u(x, y, z, t), (y, 2)) "
+        "- Derivative(u(x, y, z, t), (z, 2)) - c*u(x, y, z, t)*log(u(x, y, z, t))",
+        ("x", "y", "z", "t"),
+        11,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("0", "0", "0", "1", "0"),
+            ("y", "-x", "0", "0", "0"),
+            ("z", "0", "-x", "0", "0"),
+            ("0", "z", "-y", "0", "0"),
+            ("0", "0", "0", "0", "exp(c*t)*u"),
+            ("exp(c*t)", "0", "0", "0", "-c*x*exp(c*t)*u/2"),
+            ("0", "exp(c*t)", "0", "0", "-c*y*exp(c*t)*u/2"),
+            ("0", "0", "exp(c*t)", "0", "-c*z*exp(c*t)*u/2"),
+        ],
+        f"{CHERNIHA_SOURCE}: Broadbridge, Classical and quantum Burgers fluids, (6)-(7)",
+        note="the paper takes c = +-1 by scaling",
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -10451,4 +10694,5 @@ CATALOG = (
     + PAINLEVE
     + CRC_VOL2
     + CRC_VOL3
+    + CHERNIHA
 )

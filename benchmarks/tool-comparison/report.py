@@ -241,6 +241,8 @@ FRACTIONAL = {
     "Kamke 7.8": "y = v**(-2) gives v''' = 0; the generators with y**(3/2) are missing",
     "Kamke 7.9": "the generators with y**(5/3) are missing",
     "Kamke 6.157": "x y**(5/3) d/dy is missing",
+    "Nucci, Sanchini (45): linearizable third order equation":
+        "the generators with u**(3/2) are missing (u = 4 v**(-2) linearizes it, as in Kamke 7.8)",
     "Hydon Example 5.8: y'''' = y'''**(4/3)": "the scaling x d/dx is missing",
 }
 # CRC entries with (...)**(3/2) of the derivatives (and sqrt(y') in L4;5 II)
@@ -956,7 +958,9 @@ not closed under commutators. The sources of the equations are in `tests/symmetr
 the Kamke equations of chapters 1 and 2 are those of SymPy's test suite.
 
 **Setup.** 2026-11-28; AMD Ryzen 9 7900X (12 cores, 24 threads), 29 GB, Linux 7.0;
-Python 3.14.4, SymPy 1.14.0, python-flint 0.9.0; {deli} + #121.
+Python 3.14.4, SymPy 1.14.0, python-flint 0.9.0; {deli} + #121. The 21 entries from
+Cherniha (ed.), Lie and non-Lie Symmetries, were added on 2026-11-29 with the same setup
+(delierium 2.7.3, src unchanged; add-entries.sh).
 Every entry in its own process with a time limit (60 to 300 s, given per tool) and a memory
 limit, at most 3 processes at a time, nice 19. The scripts are in `benchmarks/`, the raw
 results in `benchmarks/tool-comparison/`; tools that may not be redistributed (MathLie,
@@ -1007,6 +1011,7 @@ REPRO = """## Reproduction
     benchmarks/tool-comparison/pipeline.sh     # all tools
     benchmarks/tool-comparison/rerun.sh        # the stages repeated after the fix
     benchmarks/tool-comparison/extras-update.sh  # sympy-extras fbca643a
+    benchmarks/tool-comparison/add-entries.sh NAMES  # only new entries, merged by name
     uv run python benchmarks/tool-comparison/report.py > BENCHMARK.md
 
 The tools need local installations: REDUCE (with LIEPDE and SPDE; ReLie and DIMSYM from
