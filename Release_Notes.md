@@ -4,6 +4,11 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
+### 2.7.4
+
+* Symmetry catalogue: 21 equations from Cherniha (ed.), Lie and non-Lie Symmetries, with
+  BENCHMARK.md rerun on them ([#126](https://github.com/tapir442/delierium/pull/126)).
+
 ### 2.7.3
 
 * Fixed: a fraction of parameters in an exponent (x**(1/(l + 2) - 1)) could make the
