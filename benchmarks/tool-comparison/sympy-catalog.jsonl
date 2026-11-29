@@ -4465,3 +4465,108 @@
 {"suite": "catalog", "name": "CRC 3, 8.3.3, L1: y''' = f(y, y', y'')", "tool": "extras_gens", "status": "ok", "time": 0.07096165400071186, "ok": [true]}
 {"suite": "catalog", "name": "CRC 3, 8.3.3, L1: y''' = f(y, y', y'')", "tool": "extras", "status": "ok", "time": 0.089677339001355, "n": 1}
 {"suite": "catalog", "name": "CRC 2, 8.16.1 (8.392): (eta - du du/(s + 1)) d2u = -3 (1 + k sqrt(s + 1))/u", "tool": "extras", "status": "timeout", "time": 60.0}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 2.2: u_t + alpha (u**n)_x + u_xx = b u_xxx", "tool": "sympy_all", "status": "error", "time": 0.00255424499982837, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin (46): u_t + u**n u_x + delta u/t + t**(lam (1 - delta n) - delta n) u_xxx = 0", "tool": "sympy_all", "status": "error", "time": 0.003734105000148702, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 2.2: u_t + alpha (u**n)_x + u_xx = b u_xxx", "tool": "deli_gens", "status": "ok", "time": 0.23055882500011649, "ok": [true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 2.2: u_t + alpha (u**n)_x + u_xx = b u_xxx", "tool": "deli_janet", "status": "ok", "time": 0.24782037399972978, "rank": 2}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.3: u_t + u**n u_x + exp(t) u_xxx = 0", "tool": "sympy_all", "status": "error", "time": 0.0026954289996865555, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin (46): u_t + u**n u_x + delta u/t + t**(lam (1 - delta n) - delta n) u_xxx = 0", "tool": "deli_janet", "status": "ok", "time": 0.39083366899967587, "rank": 2}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.3: u_t + u**n u_x + exp(t) u_xxx = 0", "tool": "deli_janet", "status": "ok", "time": 0.22893553399990196, "rank": 2}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.4: u_t + alpha (u**2)_x + u_xx = b g(t) u_xxx", "tool": "sympy_all", "status": "error", "time": 0.0027149460001965053, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin (46): u_t + u**n u_x + delta u/t + t**(lam (1 - delta n) - delta n) u_xxx = 0", "tool": "deli_gens", "status": "ok", "time": 0.37285919599980843, "ok": [true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.3: u_t + u**n u_x + exp(t) u_xxx = 0", "tool": "deli_gens", "status": "ok", "time": 0.21465440000019953, "ok": [true, true]}
+{"suite": "catalog", "name": "Nucci, Sanchini (24): Easter Island model as a second order ODE", "tool": "sympy_all", "status": "notimpl", "time": 0.0030226230001062504, "error": "Infinitesimals for only first order ODE's have been implemented"}
+{"suite": "catalog", "name": "Nucci, Sanchini (24): Easter Island model as a second order ODE", "tool": "deli_janet", "status": "ok", "time": 0.056781045999741764, "rank": 1}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.4: u_t + alpha (u**2)_x + u_xx = b g(t) u_xxx", "tool": "deli_janet", "status": "ok", "time": 0.2325667369996154, "rank": 2}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.4: u_t + u**n u_x + u_xxx = 0", "tool": "sympy_all", "status": "error", "time": 0.002268270000058692, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Nucci, Sanchini (24): Easter Island model as a second order ODE", "tool": "deli_gens", "status": "ok", "time": 0.04499300099996617, "ok": [true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.4: u_t + alpha (u**2)_x + u_xx = b g(t) u_xxx", "tool": "deli_gens", "status": "ok", "time": 0.2204986779997853, "ok": [true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.1: u_t + alpha (u**2)_x + u_xx = b sqrt(t) u_xxx", "tool": "sympy_all", "status": "error", "time": 0.0028321559998403245, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.4: u_t + u**n u_x + u_xxx = 0", "tool": "deli_janet", "status": "ok", "time": 0.19364469899983305, "rank": 3}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.4: u_t + u**n u_x + u_xxx = 0", "tool": "deli_gens", "status": "ok", "time": 0.19341534099976343, "ok": [true, true, true]}
+{"suite": "catalog", "name": "Nucci, Sanchini (24), case B: a = 2 c", "tool": "sympy_all", "status": "notimpl", "time": 0.0030195069998626423, "error": "Infinitesimals for only first order ODE's have been implemented"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.1: u_t + alpha (u**2)_x + u_xx = b sqrt(t) u_xxx", "tool": "deli_janet", "status": "ok", "time": 0.23405353299995113, "rank": 3}
+{"suite": "catalog", "name": "Nucci, Sanchini (24), case B: a = 2 c", "tool": "deli_janet", "status": "ok", "time": 0.056724629000200366, "rank": 2}
+{"suite": "catalog", "name": "Nucci, Sanchini (42): a = 2 c, h = 3 c/2", "tool": "sympy_all", "status": "notimpl", "time": 0.0030862620001244068, "error": "Infinitesimals for only first order ODE's have been implemented"}
+{"suite": "catalog", "name": "Nucci, Sanchini (24), case B: a = 2 c", "tool": "deli_gens", "status": "ok", "time": 0.05452078099961, "ok": [true, true]}
+{"suite": "catalog", "name": "Nucci, Sanchini (42): a = 2 c, h = 3 c/2", "tool": "deli_janet", "status": "ok", "time": 0.041390601999864884, "rank": 3}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 2.1: u_t + alpha (u**n)_x + u_xx = b sqrt(t) u_xxx", "tool": "sympy_all", "status": "error", "time": 0.0030760119998376467, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.1: u_t + alpha (u**2)_x + u_xx = b sqrt(t) u_xxx", "tool": "deli_gens", "status": "ok", "time": 0.2413685470000928, "ok": [true, true, true]}
+{"suite": "catalog", "name": "Nucci, Sanchini (42): a = 2 c, h = 3 c/2", "tool": "deli_gens", "status": "ok", "time": 0.049283157999980176, "ok": [true, true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.1: u_t + alpha (u**n)_x = b g(t) (u**n)_xx", "tool": "sympy_all", "status": "error", "time": 0.0029907729999649746, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 2.1: u_t + alpha (u**n)_x + u_xx = b sqrt(t) u_xxx", "tool": "deli_janet", "status": "ok", "time": 0.29523202600012155, "rank": 2}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 2.1: u_t + alpha (u**n)_x + u_xx = b sqrt(t) u_xxx", "tool": "deli_gens", "status": "ok", "time": 0.263822522999817, "ok": [true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.3: u_t + alpha (u**n)_x = b exp(t) (u**n)_xx", "tool": "sympy_all", "status": "error", "time": 0.002396269999735523, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.1: u_t + alpha (u**n)_x = b g(t) (u**n)_xx", "tool": "deli_janet", "status": "ok", "time": 0.32087225099985517, "rank": 1}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.1: u_t + alpha (u**n)_x = b g(t) (u**n)_xx", "tool": "deli_gens", "status": "ok", "time": 0.29368419699994774, "ok": [true]}
+{"suite": "catalog", "name": "Nucci, Sanchini (45): linearizable third order equation", "tool": "sympy_all", "status": "notimpl", "time": 0.003450494000389881, "error": "Infinitesimals for only first order ODE's have been implemented"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.3: u_t + alpha (u**n)_x = b exp(t) (u**n)_xx", "tool": "deli_janet", "status": "ok", "time": 0.3336746959998891, "rank": 2}
+{"suite": "catalog", "name": "Nucci, Sanchini (45): linearizable third order equation", "tool": "deli_janet", "status": "ok", "time": 0.04451006599992979, "rank": 7}
+{"suite": "catalog", "name": "Broadbridge (6): psi_t = Laplace psi + c psi log psi in 3-D", "tool": "sympy_all", "status": "error", "time": 0.0027148570002282213, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.3: u_t + alpha (u**n)_x = b exp(t) (u**n)_xx", "tool": "deli_gens", "status": "ok", "time": 0.33675934500024596, "ok": [true, true]}
+{"suite": "catalog", "name": "Nucci, Sanchini (45): linearizable third order equation", "tool": "deli_gens", "status": "ok", "time": 0.1123069199998099, "ok": [true, true, true, true, true, true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.2: u_t + alpha (u**n)_x = b t**lam (u**n)_xx", "tool": "sympy_all", "status": "error", "time": 0.002524850000099832, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Broadbridge (6): psi_t = Laplace psi + c psi log psi in 3-D", "tool": "deli_gens", "status": "ok", "time": 0.3633878519999598, "ok": [true, true, true, true, true, true, true, true, true, true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.2: u_t + alpha (u**n)_x = b t**lam (u**n)_xx", "tool": "deli_janet", "status": "ok", "time": 0.3245592690000194, "rank": 2}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.1: u_t + u**n u_x + g(t) u_xxx = 0", "tool": "sympy_all", "status": "error", "time": 0.0026762140000755608, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Broadbridge (6): psi_t = Laplace psi + c psi log psi in 3-D", "tool": "deli_janet", "status": "ok", "time": 0.46384549100002914, "rank": 11}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.1: u_t + u**n u_x + g(t) u_xxx = 0", "tool": "deli_gens", "status": "ok", "time": 0.19364696299999196, "ok": [true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.2: u_t + u**n u_x + t**lam u_xxx = 0", "tool": "sympy_all", "status": "error", "time": 0.0024903849998736405, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.1: u_t + u**n u_x + g(t) u_xxx = 0", "tool": "deli_janet", "status": "ok", "time": 0.23832876199958264, "rank": 1}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.2: u_t + alpha (u**n)_x = b t**lam (u**n)_xx", "tool": "deli_gens", "status": "ok", "time": 0.335607968000204, "ok": [true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.4: u_t + alpha (u**n)_x = b (u**n)_xx", "tool": "sympy_all", "status": "error", "time": 0.0027466750002531626, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.2: u_t + u**n u_x + t**lam u_xxx = 0", "tool": "deli_janet", "status": "ok", "time": 0.22729514200000267, "rank": 2}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.2: u_t + u**n u_x + t**lam u_xxx = 0", "tool": "deli_gens", "status": "ok", "time": 0.21341463699991436, "ok": [true, true]}
+{"suite": "catalog", "name": "Nucci, Sanchini (24), case A: h = a (2 a - c)/(3 a - 2 c)", "tool": "sympy_all", "status": "notimpl", "time": 0.0035304339999129297, "error": "Infinitesimals for only first order ODE's have been implemented"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.4: u_t + alpha (u**n)_x = b (u**n)_xx", "tool": "deli_janet", "status": "ok", "time": 0.28371790500023053, "rank": 3}
+{"suite": "catalog", "name": "Nucci, Sanchini (24), case A: h = a (2 a - c)/(3 a - 2 c)", "tool": "deli_janet", "status": "ok", "time": 0.09408970100002989, "rank": 2}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.3: u_t + alpha (u**2)_x + u_xx = b u_xxx", "tool": "sympy_all", "status": "error", "time": 0.0026099699998667347, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.3: u_t + alpha (u**2)_x + u_xx = b u_xxx", "tool": "deli_janet", "status": "ok", "time": 0.06264444999987973, "rank": 3}
+{"suite": "catalog", "name": "Nucci, Sanchini (24), case A: h = a (2 a - c)/(3 a - 2 c)", "tool": "deli_gens", "status": "ok", "time": 0.19308910900008414, "ok": [true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.4: u_t + alpha (u**n)_x = b (u**n)_xx", "tool": "deli_gens", "status": "ok", "time": 0.3040685409996513, "ok": [true, true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.3: u_t + alpha (u**2)_x + u_xx = b u_xxx", "tool": "deli_gens", "status": "ok", "time": 0.06764134100012598, "ok": [true, true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.2: u_t + alpha (u**2)_x + u_xx = b t u_xxx", "tool": "sympy_all", "status": "error", "time": 0.002509641999949963, "error": "ValueError: ODE's have only one independent variable"}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.2: u_t + alpha (u**2)_x + u_xx = b t u_xxx", "tool": "deli_janet", "status": "ok", "time": 0.0844398919998639, "rank": 3}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.2: u_t + alpha (u**2)_x + u_xx = b t u_xxx", "tool": "deli_gens", "status": "ok", "time": 0.12645916200017382, "ok": [true, true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 2.2: u_t + alpha (u**n)_x + u_xx = b u_xxx", "tool": "extras_gens", "status": "ok", "time": 0.13134852299981503, "ok": [true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 2.2: u_t + alpha (u**n)_x + u_xx = b u_xxx", "tool": "extras", "status": "ok", "time": 0.2630011139999624, "n": 2}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin (46): u_t + u**n u_x + delta u/t + t**(lam (1 - delta n) - delta n) u_xxx = 0", "tool": "extras_gens", "status": "ok", "time": 0.211750860000393, "ok": [true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin (46): u_t + u**n u_x + delta u/t + t**(lam (1 - delta n) - delta n) u_xxx = 0", "tool": "extras", "status": "ok", "time": 0.38083558800008177, "n": 1}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.3: u_t + u**n u_x + exp(t) u_xxx = 0", "tool": "extras_gens", "status": "ok", "time": 0.08678077800004758, "ok": [true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.3: u_t + u**n u_x + exp(t) u_xxx = 0", "tool": "extras", "status": "ok", "time": 0.21224787099981768, "n": 2}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.4: u_t + alpha (u**2)_x + u_xx = b g(t) u_xxx", "tool": "extras_gens", "status": "ok", "time": 0.07466363599996839, "ok": [true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.4: u_t + alpha (u**2)_x + u_xx = b g(t) u_xxx", "tool": "extras", "status": "ok", "time": 0.18623216300011336, "n": 2}
+{"suite": "catalog", "name": "Nucci, Sanchini (24): Easter Island model as a second order ODE", "tool": "extras_gens", "status": "ok", "time": 0.07157646400037265, "ok": [true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.4: u_t + u**n u_x + u_xxx = 0", "tool": "extras", "status": "ok", "time": 0.15770308600031058, "n": 3}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.4: u_t + u**n u_x + u_xxx = 0", "tool": "extras_gens", "status": "ok", "time": 0.0763847819998773, "ok": [true, true, true]}
+{"suite": "catalog", "name": "Nucci, Sanchini (24): Easter Island model as a second order ODE", "tool": "extras", "status": "ok", "time": 0.2975879289997465, "n": 1}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.1: u_t + alpha (u**2)_x + u_xx = b sqrt(t) u_xxx", "tool": "extras_gens", "status": "ok", "time": 0.07783956699995542, "ok": [true, true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.1: u_t + alpha (u**2)_x + u_xx = b sqrt(t) u_xxx", "tool": "extras", "status": "ok", "time": 0.19229352800039123, "n": 3}
+{"suite": "catalog", "name": "Nucci, Sanchini (24), case B: a = 2 c", "tool": "extras_gens", "status": "ok", "time": 0.12366813400012688, "ok": [true, true]}
+{"suite": "catalog", "name": "Nucci, Sanchini (42): a = 2 c, h = 3 c/2", "tool": "extras_gens", "status": "ok", "time": 0.09362655200038716, "ok": [true, true, true]}
+{"suite": "catalog", "name": "Nucci, Sanchini (24), case B: a = 2 c", "tool": "extras", "status": "ok", "time": 0.31733040699964477, "n": 1}
+{"suite": "catalog", "name": "Nucci, Sanchini (42): a = 2 c, h = 3 c/2", "tool": "extras", "status": "ok", "time": 0.16095908600027542, "n": 1}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 2.1: u_t + alpha (u**n)_x + u_xx = b sqrt(t) u_xxx", "tool": "extras_gens", "status": "ok", "time": 0.09081890299967199, "ok": [true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.1: u_t + alpha (u**n)_x = b g(t) (u**n)_xx", "tool": "extras_gens", "status": "ok", "time": 0.07274366000001464, "ok": [true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 2.1: u_t + alpha (u**n)_x + u_xx = b sqrt(t) u_xxx", "tool": "extras", "status": "ok", "time": 0.24267817000009018, "n": 2}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.1: u_t + alpha (u**n)_x = b g(t) (u**n)_xx", "tool": "extras", "status": "ok", "time": 0.2996228820002216, "n": 1}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.3: u_t + alpha (u**n)_x = b exp(t) (u**n)_xx", "tool": "extras_gens", "status": "ok", "time": 0.1527224650003518, "ok": [true, true]}
+{"suite": "catalog", "name": "Nucci, Sanchini (45): linearizable third order equation", "tool": "extras", "status": "ok", "time": 0.17345990500007247, "n": 2}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.3: u_t + alpha (u**n)_x = b exp(t) (u**n)_xx", "tool": "extras", "status": "ok", "time": 0.31023469299998396, "n": 2}
+{"suite": "catalog", "name": "Nucci, Sanchini (45): linearizable third order equation", "tool": "extras_gens", "status": "ok", "time": 0.15172599800007447, "ok": [true, true, true, true, true, true, true]}
+{"suite": "catalog", "name": "Broadbridge (6): psi_t = Laplace psi + c psi log psi in 3-D", "tool": "extras_gens", "status": "ok", "time": 0.15929658100003508, "ok": [true, true, true, true, true, true, true, true, true, true, true]}
+{"suite": "catalog", "name": "Broadbridge (6): psi_t = Laplace psi + c psi log psi in 3-D", "tool": "extras", "status": "ok", "time": 0.3448155279997991, "n": 7}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.2: u_t + alpha (u**n)_x = b t**lam (u**n)_xx", "tool": "extras", "status": "ok", "time": 0.31321133999972517, "n": 2}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.2: u_t + alpha (u**n)_x = b t**lam (u**n)_xx", "tool": "extras_gens", "status": "ok", "time": 0.18491245099994558, "ok": [true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.1: u_t + u**n u_x + g(t) u_xxx = 0", "tool": "extras_gens", "status": "ok", "time": 0.06996922200005429, "ok": [true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.1: u_t + u**n u_x + g(t) u_xxx = 0", "tool": "extras", "status": "ok", "time": 0.1697111319999749, "n": 1}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.2: u_t + u**n u_x + t**lam u_xxx = 0", "tool": "extras", "status": "ok", "time": 0.18241123400002834, "n": 2}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 4.2: u_t + u**n u_x + t**lam u_xxx = 0", "tool": "extras_gens", "status": "ok", "time": 0.09009836299992457, "ok": [true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.4: u_t + alpha (u**n)_x = b (u**n)_xx", "tool": "extras_gens", "status": "ok", "time": 0.12148592599987751, "ok": [true, true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 1.4: u_t + alpha (u**n)_x = b (u**n)_xx", "tool": "extras", "status": "ok", "time": 0.2634050810002009, "n": 3}
+{"suite": "catalog", "name": "Nucci, Sanchini (24), case A: h = a (2 a - c)/(3 a - 2 c)", "tool": "extras_gens", "status": "ok", "time": 0.34101110100027654, "ok": [true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.3: u_t + alpha (u**2)_x + u_xx = b u_xxx", "tool": "extras", "status": "ok", "time": 0.24465983199979746, "n": 3}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.3: u_t + alpha (u**2)_x + u_xx = b u_xxx", "tool": "extras_gens", "status": "ok", "time": 0.07531774300014149, "ok": [true, true, true]}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.2: u_t + alpha (u**2)_x + u_xx = b t u_xxx", "tool": "extras_gens", "status": "ok", "time": 0.0801623889997245, "ok": [true, true, true]}
+{"suite": "catalog", "name": "Nucci, Sanchini (24), case A: h = a (2 a - c)/(3 a - 2 c)", "tool": "extras", "status": "ok", "time": 0.6910249060001661, "n": 1}
+{"suite": "catalog", "name": "Abd-el-Malek, Amin, Table 3.2: u_t + alpha (u**2)_x + u_xx = b t u_xxx", "tool": "extras", "status": "ok", "time": 0.2911138109998319, "n": 3}

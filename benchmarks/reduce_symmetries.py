@@ -404,7 +404,7 @@ def main(convert=to_reduce, name="reduce"):
     p.add_argument("--out", default=str(HERE / f"{name}.jsonl"))
     args = parser.parse_args()
     if args.command == "run":
-        idx = [i for i, e in enumerate(CATALOG) if args.only in e.name]
+        idx = [i for i, e in enumerate(CATALOG) if any(o in e.name for o in args.only.split(","))]
         t0 = time.time()
         converted = [convert_entry(i, convert) for i in idx]
         print(f"converted {sum(c[1] is not None for c in converted)} of {len(idx)} "

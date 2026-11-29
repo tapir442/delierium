@@ -252,3 +252,9 @@
 {"name": "CRC 3, 9.2.1.3.2: w_tt + eps w_t = log(w_xx)", "n": 5, "wrong": [], "generators": ["(1, 0, 0)", "(x, 0, -2*t/eps)", "(0, 1, 0)", "(0, 0, 1)", "(0, 0, x)"]}
 {"name": "CRC 3, 9.2.2.1.2: u_tt + eps u_t = (u**(-2) u_x)_x + (u**(-2) u_y)_y", "n": 5, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)", "(0, x, y, -u)", "(0, y, -x, 0)", "(0, 0, 1, 0)"]}
 {"name": "CRC 3, 9.2.3.1.2: u_tt + eps u_t = div(u**(-2) grad u)", "n": 8, "wrong": [], "generators": ["(1, 0, 0, 0, 0)", "(0, 1, 0, 0, 0)", "(0, x, y, z, -u)", "(0, y, -x, 0, 0)", "(0, z, 0, -x, 0)", "(0, 0, 1, 0, 0)", "(0, 0, z, -y, 0)", "(0, 0, 0, 1, 0)"]}
+{"name": "Nucci, Sanchini (24), case A: h = a (2 a - c)/(3 a - 2 c)", "n": 1, "wrong": [], "generators": ["(1, 0)"]}
+{"name": "Nucci, Sanchini (24), case B: a = 2 c", "n": 1, "wrong": [], "generators": ["(1, 0)"]}
+{"name": "Nucci, Sanchini (42): a = 2 c, h = 3 c/2", "n": 1, "wrong": [], "generators": ["(1, 0)"]}
+{"name": "Nucci, Sanchini (45): linearizable third order equation", "n": 2, "wrong": [], "generators": ["(1, 0)", "(0, u)"]}
+{"name": "Abd-el-Malek, Amin (46): u_t + u**n u_x + delta u/t + t**(lam (1 - delta n) - delta n) u_xxx = 0", "n": 1, "wrong": [], "generators": ["(1, 0, 0)"]}
+{"name": "Broadbridge (6): psi_t = Laplace psi + c psi log psi in 3-D", "n": 7, "wrong": [], "generators": ["(1, 0, 0, 0, 0)", "(y, -x, 0, 0, 0)", "(z, 0, -x, 0, 0)", "(0, 1, 0, 0, 0)", "(0, z, -y, 0, 0)", "(0, 0, 1, 0, 0)", "(0, 0, 0, 1, 0)"]}

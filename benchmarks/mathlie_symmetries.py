@@ -218,7 +218,7 @@ def run_isolated(args, work, data, output):
 def run(args):
     work = HERE / "mathlie-work"
     link_mathlie(work / "mathlie")
-    entries = [e for e in CATALOG if not args.only or args.only in e.name]
+    entries = [e for e in CATALOG if not args.only or any(o in e.name for o in args.only.split(","))]
     if args.retry:  # entries with this status in a previous output
         previous, status = args.retry.split(":")
         again = {json.loads(line)["name"] for line in Path(previous).read_text().splitlines()
@@ -588,7 +588,7 @@ def compare_one(job):
 
 def compare(args):
     results = [json.loads(line) for line in Path(args.results).read_text().splitlines()]
-    results = [r for r in results if args.only in r["name"]]
+    results = [r for r in results if any(o in r["name"] for o in args.only.split(","))]
     out = Path(args.out or HERE / "mathlie-compare.jsonl")
     global MEMORY  # noqa: PLW0603  (read by the forked workers)
     MEMORY = args.memory * 2**30

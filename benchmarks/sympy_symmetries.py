@@ -433,6 +433,9 @@ def cmd_run(args):
         catalog = []
     if args.sample:
         catalog = random.Random(1).sample(catalog, args.sample)
+    if args.only:
+        only = args.only.split(",")
+        catalog = [e for e in catalog if any(o in e.name for o in only)]
     for e in catalog:
         tools = ["sympy_all", "deli_janet", "extras"]
         if e.generators:
@@ -803,6 +806,7 @@ def main():
     r.add_argument("--budget", type=float, default=0, help="wall-clock limit in seconds")
     r.add_argument("--tools", default="", help="comma separated: run only these tools")
     r.add_argument("--suites", default="kamke,catalog", help="comma separated: kamke, catalog")
+    r.add_argument("--only", default="", help="comma separated: catalogue names containing one")
     r.add_argument(
         "--cross-from",
         nargs="*",
