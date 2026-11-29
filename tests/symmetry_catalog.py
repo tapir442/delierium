@@ -48,6 +48,9 @@ Sources:
 - Cherniha: R. M. Cherniha (ed.), Lie and non-Lie Symmetries: Theory and
   Applications for Solving Nonlinear Models, MDPI 2017, the reprint of the
   Symmetry special issue (2015); cited with the article.
+- Symmetry (MDPI): single articles of the journal Symmetry and a few related
+  arXiv preprints, from a search for "Lie symmetry" (2026); cited with the
+  article and its DOI.
 - classical: standard results found in any textbook (Lie, Ovsiannikov, Olver,
   Ibragimov); the entry says which.
 """
@@ -10657,6 +10660,827 @@ CHERNIHA = [
 ]
 
 
+def _mdpi(authors, title, ref, doi):
+    return f"{authors}, {title}, Symmetry {ref}, doi:10.3390/{doi}"
+
+
+_U = "u(x, t)"
+_U3 = "u(t, x, y)"
+_J = "u(x, y, z, t)"
+_W = "w(x, y)"
+_P = "u(x, y)"
+_JMGT = _mdpi(
+    "Badgaish",
+    "Lie symmetry reductions and exact solutions of the nonlinear Jordan-Moore-Gibson-Thompson equation",
+    "18 (2026) 1969",
+    "sym18121969",
+)
+_EMC = _mdpi(
+    "Aliyu et al.",
+    "Lie symmetry analysis and explicit solutions to the Estevez-Mansfield-Clarkson equation",
+    "16 (2024) 1194",
+    "sym16091194",
+)
+_CDGKP = _mdpi(
+    "Qin et al.",
+    "Optimal system, symmetry reductions and exact solutions of the (2 + 1)-dimensional seventh-order Caudrey-Dodd-Gibbon-KP equation",
+    "16 (2024) 403",
+    "sym16040403",
+)
+_IJM = _mdpi(
+    "Hussain et al.",
+    "Lie symmetry analysis, rogue waves, and lump waves of nonlinear integral Jimbo-Miwa equation",
+    "17 (2025) 1717",
+    "sym17101717",
+)
+_HPSL = (
+    "Halder, Paliathanasis, Seshadri, Leach, Lie symmetry analysis and similarity solutions "
+    "for the Jimbo-Miwa equation and generalisations, arXiv:2006.00846 (2020)"
+)
+_GT = _mdpi(
+    "Lu, Zhang",
+    "Lie symmetry analysis, exact solutions, conservation laws and Backlund transformations of the Gibbons-Tsarev equation",
+    "12 (2020) 1378",
+    "sym12081378",
+)
+_RAMANI = _mdpi(
+    "Aliyu et al.",
+    "Symmetry analysis, explicit solutions, and conservation laws of a sixth-order nonlinear Ramani equation",
+    "10 (2018) 341",
+    "sym10080341",
+)
+_BRATU = _mdpi(
+    "Abd-el-Malek, Amin, Mahmoud",
+    "Solutions of 2-D Bratu equations using Lie group method",
+    "14 (2022) 2635",
+    "sym14122635",
+)
+_WAVE2D = _mdpi(
+    "Plaatjie",
+    "Conservation laws, symmetry reduction and solutions for the 2D nonlinear wave equation",
+    "18 (2026) 1598",
+    "sym18101598",
+)
+_SW = _mdpi(
+    "Huo, Li",
+    "Lie symmetry analysis, particular solutions and conservation laws of a new extended (3+1)-dimensional shallow water wave equation",
+    "14 (2022) 1855",
+    "sym14091855",
+)
+_STOB = _mdpi(
+    "Yu et al.",
+    "Symmetry reductions, CTE method and interaction solutions for Sharma-Tasso-Olver-Burgers equation",
+    "14 (2022) 1690",
+    "sym14081690",
+)
+_BH = _mdpi(
+    "Hussain et al.",
+    "Lie symmetry analysis, explicit solutions and conservation laws of a spatially two-dimensional Burgers-Huxley equation",
+    "12 (2020) 170",
+    "sym12010170",
+)
+_BH_COMMENT = _mdpi(
+    "Cherniha",
+    "Comments on the paper 'Lie symmetry analysis, explicit solutions, and conservation laws of a spatially two-dimensional Burgers-Huxley equation'",
+    "12 (2020) 900",
+    "sym12060900",
+)
+_FIN = _mdpi(
+    "Orhan",
+    "Symmetry classification and exact solutions of the convective-radiative fin equation with variable thermal conductivity",
+    "18 (2026) 1774",
+    "sym18111774",
+)
+_BEAM = _mdpi(
+    "Huang, Li, Yu",
+    "Lie symmetry classification of the generalized nonlinear beam equation",
+    "9 (2017) 115",
+    "sym9070115",
+)
+_MA = _mdpi(
+    "Samina, Arif, Jhangeer et al.",
+    "Lie group classification, symmetry reductions, and conservation laws of a Monge-Ampere equation",
+    "17 (2025) 355",
+    "sym17030355",
+)
+_CSP = _mdpi(
+    "Cherniha, Serov, Pliukhin",
+    "Lie and Q-conditional symmetries of reaction-diffusion-convection equations with exponential nonlinearities and their application for finding exact solutions",
+    "10 (2018) 123",
+    "sym10040123",
+)
+_POLY = (
+    "Papamikos, Pryer, Lie symmetry analysis and explicit solutions of the two-dimensional "
+    "infinity-Polylaplacian, Stud. Appl. Math. 142 (2019) 48-64 (accepted version)"
+)
+_KV = _mdpi(
+    "Marquez, Bruzon",
+    "Symmetry analysis and conservation laws of a generalization of the Kelvin-Voigt viscoelasticity equation",
+    "11 (2019) 840",
+    "sym11070840",
+)
+_ZK = _mdpi(
+    "Bruzon, Garrido, Recio",
+    "Lie symmetries and low-order conservation laws of a family of Zakharov-Kuznetsov equations in 2 + 1 dimensions",
+    "12 (2020) 1277",
+    "sym12081277",
+)
+_CH = _mdpi(
+    "Marquez, Recio, Gandarias",
+    "Lie symmetries and conservation laws for the viscous Cahn-Hilliard equation",
+    "14 (2022) 861",
+    "sym14050861",
+)
+_ZOOMERON = _mdpi(
+    "Motsepa, Khalique, Gandarias",
+    "Symmetry analysis and conservation laws of the Zoomeron equation",
+    "9 (2017) 27",
+    "sym9020027",
+)
+_HR = "Nadjafikhah, Shirvani-Sh, Lie symmetries and conservation laws of the Hirota-Ramani equation, arXiv:1111.5178 (2011)"
+_FISHER_CYL = (
+    "Batsukh, Zunderiya, Lie symmetries of a generalized Fisher equation in cylindrical "
+    "coordinates, arXiv:2605.21890 (2026)"
+)
+
+
+def _beam(K, D, F):
+    U = "u(t, x)"
+    return (
+        f"Derivative({U}, (t, 2)) + Derivative(({K})*Derivative({U}, (x, 3)), x) "
+        f"- Derivative(({D})*Derivative({U}, x), x) - ({F})"
+    )
+
+
+def _rdc(rhs):
+    return f"Derivative(u(t, x), t) - ({rhs})"
+
+
+def _ma(h):
+    return f"Derivative({_W}, (x, 2))*Derivative({_W}, (y, 2)) - Derivative({_W}, x, y)**2 + {h}"
+
+
+def _fin(h, hp):
+    """(k(y) y')' = h(y) with k = h'/m**2: Orhan's (10) under the admissibility condition (15)."""
+    return f"Derivative(({hp})/m**2*Derivative(y(x), x), x) - ({h})"
+
+
+def _fin_generators(h, hp):
+    """Orhan's (51)-(52), the eight generators of sl(3, R)."""
+    return [
+        ("1", "0"),
+        ("0", f"cosh(m*x)/({hp})"),
+        ("0", f"sinh(m*x)/({hp})"),
+        ("0", f"({h})/({hp})"),
+        ("sinh(2*m*x)", f"m*cosh(2*m*x)*({h})/({hp})"),
+        ("cosh(2*m*x)", f"m*sinh(2*m*x)*({h})/({hp})"),
+        (f"({h})*cosh(m*x)", f"m*({h})**2/({hp})*sinh(m*x)"),
+        (f"({h})*sinh(m*x)", f"m*({h})**2/({hp})*cosh(m*x)"),
+    ]
+
+
+def _kv(f, C, B):
+    return (
+        f"Derivative({_U}, (t, 2)) - Derivative(({C})*Derivative({f}, x), x) "
+        f"- Derivative(({B})*Derivative({_U}, t, x), x)"
+    )
+
+
+def _zk(f, g, h):
+    return f"Derivative({_U3}, t) + Derivative({f}, x) + Derivative({g}, (x, 3)) + Derivative({h}, x, (y, 2))"
+
+
+def _ch(phi, b="0"):
+    return f"nu*Derivative({_U}, t) - Derivative({phi} - Derivative({_U}, (x, 2)) + {b}*Derivative({_U}, t), (x, 2))"
+
+
+def _jm(rest):
+    return (
+        f"Derivative({_J}, (x, 3), y) + 3*Derivative({_J}, y)*Derivative({_J}, (x, 2)) "
+        f"+ 3*Derivative({_J}, x)*Derivative({_J}, x, y) + {rest}"
+    )
+
+
+def _fisher_cyl(f, g):
+    return f"Derivative({_U}, t) - ({f}) - Derivative(x*({g})*Derivative({_U}, x), x)/x"
+
+
+_POLY_F = (
+    f"(Derivative({_P}, (x, 2))**2 + 2*Derivative({_P}, x, y)**2 + Derivative({_P}, (y, 2))**2)"
+)
+_T5 = [
+    ("1", "0", "0", "0", "0"),
+    ("0", "1", "0", "0", "0"),
+    ("0", "0", "1", "0", "0"),
+    ("0", "0", "0", "1", "0"),
+]
+
+MDPI_SYMMETRY = [
+    pde(
+        "Badgaish (2): Jordan-Moore-Gibson-Thompson equation",
+        "tau0*Derivative(p(t, x), (t, 3)) + (1 - 2*k*Derivative(p(t, x), t))*Derivative(p(t, x), (t, 2)) - c**2*Derivative(p(t, x), (x, 2)) - b*Derivative(p(t, x), t, (x, 2))",
+        ("t", "x"),
+        4,
+        [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1"), ("0", "0", "x")],
+        f"{_JMGT}, Theorem 1, (37)",
+        note="the paper's psi is p",
+        u="p",
+    ),
+    pde(
+        "Aliyu et al. (1): Estevez-Mansfield-Clarkson equation",
+        f"Derivative({_U}, (x, 3), t) + b*(Derivative({_U}, x)*Derivative({_U}, x, t) + Derivative({_U}, (x, 2))*Derivative({_U}, t)) + Derivative({_U}, (x, 2))",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("1", "0", "0"),
+            ("0", "0", "1"),
+            ("0", "1", "0"),
+            ("-x", "t", "u"),
+            ("0", "-b*exp(t)", "exp(t)"),
+        ],
+        f"{_EMC}, (12)-(16)",
+        note="the paper's beta is b; X_oo = F(t) (d/du - b d/dt), here F = exp(t)",
+    ),
+    pde(
+        "Qin et al. (5): (2+1)-dimensional seventh-order Caudrey-Dodd-Gibbon-KP equation",
+        "Derivative(Derivative(u(x, y, t), t) + 420*u(x, y, t)**3*Derivative(u(x, y, t), x) + 210*u(x, y, t)**2*Derivative(u(x, y, t), (x, 3)) + 420*u(x, y, t)*Derivative(u(x, y, t), x)*Derivative(u(x, y, t), (x, 2)) + 28*u(x, y, t)*Derivative(u(x, y, t), (x, 5)) + 28*Derivative(u(x, y, t), x)*Derivative(u(x, y, t), (x, 4)) + 70*Derivative(u(x, y, t), (x, 2))*Derivative(u(x, y, t), (x, 3)) + Derivative(u(x, y, t), (x, 7)), x) + alpha*Derivative(u(x, y, t), (y, 2))",
+        ("x", "y", "t"),
+        5,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("y", "-2*alpha*t", "0", "0"),
+            ("x", "4*y", "7*t", "-2*u"),
+        ],
+        f"{_CDGKP}, (12)-(13)",
+        note="alpha = +-1 in the paper",
+    ),
+    pde(
+        "Hussain et al. (2): integral Jimbo-Miwa equation",
+        f"Derivative({_J}, (x, 3), y) + 3*Derivative(Derivative({_J}, x)*Derivative({_J}, y), x) + 2*(Derivative({_J}, x, t) + Derivative({_J}, y, t) + Derivative({_J}, z, t)) - 3*Derivative({_J}, x, z)",
+        ("x", "y", "z", "t"),
+        INFINITE,
+        [
+            *_T5,
+            ("0", "0", "0", "0", "1"),
+            ("0", "0", "0", "0", "exp(t)"),
+            ("0", "0", "0", "0", "exp(z)"),
+            ("-3*t/2 - z", "-z", "-z", "t", "0"),
+            ("-z", "-y", "-z", "0", "y"),
+            ("-3*t/2 - x - z", "y - 3*z", "-2*z", "0", "u + 2*x"),
+        ],
+        f"{_IJM}, (13)-(14); {_HPSL}, (1.3)",
+        note="Hussain et al.'s V1 and V6 (14) do not solve the determining equations, and "
+        "Halder et al. give only the translations and f(t) d/du, g(z) d/du; the last three "
+        "generators are the affine solutions of the determining equations (computed)",
+    ),
+    pde(
+        "Halder et al. (1.1): Jimbo-Miwa equation",
+        _jm(f"2*Derivative({_J}, t, y) - 3*Derivative({_J}, x, z)"),
+        ("x", "y", "z", "t"),
+        INFINITE,
+        [
+            *_T5,
+            ("0", "0", "0", "0", "1"),
+            ("x/3", "0", "2*z/3", "t", "-u/3"),
+            ("t", "0", "0", "0", "2*x/3"),
+            ("-x", "2*y", "0", "-3*t", "u"),
+            ("3*t*z/2", "z**2", "0", "0", "-x*z - 3*t*y/2"),
+            ("3*t*exp(z)/4", "exp(z)", "0", "0", "-(2*x + 3*t*y)*exp(z)/4"),
+            ("-exp(z)", "0", "0", "0", "y*exp(z)"),
+            ("3*exp(t)/2", "0", "0", "0", "x*exp(t)"),
+            ("0", "0", "0", "0", "z*exp(t)"),
+        ],
+        f"{_HPSL}, Section 3",
+        note="Gamma_5a with c1(z) solves the determining equations only with the sign of its d/du "
+        "part changed: c1 d/dy + 3 t c1'/4 d/dx - (2 x c1' + 3 t y c1'')/4 d/du; the scaling "
+        "-x d/dx + 2 y d/dy - 3 t d/dt + u d/du and the families -d(z) d/dx + y d'(z) d/du, "
+        "3 e(t)/2 d/dx + x e'(t) d/du are missing in the paper (computed)",
+    ),
+    pde(
+        "Halder et al. (1.2): extended Jimbo-Miwa equation",
+        _jm(
+            f"2*Derivative({_J}, t, y) - 3*(Derivative({_J}, x, z) + Derivative({_J}, y, z) + Derivative({_J}, (z, 2)))"
+        ),
+        ("x", "y", "z", "t"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("t/2", "t/2 + z/3", "t", "0", "0"),
+            ("0", "1/2", "1", "0", "0"),
+            ("t/2 + x/3 + z/12", "3*t/8 + z/4", "z/2", "t", "-u/3 - y/12"),
+            ("0", "3/8", "0", "1", "0"),
+            ("z/2", "2*y - z/2 - 3*t/4", "z", "0", "-y/2"),
+            ("3*exp(t)/2", "0", "0", "0", "x*exp(t)"),
+            ("-3*exp(t)/2", "0", "0", "0", "(z - x)*exp(t)"),
+            ("0", "0", "0", "0", "exp(t)"),
+        ],
+        f"{_HPSL}, Section 4",
+        note="c5 = c6 = c7 = exp(t)",
+    ),
+    pde(
+        "Lu, Zhang (1): Gibbons-Tsarev equation u_tt = u_x u_tx - u_t u_xx + 1",
+        f"Derivative({_U}, (t, 2)) - Derivative({_U}, x)*Derivative({_U}, t, x) + Derivative({_U}, t)*Derivative({_U}, (x, 2)) - 1",
+        ("x", "t"),
+        5,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "0", "1"),
+            ("-t/2", "0", "x"),
+            ("3*x/2", "t", "2*u"),
+        ],
+        f"{_GT}, the groups g1-g5",
+    ),
+    pde(
+        "Aliyu et al. (1): sixth-order Ramani equation",
+        f"-5*Derivative({_U}, (t, 2)) + 45*Derivative({_U}, x)**2*Derivative({_U}, (x, 2)) + 15*Derivative({_U}, (x, 2))*Derivative({_U}, (x, 3)) - 5*(3*Derivative({_U}, x)*Derivative({_U}, x, t) + 3*Derivative({_U}, t)*Derivative({_U}, (x, 2)) + Derivative({_U}, (x, 3), t)) + 15*Derivative({_U}, x)*Derivative({_U}, (x, 4)) + Derivative({_U}, (x, 6))",
+        ("x", "t"),
+        4,
+        [("1", "0", "0"), ("0", "0", "1"), ("0", "1", "0"), ("x", "3*t", "-u")],
+        f"{_RAMANI}, (5)-(8)",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Mahmoud (5): linearized 2-D Bratu equation",
+        f"Derivative({_P}, (x, 2)) + Derivative({_P}, (y, 2)) + l*(1 + {_P})",
+        ("x", "y"),
+        INFINITE,
+        [("1", "0", "0"), ("0", "1", "0"), ("-y", "x", "0"), ("0", "0", "1 + u")],
+        f"{_BRATU}, case (1)",
+        note="linear (Helmholtz): infinite; the paper's lambda is l",
+    ),
+    pde(
+        "Abd-el-Malek, Amin, Mahmoud (6): 2-D Bratu equation, exp(u) to fourth order",
+        f"Derivative({_P}, (x, 2)) + Derivative({_P}, (y, 2)) + l*(1 + {_P} + {_P}**2/2 + {_P}**3/6 + {_P}**4/24)",
+        ("x", "y"),
+        3,
+        [("1", "0", "0"), ("0", "1", "0"), ("-y", "x", "0")],
+        f"{_BRATU}, case (2)",
+        note="the Euclidean group of the plane",
+    ),
+    pde(
+        "Plaatjie (2): 2D nonlinear wave equation",
+        f"Derivative({_U3}, t, y) + a*Derivative({_U3}, (x, 3), y) + g*Derivative({_U3}, y)*Derivative({_U3}, (x, 2)) + b*Derivative({_U3}, x)*Derivative({_U3}, x, y) + s*Derivative({_U3}, (x, 2)) + l*Derivative({_U3}, (y, 2))",
+        ("t", "x", "y"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("0", "0", "0", "1"),
+            ("0", "b*t", "0", "x"),
+            ("0", "0", "g*(y - l*t)", "-s*(y - l*t)"),
+            ("3*g*t", "g*x", "3*g*l*t", "-(s*y + g*u)"),
+        ],
+        f"{_WAVE2D}, (6)",
+        note="the paper's alpha, beta, gamma, sigma, lambda are a, b, g, s, l; it lists seven "
+        "generators, the algebra is infinite (computed)",
+    ),
+    pde(
+        "Huo, Li (7): extended (3+1)-dimensional shallow water wave equation",
+        f"Derivative(Derivative({_J}, y) + Derivative({_J}, x) + Derivative({_J}, z), t) + Derivative({_J}, (x, 3), y) + 3*g1*Derivative(Derivative({_J}, y)*Derivative({_J}, x), x) + g2*Derivative({_J}, (x, 2)) + g3*Derivative({_J}, (y, 2)) + g4*Derivative({_J}, x, y) + g5*Derivative({_J}, z, y)",
+        ("x", "y", "z", "t"),
+        INFINITE,
+        [
+            *_T5,
+            (
+                "(x + 5*z)/6",
+                "(y + z - g5*t)/2",
+                "z",
+                "0",
+                "-(u + 2*(g4 - g5)*x/(3*g1) + 4*g2*y/(3*g1))/6",
+            ),
+            (
+                "(x - z)/6",
+                "(y - z + g5*t)/2",
+                "0",
+                "t",
+                "-(u + 2*(g4 - g5)*x/(3*g1) + 4*g2*y/(3*g1))/6",
+            ),
+            ("0", "0", "0", "0", "exp(t)"),
+            ("0", "0", "0", "0", "exp(z)"),
+        ],
+        f"{_SW}, (12)",
+        note="the paper's gamma_i are g_i; f1(t) = exp(t), f2(z) = exp(z)",
+    ),
+    pde(
+        "Yu et al. (1): Sharma-Tasso-Olver-Burgers equation",
+        f"Derivative({_U}, t) - a*(2*{_U}*Derivative({_U}, x) + Derivative({_U}, (x, 2))) - b*(3*{_U}**2*Derivative({_U}, x) + 3*Derivative({_U}, x)**2 + 3*{_U}*Derivative({_U}, (x, 2)) + Derivative({_U}, (x, 3)))",
+        ("x", "t"),
+        3,
+        [("1", "0", "0"), ("0", "1", "0"), ("x/3 + 2*a**2*t/(9*b)", "t", "-u/3 - a/(9*b)")],
+        f"{_STOB}, (14)",
+        note="the paper's alpha, beta are a, b",
+    ),
+    pde(
+        "Hussain et al. (2): two-dimensional Burgers-Huxley (Burgers-FitzHugh-Nagumo) equation",
+        f"Derivative({_U3}, t) - Derivative({_U3}, (x, 2)) - Derivative({_U3}, (y, 2)) - {_U3}*Derivative({_U3}, x) - {_U3}*Derivative({_U3}, y) - {_U3}*({_U3} - d)*(1 - {_U3})",
+        ("t", "x", "y"),
+        3,
+        [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("0", "0", "1", "0")],
+        f"{_BH}; {_BH_COMMENT}, (1) and (4)",
+        note="Cherniha's delta is d; only the translations",
+    ),
+    ode(
+        "Orhan (10): fin equation (k(y) y')' = h(y), h = c y**n, k = h'/m**2",
+        _fin("c*y(x)**n", "n*c*y(x)**(n - 1)"),
+        8,
+        _fin_generators("c*y**n", "n*c*y**(n - 1)"),
+        f"{_FIN}, Theorem 3, (51)-(52)",
+        note="linearizable: sl(3, R) under the admissibility condition (15), k = -h'/sigma with sigma = -m**2",
+    ),
+    ode(
+        "Orhan (10): fin equation (k(y) y')' = h(y), h = c y**2 + r y**4, k = h'/m**2",
+        _fin("c*y(x)**2 + r*y(x)**4", "2*c*y(x) + 4*r*y(x)**3"),
+        8,
+        _fin_generators("(c*y**2 + r*y**4)", "(2*c*y + 4*r*y**3)"),
+        f"{_FIN}, Theorem 3, (51)-(52)",
+        note="convective-radiative heat loss (14) with n = 2, theta_R = 0",
+    ),
+]
+_BEAM_CASES = [
+    # (case, K, D, F, dimension, extra generators)
+    ("3", "exp(m*u(t, x))", "0", "0", 4, [("-2*t", "-x", "0"), ("0", "m*x/4", "1")]),
+    ("4", "exp(m*u(t, x))", "0", "f*exp(g*u(t, x))", 3, [("-g*t/2", "(m - g)*x/4", "1")]),
+    (
+        "5",
+        "exp(m*u(t, x))",
+        "d*exp(n*u(t, x))",
+        "f*exp((2*n - m)*u(t, x))",
+        3,
+        [("(m - 2*n)*t/2", "(m - n)*x/2", "1")],
+    ),
+    (
+        "6",
+        "u(t, x)**(-4)",
+        "d*u(t, x)**(-4)",
+        "f*u(t, x)**(-3)",
+        4,
+        [("t", "0", "u/2"), ("t**2", "0", "t*u")],
+    ),
+    (
+        "7",
+        "u(t, x)**(-4)",
+        "d*u(t, x)**(-4)",
+        "w*u(t, x)/4 + f*u(t, x)**(-3)",
+        4,
+        [
+            ("exp(sqrt(w)*t)", "0", "sqrt(w)*exp(sqrt(w)*t)*u/2"),
+            ("exp(-sqrt(w)*t)", "0", "-sqrt(w)*exp(-sqrt(w)*t)*u/2"),
+        ],
+    ),
+    (
+        "9",
+        "u(t, x)**(-4)",
+        "0",
+        "0",
+        5,
+        [("t", "0", "u/2"), ("t**2", "0", "t*u"), ("0", "-x", "u")],
+    ),
+    (
+        "10",
+        "u(t, x)**(-4)",
+        "0",
+        "f*u(t, x)",
+        5,
+        [
+            ("exp(2*sqrt(f)*t)", "0", "sqrt(f)*exp(2*sqrt(f)*t)*u"),
+            ("exp(-2*sqrt(f)*t)", "0", "-sqrt(f)*exp(-2*sqrt(f)*t)*u"),
+            ("0", "-x", "u"),
+        ],
+    ),
+    ("12", "u(t, x)**m", "0", "0", 4, [("2*t", "x", "0"), ("-m*t/2", "0", "u")]),
+    ("13", "u(t, x)**m", "0", "f*u(t, x)**g", 3, [("(1 - g)*t/2", "(1 - g + m)*x/4", "u")]),
+    (
+        "14",
+        "u(t, x)**m",
+        "d*u(t, x)**n",
+        "f*u(t, x)**(1 - m + 2*n)",
+        3,
+        [("(m - 2*n)*t/2", "(m - n)*x/2", "u")],
+    ),
+]
+MDPI_SYMMETRY += [
+    pde(
+        f"Huang, Li, Yu, Table 1.{case}: u_tt + (K u_xxx)_x - (D u_x)_x = F, K = {K.replace('(t, x)', '')}, D = {D.replace('(t, x)', '')}, F = {F.replace('(t, x)', '')}",
+        _beam(K, D, F),
+        ("t", "x"),
+        dimension,
+        [("1", "0", "0"), ("0", "1", "0"), *extra],
+        f"{_BEAM}, Table 1, case {case}",
+        note="the paper's mu, gamma, nu, omega are m, g, n, w"
+        + ("; the case omega < 0 (8) is the same equation" if case == "7" else "")
+        + ("; the case f < 0 (11) is the same equation" if case == "10" else ""),
+    )
+    for case, K, D, F, dimension, extra in _BEAM_CASES
+]
+# Adeyemo, Khalique, Symmetry 14 (2022) 83, doi:10.3390/sym14010083 (variable coefficient KdV
+# with dual power law, u_t + Q(t) u**n u_x + S(t) u**(2 n) u_x (+ u) + u_xxx = 0): cases 1a, 2a,
+# 1b, 2b left out; the Janet basis does not finish in 15 minutes, even for n = 2.
+MDPI_SYMMETRY += [
+    pde(
+        "Samina et al. (2): Monge-Ampere equation w_xx w_yy - w_xy**2 + r (w + n)**(-4) = 0",
+        _ma("r*(w(x, y) + n)**(-4)"),
+        ("x", "y"),
+        8,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("0", "x", "0"),
+            ("y", "0", "0"),
+            ("-x", "y", "0"),
+            ("0", "3*y", "w + n"),
+            ("x*y", "y**2", "(w + n)*y"),
+            ("x**2", "x*y", "(w + n)*x"),
+            ("3*x", "0", "w + n"),
+        ],
+        f"{_MA}, subcase 2.1.1",
+        note="the paper claims nine dimensions, but Y6 - Y9 = 3 (y d/dy - x d/dx) is in the principal algebra: eight",
+        u="w",
+    ),
+    pde(
+        "Samina et al. (2): Monge-Ampere equation w_xx w_yy - w_xy**2 + r (w + n)**m = 0",
+        _ma("r*(w(x, y) + n)**m"),
+        ("x", "y"),
+        6,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("0", "x", "0"),
+            ("y", "0", "0"),
+            ("-x", "y", "0"),
+            ("0", "(2 - m)*y/2", "w + n"),
+        ],
+        f"{_MA}, subcase 2.1.2",
+        u="w",
+    ),
+    pde(
+        "Samina et al. (2): Monge-Ampere equation w_xx w_yy - w_xy**2 + s exp(d w) = 0",
+        _ma("s*exp(d*w(x, y))"),
+        ("x", "y"),
+        6,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("0", "x", "0"),
+            ("y", "0", "0"),
+            ("-x", "y", "0"),
+            ("0", "-d*y/2", "1"),
+        ],
+        f"{_MA}, subcase 2.2",
+        note="the paper's sigma, delta are s, d",
+        u="w",
+    ),
+]
+_CSP_CASES = [
+    (
+        "1",
+        "Derivative(exp(u(t, x))*Derivative(u(t, x), x), x)",
+        4,
+        [("2*t", "x", "0"), ("0", "x", "2")],
+    ),
+    (
+        "2",
+        "Derivative(exp(u(t, x))*Derivative(u(t, x), x), x) + p",
+        4,
+        [("exp(-p*t)", "0", "p*exp(-p*t)"), ("0", "x", "2")],
+    ),
+    (
+        "3",
+        "Derivative(exp(u(t, x))*Derivative(u(t, x), x), x) + exp(u(t, x))*Derivative(u(t, x), x) + 2*exp(u(t, x))/9",
+        4,
+        [("t", "0", "-1"), ("0", "exp(-x/3)", "-2*exp(-x/3)/3")],
+    ),
+    (
+        "4",
+        "Derivative(exp(u(t, x))*Derivative(u(t, x), x), x) + exp(u(t, x))*Derivative(u(t, x), x) + 2*exp(u(t, x))/9 + p",
+        4,
+        [("exp(-p*t)", "0", "p*exp(-p*t)"), ("0", "exp(-x/3)", "-2*exp(-x/3)/3")],
+    ),
+    (
+        "5",
+        "Derivative(exp(u(t, x))*Derivative(u(t, x), x), x) + l3*exp(u(t, x))*Derivative(u(t, x), x) + l6*exp(u(t, x)) + p",
+        3,
+        [("exp(-p*t)", "0", "p*exp(-p*t)")],
+    ),
+    (
+        "6",
+        "Derivative(exp(n*u(t, x))*Derivative(u(t, x), x), x) + l2*exp(m*u(t, x))*Derivative(u(t, x), x) + l3*exp((2*m - n)*u(t, x))",
+        3,
+        [("2*(n - 2*m)*t", "2*(n - m)*x", "2")],
+    ),
+]
+MDPI_SYMMETRY += [
+    pde(
+        f"Cherniha, Serov, Pliukhin, Table 1.{case}: u_t = {rhs.replace('(t, x)', '')}",
+        _rdc(rhs),
+        ("t", "x"),
+        dimension,
+        [("1", "0", "0"), ("0", "1", "0"), *extra],
+        f"{_CSP}, Table 1, case {case}",
+        note="the paper's lambda_i are l_i; p = +-1 there",
+    )
+    for case, rhs, dimension, extra in _CSP_CASES
+]
+MDPI_SYMMETRY += [
+    pde(
+        "Papamikos, Pryer (1.6): two-dimensional infinity-Polylaplacian",
+        f"Derivative({_POLY_F}, x)**2*Derivative({_P}, (x, 2)) + 2*Derivative({_POLY_F}, x)*Derivative({_POLY_F}, y)*Derivative({_P}, x, y) + Derivative({_POLY_F}, y)**2*Derivative({_P}, (y, 2))",
+        ("x", "y"),
+        8,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("-y", "x", "0"),
+            ("x", "y", "0"),
+            ("0", "0", "u"),
+            ("0", "0", "x"),
+            ("0", "0", "y"),
+            ("0", "0", "1"),
+        ],
+        f"{_POLY}, (4.2)-(4.3)",
+        note="third order: f[u] = u_xx**2 + 2 u_xy**2 + u_yy**2",
+    ),
+    pde(
+        "Papamikos, Pryer (2.1): second order Eikonal-type equation u_xx**2 + 2 u_xy**2 + u_yy**2 = 1",
+        f"{_POLY_F} - 1",
+        ("x", "y"),
+        7,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("-y", "x", "0"),
+            ("x", "y", "2*u"),
+            ("0", "0", "x"),
+            ("0", "0", "y"),
+            ("0", "0", "1"),
+        ],
+        f"{_POLY}, (4.5)-(4.6)",
+    ),
+    pde(
+        "Marquez, Bruzon, case 2: Kelvin-Voigt u_tt = (C f(u)_x)_x + (B u_tx)_x, C = c1, B = b1 x + b2, f = (u + f1)**p",
+        _kv("(u(x, t) + f1)**p", "c1", "b1*x + b2"),
+        ("x", "t"),
+        2,
+        [("0", "1", "0"), ("b1*x + b2", "b1*t", "0")],
+        f"{_KV}, Theorem 1, case 2",
+        note="f arbitrary in the paper; here a power",
+    ),
+    pde(
+        "Marquez, Bruzon, case 5: Kelvin-Voigt, C = c1, B = b1, f = (u + f1)**p",
+        _kv("(u(x, t) + f1)**p", "c1", "b1"),
+        ("x", "t"),
+        3,
+        [("0", "1", "0"), ("1", "0", "0"), ("x", "2*t", "2*(u + f1)/(1 - p)")],
+        f"{_KV}, Theorem 1, case 5",
+        note="the paper's f is a power of (e**k - 1) u + ... with exponent p = (2 e**k - 1)/(e**k - 1); "
+        "written here as (u + f1)**p, so 2 (e**(-k) - 1) = 2/(1 - p)",
+    ),
+    pde(
+        "Marquez, Bruzon, case 6: Kelvin-Voigt, C = c2 (c1 - x)**n, B = b1, f = (u + f2)**p",
+        _kv("(u(x, t) + f2)**p", "c2*(c1 - x)**n", "b1"),
+        ("x", "t"),
+        2,
+        [("0", "1", "0"), ("c1 - x", "-2*t", "(n + 2)*(u + f2)/(p - 1)")],
+        f"{_KV}, Theorem 1, case 6",
+        note="the paper's -(1 + e**(-f0)) is -(1 - e**(-f0)) = 1/(p - 1) (computed)",
+    ),
+    pde(
+        "Marquez, Bruzon, case 7: Kelvin-Voigt, C = c2 (b2 - x)**(-m), B = b3 (b2 - x)**n, f = (u + f1)**p",
+        _kv("(u(x, t) + f1)**p", "c2*(b2 - x)**(-m)", "b3*(b2 - x)**n"),
+        ("x", "t"),
+        2,
+        [("0", "1", "0"), ("b2 - x", "(n - 2)*t", "(m + 2*n - 2)*(u + f1)/(1 - p)")],
+        f"{_KV}, Theorem 1, case 7",
+    ),
+    pde(
+        "Bruzon, Garrido, Recio (6): ZK u_t + f(u)_x + g(u)_xxx + h(u)_yyx = 0, power laws",
+        _zk(
+            "(f1*(u(t, x, y) + a)**m + f2*u(t, x, y))",
+            "g1*(u(t, x, y) + a)**n",
+            "h1*(u(t, x, y) + a)**q",
+        ),
+        ("t", "x", "y"),
+        4,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("(3*m - n - 2)*t", "2*f2*(m - 1)*t + (m - n)*x", "(m - q)*y", "-2*(u + a)"),
+        ],
+        f"{_ZK}, Theorem 1, X5",
+    ),
+    pde(
+        "Bruzon, Garrido, Recio (6): ZK with f = f1 u**2 + f2 u, g = g1 u, h = h1 u",
+        _zk("(f1*u(t, x, y)**2 + f2*u(t, x, y))", "g1*u(t, x, y)", "h1*u(t, x, y)"),
+        ("t", "x", "y"),
+        5,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("3*t", "2*f2*t + x", "y", "-2*u"),
+            ("0", "2*f1*t", "0", "1"),
+        ],
+        f"{_ZK}, Theorem 1, X5 and X6",
+    ),
+    pde(
+        "Bruzon, Garrido, Recio (6): ZK with n = 1, m = q = -1/3, f1/h1 < 0",
+        _zk(
+            "(-s**2*h1*(u(t, x, y) + a)**(-Rational(1, 3)) + f2*u(t, x, y))",
+            "g1*u(t, x, y)",
+            "h1*(u(t, x, y) + a)**(-Rational(1, 3))",
+        ),
+        ("t", "x", "y"),
+        6,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("-4*t", "-8*f2*t/3 - 4*x/3", "0", "-2*(u + a)"),
+            ("0", "0", "exp(2*s*y)", "-3*s*exp(2*s*y)*(u + a)"),
+            ("0", "0", "exp(-2*s*y)", "3*s*exp(-2*s*y)*(u + a)"),
+        ],
+        f"{_ZK}, Theorem 1, X5, X9, X10",
+        note="f1 = -s**2 h1, so sqrt(-f1/h1) = s",
+    ),
+    pde(
+        "Marquez, Recio, Gandarias (2): viscous Cahn-Hilliard, beta = 0, phi = a (u + c)**p",
+        _ch("a*(u(x, t) + c)**p"),
+        ("x", "t"),
+        3,
+        [("1", "0", "0"), ("0", "1", "0"), ("x", "4*t", "-2*(u + c)/(p - 1)")],
+        f"{_CH}, case 2, (8)",
+        note="the additive constant k of phi drops out",
+    ),
+    pde(
+        "Marquez, Recio, Gandarias (2): viscous Cahn-Hilliard, beta = 0, phi = a exp(p u)",
+        _ch("a*exp(p*u(x, t))"),
+        ("x", "t"),
+        3,
+        [("1", "0", "0"), ("0", "1", "0"), ("x", "4*t", "-2/p")],
+        f"{_CH}, case 3, (9)",
+    ),
+    pde(
+        "Marquez, Recio, Gandarias (2): viscous Cahn-Hilliard, phi = a (u + c)**p",
+        _ch("a*(u(x, t) + c)**p", "b"),
+        ("x", "t"),
+        2,
+        [("1", "0", "0"), ("0", "1", "0")],
+        f"{_CH}, case 1, (7)",
+        note="beta (here b) != 0: only the translations",
+    ),
+    pde(
+        "Motsepa, Khalique, Gandarias (1): (2+1)-dimensional Zoomeron equation",
+        f"Derivative(Derivative({_U3}, x, y)/{_U3}, (t, 2)) - Derivative(Derivative({_U3}, x, y)/{_U3}, (x, 2)) + 2*Derivative({_U3}**2, t, x)",
+        ("t", "x", "y"),
+        5,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("t", "x", "-y", "0"),
+            ("0", "0", "2*y", "-u"),
+        ],
+        f"{_ZOOMERON}, Section 2.1",
+    ),
+    pde(
+        "Nadjafikhah, Shirvani-Sh (1): Hirota-Ramani equation",
+        f"Derivative({_U}, t) - Derivative({_U}, (x, 2), t) + a*Derivative({_U}, x)*(1 - Derivative({_U}, t))",
+        ("x", "t"),
+        4,
+        [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1/a"), ("-x", "3*t", "2*t + u - 2*x/a")],
+        f"{_HR}, (15)",
+    ),
+    pde(
+        "Batsukh, Zunderiya, Theorem 2.1 a): u_t = f(u) + (x g(u) u_x)_x/x, f = k3 exp(k4 u), g = k1 exp(k2 u)",
+        _fisher_cyl("k3*exp(k4*u(x, t))", "k1*exp(k2*u(x, t))"),
+        ("x", "t"),
+        2,
+        [("0", "1", "0"), ("(k4 - k2)*x", "2*k4*t", "-2")],
+        f"{_FISHER_CYL}, Theorem 2.1 a)",
+    ),
+    pde(
+        "Batsukh, Zunderiya, Theorem 2.1 b): f = k3 exp(k2 u) + k5, g = k1 exp(k2 u)",
+        _fisher_cyl("k3*exp(k2*u(x, t)) + k5", "k1*exp(k2*u(x, t))"),
+        ("x", "t"),
+        2,
+        [("0", "1", "0"), ("0", "exp(-k2*k5*t)", "k5*exp(-k2*k5*t)")],
+        f"{_FISHER_CYL}, Theorem 2.1 b)",
+    ),
+    pde(
+        "Batsukh, Zunderiya, Theorem 2.1 c): f = k5, g = k1 exp(k2 u)",
+        _fisher_cyl("k5", "k1*exp(k2*u(x, t))"),
+        ("x", "t"),
+        3,
+        [("0", "1", "0"), ("0", "exp(-k2*k5*t)", "k5*exp(-k2*k5*t)"), ("k2*x", "0", "2")],
+        f"{_FISHER_CYL}, Theorem 2.1 c)",
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -10695,4 +11519,5 @@ CATALOG = (
     + CRC_VOL2
     + CRC_VOL3
     + CHERNIHA
+    + MDPI_SYMMETRY
 )
