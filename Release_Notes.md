@@ -4,6 +4,14 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
+### 2.7.5
+
+* Symmetry catalogue: 52 equations from articles in Symmetry (MDPI) and related preprints;
+  BENCHMARK.md lists the errors found in the sources
+  ([#128](https://github.com/tapir442/delierium/pull/128)).
+* Fixed: `canonical_coordinates` could return s with |x - z|, valid only where x > z
+  ([#128](https://github.com/tapir442/delierium/pull/128)).
+
 ### 2.7.4
 
 * Symmetry catalogue: 21 equations from Cherniha (ed.), Lie and non-Lie Symmetries, with
