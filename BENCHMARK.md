@@ -1373,6 +1373,51 @@ None.
   exceeds 6 GB).
 
 
+## Errors in the sources
+
+Misprints and wrong statements found while building the catalogue, each checked against
+delierium's determining equations; details in the `note` of the entry in
+`tests/symmetry_catalog.py`.
+
+Books:
+
+- Ibragimov (ed.), CRC Handbook, Vol. 1 (1994):
+  - 10.5, p. 134: `q = ±u**u` for `±u**n`.
+  - 10.8, p. 156, anisotropic diffusion: a1 x d/dx + a2 y d/dy - 2 d/du, the sign of 2 d/du is wrong.
+  - 10.10, p. 164, both potential hyperbolic heat equations: U4 has 2l - n (2l - m) for l + n (l + m) and is no symmetry.
+  - 10.11, p. 169: ν X d/dx for ν x d/dx.
+  - 11.8, p. 193: u-component of X4 -μ (x + γ t) u/(3 β) for +μ (x - γ t) u/(3 β).
+  - 11.10, p. 196: X3 = t d/dt + 3x d/dx + 2u d/du is no symmetry; it is x d/dx + u d/du.
+  - 12.4.1, p. 209: X5 = x d/dx - u d/du for x d/dx - u/2 d/du.
+  - 12.4.2, p. 216: d/dx for x d/dx in Y5; 12.4.3, p. 215: d/dt for t d/dt in X6.
+- Ibragimov (ed.), CRC Handbook, Vol. 2 (1995), 17.11.2, p. 448: X6 of the 3D
+  Khokhlov-Zabolotskaya equation is the 2D one and no symmetry.
+- Schwarz, Algorithmic Lie Theory (2008), Appendix E:
+  - Kamke 3.45: class `S^3_7` in the table (p. 412), `S^3_{4,5}` in the listing (p. 414); 4 is right.
+  - Kamke 6.126: class 8 in the table, two generators in the listing; 2 is right.
+  - Kamke 6.219, p. 410: square lost in the equation (`c**2`), the generator off by a factor a.
+  - Kamke 6.243, p. 411: class `S^2_{2,1}` holds only for b = 0.
+- Bluman, Anco (2002), (3.264): four symmetries with d/dy; d/dy is none, three as at (3.194).
+- Arrigo (2015), (2.155b): `+(x**2 + y**2)**2*T_y` for minus.
+
+SymPy's Kamke test suite (against Schwarz): 6.12 has an extra -y, 6.162 `y**2` for `y**3`,
+7.10 `-3*y'**2` for `-3*y''**2`; 6.171 has d x where Schwarz prints d (both without symmetries).
+
+Articles:
+
+- Gabel, Quax, Gavves (2024), table A1: equations 13, 20 and 21, the printed generators do not
+  solve the determining equations.
+- Ko, Kim, Lee, arXiv:2410.21853v2, appendix D.3: the nKdV generator e<sup>t/t0</sup> d/dt for e<sup>-t/t0</sup> d/dt.
+- Basarab-Horwath, Gungor, Lahno, arXiv:0802.0367: σ misprinted on p. 48; 5.3-6, G garbled;
+  5.3-7 labelled ⟨t d<sub>t</sub>, t u d<sub>u</sub>⟩, but t u d<sub>u</sub> is no symmetry.
+- Hussain et al., Symmetry 17 (2025) 1717, (14): V1 and V6 do not solve the determining equations.
+- Halder, Paliathanasis, Seshadri, Leach, arXiv:2006.00846, Section 3: Γ<sub>5a</sub> needs the sign of
+  its d/du part changed; a scaling and two families are missing.
+- Samina et al., Symmetry 17 (2025) 355, subcase 2.1.1: dimension 8, not 9 (Y6 - Y9 is in the principal algebra).
+- Marquez, Bruzon, Symmetry 11 (2019) 840, case 6: `-(1 + e**(-f0))` for `-(1 - e**(-f0))`.
+- Plaatjie, Symmetry 18 (2026) 1598, (6): seven generators, the algebra is infinite.
+
+
 ## Reproduction
 
     benchmarks/tool-comparison/refresh.sh      # everything below, about 8.7 hours at 3 processes
