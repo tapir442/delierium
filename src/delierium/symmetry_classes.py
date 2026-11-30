@@ -77,17 +77,17 @@ def symmetry_class(
     """
     if order not in (2, 3):
         raise ValueError(f"symmetry classes for orders 2 and 3 only, not {order}")
-    r = algebra.dimension
-    if (order, r) in _BY_DIMENSION:
-        return _BY_DIMENSION[order, r]
+    dim = algebra.dimension
+    if (order, dim) in _BY_DIMENSION:
+        return _BY_DIMENSION[order, dim]
     if jets is None:
         jets = _jets_of_generators(algebra, coordinates or algebra.coordinates)
-    name = algebra.type().name if r <= 4 else None  # type: ignore[union-attr]
+    name = algebra.type().name if dim <= 4 else None  # type: ignore[union-attr]
     invariants = _Invariants(algebra, jets)
-    result = (_order_2 if order == 2 else _order_3)(r, name, invariants)
+    result = (_order_2 if order == 2 else _order_3)(dim, name, invariants)
     if result is None:
         raise ValueError(
-            f"no symmetry class of order {order}: dimension {r}, type {name}, "
+            f"no symmetry class of order {order}: dimension {dim}, type {name}, "
             f"rank {invariants.rank}"
         )
     return result
@@ -120,11 +120,11 @@ class _Invariants:  # pylint: disable=too-few-public-methods
         return _repeated_eigenvalue(self.algebra)
 
 
-def _order_2(r: int, name: str | None, inv: _Invariants) -> str | None:
+def _order_2(dim: int, name: str | None, inv: _Invariants) -> str | None:
     """Theorem 5.9."""
-    if r == 2:
+    if dim == 2:
         return "S^2_{2,1}" if name == "l2,2" else "S^2_{2,2}"
-    if r == 3:
+    if dim == 3:
         if name == "l3,1":
             return "S^2_{3,1}" if inv.imprimitivity() == 2 else "S^2_{3,2}"
         return {"l3,2": "S^2_{3,3}", "l3,3": "S^2_{3,4}"}.get(name or "")
@@ -134,9 +134,9 @@ def _order_2(r: int, name: str | None, inv: _Invariants) -> str | None:
 _FOUR = {"l4,10": "S^3_{4,1}", "l4,1": "S^3_{4,2}", "l4,5": "S^3_{4,3}", "l4,4": "S^3_{4,4}"}
 
 
-def _order_3(r: int, name: str | None, inv: _Invariants) -> str | None:
+def _order_3(dim: int, name: str | None, inv: _Invariants) -> str | None:
     """Theorems 5.14 and 5.17."""
-    if r == 2:
+    if dim == 2:
         # rank 2: g26, g25; rank 1: g15 (r = 2), g4
         return {
             (2, True): "S^3_{2,1}",
@@ -144,11 +144,11 @@ def _order_3(r: int, name: str | None, inv: _Invariants) -> str | None:
             (1, True): "S^3_{2,4}",
             (1, False): "S^3_{2,3}",
         }[inv.rank, name == "l2,2"]
-    if r == 3:
+    if dim == 3:
         return _order_3_dimension_3(name, inv)
-    if r == 4:  # rank 1: g16 (r = 3), linearizable
+    if dim == 4:  # rank 1: g16 (r = 3), linearizable
         return "S^3_{4,5}" if inv.rank == 1 else _FOUR.get(name or "")
-    if r == 5:
+    if dim == 5:
         return "S^3_{5,1}" if inv.repeated_eigenvalue() else "S^3_{5,2}"
     return None
 
@@ -227,11 +227,11 @@ def _repeated_eigenvalue(algebra: LieAlgebra) -> bool:
     >>> _repeated_eigenvalue(s51), _repeated_eigenvalue(s52)
     (True, False)
     """
-    r, c = algebra.dimension, algebra.structure_constants
-    g = eye(r)
+    dim, c = algebra.dimension, algebra.structure_constants
+    g = eye(dim)
     derived = algebra._span_of_brackets(g, g)  # pylint: disable=protected-access
-    weights = [2 * k + 3 for k in range(r)]  # a generic element sum w_i X_i
-    ad = Matrix(r, r, lambda k, j: sum(weights[i] * c[i][j][k] for i in range(r)))
+    weights = [2 * k + 3 for k in range(dim)]  # a generic element sum w_i X_i
+    ad = Matrix(dim, dim, lambda k, j: sum(weights[i] * c[i][j][k] for i in range(dim)))
     solution, _ = derived.T.gauss_jordan_solve(ad * derived.T)
     t = Symbol("t")
     polynomial = Poly(solution.applyfunc(cancel).charpoly(t).as_expr(), t)
