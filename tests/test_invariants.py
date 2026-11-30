@@ -125,6 +125,10 @@ SLOW = {
     "CRC 1, 12.2: u_tt = (A x + B)**(2 C) u_xx",
     "Bluman-Anco (4.64): u_tt = c(x)**2 u_xx, c = (1 + x)**(1 + A/2) (1 - x)**(1 - A/2)",
     "Kahlmeyer et al. example10: y' = (t*log(y1), t*y0**2)",
+    # generator [6]: over 6 GB in polys within two minutes
+    "Orhan (10): fin equation (k(y) y')' = h(y), h = c y**2 + r y**4, k = h'/m**2",
+    # generator [3]: over 6 GB within 15 minutes
+    "Bruzon, Garrido, Recio (6): ZK u_t + f(u)_x + g(u)_xxx + h(u)_yyx = 0, power laws",
 }
 
 

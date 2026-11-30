@@ -23,6 +23,7 @@ from itertools import combinations, islice, product
 from typing import Any
 
 from sympy import (
+    Abs,
     Basic,
     Derivative,
     Dummy,
@@ -276,11 +277,25 @@ def canonical_coordinates(
             integral = integrate(1 / xi_k.subs(dict(zip(solved, branch, strict=True))), k)
         except RecursionError:
             continue
-        for s in _cases(integral.subs(characteristics.constants)):
-            s = simplify(s)
-            if _is_zero(local(s) - 1):
-                return [e.xreplace(back) for e in r], s.xreplace(back)
+        for case in _cases(integral.subs(characteristics.constants)):
+            for s in _without_abs(simplify(case)):
+                if _is_zero(local(s) - 1):
+                    return [e.xreplace(back) for e in r], s.xreplace(back)
     raise NotImplementedError(f"no canonical coordinate s found for {field}")
+
+
+def _without_abs(e: Expr) -> list[Expr]:
+    """e with each Abs(a) replaced by a, then by -a, then e itself: |x - z|
+    from sqrt((x - z)**2) holds only where x > z, a or -a everywhere.
+
+    >>> from sympy import Abs, symbols
+    >>> x, z = symbols("x z")
+    >>> _without_abs(2 * Abs(x - z))
+    [2*x - 2*z, -2*x + 2*z, 2*Abs(x - z)]
+    """
+    if not e.has(Abs):
+        return [e]
+    return [e.replace(Abs, lambda a: a), e.replace(Abs, lambda a: -a), e]
 
 
 def _cases(e: Expr) -> list[Expr]:

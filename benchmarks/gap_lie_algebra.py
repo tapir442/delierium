@@ -31,8 +31,8 @@ from tests.symmetry_catalog import CATALOG, INFINITE  # noqa: E402
 HERE = Path(__file__).resolve().parent
 
 
-class Timeout(Exception):
-    pass
+class Timeout(BaseException):
+    """Not an Exception: delierium's except Exception must not swallow it."""
 
 
 def _alarm(*_):
