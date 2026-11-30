@@ -1397,6 +1397,10 @@ Books:
   - Kamke 6.126: class 8 in the table, two generators in the listing; 2 is right.
   - Kamke 6.219, p. 410: square lost in the equation (`c**2`), the generator off by a factor a.
   - Kamke 6.243, p. 411: class `S^2_{2,1}` holds only for b = 0.
+  - Kamke 6.244, p. 411: class `S^2_{3,2}`, but the algebra is solvable (l3,2, c = -1): `S^2_{3,3}`.
+  - Kamke 7.12, p. 412: class `S^3_{4,4}`, but his generators span sim(2), l4,10 over C: `S^3_{4,1}`.
+  - Theorems 5.9 and 5.14: group g27 for g25 in `S^2_{2,2}` and `S^3_{2,2}`; Corollary 5.3:
+    the nonsolvable four-dimensional algebra is that of `S^3_{4,2}`, not `S^3_{4,1}`.
 - Bluman, Anco (2002), (3.264): four symmetries with d/dy; d/dy is none, three as at (3.194).
 - Arrigo (2015), (2.155b): `+(x**2 + y**2)**2*T_y` for minus.
 

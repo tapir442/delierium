@@ -8,7 +8,7 @@ from collections.abc import Iterable, Sequence
 from functools import cached_property
 from typing import Any
 
-from sympy import Basic, Expr, oo
+from sympy import Basic, Expr, ode_order, oo
 
 from delierium.infinitesimals import (
     Variables,
@@ -22,6 +22,7 @@ from delierium.janet_basis import JanetBasis
 from delierium.lie_algebra import LieAlgebra
 from delierium.matrix_order import Mgrevlex, WeightFunction
 from delierium.solve import Step, default_steps, solve_determining_equations
+from delierium.symmetry_classes import jets_from_janet_basis, symmetry_class
 
 __all__ = ["LieSymmetries", "lie_symmetries"]
 
@@ -42,6 +43,7 @@ class LieSymmetries:  # pylint: disable=too-many-instance-attributes
     parameter_conditions: the special parameter values the Janet basis
         excludes (see group_classification for them)
     algebra: the Lie algebra (finite dimension only), from the Janet basis
+    symmetry_class(): Schwarz's symmetry class of a second or third order ODE
     generators(): generators of the algebra by an ansatz (#9)
     """
 
@@ -156,6 +158,24 @@ class LieSymmetries:  # pylint: disable=too-many-instance-attributes
         'l2,1'
         """
         return LieAlgebra.from_janet_basis(self.janet_basis)
+
+    def symmetry_class(self) -> str:
+        """Schwarz's symmetry class of a second or third order ODE, from the
+        Janet basis without solving it (see delierium.symmetry_classes):
+        "trivial", "S^2_1", "S^2_{2,1}", ..., "S^3_7".
+
+        >>> from sympy import Function, Symbol
+        >>> x = Symbol("x")
+        >>> y = Function("y")(x)
+        >>> LieSymmetries(y.diff(x, 3) + y * y.diff(x, 2), y, x).symmetry_class()
+        'S^3_{2,2}'
+        >>> LieSymmetries(y.diff(x, 2) - y**2, y, x).symmetry_class()  # Kamke 6.1
+        'S^2_{2,2}'
+        """
+        if len(self.equations) != 1 or len(self.dependent) != 1 or len(self.independent) != 1:
+            raise ValueError("symmetry classes are for a single ODE")
+        order = ode_order(self.equations[0], self.dependent[0])
+        return symmetry_class(order, self.algebra, jets_from_janet_basis(self.janet_basis))
 
     def generators(
         self,
