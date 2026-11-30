@@ -4,6 +4,12 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
+### Not released yet
+
+* `LieSymmetries.symmetry_class()`: Schwarz's symmetry class of a second or third order ODE,
+  from the Janet basis; agrees with his Appendix E up to errors there
+  ([#12](https://github.com/tapir442/delierium/issues/12)).
+
 ### 2.7.5
 
 * Symmetry catalogue: 52 equations from articles in Symmetry (MDPI) and related preprints;

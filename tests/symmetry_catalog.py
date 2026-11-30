@@ -7382,6 +7382,8 @@ KAMKE = [
         "6.244",
         "-4*x*(x*Derivative(y(x), x) - y(x))**3*y(x) + (x**2*y(x)*Derivative(y(x), (x, 2)) - x**2*Derivative(y(x), x)**2 + y(x)**2)**2",
         dimension=3,
+        note="Schwarz (p. 411): S^2_{3,2}, but the algebra of y d/dy, d/dx + y/x d/dy, "
+        "-x d/dx + y log(y/x) d/dy is solvable, l3,2 with c = -1: S^2_{3,3}",
     ),
     kamke(
         "6.245",
@@ -7449,6 +7451,8 @@ KAMKE = [
         "7.12",
         "(-a - 3*Derivative(y(x), x))*Derivative(y(x), (x, 2))**2 + (Derivative(y(x), x)**2 + 1)*Derivative(y(x), (x, 3))",
         dimension=4,
+        note="Schwarz (p. 412): S^3_{4,4}, but his generators d/dx, d/dy, x d/dx + y d/dy, "
+        "y d/dx - x d/dy span sim(2), over C aff(1) + aff(1) (l4,10): S^3_{4,1}",
     ),
     # END KAMKE
 ]

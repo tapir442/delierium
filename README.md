@@ -117,8 +117,8 @@ A first-order ODE always has infinitely many symmetries:
 
     >>> from delierium import lie_symmetries
     >>> s = lie_symmetries(ode, y, x)
-    >>> print(s.dimension, s.algebra.type().name)
-    2 l2,1
+    >>> print(s.dimension, s.algebra.type().name, s.symmetry_class())
+    2 l2,1 S^3_{2,2}
 
 and finds the generators by an ansatz (polynomials, with `log`, `sqrt`, `exp` of the
 coordinates if needed); `complete` tells whether there are as many as the dimension:
@@ -350,7 +350,8 @@ A generator is a tuple of its components, the independent variables first: `("x"
 The public interface is what `delierium` exports; `help(delierium)` lists it:
 
 * everything at once: `lie_symmetries` (determining equations, Janet basis, dimension,
-  assumptions, algebra, `verify()`, `generators()`)
+  assumptions, algebra, `verify()`, `generators()`, `symmetry_class()`: Schwarz's symmetry
+  class of a second or third order ODE, from the Janet basis)
 * the solver of the determining equations: the module `delierium.solve`
   (`solve_determining_equations`, `SolverState`, `default_steps`, `integrate_one_term`,
   `solve_linear_ode`, `solve_euler_ode`, `ansatz`, `run_steps`,
