@@ -57,6 +57,7 @@ metadata; the only place it is written is ``pyproject.toml``.
 
 from importlib.metadata import version as _version
 
+from .canonical_forms import CanonicalForm, canonical_form
 from .classification import Case, classify, group_classification, symmetry_algebra
 from .derivative_operators import (
     adjoint_frechet_derivative,
@@ -103,6 +104,7 @@ __version__ = _version("delierium")
 
 __all__ = [
     "LHDP",
+    "CanonicalForm",
     "Case",
     "Context",
     "JanetBasis",
@@ -126,6 +128,7 @@ __all__ = [
     "adjoint_invariants",
     "adjoint_matrix",
     "canonical_coordinates",
+    "canonical_form",
     "classify",
     "create_infinitesimals",
     "determining_janet_basis",

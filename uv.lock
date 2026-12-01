@@ -1073,6 +1073,7 @@ source = { editable = "." }
 dependencies = [
     { name = "gmpy2" },
     { name = "more-itertools" },
+    { name = "numpy" },
     { name = "python-flint" },
     { name = "sympy" },
 ]
@@ -1136,6 +1137,7 @@ requires-dist = [
     { name = "line-profiler", marker = "extra == 'profile'", specifier = ">=4" },
     { name = "matplotlib", marker = "extra == 'plot'", specifier = ">=3.8" },
     { name = "more-itertools", specifier = ">=10" },
+    { name = "numpy", specifier = ">=1.26" },
     { name = "python-flint", specifier = ">=0.7" },
     { name = "sympy", specifier = ">=1.13" },
 ]

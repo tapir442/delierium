@@ -9,6 +9,10 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 * `LieSymmetries.symmetry_class()`: Schwarz's symmetry class of a second or third order ODE,
   from the Janet basis; agrees with his Appendix E up to errors there
   ([#12](https://github.com/tapir442/delierium/issues/12)).
+* `canonical_form`: the transformation of a second or third order ODE to Schwarz's canonical
+  form of its symmetry class ([#13](https://github.com/tapir442/delierium/issues/13)).
+* `optimal_system`: the numeric equivalence search in floats (numpy, new dependency), the
+  heat equation 8x faster ([#132](https://github.com/tapir442/delierium/pull/132)).
 
 ### 2.7.5
 
