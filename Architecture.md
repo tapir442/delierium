@@ -1,0 +1,138 @@
+# Architecture
+
+delierium has one main path: equation → determining equations → Janet basis → dimension,
+Lie algebra and generators. Everything else either builds on the result (integration,
+invariants, classes, canonical forms, reductions, optimal systems) or catches input the
+main path cannot take.
+
+## Overview
+
+1. **Determining equations** (`infinitesimals.py`): prolong the vector field, evaluate on
+   the equation, split by the jet variables. Main route: one polynomial ring
+   (`_ring_determining_equations`).
+2. **Janet basis** (`janet_basis.py`, `multipliers.py`, `coefficients.py`,
+   `matrix_order.py`): complete the linear homogeneous system; the rank is the dimension
+   of the symmetry algebra.
+3. **Lie algebra without solving** (`lie_algebra.py`): structure constants from the Janet
+   basis alone (`LieAlgebra.from_janet_basis`), type by `lie_algebra_types.py`.
+4. **Generators** (`solve.py`): solve the determining equations by a chain of steps,
+   ending in an ansatz.
+5. **Front door** (`symmetries.py`): `LieSymmetries` / `lie_symmetries` combine 1–4
+   lazily; each step is computed on first access.
+
+The applications take generators or the Janet basis as input; they never touch the
+equation-side machinery again, except `verify_symmetries`.
+
+![Module map](architecture.svg)
+
+## Main algorithms
+
+The core is Schwarz's method (Algorithmic Lie Theory, 2008): Janet bases of the linear
+determining system, read without solving it. The functions below run for every equation.
+
+| Step | Module | Main functions | What it does |
+| --- | --- | --- | --- |
+| Determining equations, ODE/PDE | `infinitesimals.py` | `determining_system`, `overdetermined_system_ode/odes/pde`, `_ring_determining_equations`, `_JetSpace`, `_jet_coefficients` | Prolongation pr X in one sparse polynomial ring of jet coordinates; on N = 0 by substitution or pseudo-remainder in the highest derivative; coefficients by jet monomials |
+| Prolongation (symbolic) | `infinitesimals.py` | `prolongation`, `prolonged_infinitesimals` | Extended infinitesimals eta^(k) by total derivatives; used for systems of ODEs and as the expression-level route |
+| Janet basis | `janet_basis.py` | `JanetBasis`, `LHDP`, `complete_system` (Algorithm C1), `autoreduce`, `reduce_by_system`, `integrability_conditions_by_function`, `minimize` | Completion of the linear homogeneous system: autoreduce, integrability conditions over nonmultipliers, minimal reduced basis |
+| Janet division | `multipliers.py` | multipliers, Janet classes, minimal completion | Multiplier/nonmultiplier variables of the leading derivatives (exponent vectors) |
+| Ranking | `matrix_order.py` | `Mgrevlex`, `Context` | Term order of derivatives as a weight matrix |
+| Coefficient arithmetic | `coefficients.py` | `Coeff`, `fresh_field`, `primitive`, `cofactors` | Coefficients as elements of one rational function field (python-flint gcd); exact zero test |
+| Dimension and type | `janet_basis.py` | `JanetBasis.rank`, `type`, `janet_type`, `parametric_derivatives` | Dimension = number of parametric derivatives; Schwarz's Janet type J(r)_{n,k} |
+| Lie algebra | `lie_algebra.py`, `lie_algebra_types.py` | `LieAlgebra.from_janet_basis`, `VectorField`, `_normal_forms`, `_jets_at_point` | Structure constants from jets of the generic solution at a point; type in Lie's classification up to dimension 4 |
+| Generators | `solve.py` | `solve_determining_equations`, `default_steps`, `run_steps`, `SolverState` | Step chain: `integrate_one_term`, `solve_linear_ode`, `solve_euler_ode`, `solve_algebraic`, `integrate_known`, final `ansatz`; each generator checked by `_satisfies` |
+| Front door | `symmetries.py` | `LieSymmetries`, `lie_symmetries` | Lazy combination of the steps; `verify_symmetries` checks a generator against the equation |
+
+Built on the main path, each a main algorithm of its own:
+
+| Application | Module | Input | Method |
+| --- | --- | --- | --- |
+| Symmetry class (#12) | `symmetry_classes.py` | Janet basis, Lie algebra | Schwarz Thms 5.8–5.17 by invariants of the algebra and 1-jets |
+| Canonical form (#13) | `canonical_forms.py`, `riccati.py` | Janet basis coefficients | Schwarz Thms 6.7–6.33: sigma, rho from coefficient systems |
+| Integration, order reduction (#43, #14) | `integration.py` | generators | Reduction level by level by the algebra's structure, quadratures |
+| Invariants, canonical coordinates (#42) | `invariants.py` | one generator | Characteristic system by `dsolve` (fast hints) |
+| Similarity reduction (#15) | `reduction.py` | PDE + generator | Invariants as new variables |
+| Optimal systems (#44, experimental) | `optimal_systems.py` | Lie algebra | Adjoint action, numeric equivalence search |
+| Group classification (#16) | `classification.py` | system with parameters | Janet bases split into disjoint parameter cases |
+| Thomas decomposition (#58) | `thomas.py` | polynomial system | Split into simple systems (algebraic stage) |
+| Scaling symmetries (#48) | `scaling.py` | equation | Linear algebra on exponents, no Janet basis |
+
+## Corner cases and fallbacks
+
+Most corner-case code sits in three places: equation preprocessing and the
+expression-level fallback in `infinitesimals.py`, the solver's preprocessing and ansatz in
+`solve.py`, and the field extensions in `coefficients.py`. Each entry names the input that
+needs it; many cite the catalogue entry or issue that forced it.
+
+### Determining equations (`infinitesimals.py`)
+
+| Function | Input it handles |
+| --- | --- |
+| `determining_condition` + `split_jet_coefficients` | Fallback when the ring route returns None: infinitesimals or numerator with `Derivative`, `Subs` or arbitrary functions, or not polynomial in the jet coordinates |
+| `_on_lower_derivative` | Equation not solvable for its highest derivative but linear in a lower one: u_t + F(u_xx) = 0 (#84) |
+| `_algebraic_in_highest_derivative` | One square root of the highest derivative: Kamke 1.558 (#5) |
+| `_power_generators` | Powers of jet variables with symbolic exponent: Kamke 6.57, y'' = a (x y' - y)^r |
+| `_algebraic_generators` | Rational exponents of jet variables, with relations G^q - b = 0 |
+| `_function_generators`, `_exp_generators` | log, atan, exp and arbitrary functions F(p) of jet variables as new generators |
+| `_real_and_imaginary_parts` | I from trigonometric functions written as exponentials (real infinitesimals) |
+| `_local_signs` | `Abs` and `sign`: constant sign locally |
+| `_exact_numbers` | Floats in the equation, as rationals |
+| `_lambert_w_rewritten` | LambertW identities: Kamke 1.565 (#77) |
+| `_ode_system_reduction`, `_check_termination` | Systems of ODEs: substitution of leading derivatives must terminate (orderly ranking) |
+| `simplified_residue` | Verification where `simplify` misses identities in symbolic powers |
+
+### Coefficient field (`coefficients.py`, `janet_basis.py`)
+
+| Function | Input it handles |
+| --- | --- |
+| `_UnsupportedError` + `Coeff` expression mode | Atoms the field cannot represent: the coefficient stays a SymPy expression |
+| `_trigonometric_normal`, `_FieldState._relations`, `drop_generators` | sin/cos, sinh/cosh with cos^2 + sin^2 = 1; finer trigonometric base |
+| `_exponents_in_partial_fractions` | Exponents that are fractions of parameters: x^(l/(l + 2)) |
+| `_derivative_of_compound` | d/dx f(y/x): arbitrary functions of non-symbol arguments |
+| `_field_mul` | Huge numerators via python-flint (EqWorld 3.32) |
+| `nonzero_factors`, `split_assumptions`, `parameter_conditions`, `singular_loci` | Divisions by factors that may vanish: parameter cases excluded, loci where the basis fails |
+
+### Solver (`solve.py`)
+
+| Function | Input it handles |
+| --- | --- |
+| `ansatz`, `ansatz_generators`, `candidate_functions` | Last step when the integration steps stall: monomials up to a degree, then log, sqrt, exp, sin/cos families |
+| `_characteristic_exponentials` | Constant-coefficient equations in several variables: exp(x + t) for F_tt = F_xx |
+| `_common_powers`, `_common_exponentials` | Symbolic exponents that SymPy merges: B^2 B^(c/a), exp(a x) |
+| `_sines` | sin(n t), cos(n t) expanded so sin and cos split independently |
+| `_powers_of_logs` | dsolve's exp(a log y) back to y^a |
+| `_split_free`, `_divides_unevenly` | Splitting by coordinates free of the unknowns; poles at v = 0 |
+| `_from_constants` | No equations left: one generator per constant |
+
+### Lie algebra and applications
+
+| Module | Function | Input it handles |
+| --- | --- | --- |
+| `lie_algebra.py` | `_RationalAtPoints`, `_exponentials_as_powers`, `_values_at_points` | Transcendental coefficients: evaluation at random points instead of exact algebra |
+| `lie_algebra.py` | `_jets_at_point`, `_vanishes_or_pole` | Base point where a coefficient has a pole or an assumed factor vanishes: sin(4 pi x) at integers |
+| `integration.py` | `_quadrature`, `_hard_denominator`, `_generic`, `_absorbed` | Integrals that `integrate` cannot finish; Piecewise from special parameter values; constants in exponents |
+| `integration.py` | `_agrees`, `_root` | Identity tests at random points instead of `simplify` |
+| `invariants.py` | `_solutions` (whitelist of `dsolve` hints), `_is_zero`, `_without_abs`, `_cases`, `_local` | dsolve hints that never end; branches and regions (asinh(x/sqrt(t^2 - x^2)) for t > x); Piecewise; Abs |
+| `riccati.py` | `_partial_fractions`, `_constant_of` | Riccati solutions SymPy misses (residues with parameters); special constants C = oo, 0 |
+| `canonical_forms.py` | `_s31_j37`, `_s34_j37`, alternatives in `_s31`, `_s33`, `_s34`, `_tidy` | Janet types J3,7 vs J3,6; corrected formulas where Schwarz's book has errata; local simplification |
+
+The split is not always by function: `JanetBasis` itself carries assumption bookkeeping
+(`LHDP._assume`) on every division, which only matters for equations with parameters or
+singular coefficients.
+
+## Infrastructure
+
+- **`helpers.py`**: `func_diff` (derivative by a function), `finish_substitution`,
+  `make_infinitesimal`, `plain_symbol`, printing in Lie's notation (`ltf`, `lie_form`),
+  and the shared numeric checks `random_point`, `numeric_value`,
+  `commensurable_families`, `generic_case`.
+- **`derivative_operators.py`**: Euler operator, variational and Fréchet derivatives and
+  the adjoint; used for variational problems, not on the symmetry path.
+- **`visualization.py`**: generator LaTeX, vector-field and flow plots, the Janet
+  staircase.
+- **Tests**: `tests/symmetry_catalog.py` holds the catalogue (1044 entries: Kamke,
+  Schwarz, Bluman–Anco, Hydon, EqWorld, CRC, MDPI papers and others), each with its
+  dimension and generators. Catalogue-wide checks are marked `slow` and deselected by
+  default.
+- **Benchmarks** (`benchmarks/`): cross-checks against BLAD, CoCoA, GAP, MathLie, DIMSYM
+  and others; results in [BENCHMARK.md](BENCHMARK.md).
