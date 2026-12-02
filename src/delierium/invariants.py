@@ -13,13 +13,14 @@ a VectorField.
   ODE invariant under X is an ODE in them of one order less in ds/dr
 
 The characteristic system is solved one equation dz_j/dz_k = xi_j/xi_k at a
-time by dsolve, with the solutions found so far substituted; if no equation
-can be solved that way, NotImplementedError."""
+time, by quadratures if it is separable or linear, else by dsolve, with the
+solutions found so far substituted; if no equation can be solved that way,
+NotImplementedError."""
 
 import random
 from collections.abc import Iterator, Sequence
 from contextlib import suppress
-from itertools import combinations, islice, product
+from itertools import chain, combinations, islice, product
 from typing import Any
 
 from sympy import (
@@ -32,17 +33,27 @@ from sympy import (
     Function,
     Integral,
     Matrix,
+    Mul,
     Piecewise,
+    Rational,
     Symbol,
     classify_ode,
     dsolve,
+    exp,
+    expand,
+    expand_power_base,
+    ilcm,
     integrate,
+    log,
+    powsimp,
+    separatevars,
     simplify,
     solve,
 )
 
 from delierium.helpers import generic_case, numeric_value, plain_symbol, random_point
 from delierium.lie_algebra import VectorField
+from delierium.solve import _powers_of_logs
 
 __all__ = [
     "FAST_HINTS",
@@ -188,7 +199,7 @@ class _Characteristics:  # pylint: disable=too-few-public-methods
         g = Function("f")(t)  # pylint: disable=not-callable
         ode = Eq(Derivative(g, t), rate.subs(z, g))
         c1 = Symbol("C1")
-        for solution in _solutions(ode, g):
+        for solution in chain(_quadrature(rate.subs(z, g), t, g, c1), _solutions(ode, g)):
             for s in solution:
                 constant = [e for e in solve(s.subs(g, z), c1) if not e.has(Integral)]
                 if not constant:
@@ -200,6 +211,8 @@ class _Characteristics:  # pylint: disable=too-few-public-methods
                 # z in z_k and the constants of the characteristics
                 c = Dummy("C")
                 explicit = solve(s.subs(c1, c).subs(g, z), z) or solve(Eq(constant[0], c), z)
+                # the coordinates are positive: sqrt(C - y**2) before -sqrt(C - y**2)
+                explicit.sort(key=lambda e: e.could_extract_minus_sign())
                 self.invariants[z] = invariant
                 if explicit:
                     self.on_curve[z] = explicit[0]
@@ -207,6 +220,53 @@ class _Characteristics:  # pylint: disable=too-few-public-methods
                     self.constants[c] = invariant
                 return True
         return False
+
+
+def _quadrature(rate: Expr, t: Symbol, g: Expr, c1: Symbol) -> Iterator[list[Eq]]:
+    """The first integral of dg/dt = rate by quadratures, if rate is
+    separable, A(t) B(g), or linear in g, P(t) g + Q(t): dsolve solves these
+    too, but for the explicit g and with its simplification, minutes or all
+    memory on Orhan (10) and Bruzon, Garrido, Recio (6) (#130).
+
+    >>> from sympy import Function, symbols
+    >>> t, a, C1 = symbols("t a C1", positive=True)
+    >>> g = Function("g")(t)
+    >>> next(_quadrature(g**2 / t, t, g, C1))
+    [Eq(-log(t) - 1/g(t), C1)]
+    >>> next(_quadrature(a * g / t + t, t, g, C1))
+    [Eq(-t**(2 - a)/(2 - a) + g(t)/t**a, C1)]
+    """
+    z = Dummy("z")
+    rate = rate.subs(g, z)
+    separated = separatevars(rate, symbols=[t, z], dict=True)
+    if separated:
+        first = integrate(1 / separated[z], z) - integrate(separated["coeff"] * separated[t], t)
+    else:
+        p = rate.diff(z)
+        if p.has(z):
+            return
+        factor = powsimp(_powers_of_logs(exp(-integrate(p, t))), force=True)
+        q = powsimp(expand((rate - p * z) * factor), force=True)
+        first = z * factor - integrate(q, t)
+    if first.has(Integral):
+        return
+    # log|a| from integrate: the sign of a is constant locally
+    first = generic_case(first).replace(Abs, lambda a: a)
+    if any(f.has(z) for f in first.atoms(log)):
+        # u*exp(-x), not log(u) - x
+        first = powsimp(_powers_of_logs(exp(expand(first))), force=True)
+        # y**2*(c + y**2), not y*sqrt(c + y**2); (x - z)/t**(1/6), not t/(x - z)**6
+        exponents = [f.as_base_exp()[1] for f in Mul.make_args(first) if f.has(z)]
+        rational = [e for e in exponents if isinstance(e, Rational)]
+        if rational:
+            power = ilcm(1, 1, *(e.q for e in rational)) * (
+                -1 if all(e < 0 for e in rational) else 1
+            )
+            first = powsimp(expand_power_base(first**power, force=True))
+    else:
+        # x**2 + y**2, not x**2/2 + y**2/2
+        first = first.as_content_primitive()[1]
+    yield [Eq(first.replace(Abs, lambda a: a).subs(z, g), c1)]
 
 
 def _solutions(ode: Eq, g: Expr) -> Iterator[list[Eq]]:

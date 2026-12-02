@@ -50,7 +50,7 @@ Built on the main path, each a main algorithm of its own:
 | Symmetry class (#12) | `symmetry_classes.py` | Janet basis, Lie algebra | Schwarz Thms 5.8–5.17 by invariants of the algebra and 1-jets |
 | Canonical form (#13) | `canonical_forms.py`, `riccati.py` | Janet basis coefficients | Schwarz Thms 6.7–6.33: sigma, rho from coefficient systems |
 | Integration, order reduction (#43, #14) | `integration.py` | generators | Reduction level by level by the algebra's structure, quadratures |
-| Invariants, canonical coordinates (#42) | `invariants.py` | one generator | Characteristic system by `dsolve` (fast hints) |
+| Invariants, canonical coordinates (#42) | `invariants.py` | one generator | Characteristic system by quadratures, else `dsolve` (fast hints) |
 | Similarity reduction (#15) | `reduction.py` | PDE + generator | Invariants as new variables |
 | Optimal systems (#44, experimental) | `optimal_systems.py` | Lie algebra | Adjoint action, numeric equivalence search |
 | Group classification (#16) | `classification.py` | system with parameters | Janet bases split into disjoint parameter cases |
@@ -112,7 +112,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `lie_algebra.py` | `_jets_at_point`, `_vanishes_or_pole` | Base point where a coefficient has a pole or an assumed factor vanishes: sin(4 pi x) at integers |
 | `integration.py` | `_quadrature`, `_hard_denominator`, `_generic`, `_absorbed` | Integrals that `integrate` cannot finish; Piecewise from special parameter values; constants in exponents |
 | `integration.py` | `_agrees`, `_root` | Identity tests at random points instead of `simplify` |
-| `invariants.py` | `_solutions` (whitelist of `dsolve` hints), `_is_zero`, `_without_abs`, `_cases`, `_local` | dsolve hints that never end; branches and regions (asinh(x/sqrt(t^2 - x^2)) for t > x); Piecewise; Abs |
+| `invariants.py` | `_quadrature` (separable and linear characteristic equations before `dsolve`, #130), `_solutions` (whitelist of `dsolve` hints), `_is_zero`, `_without_abs`, `_cases`, `_local` | dsolve hints that never end; branches and regions (asinh(x/sqrt(t^2 - x^2)) for t > x); Piecewise; Abs |
 | `riccati.py` | `_partial_fractions`, `_constant_of` | Riccati solutions SymPy misses (residues with parameters); special constants C = oo, 0 |
 | `canonical_forms.py` | `_s31_j37`, `_s34_j37`, alternatives in `_s31`, `_s33`, `_s34`, `_tidy` | Janet types J3,7 vs J3,6; corrected formulas where Schwarz's book has errata; local simplification |
 
