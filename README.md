@@ -362,6 +362,9 @@ The public interface is what `delierium` exports; `help(delierium)` lists it:
 * symmetry algebras: `symmetry_algebra`, `LieAlgebra` (`type()`, ...), `scaling_symmetries`
 * a given generator: `invariants`, `canonical_coordinates`, `differential_invariants`,
   `similarity_reduction`
+* canonical forms of second and third order ODEs (Schwarz ch. 6; all second order classes,
+  third order S^3_1, S^3_{2,1}, S^3_{2,2}, S^3_{4,5}, S^3_6, S^3_7):
+  `canonical_form`, `CanonicalForm`
 * integration of ODEs: `integrate_ode`, `reduce_order`, `OrderReduction`
 * optimal systems (experimental): `optimal_system`, `OptimalSystem`, `adjoint_matrix`,
   `adjoint_invariants`

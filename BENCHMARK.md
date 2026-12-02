@@ -1401,6 +1401,21 @@ Books:
   - Kamke 7.12, p. 412: class `S^3_{4,4}`, but his generators span sim(2), l4,10 over C: `S^3_{4,1}`.
   - Theorems 5.9 and 5.14: group g27 for g25 in `S^2_{2,2}` and `S^3_{2,2}`; Corollary 5.3:
     the nonsolvable four-dimensional algebra is that of `S^3_{4,2}`, not `S^3_{4,1}`.
+  - Theorem 6.13: in (6.31) the coefficients of σ<sub>y</sub> and ρ<sub>y</sub> need the opposite sign
+    (Example 6.13 with x and y exchanged); (6.30) has an undefined f.
+  - Theorem 6.31 a), (6.74): in the third equation the coefficient of ρ<sub>x</sub> needs the opposite
+    sign (σ = x, Kamke 3.7 and 3.33; (6.75) for A and B is right).
+  - Theorem 6.33 b), (6.91): ρ<sub>1</sub> = exp ∮ J1 dx + (J2 + σ<sub>yy</sub>/σ<sub>y</sub>) dy, printed with J2 dx
+    (Example 6.39 has J1); Example 6.39: J4 = 6x/(y³(x - 1)) = -B1, printed with a minus sign.
+  - Theorem 6.13 b), (6.32): the second equation for ρ lacks the + before (a2 c1/2 - a3)ρ<sub>x</sub>.
+  - Theorems 6.10 b), 6.11 b), 6.12 b), 6.13 b): for a J3,7 Janet basis the coefficients of
+    the equation for ξ<sub>x</sub> are named a2 (of η) and a3 (of ξ), there is no a1; Appendix B
+    does not say so.
+  - Theorem 6.10 b), (6.20): R<sub>y</sub> = (-R² + αR + B)/c - c<sub>x</sub>R/c² with α = a2 c + a3,
+    printed with the opposite signs; B<sub>y</sub> = 2 a2 B, printed 2 (c<sub>x</sub> + a3 c)/c² B; B is
+    rational: 4c²B = a2 c³c<sub>y</sub> + a3 c c<sub>x</sub> + c⁴a2<sub>y</sub> - c³a2<sub>x</sub> + c³a3<sub>y</sub> - c²a3<sub>x</sub> + c c<sub>xx</sub> - 2c<sub>x</sub>²
+    (from the integrability of the system for R); counterexample: CRC Vol. 3, 8.2.2, L3;8 III,
+    σ = x + y, ρ = y - x.
 - Bluman, Anco (2002), (3.264): four symmetries with d/dy; d/dy is none, three as at (3.194).
 - Arrigo (2015), (2.155b): `+(x**2 + y**2)**2*T_y` for minus.
 

@@ -56,7 +56,7 @@ OptimalSystem.unseparated lists those pairs. For the heat equation these
 are X6, X6 + X3, X6 - X3, which Hu, Li and Chen separate by an invariant of
 the stratum where the polynomial invariants vanish ((43)); such invariants
 are not computed here. The failed numeric searches dominate the time (the
-heat equation takes about two minutes).
+heat equation takes about 15 seconds).
 """
 
 import random
@@ -66,6 +66,7 @@ from itertools import combinations_with_replacement, pairwise
 from typing import TYPE_CHECKING, Any
 
 import mpmath
+import numpy
 from sympy import (
     Expr,
     I,
@@ -467,12 +468,19 @@ def _independent(functions: list[Expr], variables: list[Symbol]) -> bool:
     >>> _independent([x * y, x**2 * y**2], [x, y]), _independent([x, y], [x, y])
     (False, True)
     """
+    # full rank at one point proves independence; a few points, as a single one
+    # may be degenerate (review by mistral.ai)
     rng = random.Random(len(functions))
-    point = {v: rng.randint(2, 50) for v in variables}
-    jacobian = Matrix([[f.diff(v) for v in variables] for f in functions]).xreplace(point)
-    return jacobian.rank() == len(functions)
+    jacobian = Matrix([[f.diff(v) for v in variables] for f in functions])
+    for _ in range(3):
+        point = {v: rng.randint(2, 50) for v in variables}
+        if jacobian.xreplace(point).rank() == len(functions):
+            return True
+    return False
 
 
+# TODO (review by mistral.ai): comment that same-degree pairs are compared
+# by magnitudes only, which is equivalent to comparing the ratios.
 def _separated(p: list[Expr], q: list[Expr], invariants: list[Expr], a: list[Symbol]) -> bool:
     """Whether no real lambda != 0 gives phi(q) = lambda**deg(phi) phi(p) for
     all the (homogeneous) invariants phi: p and q are not equivalent.
@@ -537,6 +545,9 @@ def _substitute(f: _Family, sub: dict[Symbol, Expr]) -> _Family | None:
     return _Family(a, [p for p in f.params if p not in sub], nonzero)
 
 
+# TODO (review by mistral.ai): the NotImplementedError below (condition with
+# != 1 solution) makes optimal_system fail: return a partial result with a warning
+# or document which algebras hit it.
 def _zero_branch(f: _Family, e: Expr) -> _Family | None:
     """f with the condition e = 0 (solved for its last parameter).
 
@@ -579,7 +590,7 @@ class _Classifier:
             tuple(sympify(int(i == j)) for i in range(self.n + 1)) for j in range(self.n + 1)
         ]
         self._matrices: dict[Move, Matrix] = {}
-        self._invariants: dict[int, list[Expr]] = {}
+        self._invariants: dict[tuple[int, ...], list[Expr]] = {}
         self.a = [Symbol(f"a{i + 1}", real=True) for i in range(self.n)]
         self.counter = 0
 
@@ -885,12 +896,12 @@ class _Classifier:
 
     def quotient_invariants(self, coordinates: list[int]) -> list[Expr]:
         """The invariants of the action on the quotient with these
-        coordinates (cached by their number).
+        coordinates (cached).
 
         >>> _Classifier(_kdv()).quotient_invariants([0])
         [a1]
         """
-        key = len(coordinates)
+        key = tuple(coordinates)
         if key not in self._invariants:
             self._invariants[key] = _polynomial_invariants(self.c, coordinates, self.a, 4)
         return self._invariants[key]
@@ -961,6 +972,7 @@ class _Classifier:
         return _separated(u, v, self.quotient_invariants(coordinates), a)
 
 
+# TODO (review by mistral.ai): comment that M is scratch and A never mutated.
 def _nullspace_cases(A: Matrix, f: _Family) -> list[tuple[_Family, list[Matrix]]]:
     """Nullspaces of A for f and for the special parameter values where a
     pivot vanishes (fraction free elimination).
@@ -1021,6 +1033,9 @@ def _parameter_values(f: _Family, g: _Family) -> dict[Symbol, Expr]:
     return {x: y for x, y in zip(f.a, g.a, strict=True) if x in f.params and x not in g.params}
 
 
+# TODO (review by mistral.ai): _bracket / matrix machinery duplicates
+# lie_algebra.py. (Short words first, also suggested, measured slower: the
+# failed searches dominate; floats instead made the heat equation 8x faster.)
 def _numerically_equivalent(
     matrices: list[Matrix], start: list[Expr], target: dict[int, Expr], tries: int
 ) -> bool:
@@ -1037,8 +1052,12 @@ def _numerically_equivalent(
     for A, e in zip(matrices, unknowns, strict=True):
         product = product * A.xreplace({_EPS: e})
     residuals = [product[i] - v for i, v in target.items()]
-    F = lambdify([unknowns], residuals, "mpmath")
     m = len(unknowns)
+    # searched in floats (exact Jacobian), confirmed in mpmath from the float
+    # solution with the strict tolerance
+    F_float = lambdify([unknowns], residuals, "numpy")
+    J_float = lambdify([unknowns], [[r.diff(e) for e in unknowns] for r in residuals], "numpy")
+    F = lambdify([unknowns], residuals, "mpmath")
     rng = random.Random(1)
     with mpmath.workdps(20):
 
@@ -1049,13 +1068,55 @@ def _numerically_equivalent(
                 return None
 
         for _ in range(tries):
-            x = mpmath.matrix([rng.uniform(-2, 2) for _ in range(m)])
+            x0 = numpy.array([rng.uniform(-2, 2) for _ in range(m)])
+            x1 = _float_levenberg_marquardt(F_float, J_float, x0)
+            if x1 is None:
+                continue
+            x = mpmath.matrix([mpmath.mpf(float(t)) for t in x1])
             r = residual(x)
             if r is not None and _levenberg_marquardt(residual, x, r, m):
                 return True
     return False
 
 
+def _float_levenberg_marquardt(F: Any, J: Any, x: Any) -> Any:
+    """An approximate zero of F (Jacobian J) from x in float64, None if the
+    iteration fails (bounded like _levenberg_marquardt)."""
+    lam = 1.0
+    with numpy.errstate(all="ignore"):
+        r = numpy.asarray(F(x), dtype=float)
+        for _ in range(200):
+            if not numpy.all(numpy.isfinite(r)):
+                return None
+            norm = numpy.linalg.norm(r)
+            if norm < 1e-10:
+                return x
+            Jx = numpy.atleast_2d(numpy.asarray(J(x), dtype=float))
+            if not numpy.all(numpy.isfinite(Jx)):
+                return None
+            JJ = Jx @ Jx.T
+            for _ in range(30):
+                try:
+                    y = x - Jx.T @ numpy.linalg.solve(JJ + lam * numpy.eye(len(r)), r)
+                except numpy.linalg.LinAlgError:
+                    return None
+                ry = numpy.asarray(F(y), dtype=float)
+                if (
+                    numpy.all(numpy.isfinite(ry))
+                    and numpy.linalg.norm(ry) < norm
+                    and numpy.linalg.norm(y) < 30
+                ):
+                    x, r = y, ry
+                    lam = max(lam / 10, 1e-25)
+                    break
+                lam *= 10
+            else:
+                return None
+    return None
+
+
+# TODO (review by mistral.ai): magic numbers (80 iterations, 30 inner steps,
+# lambda bounds 1e-25, norm bound 30, tolerance 1e-14) as module constants.
 def _levenberg_marquardt(residual: Any, x: Any, r: Any, m: int) -> bool:
     """Whether the iteration from x reaches a zero of residual.
 

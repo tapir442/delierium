@@ -41,6 +41,8 @@ class SimpleSystem:
 
     equations: list[Expr]
     inequations: list[Expr]
+    # TODO (review by mistral.ai): derive or validate (free symbols in variables)
+    # in __post_init__.
     variables: list[Symbol] = field(repr=False)
 
     def __str__(self) -> str:
@@ -275,6 +277,8 @@ class _Ring:
         """
         return self.primitive(p.ring(p.prem(q, self.gen[x])))  # may be an int
 
+    # TODO (review by mistral.ai): check that the division is exact before
+    # exquo instead of relying on prem/gcd silently.
     def pquo(self, p: Pol, q: Pol, x: Symbol) -> Pol:
         """The pseudo-quotient: init(q)**(deg p - deg q + 1) p = pquo q + prem.
 
@@ -499,6 +503,8 @@ def _monic_normal_form(p: Pol, x: Symbol, equations: list[Expr], ring: _Ring) ->
     return ring.ring.from_expr(cleared.as_expr())
 
 
+# TODO (review by mistral.ai): recursion on initials: a loop would avoid the
+# recursion limit for pathological inputs.
 def _reduce(system: _System, p: Pol, ring: _Ring) -> Pol:
     """p pseudo-reduced modulo the equations of the candidate simple
     system, with an initial that does not reduce to 0 (Algorithm 2.6).
@@ -710,6 +716,8 @@ def _decompose(start: _System, ring: _Ring, factorize: bool) -> list[_System]:
     pending = [start]
     result = []
     while pending:
+        # TODO (review by mistral.ai): worklist ordered by _system_key could lower
+        # peak memory for deep decompositions.
         system = pending.pop()
         if not system.queue:
             result.append(system)
