@@ -4,6 +4,12 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
+### Not released yet
+
+* Fixed: `canonical_coordinates` ran out of memory on Orhan (10) and Bruzon, Garrido, Recio (6);
+  separable and linear characteristic equations now by quadratures before `dsolve`
+  ([#130](https://github.com/tapir442/delierium/issues/130)).
+
 ### 2.8.0
 
 * `LieSymmetries.symmetry_class()`: Schwarz's symmetry class of a second or third order ODE,
