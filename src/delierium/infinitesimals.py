@@ -649,23 +649,42 @@ def prolongation(
     >>> print(ltf(r.expand(), [U], [Xi, T], printer=False))
     -T_t*u_t - T_u*u_t**2 + U_t + U_u*u_t - X_t*u_x - X_u*u_t*u_x
     """
-    infinitesimals = OrderedDict(
-        (k, finish_substitution(sympify(v))) for k, v in infinitesimals.items()
-    )
-    dummies: OrderedDict[Basic, Symbol] = OrderedDict()
-    etas = prolonged_infinitesimals(dep, indep, infinitesimals, order(expr, dep, indep)[0])
-    for func, eta in etas.items():
-        infinitesimals[func] = eta
-        suffix = "".join(str(v) for v in func.variables)
-        dummies[func] = Symbol(f"{func.expr.func.__name__}_{suffix}")
-    for v in dep + indep:
-        dummies[v] = Symbol(v.name)
+    vector_field = _prolonged_vector_field(expr, infinitesimals, dep, indep)
+    return _applied_vector_field(vector_field, _jet_coordinates(vector_field, dep, indep), expr)
 
-    reverse_dummies = {v: k for k, v in dummies.items()}
+
+def _prolonged_vector_field(
+    expr: Expr, infinitesimals: Mapping[Basic, Expr], dep: list[Expr], indep: list[Symbol]
+) -> Mapping[Basic, Expr]:
+    """Stage 1 of prolongation: the infinitesimals of the base variables
+    and of every derivative up to the order of expr, a new mapping."""
+    base = OrderedDict((k, finish_substitution(sympify(v))) for k, v in infinitesimals.items())
+    etas = prolonged_infinitesimals(dep, indep, base, order(expr, dep, indep)[0])
+    return OrderedDict([*base.items(), *etas.items()])
+
+
+def _jet_coordinates(
+    vector_field: Mapping[Basic, Expr], dep: list[Expr], indep: list[Symbol]
+) -> Mapping[Basic, Symbol]:
+    """Stage 2: a plain symbol for each derivative (y_xx) and each base
+    variable, so that func_diff treats them as independent coordinates."""
+    derivatives = [
+        (f, Symbol(f"{f.expr.func.__name__}_{''.join(str(v) for v in f.variables)}"))
+        for f in vector_field
+        if isinstance(f, Derivative)
+    ]
+    return OrderedDict([*derivatives, *((v, Symbol(v.name)) for v in dep + indep)])
+
+
+def _applied_vector_field(
+    vector_field: Mapping[Basic, Expr], coordinates: Mapping[Basic, Symbol], expr: Expr
+) -> Expr:
+    """Stage 3: sum_w vector_field[w] * d expr / dw in the jet coordinates."""
+    back = {v: k for k, v in coordinates.items()}
+    in_jet = expr.xreplace(coordinates)
     acc = sum(
-        infinitesimals[v]
-        * func_diff(expr.xreplace(dummies), v.xreplace(dummies)).xreplace(reverse_dummies)
-        for v in infinitesimals
+        eta * func_diff(in_jet, w.xreplace(coordinates)).xreplace(back)
+        for w, eta in vector_field.items()
     )
     return finish_substitution(acc)
 
@@ -752,52 +771,105 @@ def split_jet_coefficients(expr: Expr, dep: Sequence[Expr]) -> list[Expr]:
     >>> split_jet_coefficients(x * (x * d1 - y) ** r + (x * d1 - y) ** (r - 1) + d1, [y])
     [x, x**2, -x*y(x) + 1, y(x)]
     """
+    jet_expr = _in_jet_variables(expr, dep)
+    return _determining_coefficients(_raw_coefficients(_with_generators(jet_expr)), jet_expr)
+
+
+@dataclass(frozen=True)
+class _JetExpression:
+    """Stage 1 of split_jet_coefficients: expr with the jet variables as
+    Dummies and the dependent variables as plain symbols."""
+
+    expr: Expr
+    jets: tuple[Dummy, ...]
+    back: Mapping[Symbol, Expr]
     # an equation with complex coefficients has complex symmetries: only the
     # I of trigonometric functions written as exponentials is split off
+    complex_coefficients: bool
+
+
+@dataclass(frozen=True)
+class _Generators:
+    """Stage 2: expr as a polynomial in the jet variables and in new
+    generators for powers, algebraic and other functions of them."""
+
+    expr: Expr
+    jets: tuple[Dummy, ...]
+    gens: tuple[Basic, ...]
+    algebraic: tuple[Dummy, ...]
+    relations: tuple[Expr, ...]
+
+
+@dataclass(frozen=True)
+class _RawCoefficients:
+    """Stage 3: the coefficients by the generators; in lowest terms (the
+    polynomial path) or still to be reduced to their numerators."""
+
+    coeffs: tuple[Expr, ...]
+    lowest_terms: bool
+
+
+def _in_jet_variables(expr: Expr, dep: Sequence[Expr]) -> _JetExpression:
+    """Stage 1: the derivatives of dep as Dummies, dep as plain symbols."""
     complex_coefficients = expr.has(I)
     jet = {d: Dummy() for d in expr.atoms(Derivative) if d.expr in dep}
-    expr = expr.xreplace(jet)
     to_symbol = {d: Symbol(d.name) for d in dep}
-    expr = expr.xreplace(to_symbol).doit(simplify=False)
-    jets = list(jet.values())
-    # trigonometric and hyperbolic functions of jet variables as
-    # exponentials, which _exp_generators splits (sin**2 + cos**2 = 1 would
-    # be lost if sin and cos were independent generators)
-    expr = expr.replace(
+    expr = expr.xreplace(jet).xreplace(to_symbol).doit(simplify=False)
+    back = {v: k for k, v in to_symbol.items()}
+    return _JetExpression(expr, tuple(jet.values()), back, complex_coefficients)
+
+
+def _with_generators(j: _JetExpression) -> _Generators:
+    """Stage 2: trigonometric and hyperbolic functions of jet variables as
+    exponentials, which _exp_generators splits (sin**2 + cos**2 = 1 would
+    be lost if sin and cos were independent generators); then generators
+    for symbolic powers, algebraic and other functions of jet variables."""
+    jets = list(j.jets)
+    expr = j.expr.replace(
         lambda a: isinstance(a, (TrigonometricFunction, HyperbolicFunction)) and a.has(*jets),
         lambda a: a.rewrite(exp),
     )
     expr, pow_gens = _power_generators(expr, jets)
     expr, alg_gens, relations = _algebraic_generators(expr, jets)
     expr, fun_gens = _function_generators(expr, jets)
-    gens = [*jets, *pow_gens, *alg_gens, *fun_gens]
-    # after solving for the highest derivative, jet variables may occur
-    # in denominators; multiply by the jet-dependent part of the
-    # denominator (it does not change where the expression vanishes)
-    num, den = fraction(together(expr))
+    gens = (*jets, *pow_gens, *alg_gens, *fun_gens)
+    return _Generators(expr, j.jets, gens, tuple(alg_gens), tuple(relations))
+
+
+def _raw_coefficients(g: _Generators) -> _RawCoefficients:
+    """Stage 3: the coefficients of g.expr by its generators. After solving
+    for the highest derivative, jet variables may occur in denominators;
+    the expression is multiplied by the jet-dependent part of the
+    denominator (it does not change where the expression vanishes)."""
+    gens = list(g.gens)
+    num, den = fraction(together(g.expr))
     other_den, _ = den.as_independent(*gens, as_Add=False)
-    coeffs: list[Expr] | None = None
-    if other_den == 1 and not alg_gens and jet:
+    if other_den == 1 and not g.algebraic and g.jets:
         # the usual case: the coefficients of the numerator directly, in
         # lowest terms as polynomials
-        num, exp_gens = _exp_generators(num, gens)
-        coeffs = _polynomial_coefficients(num, [*gens, *exp_gens])
-    if coeffs is None:
-        # without jet variables a single coefficient, expanded by _numerator
-        expr = (num / other_den).expand() if jet else num / other_den
-        for gen, relation in zip(alg_gens, relations, strict=True):
-            # only the powers of G below its degree are linearly independent
-            expr = prem(expr, relation, gen).expand()
-        # exponentials of jet variables and of the new generators (exp(n atan(p)))
-        expr, exp_gens = _exp_generators(expr, gens)
-        coeffs = Poly(expr, *gens, *exp_gens).coeffs() if jet else [expr]
-        lowest_terms = False
-    else:
-        lowest_terms = True
-    back = {v: k for k, v in to_symbol.items()}
+        poly_num, exp_gens = _exp_generators(num, gens)
+        coeffs = _polynomial_coefficients(poly_num, [*gens, *exp_gens])
+        if coeffs is not None:
+            return _RawCoefficients(tuple(coeffs), lowest_terms=True)
+    # without jet variables a single coefficient, expanded by _numerator
+    expr = (num / other_den).expand() if g.jets else num / other_den
+    for gen, relation in zip(g.algebraic, g.relations, strict=True):
+        # only the powers of G below its degree are linearly independent
+        expr = prem(expr, relation, gen).expand()
+    # exponentials of jet variables and of the new generators (exp(n atan(p)))
+    expr, exp_gens = _exp_generators(expr, gens)
+    coeffs = Poly(expr, *gens, *exp_gens).coeffs() if g.jets else [expr]
+    return _RawCoefficients(tuple(coeffs), lowest_terms=False)
+
+
+def _determining_coefficients(raw: _RawCoefficients, j: _JetExpression) -> list[Expr]:
+    """Stage 4: real and imaginary parts, numerators, the dependent
+    variables back, without zeros, numeric factors of single terms and
+    duplicates, sorted."""
+    coeffs = raw.coeffs if j.complex_coefficients else _real_and_imaginary_parts(raw.coeffs)
     result = set()
-    for c in coeffs if complex_coefficients else _real_and_imaginary_parts(coeffs):
-        c = (c if lowest_terms else _numerator(c)).xreplace(back)
+    for c in coeffs:
+        c = (c if raw.lowest_terms else _numerator(c)).xreplace(j.back)
         if c != 0:
             if not c.is_Add:
                 # a single term: its numeric factor does not matter, e.g.
