@@ -5,6 +5,7 @@ Janet Basis
 import functools
 from collections import OrderedDict, namedtuple
 from collections.abc import Callable, Iterable, Iterator, Sequence
+from dataclasses import dataclass
 from itertools import permutations, product
 from typing import Any
 
@@ -1095,28 +1096,43 @@ def _autoreduce(S: Iterable[LHDP], context: Context) -> tuple[list[LHDP], list[L
     >>> _autoreduce([a, b, LHDP(z.diff(x) - z, ctx)], ctx)
     ([D(z(x, y), y), D(z(x, y), x) + (-1) * z(x, y)], [])
     """
-    dropped: list[LHDP] = []
-    equations = list(S)
+    equations, dropped = list(S), []
     i = 0
-    head, r = equations[: i + 1], equations[i + 1 :]
-    while r:
-        new = []
-        have_reduced = False
-        for e in r:
-            reduced = _reduce_by_system(e, head, context)
-            have_reduced = have_reduced or e != reduced
-            if reduced:
-                new.append(reduced)
-            else:
-                dropped.append(reduced)
-        dropped += [e for e in new if e in head]
-        equations = reorder(head + [e for e in new if e not in head], context, ascending=True)
-        if not have_reduced:
-            i += 1
-        else:
-            i = 0
-        head, r = equations[: i + 1], equations[i + 1 :]
+    while i + 1 < len(equations):
+        equations, changed, dropped_now = _autoreduce_pass(
+            equations[: i + 1], equations[i + 1 :], context
+        )
+        dropped += dropped_now
+        i = 0 if changed else i + 1
     return equations, dropped
+
+
+def _autoreduce_pass(
+    head: list[LHDP], rest: list[LHDP], context: Context
+) -> tuple[list[LHDP], bool, list[LHDP]]:
+    """One pass of autoreduce: rest reduced by head; (the equations
+    ascending, whether one was reduced, the ones dropped).
+
+    >>> from sympy import Function, symbols
+    >>> x, y = symbols("x y")
+    >>> z = Function("z")(x, y)
+    >>> ctx = Context([z], [x, y])
+    >>> _autoreduce_pass([LHDP(z.diff(x) - z, ctx)], [LHDP(z.diff(x) + z.diff(y) - z, ctx)], ctx)
+    ([D(z(x, y), y), D(z(x, y), x) + (-1) * z(x, y)], True, [])
+    """
+    new: list[LHDP] = []
+    dropped: list[LHDP] = []
+    changed = False
+    for e in rest:
+        reduced = _reduce_by_system(e, head, context)
+        changed = changed or e != reduced
+        (new if reduced else dropped).append(reduced)
+    dropped += [e for e in new if e in head]
+    return (
+        reorder(head + [e for e in new if e not in head], context, ascending=True),
+        changed,
+        dropped,
+    )
 
 
 def complete(S: Iterable[LHDP], context: Context) -> list[LHDP]:
@@ -1304,6 +1320,60 @@ def complete_system(S: Iterable[LHDP], context: Context) -> list[LHDP]:
     s = bucket(S, key=lambda d: d.leading_function())
     res = flatten([complete(s[k], context) for k in s])
     return reorder(res, context, ascending=True)
+
+
+@dataclass(frozen=True)
+class _Completion:
+    """A state of the completion loop: the system, the equations dropped
+    so far (their assumptions count, #31), and whether it is complete."""
+
+    S: tuple[LHDP, ...]
+    dropped: tuple[LHDP, ...] = ()
+    done: bool = False
+
+
+def _completion(S: Iterable[LHDP], context: Context) -> tuple[list[LHDP], list[LHDP]]:
+    """_completion_step until no integrability condition is new, or S does
+    not change: the completed system (ascending) and the equations dropped.
+
+    >>> from sympy import Function, symbols
+    >>> x, y = symbols("x y")
+    >>> z = Function("z")(x, y)
+    >>> ctx = Context([z], [x, y])
+    >>> _completion([LHDP(z.diff(x) - x * z, ctx), LHDP(z.diff(y), ctx)], ctx)
+    ([D(z(x, y), y), D(z(x, y), x) + (-x) * z(x, y)], [])
+    """
+    state = _Completion(tuple(S))
+    while True:
+        step = _completion_step(state, context)
+        if step.done or step.S == state.S:
+            break
+        state = step
+    return reorder(step.S, context, ascending=True), list(step.dropped)
+
+
+def _completion_step(state: _Completion, context: Context) -> _Completion:
+    """One pass: autoreduce, complete, and add the reduced integrability
+    conditions; done if none of them is left.
+
+    >>> from sympy import Function, symbols
+    >>> x, y = symbols("x y")
+    >>> z = Function("z")(x, y)
+    >>> ctx = Context([z], [x, y])
+    >>> step = _completion_step(_Completion((LHDP(z.diff(x) + z.diff(y), ctx),)), ctx)
+    >>> step.S, step.done
+    ((D(z(x, y), x) + D(z(x, y), y),), True)
+    """
+    S, dropped = _autoreduce(state.S, context)
+    S = complete_system(S, context)
+    conditions = list(integrability_conditions_by_function(S, context))
+    reductions = [_reduce_by_system(c, S, context) for c in conditions if c]
+    dropped += [c for c in conditions if not c]
+    dropped += [r for r in reductions if not r or r in S]
+    reduced = [r for r in reductions if r]
+    if reduced:
+        S = reorder(S + [r for r in reduced if r not in S], context, ascending=True)
+    return _Completion(tuple(S), state.dropped + tuple(dropped), done=not reduced)
 
 
 def integrability_conditions_by_function(S: Iterable[LHDP], context: Context) -> Iterator[LHDP]:
@@ -1610,22 +1680,8 @@ class JanetBasis:
         >>> janet.S
         [D(z(x, y), y), D(z(x, y), x) + (-x) * z(x, y)]
         """
-        old: list[LHDP] = []
-        while old != self.S:
-            old = self.S[:]
-            self.S, dropped = _autoreduce(self.S, context)
-            self._dropped += dropped
-            self.S = complete_system(self.S, context)
-            conditions = list(integrability_conditions_by_function(self.S, context))
-            reductions = [_reduce_by_system(c, self.S, context) for c in conditions if c]
-            self._dropped += [c for c in conditions if not c]
-            self._dropped += [r for r in reductions if not r or r in self.S]
-            reduced = [r for r in reductions if r]
-            if not reduced:
-                break
-            self.S += [r for r in reduced if r not in self.S]
-            self.S = reorder(self.S, context, ascending=True)
-        self.S = reorder(self.S, context, ascending=True)
+        self.S, dropped = _completion(self.S, context)
+        self._dropped += dropped
 
     def representation(self, e: Expr) -> tuple[list[tuple[Expr, tuple[Basic, ...], int]], Expr]:
         """e as a combination of the basis elements and their derivatives.

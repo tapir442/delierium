@@ -18,8 +18,8 @@ Internally the polynomials are sparse polynomials over the integers
 (SymPy's PolyElement); expressions are converted at the interface only.
 """
 
-from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from functools import cache
 from typing import Any
 
@@ -89,11 +89,10 @@ def thomas_decomposition(
     """
     variables = list(variables)
     ring = _Ring(variables)
-    start = _System({}, [])
-    for e in equations:
-        start.queue.append((ring.check(e), True))
-    for e in inequations:
-        start.queue.append((ring.check(e), False))
+    start = _System().queued(
+        *((ring.check(e), True) for e in equations),
+        *((ring.check(e), False) for e in inequations),
+    )
     systems = [s.normalized(ring) for s in _decompose(start, ring, factorize)]
     systems.sort(key=lambda s: _system_key(s, ring))
     return [
@@ -389,37 +388,56 @@ class _Ring:
         return DomainMatrix(matrix, (size, size), p.ring.to_domain()).det()
 
 
+@dataclass(frozen=True)
 class _System:
     """A candidate simple system (leader -> (polynomial, is equation)) and
-    a queue of equations and inequations still to be treated."""
+    a queue of equations and inequations still to be treated. Immutable:
+    the steps of Decompose return new systems.
 
-    def __init__(self, triangular: dict, queue: list) -> None:
-        """triangular: leader -> (polynomial, is an equation); queue: what is
-        still to be inserted.
+    >>> from sympy import symbols
+    >>> x, y = symbols("x y")
+    >>> ring = _Ring([x, y])  # x > y
+    >>> system = _System({x: (ring.check(x**2 - y), True)}, ((ring.check(y), False),))
+    >>> system.triangular, system.queue
+    ({x: (x**2 - y, True)}, ((y, False),))
+    """
 
-        >>> from sympy import symbols
-        >>> x, y = symbols("x y")
-        >>> ring = _Ring([x, y])  # x > y
-        >>> system = _System({x: (ring.check(x**2 - y), True)}, [(ring.check(y), False)])
-        >>> system.triangular, system.queue
-        ({x: (x**2 - y, True)}, [(y, False)])
-        """
-        self.triangular: dict[Symbol, tuple[Pol, bool]] = triangular
-        self.queue: list[tuple[Pol, bool]] = queue
+    triangular: Mapping[Symbol, tuple[Pol, bool]] = field(default_factory=dict)
+    queue: tuple[tuple[Pol, bool], ...] = ()
 
-    def copy(self) -> "_System":
-        """A copy whose dict and queue are independent.
+    def queued(self, *items: tuple[Pol, bool]) -> "_System":
+        """The system with items appended to the queue.
 
         >>> from sympy import symbols
-        >>> x, y = symbols("x y")
-        >>> ring = _Ring([x, y])  # x > y
-        >>> system = _System({x: (ring.check(x**2 - y), True)}, [])
-        >>> other = system.copy()
-        >>> other.queue.append((ring.check(y), True))
-        >>> system.queue
-        []
+        >>> x = symbols("x")
+        >>> ring = _Ring([x])
+        >>> system = _System()
+        >>> system.queued((ring.check(x), True)).queue, system.queue
+        (((x, True),), ())
         """
-        return _System(dict(self.triangular), list(self.queue))
+        return replace(self, queue=(*self.queue, *items))
+
+    def with_entry(self, x: Symbol, entry: tuple[Pol, bool]) -> "_System":
+        """The system with entry as the equation or inequation of leader x.
+
+        >>> from sympy import symbols
+        >>> x = symbols("x")
+        >>> ring = _Ring([x])
+        >>> _System().with_entry(x, (ring.check(x), False)).triangular
+        {x: (x, False)}
+        """
+        return replace(self, triangular={**self.triangular, x: entry})
+
+    def without_entry(self, x: Symbol) -> "_System":
+        """The system without an entry of leader x.
+
+        >>> from sympy import symbols
+        >>> x = symbols("x")
+        >>> ring = _Ring([x])
+        >>> _System({x: (ring.check(x), False)}).without_entry(x).triangular
+        {}
+        """
+        return replace(self, triangular={y: e for y, e in self.triangular.items() if y != x})
 
     def equation(self, x: Symbol) -> Pol | None:
         """The equation of leader x, None if there is none.
@@ -427,7 +445,7 @@ class _System:
         >>> from sympy import symbols
         >>> x, y = symbols("x y")
         >>> ring = _Ring([x, y])  # x > y
-        >>> system = _System({x: (ring.check(x**2 - y), True)}, [])
+        >>> system = _System({x: (ring.check(x**2 - y), True)})
         >>> system.equation(x), system.equation(y)
         (x**2 - y, None)
         """
@@ -452,7 +470,7 @@ class _System:
         >>> from sympy import symbols
         >>> x, y = symbols("x y")
         >>> ring = _Ring([x, y])  # x > y
-        >>> system = _System({x: (ring.check(y * x - 1), True), y: (ring.check(y - 2), True)}, [])
+        >>> system = _System({x: (ring.check(y * x - 1), True), y: (ring.check(y - 2), True)})
         >>> system.normalized(ring)
         [(2*x - 1, True), (y - 2, True)]
         """
@@ -512,7 +530,7 @@ def _reduce(system: _System, p: Pol, ring: _Ring) -> Pol:
     >>> from sympy import symbols
     >>> x, y = symbols("x y")
     >>> ring = _Ring([x, y])  # x > y
-    >>> system = _System({y: (ring.check(y - 2), True)}, [])
+    >>> system = _System({y: (ring.check(y - 2), True)})
     >>> _reduce(system, ring.check(y**2 - 4), ring), _reduce(system, ring.check(x * y - x), ring)
     (0, x*y - x)
     """
@@ -541,7 +559,7 @@ def _reduce_fully(system: _System, p: Pol, ring: _Ring) -> Pol:
     >>> from sympy import symbols
     >>> x, y = symbols("x y")
     >>> ring = _Ring([x, y])  # x > y
-    >>> system = _System({y: (ring.check(y - 2), True)}, [])
+    >>> system = _System({y: (ring.check(y - 2), True)})
     >>> _reduce_fully(system, ring.check(x * y**2 + x), ring)
     x
     """
@@ -564,83 +582,78 @@ def _reduce_fully(system: _System, p: Pol, ring: _Ring) -> Pol:
 
 
 def _split(system: _System, p: Pol) -> tuple[_System, _System]:
-    """(system with p != 0, system with p = 0) (Algorithm 2.11); the first
-    is system itself.
+    """(system with p != 0, system with p = 0) (Algorithm 2.11).
 
     >>> from sympy import symbols
     >>> x, y = symbols("x y")
     >>> ring = _Ring([x, y])  # x > y
-    >>> system, other = _split(_System({}, []), ring.check(x))
+    >>> system, other = _split(_System(), ring.check(x))
     >>> system.queue, other.queue
-    ([(x, False)], [(x, True)])
+    (((x, False),), ((x, True),))
     """
-    other = system.copy()
-    system.queue.append((p, False))
-    other.queue.append((p, True))
-    return system, other
+    return system.queued((p, False)), system.queued((p, True))
 
 
-def _init_split(system: _System, q: tuple[Pol, bool], ring: _Ring) -> _System:
-    """Algorithm 2.12: system gets init(q) != 0; returned the system with
-    init(q) = 0 and q back in its queue.
+def _init_split(system: _System, q: tuple[Pol, bool], ring: _Ring) -> tuple[_System, _System]:
+    """Algorithm 2.12: (system with init(q) != 0, system with init(q) = 0
+    and q back in its queue).
 
     >>> from sympy import symbols
     >>> x, y = symbols("x y")
     >>> ring = _Ring([x, y])  # x > y
-    >>> system = _System({}, [])
-    >>> other = _init_split(system, (ring.check(y * x - 1), True), ring)
+    >>> system, other = _init_split(_System(), (ring.check(y * x - 1), True), ring)
     >>> system.queue, other.queue
-    ([(y, False)], [(y, True), (x*y - 1, True)])
+    (((y, False),), ((y, True), (x*y - 1, True)))
     """
-    _, other = _split(system, ring.init(q[0]))
-    other.queue.append(q)
-    return other
+    system, other = _split(system, ring.init(q[0]))
+    return system, other.queued(q)
 
 
-def _res_split(system: _System, p: Pol, q: Pol, x: Symbol, ring: _Ring) -> tuple[int, _System]:
+def _res_split(
+    system: _System, p: Pol, q: Pol, x: Symbol, ring: _Ring
+) -> tuple[int, _System, _System]:
     """Algorithm 2.18: the quasi fibre cardinality i of p and q (deg p >
-    deg q) and the i-th fibration split (system gets res_i != 0).
+    deg q) and the i-th fibration split: (i, system with res_i != 0,
+    system with res_i = 0).
 
     >>> from sympy import symbols
     >>> x, y = symbols("x y")
     >>> ring = _Ring([x, y])  # x > y
-    >>> system = _System({}, [])
-    >>> i, other = _res_split(system, ring.check(x**2 - y), ring.check(2 * x), x, ring)
+    >>> i, system, other = _res_split(_System(), ring.check(x**2 - y), ring.check(2 * x), x, ring)
     >>> i, system.queue, other.queue
-    (0, [(-y, False)], [(-y, True)])
+    (0, ((-y, False),), ((-y, True),))
     """
     i = 0
     while True:
         _, res = ring.prs(p, q, x, i)
         if _reduce(system, res, ring) != 0:
-            _, other = _split(system, ring.primitive(res))
-            return i, other
+            return i, *_split(system, ring.primitive(res))
         i += 1
 
 
-def _res_split_gcd(system: _System, q: Pol, x: Symbol, ring: _Ring) -> tuple[_System, Pol]:
+def _res_split_gcd(system: _System, q: Pol, x: Symbol, ring: _Ring) -> tuple[_System, _System, Pol]:
     """Algorithm 2.19: the conditional gcd of the equation of leader x
-    and the equation q.
+    and the equation q: (system, the system split off, gcd).
 
     >>> from sympy import symbols
     >>> x, y = symbols("x y")
     >>> ring = _Ring([x, y])  # x > y
-    >>> system = _System({x: (ring.check(x**2 - 1), True)}, [])
-    >>> other, gcd = _res_split_gcd(system, ring.check(x - 1), x, ring)
+    >>> system = _System({x: (ring.check(x**2 - 1), True)})
+    >>> _, _, gcd = _res_split_gcd(system, ring.check(x - 1), x, ring)
     >>> gcd
     x - 1
     """
     p = system.equation(x)
     assert p is not None
-    i, other = _res_split(system, p, q, x, ring)
-    other.queue.append((q, True))
-    return other, ring.primitive(ring.prs(p, q, x, i)[0])
+    i, system, other = _res_split(system, p, q, x, ring)
+    return system, other.queued((q, True)), ring.primitive(ring.prs(p, q, x, i)[0])
 
 
 def _res_split_divide(
     system: _System, p: Pol, q: tuple[Pol, bool], x: Symbol, ring: _Ring
-) -> tuple[_System, Pol]:
-    """Algorithm 2.20: p divided by its conditional gcd with q.
+) -> tuple[_System, _System, Pol]:
+    """Algorithm 2.20: p divided by its conditional gcd with q: (system,
+    the system split off, quotient).
 
     If deg p <= deg q, the gcd is that of p and prem(q, p); but the system
     split off gets q itself back, not prem(q, p) as in the paper: the two
@@ -650,8 +663,8 @@ def _res_split_divide(
     >>> from sympy import symbols
     >>> x, y = symbols("x y")
     >>> ring = _Ring([x, y])  # x > y
-    >>> other, quotient = _res_split_divide(
-    ...     _System({}, []), ring.check(x**2 - 1), (ring.check(x - 1), False), x, ring
+    >>> _, _, quotient = _res_split_divide(
+    ...     _System(), ring.check(x**2 - 1), (ring.check(x - 1), False), x, ring
     ... )
     >>> quotient
     x + 1
@@ -659,57 +672,60 @@ def _res_split_divide(
     reduced = q[0]
     if ring.mdeg(p, x) <= ring.mdeg(reduced, x):
         reduced = ring.prem(reduced, p, x)
-    i, other = _res_split(system, p, reduced, x, ring)
+    i, system, other = _res_split(system, p, reduced, x, ring)
     quotient = ring.pquo(p, ring.prs(p, reduced, x, i)[0], x) if i > 0 else p
-    other.queue.append(q)
-    return other, quotient
+    return system, other.queued(q), quotient
 
 
 def _res_split_square_free(
     system: _System, p: tuple[Pol, bool], x: Symbol, ring: _Ring
-) -> tuple[_System, Pol]:
-    """Algorithm 2.21: the conditional square-free part of p.
+) -> tuple[_System, _System, Pol]:
+    """Algorithm 2.21: the conditional square-free part of p: (system, the
+    system split off, part).
 
     >>> from sympy import symbols
     >>> x, y = symbols("x y")
     >>> ring = _Ring([x, y])  # x > y
-    >>> other, part = _res_split_square_free(_System({}, []), (ring.check(x**2), True), x, ring)
+    >>> _, _, part = _res_split_square_free(_System(), (ring.check(x**2), True), x, ring)
     >>> part
     x
     """
     derivative = ring.diff(p[0], x)
-    i, other = _res_split(system, p[0], derivative, x, ring)
+    i, system, other = _res_split(system, p[0], derivative, x, ring)
     part = ring.pquo(p[0], ring.prs(p[0], derivative, x, i)[0], x) if i > 0 else p[0]
-    other.queue.append(p)
-    return other, part
+    return system, other.queued(p), part
 
 
-def _select(queue: list[tuple[Pol, bool]], ring: _Ring) -> tuple[Pol, bool]:
+type _Queue = tuple[tuple[Pol, bool], ...]
+
+
+def _select(queue: _Queue, ring: _Ring) -> tuple[tuple[Pol, bool], _Queue]:
     """Equations first, the lowest leader first; an inequation only if no
-    equation of the same or a lower leader waits (Definition 2.22).
+    equation of the same or a lower leader waits (Definition 2.22): the
+    chosen one and the rest of the queue.
 
     >>> from sympy import symbols
     >>> x, y = symbols("x y")
     >>> ring = _Ring([x, y])  # x > y
-    >>> queue = [(ring.check(y), False), (ring.check(x - 1), True), (ring.check(y - 1), True)]
-    >>> _select(queue, ring), queue
-    ((y - 1, True), [(y, False), (x - 1, True)])
+    >>> queue = ((ring.check(y), False), (ring.check(x - 1), True), (ring.check(y - 1), True))
+    >>> _select(queue, ring)
+    ((y - 1, True), ((y, False), (x - 1, True)))
     """
     equations = [q for q in queue if q[1]]
     candidates = equations or queue
     chosen = min(candidates, key=lambda q: (ring.rank_key(q[0]), ring.sort_key(q[0])))
-    queue.remove(chosen)
-    return chosen
+    i = queue.index(chosen)
+    return chosen, queue[:i] + queue[i + 1 :]
 
 
 def _decompose(start: _System, ring: _Ring, factorize: bool) -> list[_System]:
-    """Algorithm 2.25 (Decompose), optionally splitting on the factors of
-    each polynomial taken from the queue.
+    """Algorithm 2.25 (Decompose): _step until every queue is empty. The
+    traversal is depth first, the system a step continues with first.
 
     >>> from sympy import symbols
     >>> x, y = symbols("x y")
     >>> ring = _Ring([x, y])  # x > y
-    >>> systems = _decompose(_System({}, [(ring.check(x * y), True)]), ring, True)
+    >>> systems = _decompose(_System({}, ((ring.check(x * y), True),)), ring, True)
     >>> [sorted(str(p) for p, _ in s.triangular.values()) for s in systems]
     [['y'], ['x', 'y']]
     """
@@ -719,60 +735,72 @@ def _decompose(start: _System, ring: _Ring, factorize: bool) -> list[_System]:
         # TODO (review by mistral.ai): worklist ordered by _system_key could lower
         # peak memory for deep decompositions.
         system = pending.pop()
-        if not system.queue:
+        if system.queue:
+            pending += _step(system, ring, factorize)
+        else:
             result.append(system)
-            continue
-        q, is_equation = _select(system.queue, ring)
-        q = _reduce_fully(system, q, ring)
-        if (is_equation and q != 0 and q.is_ground) or (not is_equation and q == 0):
-            continue  # inconsistent
-        x = ring.ld(q)
-        if factorize and x is not None and len(factors := ring.factors(q)) > 1:
-            pending += _split_factors(system, factors, is_equation)
-        elif x is not None:
-            if factorize:
-                q = factors[0]  # without repeated factors
-            insert = _insert_equation if is_equation else _insert_inequation
-            pending += insert(system, q, x, ring)
-        pending.append(system)
     return result
+
+
+def _step(system: _System, ring: _Ring, factorize: bool) -> list[_System]:
+    """One pass of the loop of Decompose: the next polynomial of the queue
+    into the system, optionally split on its factors. The systems that
+    replace system, the one it continues as last; none if inconsistent.
+
+    >>> from sympy import symbols
+    >>> x, y = symbols("x y")
+    >>> ring = _Ring([x, y])  # x > y
+    >>> [s.queue for s in _step(_System({}, ((ring.check(x * y), True),)), ring, True)]
+    [((y, False), (x, True)), ((y, True),)]
+    >>> _step(_System({}, ((ring.check(2), True),)), ring, True)
+    []
+    """
+    (q, is_equation), queue = _select(system.queue, ring)
+    system = replace(system, queue=queue)
+    q = _reduce_fully(system, q, ring)
+    if (is_equation and q != 0 and q.is_ground) or (not is_equation and q == 0):
+        return []  # inconsistent
+    x = ring.ld(q)
+    if x is None:
+        return [system]
+    if factorize:
+        factors = ring.factors(q)
+        if len(factors) > 1:
+            return _split_factors(system, factors, is_equation)
+        q = factors[0]  # without repeated factors
+    insert = _insert_equation if is_equation else _insert_inequation
+    return insert(system, q, x, ring)
 
 
 def _split_factors(system: _System, factors: list[Pol], is_equation: bool) -> list[_System]:
     """The factors f1, ..., fk of an equation or inequation into the queue:
     for an inequation all fi != 0; for an equation the disjoint cases f1 = 0,
-    f1 != 0 and f2 = 0, ...; system takes the first, the others are
-    returned.
+    f1 != 0 and f2 = 0, ...; the case f1 = 0 last.
 
     >>> from sympy import symbols
     >>> x, y = symbols("x y")
     >>> ring = _Ring([x, y])  # x > y
-    >>> system = _System({}, [])
-    >>> others = _split_factors(system, [ring.check(x), ring.check(y)], True)
-    >>> system.queue, [o.queue for o in others]
-    ([(x, True)], [[(x, False), (y, True)]])
+    >>> [s.queue for s in _split_factors(_System(), [ring.check(x), ring.check(y)], True)]
+    [((x, False), (y, True)), ((x, True),)]
     """
     if not is_equation:
-        system.queue += [(f, False) for f in factors]
-        return []
-    others = []
-    for k in range(1, len(factors)):
-        other = system.copy()
-        other.queue += [(f, False) for f in factors[:k]] + [(factors[k], True)]
-        others.append(other)
-    system.queue.append((factors[0], True))
-    return others
+        return [system.queued(*((f, False) for f in factors))]
+    others = [
+        system.queued(*((f, False) for f in factors[:k]), (factors[k], True))
+        for k in range(1, len(factors))
+    ]
+    return [*others, system.queued((factors[0], True))]
 
 
 def _insert_equation(system: _System, q: Pol, x: Symbol, ring: _Ring) -> list[_System]:
     """Lines 11-26 of Decompose: the reduced equation q of leader x into the
-    candidate simple system; returns the systems split off.
+    candidate simple system; the systems split off, then the system with q.
 
     >>> from sympy import symbols
     >>> x, y = symbols("x y")
     >>> ring = _Ring([x, y])  # x > y
-    >>> system = _System({}, [])
-    >>> len(_insert_equation(system, ring.check(y * x - 1), x, ring)), system.triangular
+    >>> *split, system = _insert_equation(_System(), ring.check(y * x - 1), x, ring)
+    >>> len(split), system.triangular
     (2, {x: (x*y - 1, True)})
     """
     entry = system.triangular.get(x)
@@ -780,41 +808,36 @@ def _insert_equation(system: _System, q: Pol, x: Symbol, ring: _Ring) -> list[_S
         _, res0 = ring.prs(entry[0], q, x, 0)
         if _reduce(system, res0, ring) != 0:
             # a common root needs res0 = 0: add it, then try again
-            system.queue += [(q, True), (ring.primitive(res0), True)]
-            return []
-        other, p = _res_split_gcd(system, q, x, ring)
-        system.triangular[x] = (p, True)
-        return [other]
+            return [system.queued((q, True), (ring.primitive(res0), True))]
+        system, other, p = _res_split_gcd(system, q, x, ring)
+        return [other, system.with_entry(x, (p, True))]
     if entry is not None:  # an inequation: treated again later
-        system.queue.append(entry)
-        del system.triangular[x]
-    split = [_init_split(system, (q, True), ring)]
-    other, p = _res_split_square_free(system, (q, True), x, ring)
-    system.triangular[x] = (p, True)
-    return [*split, other]
+        system = system.queued(entry).without_entry(x)
+    system, init_split = _init_split(system, (q, True), ring)
+    system, other, p = _res_split_square_free(system, (q, True), x, ring)
+    return [init_split, other, system.with_entry(x, (p, True))]
 
 
 def _insert_inequation(system: _System, q: Pol, x: Symbol, ring: _Ring) -> list[_System]:
-    """Lines 27-40 of Decompose: the reduced inequation q of leader x.
+    """Lines 27-40 of Decompose: the reduced inequation q of leader x; the
+    systems split off, then the system with q.
 
     >>> from sympy import symbols
     >>> x, y = symbols("x y")
     >>> ring = _Ring([x, y])  # x > y
-    >>> system = _System({}, [])
-    >>> len(_insert_inequation(system, ring.check(y * x - 1), x, ring)), system.triangular
+    >>> *split, system = _insert_inequation(_System(), ring.check(y * x - 1), x, ring)
+    >>> len(split), system.triangular
     (2, {x: (x*y - 1, False)})
     """
     entry = system.triangular.get(x)
     if entry is not None and entry[1]:
-        other, p = _res_split_divide(system, entry[0], (q, False), x, ring)
-        system.triangular[x] = (p, True)
-        return [other]
-    split = [_init_split(system, (q, False), ring)]
-    other, p = _res_split_square_free(system, (q, False), x, ring)
-    split.append(other)
+        system, other, p = _res_split_divide(system, entry[0], (q, False), x, ring)
+        return [other, system.with_entry(x, (p, True))]
+    system, init_split = _init_split(system, (q, False), ring)
+    system, other, p = _res_split_square_free(system, (q, False), x, ring)
+    split = [init_split, other]
     if entry is not None:
-        other, r = _res_split_divide(system, entry[0], (p, False), x, ring)
+        system, other, r = _res_split_divide(system, entry[0], (p, False), x, ring)
         split.append(other)
         p = ring.primitive(r * p)  # the lcm of both inequations
-    system.triangular[x] = (p, False)
-    return split
+    return [*split, system.with_entry(x, (p, False))]
