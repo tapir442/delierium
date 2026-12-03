@@ -72,7 +72,7 @@ def test_staircase_counts_the_dimension():
     ode = diff(Y, x, 2) - (x * diff(Y, x) - Y) ** 3
     system, functions, variables, _ = _linear_system_ode(ode, Y, x)
     janet = JanetBasis(system, functions, variables)
-    fig = staircase(janet, names={"H": "y"})
+    fig = staircase(janet)
     green = [line for ax in fig.axes for line in ax.lines if line.get_color() == "C2"]
     assert len(green) == 3
     assert "order in y" in fig.axes[0].get_ylabel()

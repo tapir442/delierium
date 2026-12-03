@@ -4,6 +4,11 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
+### Not released yet
+
+* `janet_basis_from_ode`, `is_janet_basis_of_ode`: wrappers of the `_odes` functions; the intermediate
+  symbol is y instead of H ([#66](https://github.com/tapir442/delierium/issues/66)).
+
 ### 2.8.2
 
 * Kamke 6.171 and 6.219: the symbolic Janet bases take 0.3 s since 2.6.1; the last open problem
