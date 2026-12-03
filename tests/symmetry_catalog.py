@@ -542,6 +542,29 @@ FIRST_ORDER_ODES = [
         y="u",
     ),
     ode(
+        "Baumann p. 138: u'' = F(x, u, u')",
+        "Derivative(u(x), (x, 2)) - F(x, u(x), Derivative(u(x), x))",
+        0,
+        [],
+        f"{BAUMANN}, p. 138",
+        note="a general second order ODE, F arbitrary: no symmetries for a generic F "
+        "(delierium's result; Baumann gives the single unsplit determining equation). F and "
+        "its derivatives are split off as functions independent of u' (#18)",
+        y="u",
+    ),
+    ode(
+        "Bluman-Reid: 2 (K(u) u')' + x u' = 0",
+        "2*Derivative(K(u(x))*Derivative(u(x), x), x) + x*Derivative(u(x), x)",
+        0,
+        [],
+        "G. W. Bluman, G. J. Reid, New symmetries for ordinary differential equations",
+        note="the Boltzmann-reduced nonlinear diffusion equation u_t = (K(u) u_x)_x, K "
+        "arbitrary: no symmetries for a generic K (delierium's result). The Janet basis "
+        "assumes differential polynomials in K nonzero (K K'' - 3 K'**2, ...); for concrete K "
+        "there may be more: K = 1: 8, exp(u), u**n: 1 (#17)",
+        y="u",
+    ),
+    ode(
         "Khare-Timol Example 3: y'' = F(x)/y**2",
         "Derivative(y(x), (x, 2)) - F(x)/y(x)**2",
         0,

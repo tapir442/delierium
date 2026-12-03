@@ -9,6 +9,10 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 * Fixed: `canonical_coordinates` ran out of memory on Orhan (10) and Bruzon, Garrido, Recio (6);
   separable and linear characteristic equations now by quadratures before `dsolve`
   ([#130](https://github.com/tapir442/delierium/issues/130)).
+* Open problems solved, both now in the catalogue: `u'' = F(x, u, u')`, F arbitrary
+  ([#18](https://github.com/tapir442/delierium/issues/18)), and `2 (K(u) u')' + x u' = 0`,
+  K arbitrary, whose Janet basis now finishes in 2 s
+  ([#17](https://github.com/tapir442/delierium/issues/17)); dimension 0 for a generic F, K.
 
 ### 2.8.0
 

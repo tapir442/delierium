@@ -404,22 +404,9 @@ included.
 
 # Open problems
 
-Equations delierium cannot handle yet are tests in `tests/test_open_problems.py`, each
-documented in its module docstring: what is asked, what delierium does, why it fails, what
-is known, and ways forward. They are skipped by default; run them with
-
-    uv run pytest -m too_slow --run-too-slow
-
-1. The symmetries of `2 (K(u) u')' + x u' = 0` for an arbitrary `K(u)` (the
-   Boltzmann-reduced nonlinear diffusion equation, a group classification problem): the
-   Janet basis does not finish, as every differentiation brings in the next derivative of
-   `K` as a new generator of the coefficients.
-2. The determining equation of the general second order ODE `u'' = F(x, u, u')` with an
-   arbitrary `F`: splitting the symmetry condition fails, as `F` is an arbitrary function of
-   the jet variable `u'`.
-3. Kamke 6.171 and 6.219 with symbolic parameters: the Janet basis does not finish in
-   reasonable time. The catalogue checks them at random parameter values, which give the
-   generic dimension.
+* Kamke 6.171 and 6.219 with symbolic parameters: the Janet basis does not finish in
+  reasonable time ([#19](https://github.com/tapir442/delierium/issues/19)). The catalogue
+  checks them at random parameter values, which give the generic dimension.
 
 # Literature
 
