@@ -4,8 +4,10 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
-### Not released yet
+### 2.8.1
 
+* `split_jet_coefficients` and the prolongation as pipeline stages; `Architecture.md` describes
+  the modules ([#135](https://github.com/tapir442/delierium/pull/135)).
 * `thomas_decomposition` and `JanetBasis`: immutable states and step functions inside, results
   unchanged ([#134](https://github.com/tapir442/delierium/issues/134)).
 * Fixed: `canonical_coordinates` ran out of memory on Orhan (10) and Bruzon, Garrido, Recio (6);
