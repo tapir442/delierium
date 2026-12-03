@@ -454,7 +454,7 @@ class LHDP:
             # e is only a placeholder (0) when the terms come as dterms
             if isinstance(e, int):
                 raise TypeError(f"LHDP({e}, ...) without dterms: e must be an expression")
-            self._init(_canonical_derivatives(e).expand())
+            self._init(_expanded_in_unknowns(context, _canonical_derivatives(e)))
         # coefficients are in canonical form (coefficients.Coeff), so a
         # vanishing one is recognized
         self.terms = [t for t in self.terms if t.coeff.canonical()]
@@ -818,6 +818,38 @@ def analyze_term(context: Context, term: Expr) -> tuple[Expr, Expr]:
     return unknowns[0], Mul(*coeffs)
 
 
+def _expanded_in_unknowns(context: Context, e: Basic) -> Basic:
+    """e as a sum of terms coefficient * unknown: only the terms whose
+    unknown is not a factor of its own (x*(f + g), (x + 1)*(f_x + f)) are
+    expanded. The determining equations come expanded already, and expand()
+    on their long coefficients took 13 of 174 s over the catalogue.
+
+    >>> from sympy import Function, symbols
+    >>> from delierium.matrix_order import Context, Mgrevlex
+    >>> x, a = symbols("x a")
+    >>> f = Function("f")(x)
+    >>> context = Context([f], [x], Mgrevlex)
+    >>> _expanded_in_unknowns(context, (a + x) ** 2 * f.diff(x) + x * (f + f.diff(x)))
+    x*f(x) + x*Derivative(f(x), x) + (a + x)**2*Derivative(f(x), x)
+    """
+    dependent = list(context.dependent)
+    terms: list[Basic] = []
+    expand = False
+    for term in Add.make_args(e):
+        with_unknowns = [factor for factor in Mul.make_args(term) if factor.has(*dependent)]
+        if len(with_unknowns) > 1 or (
+            with_unknowns
+            and not context.is_dependent(
+                with_unknowns[0].args[0] if with_unknowns[0].is_Derivative else with_unknowns[0]
+            )
+        ):
+            expand = True
+            terms.extend(Add.make_args(term.expand()))
+        else:
+            terms.append(term)
+    return Add(*terms) if expand else e
+
+
 def reorder(  # pylint: disable=unused-argument
     S: Iterable[LHDP], context: Context, ascending: bool = False
 ) -> list[LHDP]:
@@ -1127,9 +1159,11 @@ def _autoreduce_pass(
         reduced = _reduce_by_system(e, head, context)
         changed = changed or e != reduced
         (new if reduced else dropped).append(reduced)
-    dropped += [e for e in new if e in head]
+    # a set: e in head on the list took 15 million __eq__ calls over the catalogue
+    in_head = set(head)
+    dropped += [e for e in new if e in in_head]
     return (
-        reorder(head + [e for e in new if e not in head], context, ascending=True),
+        reorder(head + [e for e in new if e not in in_head], context, ascending=True),
         changed,
         dropped,
     )
