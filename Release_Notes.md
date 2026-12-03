@@ -4,12 +4,16 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
-### Not released yet
+### 2.8.2
 
 * Kamke 6.171 and 6.219: the symbolic Janet bases take 0.3 s since 2.6.1; the last open problem
   of the README ([#19](https://github.com/tapir442/delierium/issues/19)).
 * Determining equations of high order PDEs: only the prolongation components the equation needs;
   Qin et al. (5) 53 -> 0.8 s, 5.2 -> 0.2 GB ([#140](https://github.com/tapir442/delierium/issues/140)).
+* Janet basis: set membership in autoreduce, expand only the terms that need it; catalogue
+  Janet bases 6 % faster, without Painlevé V 12 % ([#142](https://github.com/tapir442/delierium/pull/142)).
+* Docstrings: class docstrings for `JanetBasis` and `Dterm`, doctests for 22 helpers
+  ([#145](https://github.com/tapir442/delierium/pull/145)).
 
 ### 2.8.1
 
