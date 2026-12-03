@@ -2101,6 +2101,7 @@ def determining_janet_basis(
     dependent: Variables,
     independent: Variables,
     sort_order: WeightFunction = Mgrevlex,
+    **limits: Any,
 ) -> JanetBasis:
     """The Janet basis of the determining equations of the Lie point
     symmetries of a scalar ODE, a system of ODEs or a scalar PDE. Its
@@ -2119,9 +2120,11 @@ def determining_janet_basis(
     2
     >>> determining_janet_basis(diff(y, x) - y, y, x).rank()
     oo
+
+    limits: timeout, max_order, progress of JanetBasis (#20).
     """
     system, functions, variables = determining_system(equations, dependent, independent)
-    return JanetBasis(system, functions, variables, sort_order=sort_order)
+    return JanetBasis(system, functions, variables, sort_order=sort_order, **limits)
 
 
 def checked_arguments(
