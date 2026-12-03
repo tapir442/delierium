@@ -657,7 +657,16 @@ def _prolonged_vector_field(
     expr: Expr, infinitesimals: Mapping[Basic, Expr], dep: list[Expr], indep: list[Symbol]
 ) -> Mapping[Basic, Expr]:
     """Stage 1 of prolongation: the infinitesimals of the base variables
-    and of every derivative up to the order of expr, a new mapping."""
+    and of every derivative up to the order of expr, a new mapping.
+
+    The scaling x d/dx + 2 y d/dy leaves y' and y'' to the factors x**(-1),
+    x**(-2), i.e. eta^(1) = y', eta^(2) = 0:
+
+    >>> x = Symbol("x")
+    >>> y = Function("y")(x)
+    >>> list(_prolonged_vector_field(y.diff(x, 2), {x: x, y: 2 * y}, [y], [x]).values())
+    [x, 2*y(x), Derivative(y(x), x), 0]
+    """
     base = OrderedDict((k, finish_substitution(sympify(v))) for k, v in infinitesimals.items())
     etas = prolonged_infinitesimals(dep, indep, base, order(expr, dep, indep)[0])
     return OrderedDict([*base.items(), *etas.items()])
@@ -667,7 +676,14 @@ def _jet_coordinates(
     vector_field: Mapping[Basic, Expr], dep: list[Expr], indep: list[Symbol]
 ) -> Mapping[Basic, Symbol]:
     """Stage 2: a plain symbol for each derivative (y_xx) and each base
-    variable, so that func_diff treats them as independent coordinates."""
+    variable, so that func_diff treats them as independent coordinates.
+
+    >>> x = Symbol("x")
+    >>> y = Function("y")(x)
+    >>> field = _prolonged_vector_field(y.diff(x, 2), {x: x, y: 2 * y}, [y], [x])
+    >>> list(_jet_coordinates(field, [y], [x]).values())
+    [y_x, y_xx, y, x]
+    """
     derivatives = [
         (f, Symbol(f"{f.expr.func.__name__}_{''.join(str(v) for v in f.variables)}"))
         for f in vector_field
@@ -679,7 +695,17 @@ def _jet_coordinates(
 def _applied_vector_field(
     vector_field: Mapping[Basic, Expr], coordinates: Mapping[Basic, Symbol], expr: Expr
 ) -> Expr:
-    """Stage 3: sum_w vector_field[w] * d expr / dw in the jet coordinates."""
+    """Stage 3: sum_w vector_field[w] * d expr / dw in the jet coordinates.
+
+    pr X(y'' - y**3) for the scaling x d/dx + 2 y d/dy: 0 - 3 y**2 * 2 y.
+
+    >>> x = Symbol("x")
+    >>> y = Function("y")(x)
+    >>> field = _prolonged_vector_field(y.diff(x, 2), {x: x, y: 2 * y}, [y], [x])
+    >>> e = y.diff(x, 2) - y**3
+    >>> _applied_vector_field(field, _jet_coordinates(field, [y], [x]), e)
+    -6*y(x)**3
+    """
     back = {v: k for k, v in coordinates.items()}
     in_jet = expr.xreplace(coordinates)
     acc = sum(
@@ -810,7 +836,15 @@ class _RawCoefficients:
 
 
 def _in_jet_variables(expr: Expr, dep: Sequence[Expr]) -> _JetExpression:
-    """Stage 1: the derivatives of dep as Dummies, dep as plain symbols."""
+    """Stage 1: the derivatives of dep as Dummies, dep as plain symbols.
+
+    >>> from sympy import sin
+    >>> x = Symbol("x")
+    >>> y = Function("y")(x)
+    >>> j = _in_jet_variables(x * y.diff(x) ** 2 + x * exp(y.diff(x)) + sin(y.diff(x)), [y])
+    >>> len(j.jets), j.expr.has(Derivative), j.back
+    (1, False, {y: y(x)})
+    """
     complex_coefficients = expr.has(I)
     jet = {d: Dummy() for d in expr.atoms(Derivative) if d.expr in dep}
     to_symbol = {d: Symbol(d.name) for d in dep}
@@ -823,7 +857,16 @@ def _with_generators(j: _JetExpression) -> _Generators:
     """Stage 2: trigonometric and hyperbolic functions of jet variables as
     exponentials, which _exp_generators splits (sin**2 + cos**2 = 1 would
     be lost if sin and cos were independent generators); then generators
-    for symbolic powers, algebraic and other functions of jet variables."""
+    for symbolic powers, algebraic and other functions of jet variables.
+
+    >>> from sympy import sin
+    >>> x = Symbol("x")
+    >>> y = Function("y")(x)
+    >>> j = _in_jet_variables(x * y.diff(x) ** 2 + x * exp(y.diff(x)) + sin(y.diff(x)), [y])
+    >>> g = _with_generators(j)  # sin(p) as exponentials of I*p
+    >>> g.expr.has(sin), len(g.gens)
+    (False, 1)
+    """
     jets = list(j.jets)
     expr = j.expr.replace(
         lambda a: isinstance(a, (TrigonometricFunction, HyperbolicFunction)) and a.has(*jets),
@@ -840,7 +883,15 @@ def _raw_coefficients(g: _Generators) -> _RawCoefficients:
     """Stage 3: the coefficients of g.expr by its generators. After solving
     for the highest derivative, jet variables may occur in denominators;
     the expression is multiplied by the jet-dependent part of the
-    denominator (it does not change where the expression vanishes)."""
+    denominator (it does not change where the expression vanishes).
+
+    >>> from sympy import sin
+    >>> x = Symbol("x")
+    >>> y = Function("y")(x)
+    >>> j = _in_jet_variables(x * y.diff(x) ** 2 + x * exp(y.diff(x)) + sin(y.diff(x)), [y])
+    >>> sorted(_raw_coefficients(_with_generators(j)).coeffs, key=str)  # p**2, exp(p), exp(+-I p)
+    [-I/2, I/2, x, x]
+    """
     gens = list(g.gens)
     num, den = fraction(together(g.expr))
     other_den, _ = den.as_independent(*gens, as_Add=False)
@@ -865,7 +916,15 @@ def _raw_coefficients(g: _Generators) -> _RawCoefficients:
 def _determining_coefficients(raw: _RawCoefficients, j: _JetExpression) -> list[Expr]:
     """Stage 4: real and imaginary parts, numerators, the dependent
     variables back, without zeros, numeric factors of single terms and
-    duplicates, sorted."""
+    duplicates, sorted.
+
+    >>> from sympy import sin
+    >>> x = Symbol("x")
+    >>> y = Function("y")(x)
+    >>> j = _in_jet_variables(x * y.diff(x) ** 2 + x * exp(y.diff(x)) + sin(y.diff(x)), [y])
+    >>> _determining_coefficients(_raw_coefficients(_with_generators(j)), j)
+    [1, x]
+    """
     coeffs = raw.coeffs if j.complex_coefficients else _real_and_imaginary_parts(raw.coeffs)
     result = set()
     for c in coeffs:
@@ -1431,6 +1490,7 @@ def _algebraic_in_highest_derivative(
     >>> _algebraic_in_highest_derivative(h**2 + 1, r, y.diff(x), h) is None
     True
     """
+    # exactly one radicand depending on h, e.g. y'**2 + 1
     roots = {
         p.base
         for p in eq_h.atoms(Pow)
@@ -1456,10 +1516,12 @@ def _algebraic_in_highest_derivative(
         return None
     relation = numer(together(s**2 - base))
     try:
+        # eq = A + B s, r = C + D s modulo s**2 = base
         eq_s = prem(eq_s, relation, s)
         r_s = prem(r_s, relation, s)
         A, B = (Poly(eq_s, s).coeff_monomial(s**k) for k in (0, 1))
         C, D = (Poly(r_s, s).coeff_monomial(s**k) for k in (0, 1))
+        # s = -A/B in r: C B - D A has to vanish on A**2 - B**2 base = 0
         P = numer(together(A**2 - B**2 * base))
         return prem((C * B - D * A).expand(), P, h).xreplace({h: highest_term})
     except PolynomialError:

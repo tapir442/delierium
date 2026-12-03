@@ -431,11 +431,15 @@ def _polynomial_invariants(
     for j in range(n):
         d = _infinitesimal(c, full, tuple(int(t == j) for t in range(n + 1)))
         fields.append([d[i] for i in coordinates])
+    # the number of independent invariants: the dimension minus the generic
+    # rank of the vector fields of the adjoint action
     expected = len(variables) - Matrix(fields).rank(simplify=True)
     found: list[Expr] = []
     for degree in range(1, max_degree + 1):
         if len(found) == expected:
             break
+        # phi = sum u_t m_t over the monomials of this degree; X phi = 0 for
+        # every field X gives a linear system for the u_t
         monomials = [prod(m) for m in combinations_with_replacement(variables, degree)]
         unknowns = [Symbol(f"u{t}") for t in range(len(monomials))]
         phi = sum((u * m for u, m in zip(unknowns, monomials, strict=True)), sympify(0))
@@ -1081,7 +1085,15 @@ def _numerically_equivalent(
 
 def _float_levenberg_marquardt(F: Any, J: Any, x: Any) -> Any:
     """An approximate zero of F (Jacobian J) from x in float64, None if the
-    iteration fails (bounded like _levenberg_marquardt)."""
+    iteration fails (bounded like _levenberg_marquardt).
+
+    >>> F = lambda v: numpy.array([v[0] ** 2 - 2])
+    >>> J = lambda v: numpy.array([[2 * v[0]]])
+    >>> round(float(_float_levenberg_marquardt(F, J, numpy.array([1.0]))[0]), 8)
+    1.41421356
+    >>> _float_levenberg_marquardt(lambda v: v**2 + 1, J, numpy.array([1.0])) is None  # no zero
+    True
+    """
     lam = 1.0
     with numpy.errstate(all="ignore"):
         r = numpy.asarray(F(x), dtype=float)

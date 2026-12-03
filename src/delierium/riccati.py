@@ -60,6 +60,13 @@ def _quadratic(f: Expr, z: Symbol) -> tuple[Expr, Expr, Expr]:
 
 
 def _solves(candidate: Expr, f: Expr, z: Symbol, x: Symbol) -> bool:
+    """Whether z = candidate solves z_x = f(x, z) exactly (simplified to zero).
+
+    >>> from sympy import symbols
+    >>> x, z = symbols("x z")
+    >>> _solves(1 / x, -(z**2), z, x), _solves(x, -(z**2), z, x)
+    (True, False)
+    """
     return simplify(together(candidate.diff(x) - f.subs(z, candidate))) == 0
 
 
@@ -108,7 +115,16 @@ def _rational_solutions(  # pylint: disable=too-many-arguments,too-many-position
     f: Expr, b0: Expr, b1: Expr, b2: Expr, z: Symbol, x: Symbol, gensol: bool
 ) -> list[Expr]:
     """The solutions of z' = f = b0 + b1 z + b2 z**2 that SymPy finds (rational in x),
-    checked."""
+    checked. With constant coefficients the roots, for a double root r also
+    r - 1/(b2 x):
+
+    >>> from sympy import S, symbols
+    >>> x, z = symbols("x z")
+    >>> _rational_solutions(1 - z**2, S(1), S(0), S(-1), z, x, False)
+    [-1, 1]
+    >>> _rational_solutions(-(z**2), S(0), S(0), S(-1), z, x, False)
+    [0, 1/x]
+    """
     if not any(c.has(x) for c in (b0, b1, b2)):
         # constant coefficients: the roots (SymPy 1.14 fails on symbolic ones); for a
         # double root r also r - 1/(b2 x) (C = 0 in r - 1/(b2 (x + C)))
@@ -166,7 +182,15 @@ def _constant_of(  # pylint: disable=too-many-arguments,too-many-positional-argu
     r: Expr, C: Symbol, g: Expr, z: Symbol, y: Symbol, limit: int
 ) -> list[Expr]:
     """Solutions r(C(y)) of z_y = g: the special values C = oo, 0 first, then
-    the ODE (2.60) for C(y)."""
+    the ODE (2.60) for C(y).
+
+    >>> from sympy import S, symbols
+    >>> x, y, z, C = symbols("x y z C")
+    >>> _constant_of(1 / (x + C), C, -(z**2), z, y, 3)  # C = oo: z = 0
+    [0]
+    >>> _constant_of(x + C, C, S(1), z, y, 3)  # C' = 1
+    [x + y]
+    """
     result = []
     e = Dummy("e")
     for special in (cancel(together(r.subs(C, 1 / e))).subs(e, 0), r.subs(C, 0)):
@@ -196,7 +220,13 @@ def _constant_of(  # pylint: disable=too-many-arguments,too-many-positional-argu
 
 def _linear(f: Expr, g: Expr, z: Symbol, x: Symbol, y: Symbol) -> list[Expr]:
     """z_x = P z + F, z_y = Q z + G: exp(E) (1 + path integral of exp(-E) (F dx +
-    G dy)), E the path integral of P dx + Q dy."""
+    G dy)), E the path integral of P dx + Q dy.
+
+    >>> from sympy import S, symbols
+    >>> x, y, z = symbols("x y z")
+    >>> _linear(z, z, z, x, y), _linear(z + 1, S(0), z, x, y)
+    ([exp(x + y)], [exp(x) - 1])
+    """
     F, P, _ = _quadratic(f, z)
     G, Q, b2 = _quadratic(g, z)
     if b2 != 0:

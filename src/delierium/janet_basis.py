@@ -113,6 +113,19 @@ def compute_order(
 
 
 class Dterm:
+    """A term coeff * derivative of a linear homogeneous differential
+    polynomial (LHDP): the coefficient (a Coeff), the derivative of an
+    unknown function, and its order and comparison vector for the ranking
+    of the context. Terms are compared by their derivatives only.
+
+    >>> from sympy import Function, symbols
+    >>> x, y = symbols("x y")
+    >>> z = Function("z")(x, y)
+    >>> ctx = Context([z], [x, y])
+    >>> Dterm(x, z.diff(x), ctx) > Dterm(y, z.diff(y), ctx)
+    True
+    """
+
     __slots__ = ["coeff", "comparison_vector", "context", "derivative", "function", "order"]
     coeff: Coeff
     comparison_vector: ComparisonVector
@@ -1514,6 +1527,22 @@ def _difference(d1: LHDP, d2: LHDP, context: Context) -> LHDP:
 
 
 class JanetBasis:
+    """The Janet basis of a system of linear homogeneous PDEs (Schwarz,
+    Algorithm JanetBasis): an autoreduced, complete system equivalent to the
+    input, built on construction. S holds its elements (LHDP), lowest first.
+    From it: the dimension of the solution space (type, rank), the parametric
+    and principal derivatives, the factors assumed nonzero
+    (assumed_nonzero, parameter_conditions, singular_loci), and the
+    representation of an equation by the basis elements.
+
+    >>> from sympy import Function, symbols
+    >>> x, y = symbols("x y")
+    >>> z = Function("z")(x, y)
+    >>> basis = JanetBasis([z.diff(x) - x * z, z.diff(y)], [z], [x, y])
+    >>> basis.S, basis.rank()
+    ([D(z(x, y), y), D(z(x, y), x) + (-x) * z(x, y)], 1)
+    """
+
     def __init__(
         self,
         S: Basic | Iterable[Basic],

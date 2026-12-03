@@ -442,7 +442,15 @@ def _first_order_system(  # pylint: disable=too-many-arguments,too-many-position
 ) -> Expr:
     """A solution s of s_x = P s + F, s_y = Q s + G (integrable), not zero:
     exp(E) (1 + path integral of exp(-E) (F dx + G dy)), E = path integral of
-    P dx + Q dy."""
+    P dx + Q dy.
+
+    >>> from sympy import S, symbols
+    >>> x, y = symbols("x y")
+    >>> _first_order_system(S(1), S(0), S(0), S(0), x, y)
+    exp(x)
+    >>> _first_order_system(S(0), S(0), S(1), S(1), x, y)
+    x + y
+    """
     E = _tidy(path_integral(P, Q, x, y))
     if F == 0 and G == 0:
         return exp(E)
@@ -455,7 +463,13 @@ def _solve_pair(  # pylint: disable=too-many-arguments,too-many-positional-argum
     """A non-constant solution f of f_y = k f_x + beta g_x, f_xx = m f_x + gamma
     g_x (inhomogeneous = (beta, gamma, g), by default 0): s = f_x solves
     s_x = m s + gamma g_x, s_y = (k_x + k m) s + k gamma g_x + (beta g_x)_x, and
-    f is the path integral of s dx + (k s + beta g_x) dy."""
+    f is the path integral of s dx + (k s + beta g_x) dy.
+
+    >>> from sympy import S, symbols
+    >>> x, y = symbols("x y")
+    >>> _solve_pair(S(0), S(0), x, y), _solve_pair(S(1), S(0), x, y)  # f_y = k f_x, f_xx = 0
+    (x, x + y)
+    """
     k, m = sympify(k), sympify(m)
     beta, gamma, g = (sympify(e) for e in (inhomogeneous or (0, 0, 0)))
     gx = g.diff(x)
@@ -567,7 +581,18 @@ def _s34_j37(c: dict[str, Expr], x: Symbol, y: Symbol) -> list[tuple[Expr, Expr]
 
 def _is_canonical(equation: Expr, v: Expr, c: Expr | None) -> bool:
     """Whether equation (= 0) is v'' + a v'**((c - 2)/(c - 1)) = 0 (S^2_{3,3}(c))
-    or v'' - a exp(-v') = 0 (c None, S^2_{3,4}) for a constant a."""
+    or v'' - a exp(-v') = 0 (c None, S^2_{3,4}) for a constant a.
+
+    >>> from sympy import Function, Rational, S, exp, symbols
+    >>> u = symbols("u")
+    >>> v = Function("v")(u)
+    >>> _is_canonical(v.diff(u, 2) + 3 * v.diff(u) ** Rational(1, 2), v, S(3))
+    True
+    >>> _is_canonical(v.diff(u, 2) - 2 * exp(-v.diff(u)), v, None)
+    True
+    >>> _is_canonical(v.diff(u, 2) - u, v, None)
+    False
+    """
     u = v.args[0]
     w, v2 = Dummy("w", positive=True), Dummy("v2")
     e = equation.subs({Derivative(v, (u, 2)): v2, Derivative(v, u): w})
@@ -1214,7 +1239,13 @@ def _six_pair(first: Expr, fourth: Expr, x: Symbol, y: Symbol) -> list[Expr]:
 
 
 def _six_y(j1: Expr, x: Symbol, y: Symbol) -> list[Expr]:
-    """Solutions f of (6.72): f_x = 0, f_yy = S f_y, S_x = 0, S_y = S**2/2 + J1."""
+    """Solutions f of (6.72): f_x = 0, f_yy = S f_y, S_x = 0, S_y = S**2/2 + J1.
+
+    >>> from sympy import S, symbols
+    >>> x, y = symbols("x y")
+    >>> _six_y(S(0), x, y)  # S = 0 and S = -2/y
+    [y, -1/y]
+    """
     z = Dummy("z")
     return [_solve_pair(0, S, y, x) for S in riccati_system(0 * z, z**2 / 2 + j1, z, x, y)]
 
@@ -1285,7 +1316,13 @@ def _five(ode: Expr, y: Expr, ys: Symbol, cls: str) -> CanonicalForm:
 def _five_parameters(A: Expr, theta: Expr, x: Symbol, y: Symbol) -> list[Expr]:
     """The values of a for _five: roots of the degree six equation from the
     absolute invariant theta**2/(A - 2 {sigma, x})**3, sigma' = theta**(1/3), or of
-    a**2 - a + 1 if the denominator vanishes."""
+    a**2 - a + 1 if the denominator vanishes.
+
+    >>> from sympy import S, symbols
+    >>> x, y = symbols("x y")
+    >>> _five_parameters(S(0), S(1), x, y)  # A = 0, theta = 1: the denominator vanishes
+    [1/2 - sqrt(3)*I/2, 1/2 + sqrt(3)*I/2]
+    """
     m = cancel(theta.diff(x) / (3 * theta))
     K = cancel(A - 2 * (m.diff(x) - m**2 / 2))
     a = Dummy("a")
@@ -1318,7 +1355,14 @@ def _cube_roots(t: Expr) -> list[Expr]:
 def _linear_coefficients(ode: Expr, y: Expr) -> tuple[Expr, Expr, Expr, Expr]:
     """p, q, r of y''' + p y'' + q y' + r y + f = 0 and a particular solution
     (in x, ys) for f != 0; NotImplementedError if the equation is not linear or no
-    particular solution is found."""
+    particular solution is found.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _linear_coefficients(y.diff(x, 3) + y.diff(x) / x + y, y)
+    (0, 1/x, 1, 0)
+    """
     x = y.args[0]
     ws = [Dummy(f"w{k}") for k in range(4)]
     e = ode
@@ -1347,7 +1391,16 @@ def _linear_coefficients(ode: Expr, y: Expr) -> tuple[Expr, Expr, Expr, Expr]:
 
 
 def _is_constant_linear(equation: Expr, v: Expr, a: Expr) -> bool:
-    """Whether equation (= 0) is v''' - (a + 1) v'' + a v' = 0 up to a factor."""
+    """Whether equation (= 0) is v''' - (a + 1) v'' + a v' = 0 up to a factor.
+
+    >>> from sympy import Function, S, symbols
+    >>> u = symbols("u")
+    >>> v = Function("v")(u)
+    >>> _is_constant_linear(2 * (v.diff(u, 3) - 3 * v.diff(u, 2) + 2 * v.diff(u)), v, S(2))
+    True
+    >>> _is_constant_linear(v.diff(u, 3) - v.diff(u, 2), v, S(2))
+    False
+    """
     u = v.args[0]
     ws = [Dummy(f"w{k}") for k in range(4)]
     e = equation
