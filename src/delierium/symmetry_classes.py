@@ -121,7 +121,12 @@ class _Invariants:  # pylint: disable=too-few-public-methods
 
 
 def _order_2(dim: int, name: str | None, inv: _Invariants) -> str | None:
-    """Theorem 5.9."""
+    """Theorem 5.9: the class from the dimension, the name of the algebra
+    and, for l3,1, the number of systems of imprimitivity.
+
+    >>> _order_2(2, "l2,2", None), _order_2(2, "l2,1", None)  # inv not needed
+    ('S^2_{2,1}', 'S^2_{2,2}')
+    """
     if dim == 2:
         return "S^2_{2,1}" if name == "l2,2" else "S^2_{2,2}"
     if dim == 3:

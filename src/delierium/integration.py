@@ -363,6 +363,8 @@ def _choices(
     except NotClosedError:
         c = None
     if c is not None:
+        # X spanning a common eigenvector of all ad X_j: [X_j, X] is a multiple
+        # of X, so every generator induces a symmetry of the reduced ODE
         ads = [Matrix(n, n, lambda i, k, j=j: c[j][i][k]) for j in range(n)]
         for space in _common_eigenvectors(ads, n):
             for col in range(space.cols):
@@ -373,6 +375,8 @@ def _choices(
                 )
                 candidates.append((X, _complement(a, generators)))
     if not candidates:
+        # no common eigenvector (or no algebra): each generator X_i with those
+        # X_j that normalize it, [X_i, X_j] a multiple of X_i
         for i, X in enumerate(generators):
             normalizer = [
                 g
@@ -380,6 +384,8 @@ def _choices(
                 if j != i and c is not None and all(c[i][j][k] == 0 for k in range(n) if k != i)
             ]
             candidates.append((X, normalizer))
+    # most induced symmetries first, then X without a component along t
+    # (no new independent variable), then the simplest
     return sorted(
         candidates,
         key=lambda cand: (
@@ -436,7 +442,13 @@ class _Integration:
 
     def solve(self, level: _Level) -> list[Eq]:
         """The general solution of the level, relations between t and w_0
-        with order constants."""
+        with order constants.
+
+        >>> from sympy import S, symbols
+        >>> x, w0, w1, w2 = symbols("x w0 w1 w2")
+        >>> _Integration().solve(_Level(x, [w0, w1, w2], S(0), [(1, 0), (0, 1)]))  # w'' = 0
+        [Eq(w0, C1*x + C2)]
+        """
         if not level.generators:
             return self._without_symmetries(level)
         error: Exception = NotImplementedError("no reduction left")
@@ -451,7 +463,15 @@ class _Integration:
         raise error
 
     def _by(self, level: _Level, generator: tuple[Expr, Expr], others: list) -> list[Eq]:
-        """The general solution, by reduction by the generator."""
+        """The general solution, by reduction by the generator.
+
+        w' = w with the scaling w d/dw:
+
+        >>> from sympy import symbols
+        >>> x, w0, w1 = symbols("x w0 w1")
+        >>> _Integration()._by(_Level(x, [w0, w1], w0, [(0, w0)]), (0, w0), [])
+        [Eq(log(w0), C1 + x)]
+        """
         t, w = level.t, level.w
         if level.order == 1 and simplify(S(generator[1]) - S(generator[0]) * level.rhs) == 0:
             # the solutions are the orbits
@@ -478,7 +498,13 @@ class _Integration:
         return result
 
     def _without_symmetries(self, level: _Level) -> list[Eq]:
-        """A first order ODE by dsolve's fast methods."""
+        """A first order ODE by dsolve's fast methods.
+
+        >>> from sympy import symbols
+        >>> x, w0, w1 = symbols("x w0 w1")
+        >>> _Integration()._without_symmetries(_Level(x, [w0, w1], x * w0, []))
+        [Eq(w0, C1*exp(x**2/2))]
+        """
         if level.order > 1:
             raise NotImplementedError(
                 f"no symmetries left for an ODE of order {level.order}: {level.rhs}"

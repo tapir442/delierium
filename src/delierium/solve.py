@@ -306,6 +306,7 @@ def ansatz_generators(  # pylint: disable=too-many-arguments,too-many-locals
     """
     out = _tracer(trace)
     start = time.time()
+    # the ansatz monomials of each infinitesimal, in its own variables
     bases: dict[Expr, list[Expr]] = {}
     for f in infinitesimals:
         variables = [v for v in coordinates if v in f.args]
@@ -317,6 +318,7 @@ def ansatz_generators(  # pylint: disable=too-many-arguments,too-many-locals
                 if gm != 0 and gm not in basis:
                     basis.append(gm)
         bases[f] = basis
+    # each infinitesimal a linear combination with unknown constants
     unknowns = {f: [Dummy() for _ in bases[f]] for f in infinitesimals}
     components = {
         f: sum(c * m for c, m in zip(unknowns[f], bases[f], strict=True)) for f in infinitesimals
@@ -328,6 +330,8 @@ def ansatz_generators(  # pylint: disable=too-many-arguments,too-many-locals
         f"ansatz: degree {degree}, functions {list(functions)}, "
         f"{sizes[0] if len(sizes) == 1 else sizes} monomials, {len(flat)} unknowns"
     )
+    # every determining equation, identically zero in the coordinates: linear
+    # conditions on the unknown constants
     rows = []
     how: Counter[str] = Counter()
     for k, e in enumerate(system):
@@ -343,6 +347,7 @@ def ansatz_generators(  # pylint: disable=too-many-arguments,too-many-locals
         if result is None
         else [r.subs(substitution).doit() for r in result]
     )
+    # the null space: one solution per basis vector
     solutions: list[tuple[Expr, ...]] = []
     for vector in matrix.nullspace(simplify=True):
         values = dict(zip(flat, vector, strict=True))
