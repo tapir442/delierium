@@ -402,12 +402,6 @@ included.
 * `notebooks/Backlund`: Bäcklund transformations (sine-Gordon, Liouville, Burgers, KdV), and
   the symmetries of their equations.
 
-# Open problems
-
-* Kamke 6.171 and 6.219 with symbolic parameters: the Janet basis does not finish in
-  reasonable time ([#19](https://github.com/tapir442/delierium/issues/19)). The catalogue
-  checks them at random parameter values, which give the generic dimension.
-
 # Literature
 
 * Werner M. Seiler: Involution. The Formal Theory of Differential Equations and its

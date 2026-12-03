@@ -7203,8 +7203,7 @@ KAMKE = [
         "x*(a*y(x)**4 + d) + x*y(x)*Derivative(y(x), (x, 2)) - x*Derivative(y(x), x)**2 + (b*y(x)**2 + c)*y(x) + y(x)*Derivative(y(x), x)",
         dimension=0,
         note="equation of the SymPy Kamke suite (d*x); Schwarz (p. 409) prints + d instead. "
-        "Both have no symmetry (checked with random parameter values; the symbolic Janet "
-        "basis takes more than 20 min)",
+        "Both have no symmetry (symbolic Janet bases, 0.3 s each; before 2.6.1 over 20 min, #19)",
     ),
     kamke(
         "6.172",
