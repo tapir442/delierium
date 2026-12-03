@@ -6,6 +6,8 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* `thomas_decomposition` and `JanetBasis`: immutable states and step functions inside, results
+  unchanged ([#134](https://github.com/tapir442/delierium/issues/134)).
 * Fixed: `canonical_coordinates` ran out of memory on Orhan (10) and Bruzon, Garrido, Recio (6);
   separable and linear characteristic equations now by quadratures before `dsolve`
   ([#130](https://github.com/tapir442/delierium/issues/130)).

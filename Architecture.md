@@ -34,7 +34,7 @@ determining system, read without solving it. The functions below run for every e
 | --- | --- | --- | --- |
 | Determining equations, ODE/PDE | `infinitesimals.py` | `determining_system`, `overdetermined_system_ode/odes/pde`, `_ring_determining_equations`, `_JetSpace`, `_jet_coefficients` | Prolongation pr X in one sparse polynomial ring of jet coordinates; on N = 0 by substitution or pseudo-remainder in the highest derivative; coefficients by jet monomials |
 | Prolongation (symbolic) | `infinitesimals.py` | `prolongation`, `prolonged_infinitesimals` | Extended infinitesimals eta^(k) by total derivatives; used for systems of ODEs and as the expression-level route |
-| Janet basis | `janet_basis.py` | `JanetBasis`, `LHDP`, `complete_system` (Algorithm C1), `autoreduce`, `reduce_by_system`, `integrability_conditions_by_function`, `minimize` | Completion of the linear homogeneous system: autoreduce, integrability conditions over nonmultipliers, minimal reduced basis |
+| Janet basis | `janet_basis.py` | `JanetBasis`, `LHDP`, `_completion` / `_completion_step`, `complete_system` (Algorithm C1), `autoreduce`, `reduce_by_system`, `integrability_conditions_by_function`, `minimize` | Completion of the linear homogeneous system: `_completion` runs `_completion_step` (autoreduce, complete, integrability conditions over nonmultipliers) on immutable states, then the minimal reduced basis |
 | Janet division | `multipliers.py` | multipliers, Janet classes, minimal completion | Multiplier/nonmultiplier variables of the leading derivatives (exponent vectors) |
 | Ranking | `matrix_order.py` | `Mgrevlex`, `Context` | Term order of derivatives as a weight matrix |
 | Coefficient arithmetic | `coefficients.py` | `Coeff`, `fresh_field`, `primitive`, `cofactors` | Coefficients as elements of one rational function field (python-flint gcd); exact zero test |
@@ -54,7 +54,7 @@ Built on the main path, each a main algorithm of its own:
 | Similarity reduction (#15) | `reduction.py` | PDE + generator | Invariants as new variables |
 | Optimal systems (#44, experimental) | `optimal_systems.py` | Lie algebra | Adjoint action, numeric equivalence search |
 | Group classification (#16) | `classification.py` | system with parameters | Janet bases split into disjoint parameter cases |
-| Thomas decomposition (#58) | `thomas.py` | polynomial system | Split into simple systems (algebraic stage) |
+| Thomas decomposition (#58) | `thomas.py` | polynomial system | Split into simple systems (algebraic stage): `_decompose` runs `_step` depth first on immutable `_System`s |
 | Scaling symmetries (#48) | `scaling.py` | equation | Linear algebra on exponents, no Janet basis |
 
 ## Corner cases and fallbacks
