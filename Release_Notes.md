@@ -8,6 +8,8 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 * Kamke 6.171 and 6.219: the symbolic Janet bases take 0.3 s since 2.6.1; the last open problem
   of the README ([#19](https://github.com/tapir442/delierium/issues/19)).
+* Determining equations of high order PDEs: only the prolongation components the equation needs;
+  Qin et al. (5) 53 -> 0.8 s, 5.2 -> 0.2 GB ([#140](https://github.com/tapir442/delierium/issues/140)).
 
 ### 2.8.1
 
