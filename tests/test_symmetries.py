@@ -1,7 +1,7 @@
 """Tests for delierium.symmetries"""
 
 import pytest
-from sympy import Function, diff, exp, log, oo, symbols
+from sympy import Function, diff, exp, log, oo, symbols, sympify
 
 from delierium import determining_janet_basis, lie_symmetries
 
@@ -45,3 +45,21 @@ def test_assumptions_and_parameters():
     assert s.dimension == 8
     assert isinstance(s.assumptions, list)
     assert isinstance(s.parameter_conditions, list)
+
+
+def boltzmann_diffusion(k, u, x):
+    """2 (k u')' + x u' for the diffusivity k, an expression in u (Bluman, Reid)."""
+    return 2 * diff(k * diff(u, x), x) + x * diff(u, x)
+
+
+@pytest.mark.parametrize(
+    "k, expected",
+    [("K(u)", 0), ("1", 8), ("exp(u)", 1), ("u**n", 1), ("u**(-2)", 1), ("1/(u**2 + 1)", 0)],
+)
+def test_boltzmann_diffusivities(k, expected):
+    """The Boltzmann-reduced nonlinear diffusion equation for an arbitrary K
+    (the generic case, #17) and concrete diffusivities (delierium's results)."""
+    x = symbols("x")
+    u = Function("u")(x)
+    k = sympify(k, locals={"u": u, "K": Function("K"), "n": symbols("n")})
+    assert lie_symmetries(boltzmann_diffusion(k, u, x), u, x).dimension == expected
