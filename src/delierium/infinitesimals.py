@@ -359,7 +359,10 @@ class _JetSpace:
         return result
 
     def prolonged(
-        self, symbolic: list[Any], max_order: int
+        self,
+        symbolic: list[Any],
+        max_order: int,
+        needed: set[tuple[int, tuple[int, ...]]] | None = None,
     ) -> dict[tuple[int, tuple[int, ...]], Any]:
         """{(a, J): phi_J} for the infinitesimals xi, phi of the
         coordinates (from symbolic or in_ring), J up to max_order in the
@@ -370,6 +373,17 @@ class _JetSpace:
         >>> space = _JetSpace([y], [x])
         >>> list(space.prolonged(space.symbolic([Integer(1), Integer(0)]), 2).values())
         [0, 0]
+
+        With needed, a set of (a, J) with J sorted, only those phi_J and the
+        ones they are computed from (phi_J from phi_K, K the prefixes of J)
+        (#140): pr X(N) needs phi_J only for the u_J that occur in N.
+
+        >>> t = Symbol("t")
+        >>> u = Function("u")(x, t)
+        >>> space = _JetSpace([u], [x, t])
+        >>> symbolic = space.symbolic([Function(n)(x, t, u) for n in "XTU"])
+        >>> sorted(space.prolonged(symbolic, 3, needed={(0, (0, 0, 1))}))
+        [(0, (0,)), (0, (0, 0)), (0, (0, 0, 1))]
         """
         n = len(self.indep)
         xi, phi = symbolic[:n], symbolic[n:]
@@ -380,9 +394,17 @@ class _JetSpace:
             for a, phi_a in enumerate(phi)
         }
         result = {}
+        # only the phi_J needed and those they are computed from (J sorted,
+        # its prefixes): an equation of order 8 in three variables needs a
+        # dozen of the 164
+        wanted = (
+            None if needed is None else {(a, J[:k]) for a, J in needed for k in range(len(J) + 1)}
+        )
         for combi in variable_combinations(list(range(n)), max_order):
             multi = tuple(combi)
             for a in range(len(self.dep)):
+                if wanted is not None and (a, multi) not in wanted:
+                    continue
                 dq[(a, multi)] = self.total(dq[(a, multi[:-1])], multi[-1])
                 result[(a, multi)] = dq[(a, multi)] + sum(
                     xi[i] * self.jet(a, (*multi, i)) for i in range(n)
@@ -502,13 +524,23 @@ class _JetSpace:
         _X(0, 0) + _X(0, 1)*_y_x*x + _X(1, 0)*x
         """
         generators = list(self.gens)
-        present = {k for monomial in F.itermonoms() for k, e in enumerate(monomial) if e}
-        result = self.ring.zero
-        for k in present:
-            g = generators[k]
-            derivative = self._total_of_generator(g, i)
+        ring = self.ring
+        # all partial derivatives dF/dg in one pass over the terms of F, by
+        # the position k of g: F.diff(g) searched g among the generators by
+        # comparing polynomials (Qin et al. (5): 33 million comparisons, 21 of
+        # 70 s) and went through all terms once per generator
+        partials: dict[int, dict[tuple[int, ...], Any]] = {}
+        for monomial, coeff in F.iterterms():
+            for k, e in enumerate(monomial):
+                if e:
+                    lowered = (*monomial[:k], e - 1, *monomial[k + 1 :])
+                    partial = partials.setdefault(k, {})
+                    partial[lowered] = partial.get(lowered, ring.domain.zero) + coeff * e
+        result = ring.zero
+        for k, partial in partials.items():
+            derivative = self._total_of_generator(generators[k], i)
             if derivative:
-                result += F.diff(self.gens[g]) * derivative
+                result += ring.from_dict(partial) * derivative
         return result
 
     def back(self) -> dict[Basic, Basic]:
@@ -1667,7 +1699,13 @@ def _ring_determining_equations(
     condition = space.ring.zero
     for c, eta in zip(coordinates, symbolic, strict=True):
         condition += eta * N.diff(c)
-    for (a, multi), eta in space.prolonged(symbolic, max_order).items():
+    # pr X(N) = sum of eta_J dN/du_J: only the u_J in N need their eta_J,
+    # not all derivatives up to the order of N (#140: Qin et al. (5), order 8
+    # in three variables, 164 components, 53 s and 5 GB; now 0.8 s)
+    generators = list(gens)
+    in_N = {k for monomial in N.itermonoms() for k, e in enumerate(monomial) if e}
+    needed = {space.jet_of[generators[k]] for k in in_N if generators[k] in space.jet_of}
+    for (a, multi), eta in space.prolonged(symbolic, max_order, needed).items():
         condition += eta * N.diff(space.jet(a, multi))
     H = gens[h]
     lc = N.coeff_wrt(H, N.degree(H))
