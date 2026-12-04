@@ -28,6 +28,8 @@ from sympy import Poly as SPoly
 from sympy.polys.matrices import DomainMatrix
 from sympy.polys.rings import PolyRing
 
+from delierium.coefficients import irreducible_factors, resultant
+
 __all__ = ["SimpleSystem", "thomas_decomposition"]
 
 # a polynomial of the ring ZZ[variables] (sympy.polys.rings.PolyElement)
@@ -146,6 +148,10 @@ class _Ring:
         self.rank = {v: len(variables) - i for i, v in enumerate(variables)}
         self.ring = PolyRing(variables, ZZ) if variables else None
         self.gen = dict(zip(variables, self.ring.gens, strict=True)) if self.ring else {}
+        # generator indices: SymPy finds a generator object by tuple.index with
+        # an expensive __eq__, an index directly (93 % of the time with many
+        # jets); not for prem, whose exponent then is no int (SymPy 1.14)
+        self.position = {v: i for i, v in enumerate(variables)}
         # per instance: functools.cache on the method would keep every ring alive
         self._subresultant = cache(self._compute_subresultant)
 
@@ -185,10 +191,13 @@ class _Ring:
         >>> ring.ld(ring.check(x**2 * y - y)), ring.ld(ring.check(y)), ring.ld(ring.check(1))
         (x, y, None)
         """
-        for v in self.variables:
-            if p.degree(self.gen[v]) > 0:
-                return v
-        return None
+        first = len(self.variables)
+        for monom in p.itermonoms():
+            for i in range(min(first, len(monom))):
+                if monom[i]:
+                    first = i
+                    break
+        return self.variables[first] if first < len(self.variables) else None
 
     def rank_key(self, p: Pol) -> int:
         """The rank of the leader, 0 for a constant.
@@ -229,7 +238,7 @@ class _Ring:
         (2, 1)
         """
         x = x or self.ld(p)
-        return max(p.degree(self.gen[x]), 0) if x is not None else 0
+        return max(p.degree(self.position[x]), 0) if x is not None else 0
 
     def init(self, p: Pol, x: Symbol | None = None) -> Pol:
         """The initial: the leading coefficient in the leader (or in x).
@@ -242,7 +251,7 @@ class _Ring:
         (y, x**2 - 1)
         """
         x = x or self.ld(p)
-        return p.coeff_wrt(self.gen[x], self.mdeg(p, x)) if x is not None else p
+        return p.coeff_wrt(self.position[x], self.mdeg(p, x)) if x is not None else p
 
     def factors(self, p: Pol) -> list[Pol]:
         """The distinct irreducible nonconstant factors of p over the
@@ -254,7 +263,8 @@ class _Ring:
         >>> ring.factors(ring.check(x**2 * y - y))
         [y, x - 1, x + 1]
         """
-        distinct = {self.primitive(f) for f, _ in p.factor_list()[1]}
+        # python-flint: SymPy's Wang factorization took 100 s of 109 (y'' = y**2, #47)
+        distinct = {self.primitive(f) for f in irreducible_factors(p)}
         return sorted(distinct, key=lambda f: (self.rank_key(f), self.mdeg(f), self.sort_key(f)))
 
     def primitive(self, p: Pol) -> Pol:
@@ -296,9 +306,8 @@ class _Ring:
         >>> ring.pquo(ring.check(x**2), ring.check(x - y), x)
         x + y
         """
-        g = self.gen[x]
         m = self.init(q, x) ** (self.mdeg(p, x) - self.mdeg(q, x) + 1)
-        return self.primitive((m * p - p.ring(p.prem(q, g))).exquo(q))
+        return self.primitive((m * p - p.ring(p.prem(q, self.gen[x]))).exquo(q))
 
     def diff(self, p: Pol, x: Symbol) -> Pol:
         """dp/dx, primitive.
@@ -309,7 +318,7 @@ class _Ring:
         >>> ring.diff(ring.check(x**2 * y - y), x)
         x*y
         """
-        return self.primitive(p.diff(self.gen[x]))
+        return self.primitive(p.diff(self.position[x]))
 
     def without_leading_term(self, q: Pol, x: Symbol) -> Pol:
         """q without its leading term in x.
@@ -331,10 +340,9 @@ class _Ring:
         >>> ring.content_free(ring.check(x * y + y), x)
         x + 1
         """
-        g = self.gen[x]
         content = p.ring.zero
         for d in range(self.mdeg(p, x) + 1):
-            c = p.coeff_wrt(g, d)
+            c = p.coeff_wrt(self.position[x], d)
             if c != 0:
                 content = c if content == 0 else content.gcd(c)
         return self.primitive(p if content.is_ground else p.exquo(content))
@@ -401,7 +409,7 @@ class _Ring:
         if dq < i < dp:
             return zero, zero
         s = self._subresultant(p, q, x, i)
-        res = s.coeff_wrt(self.gen[x], i)
+        res = s.coeff_wrt(self.position[x], i)
         return (s, res) if res != 0 else (zero, zero)
 
     def _compute_subresultant(self, p: Pol, q: Pol, x: Symbol, j: int) -> Pol:
@@ -421,13 +429,18 @@ class _Ring:
         >>> ring._compute_subresultant(ring.check(x**3 - y), ring.check(x**2 - 1), x, 0)
         y**2 - 1
         """
+        if j == 0:
+            # the resultant: python-flint, the same polynomial (sign included)
+            # as the determinant below, which took minutes in SymPy's Bareiss
+            # elimination (linearizing system of y'' + F(x) y = 0, #47)
+            return resultant(p, q, self.position[x])
         g = self.gen[x]
         m, n = self.mdeg(p, x), self.mdeg(q, x)
         rows = [g**k * p for k in range(n - j - 1, -1, -1)]
         rows += [g**k * q for k in range(m - j - 1, -1, -1)]
         matrix = []
         for r in rows:
-            coeffs = [r.coeff_wrt(g, d) for d in range(m + n - j - 1, j, -1)]
+            coeffs = [r.coeff_wrt(self.position[x], d) for d in range(m + n - j - 1, j, -1)]
             tail = sum((r.coeff_wrt(g, d) * g**d for d in range(j + 1)), p.ring.zero)
             matrix.append([*coeffs, tail])
         size = len(matrix)

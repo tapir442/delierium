@@ -4,6 +4,13 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
+### Not released yet
+
+* `is_linearizable`, `linearizing_system`: linearization of ODEs by point transformations, from
+  the symmetry algebra and by the differential Thomas decomposition
+  ([#47](https://github.com/tapir442/delierium/issues/47)).
+* Thomas decompositions: block rankings; factors and resultants by python-flint, up to 35x faster.
+
 ### 2.9.0
 
 * `integrate_ode`: `ParametricSolution` x(p), y(p) where a first integral is not solved for the
