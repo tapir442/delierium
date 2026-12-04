@@ -4,7 +4,7 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
-### Not released yet
+### 2.8.3
 
 * `JanetBasis`, `determining_janet_basis`, `LieSymmetries`: optional `timeout`, `max_order` and `progress`
   callback; `LimitExceededError` carries the progress ([#20](https://github.com/tapir442/delierium/issues/20)).
