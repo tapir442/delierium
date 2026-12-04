@@ -64,6 +64,7 @@ def thomas_decomposition(
     inequations: Iterable[Basic] = (),
     variables: Sequence[Symbol] = (),
     factorize: bool = True,
+    normal_form: bool = True,
 ) -> list[SimpleSystem]:
     """A Thomas decomposition of equations = 0 and inequations != 0 for the
     variables, ranked highest first (Algorithm 2.25, Decompose).
@@ -74,6 +75,10 @@ def thomas_decomposition(
     f != 0 and g != 0. That keeps the polynomials small; without it they
     may grow quickly. The decomposition is finer then: Example 2.5 has the
     same four systems either way.
+
+    normal_form: reduce each equation modulo the lower ones (lex Groebner
+    bases, made monic); False keeps the pseudo-reduced equations, which may
+    be larger but are much cheaper (Kamke 6.245).
 
     Example 2.5 of Bächler et al.: a x**2 + b x + c with x > c > b > a.
 
@@ -93,7 +98,7 @@ def thomas_decomposition(
         *((ring.check(e), True) for e in equations),
         *((ring.check(e), False) for e in inequations),
     )
-    systems = [s.normalized(ring) for s in _decompose(start, ring, factorize)]
+    systems = [s.normalized(ring, normal_form) for s in _decompose(start, ring, factorize)]
     systems.sort(key=lambda s: _system_key(s, ring))
     return [
         SimpleSystem(
@@ -452,7 +457,7 @@ class _System:
         entry = self.triangular.get(x)
         return entry[0] if entry and entry[1] else None
 
-    def normalized(self, ring: _Ring) -> list[tuple[Pol, bool]]:
+    def normalized(self, ring: _Ring, normal_form: bool = True) -> list[tuple[Pol, bool]]:
         """The (simple) system, highest leader first, each polynomial in
         normal form: reduced modulo a lex Groebner basis (over the
         rationals) of the lower equations, with the denominators cleared,
@@ -479,7 +484,7 @@ class _System:
         equations: list[Expr] = []  # the normalized equations below the current leader
         for x in lowest_first:
             p, is_equation = self.triangular[x]
-            if equations:
+            if equations and normal_form:
                 p = _monic_normal_form(p, x, equations, ring)
             p = ring.content_free(p, x)
             # the sign of the initial's leading term: x**2 - a, not a - x**2

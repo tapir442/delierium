@@ -906,6 +906,27 @@ PDES = [
         ],
         "classical: 9 generators plus the superposition of solutions",
     ),
+    pde(
+        "Heston stochastic volatility: u_t + v s**2 u_ss/2 + rho sigma v s u_sv + sigma**2 v u_vv/2"
+        " + r s u_s + kappa (theta - v) u_v - r u = 0",
+        "Derivative(u(t, s, v), t) + v*s**2*Derivative(u(t, s, v), (s, 2))/2"
+        " + rho*sigma*v*s*Derivative(u(t, s, v), s, v) + sigma**2*v*Derivative(u(t, s, v), (v, 2))/2"
+        " + r*s*Derivative(u(t, s, v), s) + kappa*(theta - v)*Derivative(u(t, s, v), v) - r*u(t, s, v)",
+        ("t", "s", "v"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "s", "0", "0"),
+            ("0", "0", "0", "u"),
+            ("0", "0", "0", "s"),
+        ],
+        "Paliathanasis, Krishnakumar, Tamizhmani, Leach, Lie symmetry analysis of the "
+        "Black-Scholes-Merton model for European options with stochastic volatility, "
+        "Mathematics 4 (2016) 28, arXiv:1508.06797",
+        note="3A1 plus the superposition of solutions (u = s is one); the Janet basis excludes "
+        "special parameter values (e.g. 2 kappa rho theta - 2 r sigma + rho sigma**2 = 0), "
+        "candidates for more symmetries (group_classification)",
+    ),
 ]
 
 # Baumann's worked examples: section 4.4 (ODEs) and the scalar PDEs of 5.6.

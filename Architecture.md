@@ -55,7 +55,8 @@ Built on the main path, each a main algorithm of its own:
 | Similarity reduction (#15) | `reduction.py` | PDE + generator | Invariants as new variables |
 | Optimal systems (#44, experimental) | `optimal_systems.py` | Lie algebra | Adjoint action, numeric equivalence search |
 | Group classification (#16) | `classification.py` | system with parameters | Janet bases split into disjoint parameter cases |
-| Thomas decomposition (#58) | `thomas.py` | polynomial system | Split into simple systems (algebraic stage): `_decompose` runs `_step` depth first on immutable `_System`s |
+| Thomas decomposition (#58) | `thomas.py` | polynomial system | Split into simple systems (algebraic stage): `_decompose` runs `_step` depth first on immutable `_System`s; `normal_form=False` skips the Groebner normal form |
+| Branches of an ODE (#72) | `symmetries.py`, `thomas.py` | ODE polynomial in its derivatives | `branch_symmetries`: algebraic Thomas decomposition, highest derivative highest; `Branch` kind (ode, lower order, parameters, system, degenerate), symmetries of the single-equation branches |
 | Scaling symmetries (#48) | `scaling.py` | equation | Linear algebra on exponents, no Janet basis |
 
 ## Corner cases and fallbacks

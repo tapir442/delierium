@@ -2,13 +2,16 @@
 call, from the determining equations to the dimension and structure of the
 symmetry algebra (#10). The low-level functions it combines stay available:
 overdetermined_system_ode/pde, determining_janet_basis, symmetry_algebra,
-verify_symmetries."""
+verify_symmetries. branch_symmetries splits an ODE of degree > 1 in its
+highest derivative into branches (#72).
+"""
 
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field
 from functools import cached_property
 from typing import Any
 
-from sympy import Basic, Expr, ode_order, oo
+from sympy import Basic, Derivative, Dummy, Expr, Symbol, fraction, ode_order, oo, symbols, together
 
 from delierium.infinitesimals import (
     Variables,
@@ -23,8 +26,9 @@ from delierium.lie_algebra import LieAlgebra
 from delierium.matrix_order import Mgrevlex, WeightFunction
 from delierium.solve import Step, default_steps, solve_determining_equations
 from delierium.symmetry_classes import jets_from_janet_basis, symmetry_class
+from delierium.thomas import thomas_decomposition
 
-__all__ = ["LieSymmetries", "lie_symmetries"]
+__all__ = ["Branch", "LieSymmetries", "branch_symmetries", "lie_symmetries"]
 
 
 class LieSymmetries:  # pylint: disable=too-many-instance-attributes
@@ -299,3 +303,121 @@ def lie_symmetries(
     (oo, False)
     """
     return LieSymmetries(equations, dependent, independent, sort_order)
+
+
+@dataclass
+class Branch:
+    """A simple system of the algebraic Thomas decomposition of a scalar ODE
+    (#72): equations (= 0) and inequations (!= 0) in x, y(x) and its
+    derivatives, and the parameters. kind:
+
+    "ode": one equation of the order of the ODE, the generic branch
+    "lower order": one equation of lower order (a singular solution)
+    "parameters": a special case of the parameters (see group_classification)
+    "system": several equations, a differential system (#58 stage 3)
+    "degenerate": an equation in x alone, no solutions
+    """
+
+    kind: str
+    equations: list[Expr]
+    inequations: list[Expr]
+    dependent: Expr = field(repr=False)
+    independent: Symbol = field(repr=False)
+
+    @cached_property
+    def symmetries(self) -> "LieSymmetries | None":
+        """The Lie point symmetries of the equation of an "ode" or "lower
+        order" branch of order >= 1, None for the other kinds.
+
+        >>> from sympy import Function, Symbol
+        >>> x = Symbol("x")
+        >>> y = Function("y")(x)
+        >>> b = branch_symmetries(y.diff(x, 2) ** 2 - y.diff(x) ** 2, y, x)[0]
+        >>> b.equations, b.symmetries.dimension
+        ([-Derivative(y(x), x) + Derivative(y(x), (x, 2))], 8)
+        """
+        if self.kind not in ("ode", "lower order"):
+            return None
+        (equation,) = self.equations
+        if ode_order(equation, self.dependent) < 1:
+            return None
+        return LieSymmetries(equation, self.dependent, self.independent)
+
+
+def branch_symmetries(ode: Expr, y: Expr, x: Symbol) -> list[Branch]:
+    """The branches of a scalar ODE polynomial in x, y and its derivatives
+    (= 0; the numerator of a rational one), by the algebraic Thomas
+    decomposition with the highest derivative as the highest variable, then
+    the lower ones, x and the parameters (#72). The generic branches come
+    first; each has its own symmetries (Branch.symmetries), while
+    lie_symmetries of the whole equation gives those common to all factors
+    and assumes the inequations silently. ValueError if the ODE is not
+    polynomial.
+
+    (y'' - y)(y'' + y) = 0: the whole equation has two symmetries, those
+    common to both factors; each branch has the eight of a linear equation
+    (y = 0 belongs to the first, the second excludes it):
+
+    >>> from sympy import Function, Symbol
+    >>> x = Symbol("x")
+    >>> y = Function("y")(x)
+    >>> ode = (y.diff(x, 2) - y) * (y.diff(x, 2) + y)
+    >>> for b in branch_symmetries(ode, y, x):
+    ...     print(b.kind, b.equations, b.inequations, b.symmetries.dimension)
+    ode [-y(x) + Derivative(y(x), (x, 2))] [] 8
+    ode [y(x) + Derivative(y(x), (x, 2))] [y(x)] 8
+    >>> lie_symmetries(ode, y, x).dimension
+    2
+
+    Kamke 6.237, a**2 y''**2 - 2 a x y'' + y' = 0: one generic branch, with
+    the discriminant y' - x**2 != 0 that lie_symmetries assumes; y' = x**2
+    is a system (#58 stage 3), a = 0 a parameter case:
+
+    >>> a = Symbol("a")
+    >>> for b in branch_symmetries(
+    ...     a**2 * y.diff(x, 2) ** 2 - 2 * a * x * y.diff(x, 2) + y.diff(x), y, x
+    ... ):
+    ...     print(b.kind, b.inequations)
+    ode [-x**2 + Derivative(y(x), x), a]
+    parameters []
+    system [a]
+    """
+    n = ode_order(ode, y)
+    jets = list(symbols(f"y0:{n + 1}", cls=Dummy))
+    to_jets = {Derivative(y, (x, k)): jets[k] for k in range(n, 0, -1)}
+    polynomial = fraction(together(ode.xreplace(to_jets).xreplace({y: jets[0]})))[0]
+    if not polynomial.is_polynomial(*polynomial.free_symbols):
+        raise ValueError(f"not polynomial: {ode}")
+    parameters = sorted(polynomial.free_symbols - {*jets, x}, key=str)
+    to_y = {jets[k]: Derivative(y, (x, k)) for k in range(n, 0, -1)} | {jets[0]: y}
+    result = []
+    # without the normal form: its Groebner bases may not end (Kamke 6.245)
+    for system in thomas_decomposition(
+        [polynomial], variables=[*reversed(jets), x, *parameters], normal_form=False
+    ):
+        equations = [e.xreplace(to_y) for e in system.equations]
+        inequations = [e.xreplace(to_y) for e in system.inequations]
+        result.append(Branch(_kind(system.equations, jets, x), equations, inequations, y, x))
+    return result
+
+
+def _kind(equations: list[Expr], jets: list[Symbol], x: Symbol) -> str:
+    """The kind of a simple system (see Branch) from its equations in the
+    jet symbols.
+
+    >>> from sympy import symbols
+    >>> x, a, y0, y1, y2 = symbols("x a y0 y1 y2")
+    >>> jets = [y0, y1, y2]
+    >>> _kind([y2 - y1], jets, x), _kind([y1], jets, x), _kind([y2, a], jets, x)
+    ('ode', 'lower order', 'parameters')
+    >>> _kind([y2 - x, y1 - x**2], jets, x), _kind([y0 * y2 - y1**2, x], jets, x)
+    ('system', 'degenerate')
+    """
+    differential = [e for e in equations if e.has(*jets)]
+    if any(e.has(x) and not e.has(*jets) for e in equations):
+        return "degenerate"
+    if len(differential) < len(equations):
+        return "parameters"
+    if len(differential) > 1:
+        return "system"
+    return "ode" if differential[0].has(jets[-1]) else "lower order"
