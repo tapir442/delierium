@@ -8,6 +8,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 * `branch_symmetries`: the branches of an ODE of degree > 1 in its highest derivative, with their
   inequations and symmetries ([#72](https://github.com/tapir442/delierium/issues/72)).
+* Catalogue: the Heston stochastic volatility equation.
 
 ### 2.8.3
 
