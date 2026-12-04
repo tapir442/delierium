@@ -104,10 +104,11 @@ class CanonicalForm:
     equation: Expr | None
 
 
-def canonical_form(ode: Expr, y: Expr) -> CanonicalForm:
+def canonical_form(ode: Expr, y: Expr, symmetries: "LieSymmetries | None" = None) -> CanonicalForm:
     """The transformation of a second order ODE in y(x) to the canonical form
     of its symmetry class (Schwarz, Theorems 6.7, 6.9, 6.12, 6.13); see the
     module docstring; NotImplementedError for the other classes so far.
+    symmetries: the LieSymmetries of ode, if already computed.
 
     Kamke 6.159 (Schwarz, Example 6.9), class S^2_{2,2}: u v'' + r(v') = 0.
 
@@ -122,7 +123,7 @@ def canonical_form(ode: Expr, y: Expr) -> CanonicalForm:
     """
     from delierium.symmetries import LieSymmetries  # pylint: disable=import-outside-toplevel
 
-    s = LieSymmetries(ode, y, y.args[0])
+    s = symmetries or LieSymmetries(ode, y, y.args[0])
     cls = s.symmetry_class()
     x, ys = s.coordinates
     handlers: dict[str, Callable[[], CanonicalForm]] = {

@@ -81,7 +81,7 @@ from .infinitesimals import (
     verify_symmetries,
     verify_symmetry,
 )
-from .integration import OrderReduction, integrate_ode, reduce_order
+from .integration import OrderReduction, integrate_ode, lie_solve, reduce_order
 from .invariants import canonical_coordinates, differential_invariants, invariants
 from .janet_basis import (
     LHDP,
@@ -150,6 +150,7 @@ __all__ = [
     "janet_basis_from_odes",
     "lie_derivative_printer",
     "lie_form",
+    "lie_solve",
     "lie_symmetries",
     "ltf",
     "make_infinitesimal",
