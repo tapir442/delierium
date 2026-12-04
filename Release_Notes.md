@@ -4,7 +4,7 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
-### Not released yet
+### 2.8.3
 
 * `integrate_ode`: `ParametricSolution` x(p), y(p) where a first integral is not solved for the
   derivative (y'' = f(y'), y''' = f(y''), ...); fixed: an arbitrary function f in the ODE clashed
