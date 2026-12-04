@@ -1,7 +1,7 @@
 """Tests for delierium.symmetries"""
 
 import pytest
-from sympy import Function, Symbol, diff, exp, log, oo, symbols, sympify
+from sympy import Function, Rational, Symbol, diff, exp, log, oo, symbols, sympify
 
 from delierium import branch_symmetries, determining_janet_basis, lie_symmetries
 
@@ -103,7 +103,19 @@ def test_kamke_6_243_inequations():
     a, b = symbols("a b")
     assert a**2 * y**2 - b**2 in generic.inequations
     kinds = [br.kind for br in branch_symmetries(ode, y, x)]
-    assert (kinds.count("ode"), kinds.count("system"), kinds.count("parameters")) == (1, 6, 7)
+    assert (kinds.count("ode"), kinds.count("lower order"), kinds.count("parameters")) == (1, 4, 5)
+
+
+def test_kamke_6_237_singular_solution_for_one_parameter():
+    """y' = x**2 solves a**2 y''**2 - 2 a x y'' + y' = 0 only for a = 1/2:
+    the differential decomposition (#58 stage 3) finds the condition."""
+    ode, y, x, _ = _kamke("Kamke 6.237")
+    a = symbols("a")
+    branches = branch_symmetries(ode, y, x)
+    assert [b.kind for b in branches] == ["ode", "parameters", "parameters"]
+    assert branches[2].equations[1:] == [2 * a - 1]
+    singular = branches[2].equations[0]
+    assert singular.subs(a, Rational(1, 2)).subs(y, x**3 / 3).doit().expand() == 0
 
 
 def test_lower_kinds_have_no_symmetries():

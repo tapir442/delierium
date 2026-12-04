@@ -56,7 +56,8 @@ Built on the main path, each a main algorithm of its own:
 | Optimal systems (#44, experimental) | `optimal_systems.py` | Lie algebra | Adjoint action, numeric equivalence search |
 | Group classification (#16) | `classification.py` | system with parameters | Janet bases split into disjoint parameter cases |
 | Thomas decomposition (#58) | `thomas.py` | polynomial system | Split into simple systems (algebraic stage): `_decompose` runs `_step` depth first on immutable `_System`s; `normal_form=False` skips the Groebner normal form |
-| Branches of an ODE (#72) | `symmetries.py`, `thomas.py` | ODE polynomial in its derivatives | `branch_symmetries`: algebraic Thomas decomposition, highest derivative highest; `Branch` kind (ode, lower order, parameters, system, degenerate), symmetries of the single-equation branches |
+| Differential Thomas decomposition (#58 stage 3) | `differential_thomas.py`, `thomas.py` | polynomial PDEs, inequations, functions | `_DifferentialRing(_Ring)`: jets up to an order bound (raised on `_OrderBoundError`), total derivatives, Janet division from the last derivation; overrides the hooks `reductor` (Algorithm 3.3), `insert_equation` (3.2: requeues entries in the new cone, queues non-reductive prolongations once, `_System.prolonged`) and `is_coefficient` (independent variables are the coefficient field); the algebraic `_decompose` unchanged |
+| Branches of an ODE (#72) | `symmetries.py`, `differential_thomas.py` | ODE polynomial in its derivatives | `branch_symmetries`: differential Thomas decomposition; `Branch` kind (ode, lower order, parameters), one equation in y each, symmetries of the ode and lower order branches |
 | Scaling symmetries (#48) | `scaling.py` | equation | Linear algebra on exponents, no Janet basis |
 
 ## Corner cases and fallbacks

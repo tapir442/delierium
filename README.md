@@ -18,7 +18,7 @@ delierium computes
   determining equations without solving them, or from given generators,
 * **checks** of given generators, and **scaling symmetries** without the determining
   equations,
-* **group classifications** and the algebraic **Thomas decomposition**,
+* **group classifications** and the algebraic and differential **Thomas decomposition**,
 * **pictures**: the staircase of a Janet basis, symmetry generators as vector fields with
   solution curves, their flows as animations.
 
@@ -380,6 +380,8 @@ The public interface is what `delierium` exports; `help(delierium)` lists it:
 * optimal systems (experimental): `optimal_system`, `OptimalSystem`, `adjoint_matrix`,
   `adjoint_invariants`
 * group classification: `group_classification`, `classify`; `thomas_decomposition`
+* differential Thomas decomposition of polynomial PDE systems with inequations:
+  `differential_thomas_decomposition`, `DifferentialSystem`
 * Janet bases: `JanetBasis` (with `rank`, `parametric_derivatives`, `principal_derivatives`,
   `type`, `assumed_nonzero`, `parameter_conditions`, `representation`),
   `janet_basis_from_ode`, `janet_basis_from_odes`, `integrability_conditions`, and checks
