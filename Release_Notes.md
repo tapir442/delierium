@@ -6,6 +6,9 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* Generators: the ansatz continues beyond `max_degree` (with higher powers of 1/x and the
+  like) when the families of functions that helped fall short: all 8 symmetries of the differentiated
+  Sinkala Example 2 (now 6 inherited, as in the paper), Arrigo 2.19 complete ([#166](https://github.com/tapir442/delierium/issues/166)).
 * `inherited_symmetries`: point symmetries of first-order ODEs and systems from the
   differentiated equation (Sinkala); `integrate_ode` uses them first and solves 59 of the 70
   first-order catalogue ODEs instead of 32 ([#158](https://github.com/tapir442/delierium/issues/158)).
