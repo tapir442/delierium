@@ -1,5 +1,5 @@
 """Tests for delierium.integration: integration of ODEs by their symmetries
-(#43) and reduction of order by one generator (#14)."""
+(#43), reduction of order by one generator and lie_solve (#14)."""
 
 import random
 
@@ -16,7 +16,7 @@ from sympy import (
     symbols,
 )
 
-from delierium import OrderReduction, integrate_ode, reduce_order
+from delierium import OrderReduction, integrate_ode, lie_solve, reduce_order
 
 x, y_ = symbols("x y")
 y = Function("y")(x)
@@ -140,3 +140,39 @@ def test_reduce_order_fresh_names():
 def test_not_an_ode():
     with pytest.raises(ValueError):
         integrate_ode(y - x, y, x, [(1, 0)])
+
+
+omega = symbols("omega", positive=True)
+
+
+@pytest.mark.parametrize(
+    "ode, order",
+    [
+        # Hydon, Example 4.1: linear, S^2_8
+        (y.diff(x, 2) - (3 / x - 2 * x) * y.diff(x) - 4 * y, 2),
+        (y.diff(x, 2) + y.diff(x) ** 2 / y, 2),
+        (y.diff(x, 2) - y.diff(x) ** 3, 2),
+        # Ermakov-Pinney, S^2_{3,2}
+        (y.diff(x, 2) - y**-3, 2),
+        # S^2_{2,2}
+        (x * y.diff(x, 2) + y.diff(x) - y.diff(x) ** 3, 2),
+        # the Schwarzian derivative, S^3_6
+        (y.diff(x, 3) - 3 * y.diff(x, 2) ** 2 / (2 * y.diff(x)) + 2 * omega**2 * y.diff(x), 3),
+        # S^3_7
+        (y.diff(x, 3), 3),
+    ],
+)
+def test_lie_solve(ode, order):
+    solutions = lie_solve(ode, y)
+    assert solutions
+    for s in solutions:
+        assert len(constants(s)) == order, s
+        assert residual(ode, s, order), s
+
+
+def test_integrate_ode_by_the_class():
+    """sl(3) is not solvable: integrate_ode goes to lie_solve."""
+    ode = y.diff(x, 2) - y.diff(x) ** 3
+    for s in integrate_ode(ode, y, x):
+        assert len(constants(s)) == 2
+        assert residual(ode, s, 2)

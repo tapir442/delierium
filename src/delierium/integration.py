@@ -1,5 +1,6 @@
-"""Integration of a scalar ODE by its point symmetries (#43), and reduction
-of order by one known generator (#14).
+"""Integration of a scalar ODE by its point symmetries (#43), reduction of
+order by one known generator, and integration by the symmetry class
+(lie_solve; both #14).
 
 How it works:
 
@@ -33,6 +34,17 @@ How it works:
    one order higher: n symmetries of a solvable algebra give the general
    solution of an ODE of order n by n quadratures.
 
+4. Second and third order ODEs by the symmetry class (lie_solve, #14;
+   Schwarz, chapter 7, LieSolve), where the generators do not integrate the
+   ODE: a group that is not solvable (S^2_8: sl(3), S^2_{3,1}, S^2_{3,2}:
+   sl(2), S^3_6), or generators that are not all known. canonical_form (#13)
+   gives the class, u = sigma(x, y), v = rho(x, y) and the canonical form
+   in v(u); it is solved by integrate_ode with its own symmetries (the
+   canonical generators of the class) or else by dsolve, and the solutions
+   are taken back by u -> sigma, v -> rho. Only for the classes whose group
+   has at least the dimension of the order: S^2_{2,*}, S^2_{3,*}, S^2_8,
+   S^3_{3,*}, S^3_{4,*}, S^3_{5,*}, S^3_6, S^3_7.
+
 Which generator to reduce by first: one spanning an ideal, then one with
 the largest normalizer; among those one with xi = 0 (x stays the independent
 variable), then the simplest. If an integration fails, the next choice is
@@ -40,6 +52,7 @@ tried.
 """
 
 import random
+import re
 from cmath import isfinite
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -66,16 +79,18 @@ from sympy import (
     exp,
     factor_list,
     integrate,
+    ode_order,
     simplify,
     solve,
     symbols,
 )
 
+from delierium.canonical_forms import canonical_form
 from delierium.helpers import numeric_value, plain_symbol, random_point
 from delierium.invariants import FAST_HINTS, canonical_coordinates
 from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField
 
-__all__ = ["OrderReduction", "integrate_ode", "reduce_order"]
+__all__ = ["OrderReduction", "integrate_ode", "lie_solve", "reduce_order"]
 
 type Generator = VectorField | Sequence[Any]
 
@@ -801,7 +816,10 @@ def integrate_ode(
     the function fails). Generators are tuples in the plain symbols of the
     variables, or VectorFields; by default those of lie_symmetries.
     NotImplementedError if the symmetries do not suffice (an ODE of order
-    two or more without symmetries remains) or a step fails.
+    two or more without symmetries remains) or a step fails, and for an ODE
+    of order two or three the canonical form of its symmetry class does not
+    help either (lie_solve, #14: for groups that are not solvable, or
+    generators that are not all given).
 
     y'' = y'**2/y by the translation d/dx and the scaling y d/dy:
 
@@ -810,6 +828,80 @@ def integrate_ode(
     >>> y = Function("y")(x)
     >>> integrate_ode(y.diff(x, 2) - y.diff(x) ** 2 / y, y, x, [(1, 0), (0, y_)])
     [Eq(y(x), C2*exp(C1*x))]
+    """
+    symmetries = None
+    if ode_order(_equation(ode), dependent) in (2, 3):
+        from delierium.symmetries import LieSymmetries  # pylint: disable=import-outside-toplevel
+
+        symmetries = LieSymmetries(_equation(ode), dependent, independent)
+        if generators is None:
+            # a group that is not solvable: the generators cannot integrate
+            # the ODE (and may take long to find that out), the canonical form can
+            if _symmetry_class(symmetries) in _NOT_SOLVABLE and (
+                solved := _lie_solved(ode, dependent, symmetries)
+            ):
+                return solved
+            generators = symmetries.generators()
+    try:
+        return _integrated(ode, dependent, independent, generators)
+    except NotImplementedError:
+        if symmetries is None or not (solved := _lie_solved(ode, dependent, symmetries)):
+            raise
+        return solved
+
+
+# the classes of second and third order whose groups are not solvable (Schwarz,
+# Theorem 6.4): sl(3), sl(2), sl(2), the groups of v''' = 0 and of the
+# Schwarzian derivative
+_NOT_SOLVABLE = frozenset({"S^2_8", "S^2_{3,1}", "S^2_{3,2}", "S^3_7", "S^3_6"})
+
+
+def _symmetry_class(symmetries: Any) -> str | None:
+    """The symmetry class of a LieSymmetries, None if it is not found.
+
+    >>> from sympy import Function, symbols
+    >>> from delierium.symmetries import LieSymmetries
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _symmetry_class(LieSymmetries(y.diff(x, 2), y, x))
+    'S^2_8'
+    """
+    try:
+        return symmetries.symmetry_class()
+    except (NotImplementedError, ValueError):
+        return None
+
+
+def _lie_solved(ode: Expr | Eq, y: Expr, symmetries: Any) -> list[Eq] | None:
+    """lie_solve, None if it fails in any way: it is tried in addition to
+    the generators, and its failure means only that it does not help.
+
+    >>> from sympy import Function, symbols
+    >>> from delierium.symmetries import LieSymmetries
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _lie_solved(y.diff(x, 2), y, LieSymmetries(y.diff(x, 2), y, x))
+    [Eq(y(x), C1*x + C2)]
+    """
+    try:
+        return lie_solve(ode, y, symmetries)
+    except Exception:  # pylint: disable=broad-exception-caught
+        return None
+
+
+def _integrated(
+    ode: Expr | Eq,
+    dependent: Expr,
+    independent: Symbol,
+    generators: Sequence[Generator] | None = None,
+) -> list[Eq]:
+    """integrate_ode by the generators alone, without lie_solve.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _integrated(y.diff(x, 2), y, x, [(1, 0), (0, 1)])
+    [Eq(y(x), C1*x + C2)]
     """
     expression, w, branches = _solved(ode, dependent, independent)
     if generators is None:
@@ -857,3 +949,94 @@ def _explicit(relation: Eq, y: Expr) -> Eq:
     if len(solutions) == 1 and not solutions[0].has(Integral):
         return Eq(y, solutions[0])
     return relation
+
+
+def _dimension_and_order(symmetry_class: str) -> tuple[int, int]:
+    """The order of the equations of a symmetry class and the dimension of
+    their symmetry group, from its name S^order_{dimension,k}.
+
+    >>> _dimension_and_order("S^2_{3,1}"), _dimension_and_order("S^3_7")
+    ((3, 2), (7, 3))
+    """
+    match = re.fullmatch(r"S\^(\d+)_\{?(\d+)(,\d+)?\}?", symmetry_class)
+    if match is None:
+        raise ValueError(f"not a symmetry class: {symmetry_class}")
+    return int(match.group(2)), int(match.group(1))
+
+
+def _constants(relations: list[Eq]) -> set[Symbol]:
+    """The integration constants C1, C2, ... in relations.
+
+    >>> from sympy import symbols
+    >>> u, C1, C2 = symbols("u C1 C2")
+    >>> sorted(_constants([Eq(u, C1 + C2 * u)]), key=str)
+    [C1, C2]
+    """
+    return {
+        s for r in relations for s in r.free_symbols if re.fullmatch(r"C\d+", s.name) is not None
+    }
+
+
+def _canonical_solutions(equation: Expr, v: Expr, order: int) -> list[Eq]:
+    """The general solution of a canonical form in v(u): integrate_ode, or
+    dsolve if that fails; NotImplementedError unless it has order
+    constants (dsolve may give a particular solution only).
+
+    >>> from sympy import Function, Symbol
+    >>> u = Symbol("u")
+    >>> v = Function("v")(u)
+    >>> _canonical_solutions(v.diff(u, 2), v, 2)
+    [Eq(v(u), C1*u + C2)]
+    """
+    u = v.args[0]
+    try:
+        # not integrate_ode: its fallback would come back here
+        solutions = _integrated(equation, v, u)
+    except NotImplementedError:
+        solved = dsolve(equation, v)
+        solutions = solved if isinstance(solved, list) else [solved]
+    if not solutions or any(len(_constants([s])) < order for s in solutions):
+        raise NotImplementedError(f"no general solution of the canonical form {equation}")
+    return solutions
+
+
+def lie_solve(ode: Expr | Eq, y: Expr, symmetries: Any = None) -> list[Eq]:
+    """The general solution of a second or third order ODE in y(x) by the
+    canonical form of its symmetry class (see the module docstring, 4.): Eq(y, ...)
+    where y can be solved for, implicit relations otherwise, with constants
+    C1, C2, ... NotImplementedError if the class has too few symmetries or
+    its canonical form is not found or not solved. symmetries: the
+    LieSymmetries of ode, if already computed.
+
+    Hydon, Example 4.1, a linear equation: the eight point symmetries of
+    y'' = 0 (class S^2_8; sl(3) is not solvable):
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> lie_solve(y.diff(x, 2) - (3 / x - 2 * x) * y.diff(x) - 4 * y, y)
+    [Eq(y(x), C1*exp(-x**2)/(2*C2) + x**2/(2*C2) - 1/(2*C2))]
+
+    y''' = 3 y''**2/(2 y') - 2 w**2 y' (class S^3_6, the Schwarzian derivative):
+
+    >>> w = symbols("w", positive=True)
+    >>> lie_solve(y.diff(x, 3) - 3 * y.diff(x, 2) ** 2 / (2 * y.diff(x)) + 2 * w**2 * y.diff(x), y)
+    [Eq(y(x), (2*C1*C3*w*exp(2*w*x) + C1 + 2*C2*w*exp(2*w*x))/(2*C3*w*exp(2*w*x) + 1))]
+    """
+    ode = _equation(ode)
+    form = canonical_form(ode, y, symmetries)
+    dimension, order = _dimension_and_order(form.symmetry_class)
+    if dimension < order:
+        raise NotImplementedError(f"{form.symmetry_class}: too few symmetries to integrate")
+    if form.equation is None:
+        raise NotImplementedError(f"{form.symmetry_class}: x and y not solved for")
+    # fresh names: the dependent function may be called u or v
+    u, V = Dummy("u"), Dummy("v")
+    v = Function("v")(u)  # pylint: disable=not-callable
+    equation = form.equation.xreplace({Symbol("u"): u})
+    to_y = {plain_symbol(y): y}
+    result = []
+    for s in _canonical_solutions(equation, v, order):
+        relation = s.xreplace({v: V}).xreplace({u: form.sigma, V: form.rho}).xreplace(to_y)
+        result.append(_explicit(relation, y))
+    return result
