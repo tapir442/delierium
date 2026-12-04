@@ -89,6 +89,8 @@ class _DifferentialRing(_Ring):
     """Jets of the functions up to an order, the parameters and the
     independent variables, with the total derivations and Janet division."""
 
+    reduce_coefficients = "when smaller"  # see _reduce_fully
+
     def __init__(
         self,
         names: Sequence[str],

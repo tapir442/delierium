@@ -2,7 +2,7 @@
 Lyakhov, Gerdt, Michels, J. Symb. Comput. 98 (2020)."""
 
 import pytest
-from sympy import Function, Symbol, diff, simplify, symbols
+from sympy import Function, Symbol, cancel, diff, simplify, symbols
 
 from delierium import is_linearizable, linearizing_system
 
@@ -50,7 +50,7 @@ def _solves(system, functions):
 def test_the_transformation_solves_a_system():
     """u = y**2, t = x linearizes y'' + y'**2 / y = 0 to u'' = 0."""
     systems = linearizing_system(y.diff(x, 2) + y.diff(x) ** 2 / y, y, x)
-    assert [_solves(s, {phi: Y**2, psi: x}) for s in systems] == [True, False]
+    assert sorted(_solves(s, {phi: Y**2, psi: x}) for s in systems) == [False, True]
 
 
 def test_tremblay_turbiner_winternitz():
@@ -70,17 +70,53 @@ def test_parameter_condition():
     assert all(a in s.equations for s in systems)
 
 
-@pytest.mark.xfail(
-    run=False,
-    reason="expression swell: reducing the linearizing system gives a 544-term equation "
-    "of degree 17 whose discriminant does not finish (#47)",
-)
 def test_arbitrary_function():
-    """y'' + F(x) y = 0 is linear for every F: the systems leave F free."""
+    """y'' + F(x) y = 0 is linear for every F: no condition on F but that
+    it depends on x alone. (With the derivations by y ranked highest this
+    swelled to a 544-term equation of degree 17 and did not finish.)"""
     F = Function("F")
     systems = linearizing_system(y.diff(x, 2) + F(x) * y, y, x)
     assert systems
-    assert any(not any(e.has(F) and not e.has(phi, psi) for e in s.equations) for s in systems)
+    for s in systems:
+        assert [e for e in s.equations if not e.has(phi, psi)] == [diff(F(x, Y), Y)]
+
+
+def test_lie_linearizability_conditions():
+    """Example 9: y'' + F3 y'**3 + F2 y'**2 + F1 y' + F0 = 0 is linearizable
+    iff Lie's two conditions hold (Ibragimov, Thm. 6.5.2); the other system
+    is the special case F3 = 0 with psi_x != 0."""
+    F = [Function(f"F{k}") for k in range(4)]
+    ode = y.diff(x, 2) + sum(F[k](x, y) * y.diff(x) ** k for k in range(4))
+    systems = linearizing_system(ode, y, x)
+    f0, f1, f2, f3 = (f(x, Y) for f in F)
+    lie = [
+        3 * diff(f3, x, 2)
+        - 2 * diff(f2, x, Y)
+        + diff(f1, Y, 2)
+        - 3 * f1 * diff(f3, x)
+        + 2 * f2 * diff(f2, x)
+        - 3 * f3 * diff(f1, x)
+        + 3 * f0 * diff(f3, Y)
+        + 6 * f3 * diff(f0, Y)
+        - f2 * diff(f1, Y),
+        diff(f2, x, 2)
+        - 2 * diff(f1, x, Y)
+        + 3 * diff(f0, Y, 2)
+        - 6 * f0 * diff(f3, x)
+        + f1 * diff(f2, x)
+        - 3 * f3 * diff(f0, x)
+        + 3 * f0 * diff(f2, Y)
+        + 3 * f2 * diff(f0, Y)
+        - 2 * f1 * diff(f1, Y),
+    ]
+    generic = [
+        [e for e in system.equations if not e.has(phi, psi)]
+        for system in systems
+        if f3 not in system.equations
+    ]
+    assert len(generic) == 1 and len(generic[0]) == 2
+    for condition in lie:
+        assert any(cancel(e / condition).is_number for e in generic[0])
 
 
 def test_first_order():

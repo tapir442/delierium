@@ -134,6 +134,10 @@ def _system_key(system: list[tuple[Pol, bool]], ring: "_Ring") -> tuple:
 class _Ring:
     """Leaders, initials and pseudo division with respect to the ranking."""
 
+    # reduce the coefficients modulo the lower equations too: "always" or
+    # "when smaller" (_reduce_fully)
+    reduce_coefficients = "always"
+
     def __init__(self, variables: list[Symbol]) -> None:
         """The polynomial ring over the integers in the variables, the first the
         highest.
@@ -611,7 +615,10 @@ def _reduce_fully(system: _System, p: Pol, ring: _Ring) -> Pol:
     pseudo-reduction of the whole polynomial, i.e. a multiplication by a
     power of an initial, which does not vanish on the solutions, and the
     subtraction of a multiple of the equation. Without it the coefficients
-    grow with every step (degree 500 in z modulo 9 z + 1 = 0).
+    grow with every step (degree 500 in z modulo 9 z + 1 = 0). A ring with
+    reduce_coefficients "when smaller" (the differential one) keeps the
+    result only if it has no more terms: there the multiplications by the
+    initials swelled (Lie's linearizability conditions: more than 15 min).
 
     >>> from sympy import symbols
     >>> x, y = symbols("x y")
@@ -621,6 +628,23 @@ def _reduce_fully(system: _System, p: Pol, ring: _Ring) -> Pol:
     x
     """
     q = _reduce(system, p, ring)
+    if ring.reduce_coefficients == "when smaller":
+        full = _reduce_coefficients(system, q, ring)
+        return full if len(full) <= len(q) else q
+    return _reduce_coefficients(system, q, ring)
+
+
+def _reduce_coefficients(system: _System, q: Pol, ring: _Ring) -> Pol:
+    """The coefficients of the reduced q modulo the lower equations, see
+    _reduce_fully.
+
+    >>> from sympy import symbols
+    >>> x, y = symbols("x y")
+    >>> ring = _Ring([x, y])  # x > y
+    >>> system = _System({y: (ring.check(y - 2), True)})
+    >>> _reduce_coefficients(system, ring.check(x * y**2 + x), ring)
+    x
+    """
     x = ring.ld(q)
     if x is None:
         return q

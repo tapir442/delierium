@@ -81,12 +81,14 @@ def linearizing_system(ode: Expr, y: Expr, x: Symbol) -> list[DifferentialSystem
     linearizes the ODE. The ODE has to be linear in its highest derivative
     and rational; parameters and arbitrary functions of x and y are allowed
     (ranked below phi, psi and the a_k): the systems then contain the
-    conditions on them. Seconds for the examples of Lyakhov et al. without
-    arbitrary functions; with them (Lie's y'' + F3 y'**3 + ... + F0 = 0, or
-    y'' + F(x) y = 0) the pseudo-reductions swell beyond reach so far.
+    conditions on them (Lie's conditions for y'' + F3 y'**3 + ... + F0 = 0).
+    The functions are ranked with the derivations by x highest, as in
+    Lyakhov et al.: the other way round the pseudo-reductions swell beyond
+    reach for y'' + F(x) y = 0. Lie's conditions take 1 s, the paper's
+    Example 11 (order 4) 27 s.
 
     y'' + y'**2 / y = 0, linearized by u = y**2, t = x (ψ_x != 0 in the
-    first system; the second has the transformations with t a function of
+    second system; the first has the transformations with t a function of
     y alone):
 
     >>> from sympy import Function, Symbol
@@ -94,7 +96,7 @@ def linearizing_system(ode: Expr, y: Expr, x: Symbol) -> list[DifferentialSystem
     >>> y = Function("y")(x)
     >>> systems = linearizing_system(y.diff(x, 2) + y.diff(x) ** 2 / y, y, x)
     >>> [s.inequations[-1] for s in systems]
-    [Derivative(psi(x, y), x), Derivative(psi(x, y), y)]
+    [Derivative(psi(x, y), y), Derivative(psi(x, y), x)]
     >>> linearizing_system(y.diff(x, 2) - y**2, y, x)
     []
     """
@@ -106,15 +108,17 @@ def linearizing_system(ode: Expr, y: Expr, x: Symbol) -> list[DifferentialSystem
     jets = {Derivative(y, (x, k)): p[k - 1] for k in range(n, 0, -1)}
     functions = _arbitrary_functions(ode, y, x, Y)
     numerator = expand(
-        fraction(together(ode.xreplace(jets).xreplace({y: Y}).xreplace(functions)))[0]
+        fraction(together(ode.xreplace(functions).xreplace(jets).xreplace({y: Y})))[0]
     )
     if Poly(numerator, p[-1]).degree() != 1:
         raise ValueError(f"not linear in the highest derivative: {ode}")
     c = numerator.coeff(p[-1])
     highest = -(numerator - c * p[-1]) / c  # y^(n) = highest
     # pylint: disable=not-callable
-    phi, psi = Function("phi")(x, Y), Function("psi")(x, Y)
-    coefficients = [Function(f"a{k}")(x, Y) for k in range(n - 2)]
+    # functions of (y, x): the derivations by x rank above those by y (as in
+    # Lyakhov et al.); x first made y'' + F(x) y swell beyond reach
+    phi, psi = Function("phi")(Y, x), Function("psi")(Y, x)
+    coefficients = [Function(f"a{k}")(Y, x) for k in range(n - 2)]
     # pylint: enable=not-callable
 
     def total(e: Expr) -> Expr:
@@ -136,30 +140,39 @@ def linearizing_system(ode: Expr, y: Expr, x: Symbol) -> list[DifferentialSystem
     equations += [diff(psi, Y) * diff(a, x) - diff(psi, x) * diff(a, Y) for a in coefficients]
     jacobian = diff(phi, x) * diff(psi, Y) - diff(phi, Y) * diff(psi, x)
     lower = list(functions.values())
-    return differential_thomas_decomposition(
+    systems = differential_thomas_decomposition(
         equations + _constant_in(functions, x, Y),
         [jacobian],
         functions=[phi, psi, *coefficients, *lower],
         ranking=[[phi, psi, *coefficients], lower] if lower else "orderly",
     )
+    # back to functions of (x, y)
+    back = {f: f.func(x, Y) for f in (phi, psi, *coefficients, *lower)}
+    return [
+        DifferentialSystem(
+            [e.xreplace(back) for e in s.equations], [e.xreplace(back) for e in s.inequations]
+        )
+        for s in systems
+    ]
 
 
 def _arbitrary_functions(ode: Expr, y: Expr, x: Symbol, Y: Symbol) -> dict[Expr, Expr]:
-    """The arbitrary functions of x and y in the ODE, as functions F(x, Y).
+    """The arbitrary functions of x and y in the ODE, as functions F(Y, x).
 
     >>> from sympy import Function, Symbol
     >>> x, Y = Symbol("x"), Symbol("y")
     >>> y = Function("y")(x)
     >>> _arbitrary_functions(y.diff(x, 2) + Function("F")(x) * y, y, x, Y)
-    {F(x): F(x, y)}
+    {F(x): F(y, x)}
     """
     result = {}
-    for f in ode.atoms(AppliedUndef):
+    # sorted: their order is part of the ranking, a set's depends on the hash seed
+    for f in sorted(ode.atoms(AppliedUndef), key=str):
         if f == y or f.has(Derivative):
             continue
         if not set(f.args) <= {x, y}:
             raise ValueError(f"{f}: only arbitrary functions of {x} and {y} are allowed")
-        result[f] = f.func(x, Y)
+        result[f] = f.func(Y, x)
     return result
 
 
@@ -169,8 +182,8 @@ def _constant_in(functions: dict[Expr, Expr], x: Symbol, Y: Symbol) -> list[Expr
     >>> from sympy import Function, Symbol
     >>> x, Y = Symbol("x"), Symbol("y")
     >>> y = Function("y")(x)
-    >>> _constant_in({Function("F")(x): Function("F")(x, Y)}, x, Y)
-    [Derivative(F(x, y), y)]
+    >>> _constant_in({Function("F")(x): Function("F")(Y, x)}, x, Y)
+    [Derivative(F(y, x), y)]
     """
     result = []
     for original, f in functions.items():
