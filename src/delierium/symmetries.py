@@ -32,8 +32,8 @@ __all__ = ["Branch", "LieSymmetries", "branch_symmetries", "lie_symmetries"]
 
 
 class LieSymmetries:  # pylint: disable=too-many-instance-attributes
-    """The Lie point symmetries of a scalar ODE, a system of ODEs or a scalar
-    PDE; see lie_symmetries. Everything is computed on first access.
+    """The Lie point symmetries of a scalar ODE, a system of ODEs, a scalar
+    PDE or a system of PDEs; see lie_symmetries. Everything is computed on first access.
 
     equations, dependent, independent: as given (lists)
     determining_equations: the linear determining equations
@@ -273,8 +273,8 @@ def lie_symmetries(
     independent: Variables,
     sort_order: WeightFunction = Mgrevlex,
 ) -> LieSymmetries:
-    """The Lie point symmetries of a scalar ODE, a system of ODEs or a scalar
-    PDE (equations = 0), as a LieSymmetries object: determining equations,
+    """The Lie point symmetries of a scalar ODE, a system of ODEs, a scalar
+    PDE or a system of PDEs (equations = 0), as a LieSymmetries object: determining equations,
     Janet basis, dimension, assumptions, algebra, and verify() for given
     generators.
 

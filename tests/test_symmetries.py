@@ -131,3 +131,25 @@ def test_not_polynomial():
     y = Function("y")(x)
     with pytest.raises(ValueError, match="not polynomial"):
         branch_symmetries(y.diff(x, 2) - exp(y.diff(x)), y, x)
+
+
+def test_pde_system_complex_kdv():
+    """#21, Baumann 5.6.4: translations, the rotation and a scaling."""
+    x, t, a, b = symbols("x t a b")
+    u, v = Function("u")(x, t), Function("v")(x, t)
+    eqs = [
+        u.diff(t) + a * (u**3).diff(x) + b * u.diff(x, 3) + (a * u * v**2).diff(x),
+        v.diff(t) + a * (v**3).diff(x) + b * v.diff(x, 3) + (a * v * u**2).diff(x),
+    ]
+    s = lie_symmetries(eqs, [u, v], [x, t])
+    U, V = symbols("u v")
+    assert s.dimension == 4
+    assert all(s.verify([(0, 0, V, -U), (x / 3, t, -U / 3, -V / 3)]))
+    assert not any(s.verify([(t, 0, 0, 0)]))
+
+
+def test_pde_system_needs_distinct_leaders():
+    x, t = symbols("x t")
+    u, v = Function("u")(x, t), Function("v")(x, t)
+    with pytest.raises(NotImplementedError, match="distinct dependent variables"):
+        lie_symmetries([u.diff(x) - v, u.diff(t) - v], [u, v], [x, t])

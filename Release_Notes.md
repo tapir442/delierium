@@ -6,6 +6,8 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* Lie point symmetries of systems of PDEs (`overdetermined_system_pdes`, also through
+  `lie_symmetries`); 8 systems in the catalogue ([#21](https://github.com/tapir442/delierium/issues/21)).
 * `is_linearizable`, `linearizing_system`: linearization of ODEs by point transformations, from
   the symmetry algebra and by the differential Thomas decomposition
   ([#47](https://github.com/tapir442/delierium/issues/47)).

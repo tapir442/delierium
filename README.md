@@ -6,8 +6,8 @@ using Janet bases.
 
 delierium computes
 
-* the **determining equations** of the Lie point symmetries of an ODE, a system of ODEs or a
-  scalar PDE,
+* the **determining equations** of the Lie point symmetries of an ODE, a system of ODEs, a
+  scalar PDE or a system of PDEs,
 * **Janet bases** of linear systems of PDEs, in particular of these determining equations,
   fraction free, with the conditions they assume (factors assumed nonzero, special cases of
   the parameters),
@@ -74,8 +74,9 @@ of Lie: `X_xy` is the second derivative of the infinitesimal `X` by `x` and `y`.
     X_yyy
 
 In JupyterLab, `lie_derivative_printer` without `output` renders them as formulas, and `ltf`
-does so for a single expression. `overdetermined_system_odes` and `overdetermined_system_pde`
-work the same way for systems of ODEs and for scalar PDEs.
+does so for a single expression. `overdetermined_system_odes`, `overdetermined_system_pde` and
+`overdetermined_system_pdes` work the same way for systems of ODEs, scalar PDEs and systems of
+PDEs (one equation per dependent variable, each solved for a derivative of its own variable).
 
 ### Their Janet basis
 
@@ -94,7 +95,7 @@ point symmetries, `d/dx` and `x d/dx - y d/dy`.
 ### The dimension and structure of the symmetry algebra
 
 `determining_janet_basis` gives the Janet basis of the determining equations as a
-`JanetBasis` (for an ODE, a system of ODEs or a scalar PDE); its `rank()` is the dimension of
+`JanetBasis` (for an ODE, a system of ODEs, a scalar PDE or a system of PDEs); its `rank()` is the dimension of
 the symmetry algebra. `symmetry_algebra` computes the structure of the algebra from it,
 without solving for the generators:
 
@@ -421,7 +422,7 @@ The public interface is what `delierium` exports; `help(delierium)` lists it:
   `solve_linear_ode`, `solve_euler_ode`, `ansatz`, `run_steps`,
   `reduce_determining_equations`, `ansatz_generators`, `candidate_functions`, `linearly_independent`)
 * determining equations: `overdetermined_system_ode`, `overdetermined_system_odes`,
-  `overdetermined_system_pde`, `prolongation`, `make_infinitesimal`, `create_infinitesimals`,
+  `overdetermined_system_pde`, `overdetermined_system_pdes`, `prolongation`, `make_infinitesimal`, `create_infinitesimals`,
   `determining_janet_basis`; checks: `verify_symmetry`, `verify_symmetries`
 * symmetry algebras: `symmetry_algebra`, `LieAlgebra` (`type()`, ...), `scaling_symmetries`
 * a given generator: `invariants`, `canonical_coordinates`, `differential_invariants`,

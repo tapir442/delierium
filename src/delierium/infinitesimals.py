@@ -82,6 +82,7 @@ from delierium.janet_basis import (
     reorder,
 )
 from delierium.matrix_order import Context, Mgrevlex, WeightFunction
+from delierium.system_reduction import _pde_system_reduction, _polynomial_in
 
 __all__ = [
     "VerificationResult",
@@ -98,6 +99,7 @@ __all__ = [
     "overdetermined_system_ode",
     "overdetermined_system_odes",
     "overdetermined_system_pde",
+    "overdetermined_system_pdes",
     "prolongation",
     "simplified_residue",
     "verify_symmetries",
@@ -1432,25 +1434,6 @@ def create_infinitesimals(
     return infinitesimals
 
 
-def _polynomial_in(eq: Expr, d: Basic) -> Poly | None:
-    """The numerator of eq as a polynomial in d (a derivative), None if it
-    is none.
-
-    >>> from sympy import Function, sqrt, symbols
-    >>> x = symbols("x")
-    >>> y = Function("y")(x)
-    >>> _polynomial_in(x * y.diff(x) ** 2 + y, y.diff(x)).all_coeffs()
-    [x, 0, y(x)]
-    >>> _polynomial_in(sqrt(y.diff(x)) + y, y.diff(x)) is None
-    True
-    """
-    h = Dummy()
-    try:
-        return Poly(numer(together(eq.xreplace({d: h}))), h)
-    except PolynomialError:
-        return None
-
-
 def leading_initial(eq: Expr, dep: list[Basic], indep: list[Basic]) -> Expr | None:
     """The initial of eq: the coefficient of its leading derivative (see
     _leading_derivative) in its numerator; None without a derivative or if
@@ -2066,6 +2049,51 @@ def overdetermined_system_pde(  # pylint: disable=keyword-arg-before-vararg,unus
     return _determining_equations(pde, dependent, independent, infinitesimals)
 
 
+def overdetermined_system_pdes(  # pylint: disable=keyword-arg-before-vararg,unused-argument
+    eqs: list[Expr],
+    dependent: Variables,
+    independent: Variables,
+    infinitesimals: InfinitesimalNames = None,
+    *args: object,
+    **kw: object,
+) -> list[Expr]:
+    """Determining equations for the Lie point symmetries of a system of
+    PDEs (#21), one equation per dependent variable.
+
+    Every equation is solved for a leading derivative, of a different
+    dependent variable each; the prolongation of each equation is taken on
+    the solutions of the system: every derivative of a leader is replaced
+    before splitting on the remaining (parametric) derivatives. Hidden
+    integrability conditions of the system are not computed, so for a
+    system that is not passive some symmetries may be missed.
+
+    The wave equation as a first order system, u_t = v_x, v_t = u_x:
+
+    >>> from sympy import Function, symbols
+    >>> x, t = symbols("x t")
+    >>> u, v = Function("u")(x, t), Function("v")(x, t)
+    >>> system = overdetermined_system_pdes(
+    ...     [u.diff(t) - v.diff(x), v.diff(t) - u.diff(x)], [u, v], [x, t]
+    ... )
+    >>> len(system)
+    10
+    """
+    eqs, dep, indep = checked_arguments(eqs, dependent, independent)
+    eqs = [_local_signs(_exact_numbers(_canonical_derivatives_of(eq, dep))) for eq in eqs]
+    if len(eqs) == 1 and len(dep) == 1:
+        return overdetermined_system_pde(eqs[0], dep, indep, infinitesimals)
+    infinitesimals = create_infinitesimals(dep, indep, infinitesimals)
+    reduce_on_system = _pde_system_reduction(eqs, dep, indep)
+    result: list[Expr] = []
+    for eq in eqs:
+        r = reduce_on_system(prolongation(eq, infinitesimals, dep, indep))
+        for c in split_jet_coefficients(r, dep):
+            c = finish_substitution(c)
+            if not any((c - known).expand() == 0 for known in result):
+                result.append(c)
+    return result
+
+
 def _linear_system_ode(
     ode: Expr, dependent: Expr, independent: Symbol, infinitesimals: InfinitesimalNames = None
 ) -> tuple[list[Expr], list[Expr], list[Symbol], Symbol]:
@@ -2098,7 +2126,7 @@ def determining_janet_basis(
     **limits: Any,
 ) -> JanetBasis:
     """The Janet basis of the determining equations of the Lie point
-    symmetries of a scalar ODE, a system of ODEs or a scalar PDE. Its
+    symmetries of a scalar ODE, a system of ODEs, a scalar PDE or a system of PDEs. Its
     unknown functions are the infinitesimals in the order of the
     coordinates: the independent variables, then the dependent ones, written
     as plain symbols (y for y(x)). rank() is the dimension of the symmetry
@@ -2136,6 +2164,9 @@ def checked_arguments(
     >>> from sympy import Eq
     >>> checked_arguments(Eq(y.diff(x), y), y, x)
     ([-y(x) + Derivative(y(x), x)], [y(x)], [x])
+    >>> from sympy import Derivative
+    >>> checked_arguments(Derivative(y**2, x), y, x)[0]
+    [2*y(x)*Derivative(y(x), x)]
     """
     eqs = [equations] if isinstance(equations, (Basic, int, float)) else list(equations)
     eqs = [e.lhs - e.rhs if isinstance(e, Equality) else sympify(e) for e in eqs]
@@ -2143,6 +2174,14 @@ def checked_arguments(
     indep = convert_to_iterable(independent)
     _check_independent(indep)
     _check_dependent(dep, indep)
+    # derivatives of products etc. (conservation form, parsed unevaluated)
+    eqs = [
+        sympify(e).replace(
+            lambda a: isinstance(a, Derivative) and a.expr not in dep and a.expr.has(*dep),
+            lambda a: a.doit(),
+        )
+        for e in eqs
+    ]
     for e in eqs:
         _check_equation(e, dep, indep)
     return eqs, dep, indep
@@ -2225,7 +2264,7 @@ def determining_system(
     equations: Expr | Iterable[Expr], dependent: Variables, independent: Variables
 ) -> tuple[list[Expr], list[Expr], list[Basic]]:
     """(determining equations, infinitesimals, coordinates) of a scalar ODE,
-    a system of ODEs or a scalar PDE, the dependent variables written as
+    a system of ODEs, a scalar PDE or a system of PDEs, the dependent variables written as
     plain symbols, the infinitesimals in the order of the coordinates.
 
     >>> from sympy import Function, symbols
@@ -2245,7 +2284,11 @@ def determining_system(
         pde = overdetermined_system_pde(eqs[0], dep, indep, infinitesimals=infinitesimals)
         functions = [infinitesimals[v].xreplace(plain) for v in indep + dep]
         return [e.xreplace(plain) for e in pde], functions, indep + [plain[d] for d in dep]
-    raise NotImplementedError("determining equations of systems of PDEs (#21)")
+    infinitesimals = create_infinitesimals(dep, indep)
+    plain = {d: plain_symbol(d) for d in dep}
+    pdes = overdetermined_system_pdes(eqs, dep, indep, infinitesimals=infinitesimals)
+    functions = [infinitesimals[v].xreplace(plain) for v in indep + dep]
+    return [e.xreplace(plain) for e in pdes], functions, indep + [plain[d] for d in dep]
 
 
 @dataclass

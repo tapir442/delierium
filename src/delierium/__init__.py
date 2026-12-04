@@ -7,7 +7,7 @@ The public interface is what this package exports (``from delierium import
   equations, Janet basis, dimension, assumptions, algebra, verify(), and
   generators() by an ansatz, see delierium.solve)
 * determining equations: overdetermined_system_ode, overdetermined_system_odes,
-  overdetermined_system_pde, make_infinitesimal, create_infinitesimals,
+  overdetermined_system_pde, overdetermined_system_pdes, make_infinitesimal, create_infinitesimals,
   prolongation; verify_symmetry, verify_symmetries (a given generator
   substituted into them: VerificationResult); scaling_symmetries (by linear
   algebra on the exponents, without the determining equations)
@@ -83,6 +83,7 @@ from .infinitesimals import (
     overdetermined_system_ode,
     overdetermined_system_odes,
     overdetermined_system_pde,
+    overdetermined_system_pdes,
     prolongation,
     verify_symmetries,
     verify_symmetry,
@@ -178,6 +179,7 @@ __all__ = [
     "overdetermined_system_ode",
     "overdetermined_system_odes",
     "overdetermined_system_pde",
+    "overdetermined_system_pdes",
     "prolongation",
     "reduce_order",
     "scaling_symmetries",
