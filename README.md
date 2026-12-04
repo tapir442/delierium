@@ -404,8 +404,9 @@ included.
 
 ### Notebooks
 
-* `notebooks/Catalogue_template.ipynb`: pick an equation of the catalogue by name; its
-  Janet basis and pictures.
+* `notebooks/Catalogue_template.ipynb`: pick an equation of the catalogue by name (`NAME`),
+  or give any ODE (`EQUATION = "y(x).diff(x, 2) - y(x).diff(x)**2/y(x)"`); its Janet basis,
+  generators and pictures.
 * `notebooks/Arrigo`, `Baumann`, `Schwarz`, `Khare-Timol`: the examples of these books and
   papers, in their order, built the same way.
 * `notebooks/Backlund`: Bäcklund transformations (sine-Gordon, Liouville, Burgers, KdV), and
