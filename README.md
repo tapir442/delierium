@@ -352,6 +352,8 @@ The public interface is what `delierium` exports; `help(delierium)` lists it:
 * everything at once: `lie_symmetries` (determining equations, Janet basis, dimension,
   assumptions, algebra, `verify()`, `generators()`, `symmetry_class()`: Schwarz's symmetry
   class of a second or third order ODE, from the Janet basis)
+* the branches of an ODE of degree > 1 in its highest derivative, with their inequations and
+  symmetries: `branch_symmetries`, `Branch`
 * the solver of the determining equations: the module `delierium.solve`
   (`solve_determining_equations`, `SolverState`, `default_steps`, `integrate_one_term`,
   `solve_linear_ode`, `solve_euler_ode`, `ansatz`, `run_steps`,

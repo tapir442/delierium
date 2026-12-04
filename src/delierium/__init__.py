@@ -99,13 +99,14 @@ from .matrix_order import Context, Mgrevlex, Mgrlex, Mlex
 from .optimal_systems import OptimalSystem, adjoint_invariants, adjoint_matrix, optimal_system
 from .reduction import SimilarityReduction, similarity_reduction
 from .scaling import scaling_symmetries
-from .symmetries import LieSymmetries, lie_symmetries
+from .symmetries import Branch, LieSymmetries, branch_symmetries, lie_symmetries
 from .thomas import SimpleSystem, thomas_decomposition
 
 __version__ = _version("delierium")
 
 __all__ = [
     "LHDP",
+    "Branch",
     "CanonicalForm",
     "Case",
     "Context",
@@ -131,6 +132,7 @@ __all__ = [
     "adjoint_frechet_derivative",
     "adjoint_invariants",
     "adjoint_matrix",
+    "branch_symmetries",
     "canonical_coordinates",
     "canonical_form",
     "classify",

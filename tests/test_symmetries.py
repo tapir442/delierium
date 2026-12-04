@@ -1,9 +1,9 @@
 """Tests for delierium.symmetries"""
 
 import pytest
-from sympy import Function, diff, exp, log, oo, symbols, sympify
+from sympy import Function, Symbol, diff, exp, log, oo, symbols, sympify
 
-from delierium import determining_janet_basis, lie_symmetries
+from delierium import branch_symmetries, determining_janet_basis, lie_symmetries
 
 
 def test_ode_with_a_finite_algebra():
@@ -63,3 +63,59 @@ def test_boltzmann_diffusivities(k, expected):
     u = Function("u")(x)
     k = sympify(k, locals={"u": u, "K": Function("K"), "n": symbols("n")})
     assert lie_symmetries(boltzmann_diffusion(k, u, x), u, x).dimension == expected
+
+
+# branch_symmetries (#72)
+
+
+def _kamke(name):
+    from tests.symmetry_catalog import CATALOG  # pylint: disable=import-outside-toplevel
+
+    entry = next(e for e in CATALOG if e.name == name)
+    (x_,), (y_,) = entry.variables()
+    return entry.parsed_equations()[0], y_, x_, entry.dimension
+
+
+def test_branches_of_a_product():
+    x = Symbol("x")
+    y = Function("y")(x)
+    ode = (y.diff(x, 2) - y) * (y.diff(x, 2) + y)
+    branches = branch_symmetries(ode, y, x)
+    assert [b.kind for b in branches] == ["ode", "ode"]
+    assert [b.symmetries.dimension for b in branches] == [8, 8]
+    assert lie_symmetries(ode, y, x).dimension == 2
+
+
+@pytest.mark.parametrize("name", ["Kamke 6.237", "Kamke 6.239", "Kamke 6.243"])
+def test_generic_branch_has_the_algebra_of_the_equation(name):
+    """Irreducible over the rationals: one generic branch, with the
+    algebra lie_symmetries finds by the pseudo-remainder."""
+    ode, y, x, dimension = _kamke(name)
+    generic = [b for b in branch_symmetries(ode, y, x) if b.kind == "ode"]
+    assert len(generic) == 1
+    assert generic[0].symmetries.dimension == dimension
+
+
+def test_kamke_6_243_inequations():
+    """The condition the pseudo-remainder assumes silently."""
+    ode, y, x, _ = _kamke("Kamke 6.243")
+    (generic,) = [b for b in branch_symmetries(ode, y, x) if b.kind == "ode"]
+    a, b = symbols("a b")
+    assert a**2 * y**2 - b**2 in generic.inequations
+    kinds = [br.kind for br in branch_symmetries(ode, y, x)]
+    assert (kinds.count("ode"), kinds.count("system"), kinds.count("parameters")) == (1, 6, 7)
+
+
+def test_lower_kinds_have_no_symmetries():
+    x, a = symbols("x a")
+    y = Function("y")(x)
+    ode = a**2 * y.diff(x, 2) ** 2 - 2 * a * x * y.diff(x, 2) + y.diff(x)
+    for branch in branch_symmetries(ode, y, x):
+        assert (branch.symmetries is None) == (branch.kind not in ("ode", "lower order"))
+
+
+def test_not_polynomial():
+    x = Symbol("x")
+    y = Function("y")(x)
+    with pytest.raises(ValueError, match="not polynomial"):
+        branch_symmetries(y.diff(x, 2) - exp(y.diff(x)), y, x)
