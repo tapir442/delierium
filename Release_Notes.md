@@ -4,6 +4,11 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
+### Not released yet
+
+* `integrate_ode`: first-order ODEs y' = f(y) and y' = f(x) directly by their translation, without
+  a symmetry search: ODEBench 4 and 10 solved, 61 of 70 first-order catalogue ODEs instead of 59.
+
 ### 2.10.0
 
 * Python 3.12 no longer supported: delierium needs Python 3.13 or newer.

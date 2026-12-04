@@ -933,8 +933,11 @@ def integrate_ode(
     >>> integrate_ode(y.diff(x) - (1 - y**2) / (x * y) - 1, y, x)
     [Eq(x**2/2, C1 + x*y(x) - log(x*y(x) + 1))]
     """
-    if generators is None and (inherited := _first_order_by_inherited(ode, dependent, independent)):
-        return inherited
+    if generators is None and (
+        first_order := _first_order_by_translation(ode, dependent, independent)
+        or _first_order_by_inherited(ode, dependent, independent)
+    ):
+        return first_order
     symmetries = None
     if ode_order(_equation(ode), dependent) in (2, 3):
         from delierium.symmetries import LieSymmetries  # pylint: disable=import-outside-toplevel
@@ -954,6 +957,37 @@ def integrate_ode(
         if symmetries is None or not (solved := _lie_solved(ode, dependent, symmetries)):
             raise
         return solved
+
+
+def _first_order_by_translation(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol
+) -> list[Solution]:
+    """A first-order ODE y' = f(y) or y' = f(x) integrated by the translation
+    it admits (d/dx or d/dy): [] if it is of higher order or neither. No
+    symmetry search: for y' = f(y) with a symbolic exponent that search
+    (ansatz, inherited symmetries) does not finish.
+
+    >>> from sympy import Function, symbols
+    >>> x, n = symbols("x n")
+    >>> y = Function("y")(x)
+    >>> _first_order_by_translation(y.diff(x) - y**n, y, x)
+    [Eq(y(x), ((C1 - x)*(n - 1))**(-1/(n - 1)))]
+    >>> _first_order_by_translation(y.diff(x) - x * y, y, x)
+    []
+    """
+    try:
+        _, w, branches = _solved(ode, dependent, independent)
+    except (NotImplementedError, ValueError):
+        return []
+    if len(w) != 2:
+        return []
+    for variable, generator in ((independent, (1, 0)), (w[0], (0, 1))):
+        if all(not b.has(variable) for b in branches):
+            try:
+                return _integrated(ode, dependent, independent, [generator])
+            except NotImplementedError:
+                return []
+    return []
 
 
 def _first_order_by_inherited(
