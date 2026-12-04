@@ -114,6 +114,14 @@ A first-order ODE always has infinitely many symmetries:
     >>> determining_janet_basis(diff(y, x) - y**2, y, x).rank()
     oo
 
+`inherited_symmetries` finds finitely many of them, for first-order ODEs and systems: those
+of the differentiated equation that the first-order one admits, and their brackets (Sinkala
+2023). y' = 2 y/x from y'' = 2 (x y' - y)/x**2, with brackets:
+
+    >>> from delierium import inherited_symmetries
+    >>> print(inherited_symmetries(diff(y, x) - 2 * y / x, y, x))
+    [(0, y), (x, 0), (0, x**2), (x**2, 2*x*y), (y, 2*y**2/x), (y/x, y**2/x**2)]
+
 `lie_symmetries` does all of it in one call:
 
     >>> from delierium import lie_symmetries
@@ -268,7 +276,9 @@ What it does:
 * It reduces first by a generator spanning a one-dimensional ideal of the algebra, so that
   all the other symmetries go down to the reduced ODE; without one, only those normalizing
   the generator chosen go down.
-* Without generators it takes those of `lie_symmetries`.
+* Without generators it takes those of `lie_symmetries`; for a first-order ODE first the
+  `inherited_symmetries`, much faster than the ansatz for its infinite algebra (59 of the 70
+  first-order ODEs of the catalogue solved instead of 32).
 * When the symmetries run out, a first order ODE is left to dsolve's fast methods; an ODE of
   higher order raises `NotImplementedError`.
 * Solutions are equations with constants C1, ..., Cn, solved for y where possible;

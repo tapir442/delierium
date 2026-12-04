@@ -6,6 +6,9 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* `inherited_symmetries`: point symmetries of first-order ODEs and systems from the
+  differentiated equation (Sinkala); `integrate_ode` uses them first and solves 59 of the 70
+  first-order catalogue ODEs instead of 32 ([#158](https://github.com/tapir442/delierium/issues/158)).
 * Lie point symmetries of systems of PDEs (`overdetermined_system_pdes`, also through
   `lie_symmetries`); 8 systems in the catalogue ([#21](https://github.com/tapir442/delierium/issues/21)).
 * `is_linearizable`, `linearizing_system`: linearization of ODEs by point transformations, from
