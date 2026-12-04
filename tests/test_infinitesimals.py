@@ -662,8 +662,11 @@ def test_verify_symmetry():
     results = verify_symmetries(system, [p, q], [t], [(1, 0, 0), (0, -Q, P), (0, Q, P)])
     assert [bool(r) for r in results] == [True, True, False]
     u, v = Function("u")(x, t), Function("v")(x, t)
-    with pytest.raises(NotImplementedError, match="#21"):
-        verify_symmetry([Derivative(u, t) - v, Derivative(v, t) - u], [u, v], [x, t], (0,) * 4)
+    U, V = Symbol("u"), Symbol("v")
+    pdes = [Derivative(u, t) - v, Derivative(v, t) - u]  # a system of PDEs (#21)
+    assert verify_symmetry(pdes, [u, v], [x, t], (1, 0, 0, 0))
+    assert verify_symmetry(pdes, [u, v], [x, t], (0, 0, U, V))
+    assert not verify_symmetry(pdes, [u, v], [x, t], (0, 0, 1, 0))
 
 
 def test_complex_coefficients_and_local_symmetries():

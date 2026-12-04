@@ -236,6 +236,19 @@ def pde(name, equation, independent, dimension, generators=(), source="", note="
     )
 
 
+def pdes(name, equations, independent, dependent, dimension, generators=(), source="", note=""):
+    return Entry(
+        name,
+        tuple(equations),
+        tuple(independent),
+        tuple(dependent),
+        dimension,
+        tuple(generators),
+        source,
+        note,
+    )
+
+
 def kamke(number, equation, dimension, generators=(), note=""):
     return ode(f"Kamke {number}", equation, dimension, generators, SCHWARZ_E, note)
 
@@ -11528,11 +11541,178 @@ MDPI_SYMMETRY += [
 ]
 
 
+# Systems of PDEs (#21)
+PDE_SYSTEMS = [
+    pdes(
+        "Baumann 5.6.4: complex KdV",
+        [
+            "Derivative(u(x, t), t) + a*Derivative(u(x, t)**3, x) + b*Derivative(u(x, t), (x, 3))"
+            " + Derivative(a*u(x, t)*v(x, t)**2, x)",
+            "Derivative(v(x, t), t) + a*Derivative(v(x, t)**3, x) + b*Derivative(v(x, t), (x, 3))"
+            " + Derivative(a*v(x, t)*u(x, t)**2, x)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "v", "-u"),
+            ("x/3", "t", "-u/3", "-v/3"),
+        ],
+        f"{BAUMANN}, 5.6.4, Table 5.1 p. 303",
+        "w = u + i v, Mohammad, Can (1995)",
+    ),
+    pdes(
+        "wave equation as a first order system: u_t = v_x, v_t = u_x",
+        [
+            "Derivative(u(x, t), t) - Derivative(v(x, t), x)",
+            "Derivative(v(x, t), t) - Derivative(u(x, t), x)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("x", "t", "0", "0"),
+            ("t", "x", "0", "0"),
+            ("0", "0", "u", "v"),
+            ("0", "0", "v", "u"),
+        ],
+        "classical",
+        "linear: translations, scaling, Lorentz boost and the superposition of solutions",
+    ),
+    pdes(
+        "potential Burgers system: v_x = u, v_t = u_x - u**2/2",
+        [
+            "Derivative(v(x, t), x) - u(x, t)",
+            "Derivative(v(x, t), t) - Derivative(u(x, t), x) + u(x, t)**2/2",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("0", "0", "0", "1"), ("x", "2*t", "-u", "0")],
+        f"{BLUMAN_KUMEI}, 7.2",
+        "linearized by v = -2 log w, w_t = w_xx; its potential symmetries of Burgers' equation",
+    ),
+    pdes(
+        "Baumann 5.6.7: plane jet",
+        [
+            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y)"
+            " - eta*Derivative(u(x, y), (y, 2))",
+            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+        ],
+        ("x", "y"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "x", "0", "u"),
+            ("x", "0", "u", "0"),
+            ("0", "y", "-2*u", "-v"),
+        ],
+        f"{BAUMANN}, 5.6.7, p. 323",
+        "y -> y + f(x), v -> v + f'(x) u for every f (here f = x)",
+    ),
+    pdes(
+        "PDEBench 2D_ReacDiff: FitzHugh-Nagumo",
+        [
+            "Derivative(u(x, y, t), t) - D_u*(Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))"
+            " - u(x, y, t) + u(x, y, t)**3 + k + v(x, y, t)",
+            "Derivative(v(x, y, t), t) - D_v*(Derivative(v(x, y, t), (x, 2)) + Derivative(v(x, y, t), (y, 2)))"
+            " - u(x, y, t) + v(x, y, t)",
+        ],
+        ("x", "y", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("y", "-x", "0", "0", "0"),
+        ],
+        f"{PDEBENCH_SOURCE}, appendix D",
+        "the dimension is delierium's (the source gives none): translations and the rotation",
+    ),
+    pdes(
+        "The Well, gray_scott_reaction_diffusion: Gray-Scott",
+        [
+            "Derivative(A(x, y, t), t) - d_A*(Derivative(A(x, y, t), (x, 2)) + Derivative(A(x, y, t), (y, 2)))"
+            " + A(x, y, t)*B(x, y, t)**2 - f*(1 - A(x, y, t))",
+            "Derivative(B(x, y, t), t) - d_B*(Derivative(B(x, y, t), (x, 2)) + Derivative(B(x, y, t), (y, 2)))"
+            " - A(x, y, t)*B(x, y, t)**2 + (f + k)*B(x, y, t)",
+        ],
+        ("x", "y", "t"),
+        ("A", "B"),
+        4,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("y", "-x", "0", "0", "0"),
+        ],
+        f"{THE_WELL_SOURCE}, gray_scott_reaction_diffusion",
+        "the dimension is delierium's (the source gives none); the dataset card prints - A B**2"
+        " in the second equation, a misprint",
+    ),
+    pdes(
+        "The Well, acoustic_scattering: acoustics with constant coefficients",
+        [
+            "Derivative(p(x, y, t), t) + K*(Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y))",
+            "Derivative(u(x, y, t), t) + Derivative(p(x, y, t), x)/rho",
+            "Derivative(v(x, y, t), t) + Derivative(p(x, y, t), y)/rho",
+        ],
+        ("x", "y", "t"),
+        ("p", "u", "v"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0", "0"),
+            ("0", "0", "1", "0", "0", "0"),
+            ("-y", "x", "0", "0", "-v", "u"),
+            ("x", "y", "t", "0", "0", "0"),
+            ("0", "0", "0", "p", "u", "v"),
+        ],
+        f"{THE_WELL_SOURCE}, acoustic_scattering_inclusions",
+        "there with variable rho(x, y); linear: Euclidean motions, scaling, superposition",
+    ),
+    pdes(
+        "PDEBench SWE: shallow water, flat bottom",
+        [
+            "Derivative(h(x, y, t), t) + Derivative(h(x, y, t)*u(x, y, t), x)"
+            " + Derivative(h(x, y, t)*v(x, y, t), y)",
+            "Derivative(h(x, y, t)*u(x, y, t), t) + Derivative(u(x, y, t)**2*h(x, y, t)"
+            " + g*h(x, y, t)**2/2, x) + Derivative(u(x, y, t)*v(x, y, t)*h(x, y, t), y)",
+            "Derivative(h(x, y, t)*v(x, y, t), t) + Derivative(v(x, y, t)**2*h(x, y, t)"
+            " + g*h(x, y, t)**2/2, y) + Derivative(u(x, y, t)*v(x, y, t)*h(x, y, t), x)",
+        ],
+        ("x", "y", "t"),
+        ("h", "u", "v"),
+        9,
+        [
+            ("1", "0", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0", "0"),
+            ("0", "0", "1", "0", "0", "0"),
+            ("t", "0", "0", "0", "1", "0"),
+            ("0", "t", "0", "0", "0", "1"),
+            ("-y", "x", "0", "0", "-v", "u"),
+            ("x", "y", "t", "0", "0", "0"),
+            ("x", "y", "0", "2*h", "u", "v"),
+            ("t*x", "t*y", "t**2", "-2*h*t", "x - t*u", "y - t*v"),
+        ],
+        f"{PDEBENCH_SOURCE}, appendix D, bathymetry b = 0",
+        "isentropic gas dynamics with gamma = 2: in 2D the extra projective symmetry (Ovsiannikov)",
+    ),
+]
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
     + ODE_SYSTEMS
     + PDES
+    + PDE_SYSTEMS
     + BAUMANN_EXAMPLES
     + HYDON_EXAMPLES
     + HYDON_EXERCISES

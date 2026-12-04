@@ -181,7 +181,7 @@ def symmetry_algebra(
     sort_order: WeightFunction = Mgrevlex,
 ) -> LieAlgebra:
     """The Lie algebra of the point symmetries of a scalar ODE, a system of
-    ODEs or a scalar PDE (equations = 0), from the Janet basis of its
+    ODEs, a scalar PDE or a system of PDEs (equations = 0), from the Janet basis of its
     determining equations (determining_janet_basis), without solving them
     (LieAlgebra.from_janet_basis). The parameters are assumed generic;
     ValueError if the algebra is infinite.
