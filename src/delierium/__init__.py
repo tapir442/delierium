@@ -34,6 +34,9 @@ The public interface is what this package exports (``from delierium import
   SimpleSystem; differential Thomas decomposition:
   differential_thomas_decomposition (polynomial PDEs and inequations split
   into Janet-involutive simple systems), DifferentialSystem
+* linearization of ODEs by point transformations: is_linearizable (from the
+  symmetry algebra), linearizing_system (the transformations, by the
+  differential Thomas decomposition)
 * rankings: Context, Mgrevlex, Mgrlex, Mlex
 * printing in the notation of Lie: ltf, lie_form, lie_derivative_printer
 * Lie algebras: LieAlgebra (of generators, of a Janet basis of determining
@@ -104,6 +107,7 @@ from .janet_basis import (
 )
 from .lie_algebra import LieAlgebra, NotClosedError, VectorField
 from .lie_algebra_types import LieAlgebraType
+from .linearization import is_linearizable, linearizing_system
 from .matrix_order import Context, Mgrevlex, Mgrlex, Mlex
 from .optimal_systems import OptimalSystem, adjoint_invariants, adjoint_matrix, optimal_system
 from .reduction import SimilarityReduction, similarity_reduction
@@ -160,12 +164,14 @@ __all__ = [
     "is_janet_basis_of",
     "is_janet_basis_of_ode",
     "is_janet_basis_of_odes",
+    "is_linearizable",
     "janet_basis_from_ode",
     "janet_basis_from_odes",
     "lie_derivative_printer",
     "lie_form",
     "lie_solve",
     "lie_symmetries",
+    "linearizing_system",
     "ltf",
     "make_infinitesimal",
     "optimal_system",

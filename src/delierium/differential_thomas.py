@@ -89,13 +89,15 @@ class _DifferentialRing(_Ring):
     """Jets of the functions up to an order, the parameters and the
     independent variables, with the total derivations and Janet division."""
 
+    reduce_coefficients = "when smaller"  # see _reduce_fully
+
     def __init__(
         self,
         names: Sequence[str],
         independent: Sequence[Symbol],
         parameters: Sequence[Symbol],
         order: int,
-        ranking: str,
+        ranking: str | Sequence[int],
     ) -> None:
         """The ring of the jets up to order.
 
@@ -106,7 +108,13 @@ class _DifferentialRing(_Ring):
         ['_u_0_1', '_u_1_0', '_u_0_0', 'x', 't']
         """
         n = len(independent)
-        key = {"orderly": _orderly, "elimination": _elimination}[ranking]
+        if isinstance(ranking, str):
+            key = {"orderly": _orderly, "elimination": _elimination}[ranking]
+        else:  # the block of each function, 0 the highest; orderly within
+
+            def key(jet: _Jet) -> tuple:
+                return (-ranking[jet[0]], *_orderly(jet))
+
         jets = [
             (f, J)
             for f in range(len(names))
@@ -144,18 +152,17 @@ class _DifferentialRing(_Ring):
         _u_0*_u_1 + _u_0*_u_2*x + _u_1**2*x
         """
         result = p.ring.zero
-        for v in self.variables:
-            g = self.gen[v]
-            if p.degree(g) <= 0:
-                continue
+        present = {k for monom in p.itermonoms() for k, e in enumerate(monom) if e}
+        for k in sorted(present):
+            v = self.variables[k]
             if v in self.jet:
                 f, J = self.jet[v]
-                K = tuple(k + (m == i) for m, k in enumerate(J))
+                K = tuple(j + (m == i) for m, j in enumerate(J))
                 if (f, K) not in self.symbol:
                     raise _OrderBoundError
-                result += p.diff(g) * self.gen[self.symbol[(f, K)]]
+                result += p.diff(k) * self.gen[self.symbol[(f, K)]]
             elif v == self.independent[i]:
-                result += p.diff(g)
+                result += p.diff(k)
         return self.primitive(result)
 
     def _compute_prolongation(self, p: Pol, steps: tuple[int, ...]) -> Pol:
@@ -276,7 +283,7 @@ def differential_thomas_decomposition(
     equations: Iterable[Basic],
     inequations: Iterable[Basic] = (),
     functions: Sequence[Expr] = (),
-    ranking: str = "orderly",
+    ranking: str | Sequence[Sequence[Expr]] = "orderly",
     factorize: bool = True,
     normal_form: bool = False,
 ) -> list[DifferentialSystem]:
@@ -288,9 +295,11 @@ def differential_thomas_decomposition(
     every derivative and split on.
 
     ranking: "orderly" (by order, then the functions, the first listed
-    highest) or "elimination" (every derivative of a function listed
-    earlier above those of the later ones). factorize and normal_form as in
-    thomas_decomposition.
+    highest), "elimination" (every derivative of a function listed
+    earlier above those of the later ones) or blocks of the functions, the
+    highest first, orderly within each (Lyakhov et al.: the transformation
+    above the arbitrary functions of an equation). factorize and
+    normal_form as in thomas_decomposition.
 
     The inviscid Burgers equation with solutions linear in x (Examples 3.1
     and 3.4): one simple system, u_xt is a consequence.
@@ -321,6 +330,12 @@ def differential_thomas_decomposition(
     if any(not isinstance(f, AppliedUndef) or list(f.args) != independent for f in functions):
         raise ValueError(f"{functions}: functions of the same independent variables expected")
     names = [f.func.__name__ for f in functions]
+    blocks: str | list[int] = ranking if isinstance(ranking, str) else []
+    if not isinstance(ranking, str):
+        block = {f: i for i, b in enumerate(ranking) for f in b}
+        if set(block) != set(functions):
+            raise ValueError(f"{ranking}: the blocks must partition the functions")
+        blocks = [block[f] for f in functions]
     expressions = [S(e) for e in (*equations, *inequations)]
     order = max((_order(e, functions) for e in expressions), default=0)
     parameters: list[Symbol] = sorted(
@@ -328,7 +343,7 @@ def differential_thomas_decomposition(
     )
     bound = order + _SLACK
     while True:
-        ring = _DifferentialRing(names, independent, parameters, bound, ranking)
+        ring = _DifferentialRing(names, independent, parameters, bound, blocks)
         try:
             start = _System().queued(
                 *((ring.check(_jets(e, functions, ring)), True) for e in equations),

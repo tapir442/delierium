@@ -324,6 +324,23 @@ heat equation and the Cole-Hopf transformation η ζ = η_x (Example 3.8 there):
 The independent variables are the coefficient field (never split on), the other symbols
 parameters, which are; `thomas_decomposition` is the algebraic counterpart.
 
+### Linearization of ODEs
+
+`is_linearizable` decides whether a point transformation t = ψ(x, y), u = φ(x, y) maps an ODE to
+a linear one, from the dimension of its symmetry algebra and its derived algebra;
+`linearizing_system` gives the conditions on φ and ψ, split by the differential Thomas
+decomposition (Lyakhov, Gerdt, Michels 2020). y'' + y'²/y = 0 is u'' = 0 for u = y²:
+
+    >>> from delierium import is_linearizable, linearizing_system
+    >>> is_linearizable(diff(y, x, 2) + diff(y, x) ** 2 / y, y, x)
+    True
+    >>> is_linearizable(diff(y, x, 2) - y**2, y, x)
+    False
+    >>> linearizing_system(diff(y, x, 2) - y**2, y, x)
+    []
+
+With parameters the systems contain the conditions under which the ODE is linearizable.
+
 ### Optimal systems (experimental)
 
 `optimal_system` lists one generator of every class of one-dimensional subalgebras under the
