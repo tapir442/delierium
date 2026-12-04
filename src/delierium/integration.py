@@ -88,6 +88,7 @@ from sympy import (
     solve,
     symbols,
 )
+from sympy.core.function import AppliedUndef
 
 from delierium.canonical_forms import canonical_form
 from delierium.helpers import numeric_value, plain_symbol, random_point
@@ -925,7 +926,15 @@ def integrate_ode(
     >>> y = Function("y")(x)
     >>> integrate_ode(y.diff(x, 2) - y.diff(x) ** 2 / y, y, x, [(1, 0), (0, y_)])
     [Eq(y(x), C2*exp(C1*x))]
+
+    A first-order ODE without given generators is tried first with the
+    symmetries inherited from its derivative (#158):
+
+    >>> integrate_ode(y.diff(x) - (1 - y**2) / (x * y) - 1, y, x)
+    [Eq(x**2/2, C1 + x*y(x) - log(x*y(x) + 1))]
     """
+    if generators is None and (inherited := _first_order_by_inherited(ode, dependent, independent)):
+        return inherited
     symmetries = None
     if ode_order(_equation(ode), dependent) in (2, 3):
         from delierium.symmetries import LieSymmetries  # pylint: disable=import-outside-toplevel
@@ -945,6 +954,40 @@ def integrate_ode(
         if symmetries is None or not (solved := _lie_solved(ode, dependent, symmetries)):
             raise
         return solved
+
+
+def _first_order_by_inherited(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol, timeout: float = 10.0
+) -> list[Solution]:
+    """A first-order ODE integrated by inherited_symmetries (#158): [] if it
+    is of higher order, holds arbitrary functions (their derivatives make
+    the second-order equation large), the Janet basis of the derivative
+    takes longer than timeout seconds, or no inherited symmetry integrates
+    it. Usually much faster than the ansatz of lie_symmetries for the
+    infinite algebra of a first-order ODE.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _first_order_by_inherited(y.diff(x) - 2 * y / x, y, x)
+    [Eq(y(x), C1*x**2)]
+    >>> _first_order_by_inherited(y.diff(x, 2), y, x)
+    []
+    """
+    # pylint: disable=import-outside-toplevel  # first_order imports symmetries
+    from delierium.first_order import inherited_symmetries
+    from delierium.janet_basis import LimitExceededError
+
+    equation = _equation(ode)
+    if ode_order(equation, dependent) != 1 or any(
+        f != dependent for f in equation.atoms(AppliedUndef)
+    ):
+        return []
+    try:
+        generators = inherited_symmetries(equation, dependent, independent, timeout=timeout)
+        return _integrated(ode, dependent, independent, generators) if generators else []
+    except (NotImplementedError, LimitExceededError, ValueError):
+        return []
 
 
 # the classes of second and third order whose groups are not solvable (Schwarz,

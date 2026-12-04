@@ -11541,6 +11541,88 @@ MDPI_SYMMETRY += [
 ]
 
 
+SINKALA_SOURCE = (
+    "Sinkala, A New Method for Finding Lie Point Symmetries of First-Order Ordinary "
+    "Differential Equations, Symmetry 15 (2023) 2198, doi:10.3390/sym15122198"
+)
+_SINKALA_NOTE = "generators inherited from the differentiated equation (#158), checked exactly"
+
+# Sinkala's examples (#158): symmetries of first-order ODEs and systems
+SINKALA = [
+    ode(
+        "Sinkala 1: y' = x - y",
+        "Derivative(y(x), x) - x + y(x)",
+        INFINITE,
+        [("1", "1"), ("0", "y - x + 1"), ("0", "exp(-x)"), ("exp(-x)", "(x - y)*exp(-x)")],
+        f"{SINKALA_SOURCE}, Example 1",
+        "the paper inherits two of the eight symmetries of y'' + y' - 1 = 0; " + _SINKALA_NOTE,
+    ),
+    ode(
+        "Sinkala 2: x**4 y y' + 2 x**3 y**2 + x = 0",
+        "x**4*y(x)*Derivative(y(x), x) + 2*x**3*y(x)**2 + x",
+        INFINITE,
+        [("x", "-y"), ("0", "y + 1/(x**2*y)")],
+        f"{SINKALA_SOURCE}, Example 2",
+        _SINKALA_NOTE,
+    ),
+    ode(
+        "Sinkala 3: y' = (y - x log x)**2/x**2 + log x",
+        "Derivative(y(x), x) - (y(x) - x*log(x))**2/x**2 - log(x)",
+        INFINITE,
+        [("x", "x + y")],
+        f"{SINKALA_SOURCE}, Example 3",
+    ),
+    ode(
+        "Sinkala 5: y' = -(y + 2 x)/x",
+        "Derivative(y(x), x) + (y(x) + 2*x)/x",
+        INFINITE,
+        [("0", "x + y"), ("x", "-x"), ("0", "1/x"), ("1/(y + 2*x)", "0")],
+        f"{SINKALA_SOURCE}, Example 5 and Remark 1",
+        "1/(y + 2 x) d/dx is not inherited from y'' = (y - x y')/x**2",
+    ),
+    ode(
+        "Sinkala 6: y**2 y' = x sin(x)**2",
+        "y(x)**2*Derivative(y(x), x) - x*sin(x)**2",
+        INFINITE,
+        [("0", "1/y**2"), ("1", "x*sin(x)**2/y**2")],
+        f"{SINKALA_SOURCE}, Example 6",
+        _SINKALA_NOTE,
+    ),
+    ode(
+        "Sinkala 7: Bernoulli y' = y + exp(x)/y",
+        "Derivative(y(x), x) - y(x) - exp(x)/y(x)",
+        INFINITE,
+        [("2", "y"), ("exp(x)", "y*exp(x)")],
+        f"{SINKALA_SOURCE}, Example 7, (46)",
+    ),
+    odes(
+        "Sinkala 8: Nucci-Leach u' + u**2 - u v = 0, v' + a u v + v**2 = 0",
+        [
+            "Derivative(u(t), t) + u(t)**2 - u(t)*v(t)",
+            "Derivative(v(t), t) + a*u(t)*v(t) + v(t)**2",
+        ],
+        ("u", "v"),
+        INFINITE,
+        [("1", "0", "0"), ("-t", "u", "v")],
+        f"{SINKALA_SOURCE}, Example 8, (55)",
+    ),
+    odes(
+        "Sinkala 9: competing species u' = 3 u + v, v' = v - u",
+        ["Derivative(u(t), t) - 3*u(t) - v(t)", "Derivative(v(t), t) - v(t) + u(t)"],
+        ("u", "v"),
+        INFINITE,
+        [
+            ("1", "0", "0"),
+            ("0", "u", "v"),
+            ("0", "v", "-u - 2*v"),
+            ("0", "exp(2*t)", "-exp(2*t)"),
+            ("0", "t*exp(2*t)", "(1 - t)*exp(2*t)"),
+        ],
+        f"{SINKALA_SOURCE}, Example 9, (60)",
+        "the last generator, a solution, is missing in the paper; " + _SINKALA_NOTE,
+    ),
+]
+
 # Systems of PDEs (#21)
 PDE_SYSTEMS = [
     pdes(
@@ -11713,6 +11795,7 @@ CATALOG = (
     + ODE_SYSTEMS
     + PDES
     + PDE_SYSTEMS
+    + SINKALA
     + BAUMANN_EXAMPLES
     + HYDON_EXAMPLES
     + HYDON_EXERCISES

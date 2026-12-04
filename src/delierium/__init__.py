@@ -37,6 +37,8 @@ The public interface is what this package exports (``from delierium import
 * linearization of ODEs by point transformations: is_linearizable (from the
   symmetry algebra), linearizing_system (the transformations, by the
   differential Thomas decomposition)
+* first-order ODEs and systems: inherited_symmetries (finitely many point
+  symmetries from the differentiated equations, Sinkala's method)
 * rankings: Context, Mgrevlex, Mgrlex, Mlex
 * printing in the notation of Lie: ltf, lie_form, lie_derivative_printer
 * Lie algebras: LieAlgebra (of generators, of a Janet basis of determining
@@ -71,6 +73,7 @@ from .derivative_operators import (
     variational_derivative,
 )
 from .differential_thomas import DifferentialSystem, differential_thomas_decomposition
+from .first_order import inherited_symmetries
 from .helpers import lie_derivative_printer, lie_form, ltf, make_infinitesimal
 from .infinitesimals import (
     VerificationResult,
@@ -159,6 +162,7 @@ __all__ = [
     "euler_operator",
     "frechet_derivative",
     "group_classification",
+    "inherited_symmetries",
     "integrability_conditions",
     "integrate_ode",
     "invariants",
