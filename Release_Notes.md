@@ -4,8 +4,9 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
-### Not released yet
+### 2.10.0
 
+* Python 3.12 no longer supported: delierium needs Python 3.13 or newer.
 * Determining equations: rational powers of products of variables split for the coefficient
   field, `sqrt(u/x) = sqrt(u)/sqrt(x)` (locally): the Janet basis of the differentiated
   `x u' - u + sqrt(u/x)` in 0.1 s instead of over a minute
@@ -22,6 +23,8 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
   the symmetry algebra and by the differential Thomas decomposition
   ([#47](https://github.com/tapir442/delierium/issues/47)).
 * Thomas decompositions: block rankings; factors and resultants by python-flint, up to 35x faster.
+* New module `delierium.determining`: Janet bases of the determining equations and the
+  verification of generators, moved out of `infinitesimals`; the old imports still work.
 
 ### 2.9.0
 
