@@ -339,6 +339,47 @@ class _Ring:
                 content = c if content == 0 else content.gcd(c)
         return self.primitive(p if content.is_ground else p.exquo(content))
 
+    def reductor(self, system: "_System", p: Pol) -> Pol | None:
+        """The equation that pseudo-reduces p at its leader x (Algorithm
+        2.6): the equation of leader x, if its degree in x is not higher;
+        None otherwise. The differential ring prolongs one (Algorithm 3.3).
+
+        >>> from sympy import symbols
+        >>> x, y = symbols("x y")
+        >>> ring = _Ring([x, y])  # x > y
+        >>> system = _System({x: (ring.check(x**2 - y), True)})
+        >>> ring.reductor(system, ring.check(x**3)), ring.reductor(system, ring.check(x))
+        (x**2 - y, None)
+        """
+        x = self.ld(p)
+        e = system.equation(x) if x is not None else None
+        return e if e is not None and self.mdeg(p, x) >= self.mdeg(e, x) else None
+
+    def insert_equation(self, system: "_System", x: Symbol, p: Pol) -> "_System":
+        """The system with the equation p of leader x in its candidate simple
+        system (Algorithm 2.24); the differential ring also queues
+        prolongations (Algorithm 3.2).
+
+        >>> from sympy import symbols
+        >>> x = symbols("x")
+        >>> ring = _Ring([x])
+        >>> ring.insert_equation(_System(), x, ring.check(x - 1)).triangular
+        {x: (x - 1, True)}
+        """
+        return system.with_entry(x, (p, True))
+
+    def is_coefficient(self, x: Symbol) -> bool:
+        """Whether a polynomial of leader x is an element of the coefficient
+        field (never for the algebraic ring; the independent variables of a
+        differential ring).
+
+        >>> from sympy import symbols
+        >>> _Ring([symbols("x")]).is_coefficient(symbols("x"))
+        False
+        """
+        del x  # the algebraic ring has no coefficient field
+        return False
+
     def prs(self, p: Pol, q: Pol, x: Symbol, i: int) -> tuple[Pol, Pol]:
         """(PRS_i, res_i) of p and q, deg p > deg q (Definition 2.13):
         PRS_i the regular subresultant of degree i (0 if there is none),
@@ -409,6 +450,8 @@ class _System:
 
     triangular: Mapping[Symbol, tuple[Pol, bool]] = field(default_factory=dict)
     queue: tuple[tuple[Pol, bool], ...] = ()
+    # (equation, derivation) whose prolongation has been queued (differential only)
+    prolonged: frozenset[tuple[Pol, int]] = frozenset()
 
     def queued(self, *items: tuple[Pol, bool]) -> "_System":
         """The system with items appended to the queue.
@@ -541,11 +584,7 @@ def _reduce(system: _System, p: Pol, ring: _Ring) -> Pol:
     """
     q = p
     x = ring.ld(q)
-    while (
-        x is not None
-        and (e := system.equation(x)) is not None
-        and ring.mdeg(q, x) >= ring.mdeg(e, x)
-    ):
+    while x is not None and (e := ring.reductor(system, q)) is not None:
         q = ring.prem(q, e, x)
         x = ring.ld(q)
     if x is not None and _reduce(system, ring.init(q, x), ring) == 0:
@@ -768,6 +807,9 @@ def _step(system: _System, ring: _Ring, factorize: bool) -> list[_System]:
     x = ring.ld(q)
     if x is None:
         return [system]
+    if ring.is_coefficient(x):
+        # a nonzero element of the coefficient field
+        return [] if is_equation else [system]
     if factorize:
         factors = ring.factors(q)
         if len(factors) > 1:
@@ -815,12 +857,12 @@ def _insert_equation(system: _System, q: Pol, x: Symbol, ring: _Ring) -> list[_S
             # a common root needs res0 = 0: add it, then try again
             return [system.queued((q, True), (ring.primitive(res0), True))]
         system, other, p = _res_split_gcd(system, q, x, ring)
-        return [other, system.with_entry(x, (p, True))]
+        return [other, ring.insert_equation(system, x, p)]
     if entry is not None:  # an inequation: treated again later
         system = system.queued(entry).without_entry(x)
     system, init_split = _init_split(system, (q, True), ring)
     system, other, p = _res_split_square_free(system, (q, True), x, ring)
-    return [init_split, other, system.with_entry(x, (p, True))]
+    return [init_split, other, ring.insert_equation(system, x, p)]
 
 
 def _insert_inequation(system: _System, q: Pol, x: Symbol, ring: _Ring) -> list[_System]:
@@ -837,7 +879,7 @@ def _insert_inequation(system: _System, q: Pol, x: Symbol, ring: _Ring) -> list[
     entry = system.triangular.get(x)
     if entry is not None and entry[1]:
         system, other, p = _res_split_divide(system, entry[0], (q, False), x, ring)
-        return [other, system.with_entry(x, (p, True))]
+        return [other, ring.insert_equation(system, x, p)]
     system, init_split = _init_split(system, (q, False), ring)
     system, other, p = _res_split_square_free(system, (q, False), x, ring)
     split = [init_split, other]

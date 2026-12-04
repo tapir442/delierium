@@ -18,7 +18,7 @@ delierium computes
   determining equations without solving them, or from given generators,
 * **checks** of given generators, and **scaling symmetries** without the determining
   equations,
-* **group classifications** and the algebraic **Thomas decomposition**,
+* **group classifications** and the algebraic and differential **Thomas decomposition**,
 * **pictures**: the staircase of a Janet basis, symmetry generators as vector fields with
   solution curves, their flows as animations.
 
@@ -287,6 +287,43 @@ What it does:
 
 Of the 238 scalar ODEs with generators in the catalogue, 157 are solved.
 
+### Branches of an ODE and the Thomas decomposition
+
+An ODE of degree > 1 in its highest derivative has branches. `lie_symmetries` of the whole
+equation gives the symmetries common to all of them; `branch_symmetries` splits it by the
+differential Thomas decomposition and gives each branch with its inequations and its own
+symmetries:
+
+    >>> from delierium import branch_symmetries, lie_symmetries
+    >>> y = Function("y")(x)
+    >>> ode = (diff(y, x, 2) - y) * (diff(y, x, 2) + y)
+    >>> for b in branch_symmetries(ode, y, x):
+    ...     print(b.kind, b.equations, b.inequations, b.symmetries.dimension)
+    ode [-y(x) + Derivative(y(x), (x, 2))] [] 8
+    ode [y(x) + Derivative(y(x), (x, 2))] [y(x)] 8
+    >>> lie_symmetries(ode, y, x).dimension
+    2
+
+Kamke 6.237, a² y''² - 2 a x y'' + y' = 0: the generic branch needs y' ≠ x² and a ≠ 0, while
+y' = x² is a solution only for a = 1/2.
+
+`differential_thomas_decomposition` does the same for systems of polynomial PDEs with
+inequations: disjoint simple systems, each Janet-involutive (Bächler et al. 2012). The
+heat equation and the Cole-Hopf transformation η ζ = η_x (Example 3.8 there):
+
+    >>> from delierium import differential_thomas_decomposition
+    >>> t = Symbol("t")
+    >>> eta, zeta = Function("eta")(x, t), Function("zeta")(x, t)
+    >>> heat = diff(eta, t) + diff(eta, x, 2)
+    >>> for s in differential_thomas_decomposition(
+    ...     [heat, eta * zeta - diff(eta, x)], [eta], functions=[zeta, eta]
+    ... ):
+    ...     print(s)
+    {eta(x, t)*zeta(x, t)**2 + eta(x, t)*Derivative(zeta(x, t), x) + Derivative(eta(x, t), t) = 0, -eta(x, t)*zeta(x, t) + Derivative(eta(x, t), x) = 0, eta(x, t) != 0}
+
+The independent variables are the coefficient field (never split on), the other symbols
+parameters, which are; `thomas_decomposition` is the algebraic counterpart.
+
 ### Optimal systems (experimental)
 
 `optimal_system` lists one generator of every class of one-dimensional subalgebras under the
@@ -380,6 +417,8 @@ The public interface is what `delierium` exports; `help(delierium)` lists it:
 * optimal systems (experimental): `optimal_system`, `OptimalSystem`, `adjoint_matrix`,
   `adjoint_invariants`
 * group classification: `group_classification`, `classify`; `thomas_decomposition`
+* differential Thomas decomposition of polynomial PDE systems with inequations:
+  `differential_thomas_decomposition`, `DifferentialSystem`
 * Janet bases: `JanetBasis` (with `rank`, `parametric_derivatives`, `principal_derivatives`,
   `type`, `assumed_nonzero`, `parameter_conditions`, `representation`),
   `janet_basis_from_ode`, `janet_basis_from_odes`, `integrability_conditions`, and checks

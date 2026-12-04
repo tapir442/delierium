@@ -31,7 +31,9 @@ The public interface is what this package exports (``from delierium import
   less by one generator: OrderReduction)
 * algebraic Thomas decomposition: thomas_decomposition (polynomial equations
   and inequations split into simple systems with disjoint solutions),
-  SimpleSystem
+  SimpleSystem; differential Thomas decomposition:
+  differential_thomas_decomposition (polynomial PDEs and inequations split
+  into Janet-involutive simple systems), DifferentialSystem
 * rankings: Context, Mgrevlex, Mgrlex, Mlex
 * printing in the notation of Lie: ltf, lie_form, lie_derivative_printer
 * Lie algebras: LieAlgebra (of generators, of a Janet basis of determining
@@ -65,6 +67,7 @@ from .derivative_operators import (
     frechet_derivative,
     variational_derivative,
 )
+from .differential_thomas import DifferentialSystem, differential_thomas_decomposition
 from .helpers import lie_derivative_printer, lie_form, ltf, make_infinitesimal
 from .infinitesimals import (
     VerificationResult,
@@ -116,6 +119,7 @@ __all__ = [
     "CanonicalForm",
     "Case",
     "Context",
+    "DifferentialSystem",
     "JanetBasis",
     "JanetType",
     "LHDPList",
@@ -146,6 +150,7 @@ __all__ = [
     "create_infinitesimals",
     "determining_janet_basis",
     "differential_invariants",
+    "differential_thomas_decomposition",
     "euler_operator",
     "frechet_derivative",
     "group_classification",

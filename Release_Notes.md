@@ -11,6 +11,8 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
   with an internal name ([#43](https://github.com/tapir442/delierium/issues/43)).
 * `branch_symmetries`: the branches of an ODE of degree > 1 in its highest derivative, with their
   inequations and symmetries ([#72](https://github.com/tapir442/delierium/issues/72)).
+* `differential_thomas_decomposition`: differential Thomas decomposition of polynomial PDE systems
+  with inequations; `branch_symmetries` uses it ([#58](https://github.com/tapir442/delierium/issues/58)).
 * Catalogue: the Heston stochastic volatility equation.
 
 ### 2.8.3
