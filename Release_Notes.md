@@ -4,13 +4,13 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
-### 2.8.3
+### Not released yet
 
 * `integrate_ode`: `ParametricSolution` x(p), y(p) where a first integral is not solved for the
   derivative (y'' = f(y'), y''' = f(y''), ...); fixed: an arbitrary function f in the ODE clashed
   with an internal name ([#43](https://github.com/tapir442/delierium/issues/43)).
 
-### Not released yet
+### 2.8.3
 
 * `JanetBasis`, `determining_janet_basis`, `LieSymmetries`: optional `timeout`, `max_order` and `progress`
   callback; `LimitExceededError` carries the progress ([#20](https://github.com/tapir442/delierium/issues/20)).
