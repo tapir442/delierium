@@ -372,7 +372,7 @@ def staircase(
     is the dimension of the solution space. With more than two variables,
     one row per order 0, 1, 2 in the third variable (0 in the others).
 
-    names renames variables in the labels, e.g. {"H": "y"}.
+    names renames variables in the labels, e.g. {"y": "u"}.
 
     >>> from sympy import Function, symbols
     >>> from delierium import JanetBasis

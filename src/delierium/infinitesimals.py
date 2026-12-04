@@ -2069,31 +2069,25 @@ def overdetermined_system_pde(  # pylint: disable=keyword-arg-before-vararg,unus
 def _linear_system_ode(
     ode: Expr, dependent: Expr, independent: Symbol, infinitesimals: InfinitesimalNames = None
 ) -> tuple[list[Expr], list[Expr], list[Symbol], Symbol]:
-    """The determining equations of an ODE as a linear system for JanetBasis.
+    """The determining equations of an ODE as a linear system for JanetBasis:
+    _linear_system_odes of the one equation (#66).
 
-    Returns (system, dependents, independents, h_symbol): the dependent
-    variable y(x) is replaced by the symbol H, so the infinitesimals become
-    functions of (H, x). (After splitting, the determining equations no
-    longer contain derivatives of y.)
+    Returns (system, infinitesimals, variables, symbol): the dependent
+    variable y(x) is replaced by the symbol y of the same name, so the
+    infinitesimals become functions of (y, x). (After splitting, the
+    determining equations no longer contain derivatives of y.)
 
     >>> from sympy import Function, symbols
     >>> x = symbols("x")
     >>> y = Function("y")(x)
-    >>> system, functions, variables, H = _linear_system_ode(y.diff(x, 2), y, x)
-    >>> functions, variables, H
-    ([X(H, x), Y(H, x)], [x, H], H)
+    >>> system, functions, variables, ys = _linear_system_ode(y.diff(x, 2), y, x)
+    >>> functions, variables, ys
+    ([X(y, x), Y(y, x)], [x, y], y)
     """
-    infinitesimals = create_infinitesimals([dependent], [independent], infinitesimals)
-    overdetermined_system = overdetermined_system_ode(
-        ode, [dependent], [independent], infinitesimals=infinitesimals
+    system, inf, variables, to_symbol = _linear_system_odes(
+        [ode], [dependent], [independent], infinitesimals
     )
-    h_symbol = Symbol("H")
-    inf = [infinitesimals[v] for v in [dependent, independent]]
-
-    r1 = [h_symbol, independent]
-    inf = [f.xreplace({dependent: h_symbol}) for f in inf]
-    system = [e.replace(dependent, h_symbol) for e in overdetermined_system]
-    return system, list(reversed(inf)), list(reversed(r1)), h_symbol
+    return system, inf, variables, to_symbol[dependent]
 
 
 def determining_janet_basis(
@@ -2451,9 +2445,7 @@ def janet_basis_from_ode(  # pylint: disable=keyword-arg-before-vararg,unused-ar
     >>> len(janet_basis_from_ode(y.diff(x, 2), y, x))
     6
     """
-    system, inf, r1, h_symbol = _linear_system_ode(ode, dependent, independent, infinitesimals)
-    janet = JanetBasis(system, inf, r1, sort_order=sort_order)
-    return _back_substituted(janet, {h_symbol: dependent}, sort_order)
+    return janet_basis_from_odes([ode], [dependent], [independent], sort_order, infinitesimals)
 
 
 def _back_substituted(
@@ -2465,8 +2457,8 @@ def _back_substituted(
     >>> from sympy import Function, symbols
     >>> x = symbols("x")
     >>> y = Function("y")(x)
-    >>> system, functions, variables, H = _linear_system_ode(y.diff(x, 2), y, x)
-    >>> basis = _back_substituted(JanetBasis(system, functions, variables), {H: y}, Mgrevlex)
+    >>> system, functions, variables, ys = _linear_system_ode(y.diff(x, 2), y, x)
+    >>> basis = _back_substituted(JanetBasis(system, functions, variables), {ys: y}, Mgrevlex)
     >>> basis[-1]
     D(Y(y(x), x), (x, 2))
     """
@@ -2623,20 +2615,16 @@ def is_janet_basis_of_ode(
     >>> is_janet_basis_of_ode(B2, ode, y, x, dependent_order=["Y", "X"], independent_order=[y, x])
     True
     """
-    system, inf, r1, h_symbol = _linear_system_ode(ode, dependent, independent, infinitesimals)
-    to_h = {dependent: h_symbol, Symbol(str(dependent.func)): h_symbol}
-    B = [(b.expression() if isinstance(b, LHDP) else b).xreplace(to_h) for b in B]
-
-    def dep_key(f: Expr | str) -> str:
-        return f if isinstance(f, str) else f.func.__name__
-
-    def ind_key(v: Basic | str) -> Basic:
-        # y, y(x) and "y" all stand for the dependent variable, i.e. H
-        return (Symbol(v) if isinstance(v, str) else v).xreplace(to_h)
-
-    dep = _ranked(dependent_order, inf, dep_key)
-    ind = _ranked(independent_order, r1, ind_key)
-    return is_janet_basis_of(B, system, dep, ind, sort_order)
+    return is_janet_basis_of_odes(
+        B,
+        [ode],
+        [dependent],
+        [independent],
+        sort_order,
+        infinitesimals,
+        dependent_order,
+        independent_order,
+    )
 
 
 def is_janet_basis_of_odes(
