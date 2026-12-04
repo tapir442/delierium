@@ -37,12 +37,12 @@ from sympy import (
 )
 from sympy.solvers.solvers import unrad
 
+from delierium.determining import determining_janet_basis
 from delierium.helpers import finish_substitution, plain_symbol
 from delierium.infinitesimals import (
     checked_arguments,
     create_infinitesimals,
     determining_condition,
-    determining_janet_basis,
     jet_power_conditions,
     leading_initial,
     split_jet_coefficients,

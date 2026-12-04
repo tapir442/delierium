@@ -13,15 +13,9 @@ from typing import Any
 
 from sympy import Basic, Derivative, Dummy, Expr, Symbol, fraction, ode_order, oo, symbols, together
 
+from delierium.determining import VerificationResult, initials, verify_symmetries
 from delierium.differential_thomas import differential_thomas_decomposition
-from delierium.infinitesimals import (
-    Variables,
-    VerificationResult,
-    convert_to_iterable,
-    determining_system,
-    initials,
-    verify_symmetries,
-)
+from delierium.infinitesimals import Variables, convert_to_iterable, determining_system
 from delierium.janet_basis import JanetBasis
 from delierium.lie_algebra import LieAlgebra
 from delierium.matrix_order import Mgrevlex, WeightFunction

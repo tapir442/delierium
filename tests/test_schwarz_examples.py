@@ -14,7 +14,7 @@ Formerly the notebooks notebooks/Schwarz/Schwarz_5.*.ipynb.
 import pytest
 from sympy import Function, Rational, Symbol, diff, exp
 
-from delierium.infinitesimals import is_janet_basis_of_ode
+from delierium.determining import is_janet_basis_of_ode
 
 x = Symbol("x")
 y = Function("y")(x)

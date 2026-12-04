@@ -4,7 +4,7 @@ import pytest
 from sympy import Function, Symbol, symbols
 
 from delierium import JanetBasis, LieSymmetries, LimitExceededError, Progress
-from delierium.infinitesimals import determining_janet_basis
+from delierium.determining import determining_janet_basis
 
 
 def test_progress_reports_every_pass():

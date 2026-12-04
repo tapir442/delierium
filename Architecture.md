@@ -9,7 +9,10 @@ main path cannot take.
 
 1. **Determining equations** (`infinitesimals.py`): prolong the vector field, evaluate on
    the equation, split by the jet variables. Main route: one polynomial ring
-   (`_ring_determining_equations`).
+   (`_ring_determining_equations`). `determining.py` takes them on: their Janet basis
+   (`determining_janet_basis`, `janet_basis_from_ode(s)`), comparison with published
+   bases (`is_janet_basis_of_ode(s)`), verification of generators (`verify_symmetries`);
+   `infinitesimals.py` re-exports these names.
 2. **Janet basis** (`janet_basis.py`, `multipliers.py`, `coefficients.py`,
    `matrix_order.py`): complete the linear homogeneous system; the rank is the dimension
    of the symmetry algebra.
@@ -82,10 +85,10 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `_real_and_imaginary_parts` | I from trigonometric functions written as exponentials (real infinitesimals) |
 | `_local_signs` | `Abs` and `sign`: constant sign locally |
 | `_exact_numbers` | Floats in the equation, as rationals |
-| `_lambert_w_rewritten` | LambertW identities: Kamke 1.565 (#77) |
+| `_lambert_w_rewritten` (`determining.py`) | LambertW identities: Kamke 1.565 (#77) |
 | `_ode_system_reduction`, `_check_termination` | Systems of ODEs: substitution of leading derivatives must terminate (orderly ranking) |
-| `janet_basis_from_ode`, `is_janet_basis_of_ode`, `_linear_system_ode` | A single ODE as a system of one equation: wrappers of the `_odes` functions; y(x) becomes the symbol y (#66) |
-| `simplified_residue` | Verification where `simplify` misses identities in symbolic powers |
+| `janet_basis_from_ode`, `is_janet_basis_of_ode` (`determining.py`), `_linear_system_ode` | A single ODE as a system of one equation: wrappers of the `_odes` functions; y(x) becomes the symbol y (#66) |
+| `simplified_residue` (`determining.py`) | Verification where `simplify` misses identities in symbolic powers |
 
 ### Coefficient field (`coefficients.py`, `janet_basis.py`)
 

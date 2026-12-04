@@ -23,11 +23,10 @@ from sympy import (
     sympify,
 )
 
+from delierium.determining import is_janet_basis_of_ode, janet_basis_from_ode
 from delierium.infinitesimals import (
     _linear_system_ode,
     create_infinitesimals,
-    is_janet_basis_of_ode,
-    janet_basis_from_ode,
     overdetermined_system_pde,
 )
 from delierium.janet_basis import (

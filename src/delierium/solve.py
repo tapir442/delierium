@@ -76,8 +76,8 @@ from sympy import (
 )
 from sympy.core.function import AppliedUndef
 
+from delierium.determining import simplified_residue
 from delierium.helpers import commensurable_families, generic_case
-from delierium.infinitesimals import simplified_residue
 
 __all__ = [
     "SolverState",
