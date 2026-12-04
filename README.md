@@ -32,11 +32,11 @@ See [Release_Notes.md](https://github.com/tapir442/delierium/blob/main/Release_N
 
 # Installation
 
-    pip install delierium            # the package, needs Python 3.12 or newer
+    pip install delierium            # the package, needs Python 3.13 or newer
     pip install "delierium[plot]"    # with matplotlib, for delierium.visualization
 
-delierium runs on Python 3.12, 3.13 and 3.14; the whole test suite passes on each of them.
-With uv, choose the version with `--python`, e.g. `uv sync --python 3.12` for the
+delierium runs on Python 3.13, 3.14 and 3.15; the whole test suite passes on each of them.
+With uv, choose the version with `--python`, e.g. `uv sync --python 3.13` for the
 environment of the project, or, without touching it,
 
     uv run --isolated --python 3.13 --group test pytest

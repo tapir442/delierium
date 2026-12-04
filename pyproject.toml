@@ -6,13 +6,12 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "tapir" }]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 keywords = ["ODE", "PDE", "Lie", "Symmetry", "Janet basis"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
@@ -126,7 +125,7 @@ exclude_also = ["if __name__ == .__main__.:"]
 # --------------------------------------------------------------------------
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py313"
 include = ["src/**/*.py", "tests/**/*.py", "pyproject.toml"]
 extend-exclude = [
     "**/.ipynb_checkpoints",
@@ -169,7 +168,7 @@ docstring-code-format = true
 # mypy
 # --------------------------------------------------------------------------
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.13"
 files = ["src"]
 warn_unused_configs = true
 warn_redundant_casts = true
@@ -191,7 +190,7 @@ ignore_missing_imports = true
 # pylint: complements ruff with deeper semantic checks
 # --------------------------------------------------------------------------
 [tool.pylint.main]
-py-version = "3.12"
+py-version = "3.13"
 jobs = 0
 recursive = true
 ignore-paths = [

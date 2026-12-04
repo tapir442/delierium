@@ -6,6 +6,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### 2.10.0
 
+* Python 3.12 no longer supported: delierium needs Python 3.13 or newer.
 * Determining equations: rational powers of products of variables split for the coefficient
   field, `sqrt(u/x) = sqrt(u)/sqrt(x)` (locally): the Janet basis of the differentiated
   `x u' - u + sqrt(u/x)` in 0.1 s instead of over a minute
