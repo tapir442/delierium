@@ -6,6 +6,10 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* Determining equations: rational powers of products of variables split for the coefficient
+  field, `sqrt(u/x) = sqrt(u)/sqrt(x)` (locally): the Janet basis of the differentiated
+  `x u' - u + sqrt(u/x)` in 0.1 s instead of over a minute
+  ([#167](https://github.com/tapir442/delierium/issues/167)).
 * Generators: the ansatz continues beyond `max_degree` (with higher powers of 1/x and the
   like) when the families of functions that helped fall short: all 8 symmetries of the differentiated
   Sinkala Example 2 (now 6 inherited, as in the paper), Arrigo 2.19 complete ([#166](https://github.com/tapir442/delierium/issues/166)).

@@ -30,6 +30,7 @@ from sympy import (  # noqa: F401
     Integer,
     Lambda,
     LambertW,
+    Mul,
     NumberSymbol,
     Poly,
     Pow,
@@ -1329,6 +1330,41 @@ def _exact_numbers(expr: Expr) -> Expr:
     return expr.xreplace({f: nsimplify(f, rational=True) for f in floats}) if floats else expr
 
 
+def _local_powers(expr: Expr) -> Expr:
+    """expr with every rational power of a product of variables written as
+    the product of their powers: sqrt(u/x) = sqrt(u)/sqrt(x), sqrt(1/x) =
+    x**(-1/2). True where the variables are positive, and Lie point
+    symmetries are local; the coefficient field represents the powers of
+    one variable, not sqrt(u/x), whose coefficients stay slow SymPy
+    expressions (#167). Sums stay inside.
+
+    >>> from sympy import sqrt
+    >>> x, u = Symbol("x"), Function("u")(Symbol("x"))
+    >>> _local_powers(sqrt(u / x) + sqrt(1 / x) + sqrt(x + 1) + sqrt(2 * x))
+    sqrt(2)*sqrt(x) + sqrt(x + 1) + sqrt(u(x))/sqrt(x) + 1/sqrt(x)
+    """
+
+    def splittable(a: Basic) -> bool:
+        if not (isinstance(a, Pow) and a.exp.is_Rational and not a.exp.is_Integer):
+            return False
+        factors = Mul.make_args(a.base)
+        return len(factors) > 1 or isinstance(factors[0], Pow)
+
+    def factor_ok(f: Basic) -> bool:
+        base = f.base if isinstance(f, Pow) and f.exp.is_Rational else f
+        return isinstance(base, (Symbol, AppliedUndef))
+
+    def split(a: Pow) -> Expr:
+        factors = Mul.make_args(a.base)
+        if not all(factor_ok(f) for f in factors):
+            return a
+        return Mul(
+            *(f.base ** (f.exp * a.exp) if isinstance(f, Pow) else f**a.exp for f in factors)
+        )
+
+    return expr.replace(splittable, split)
+
+
 def _local_signs(expr: Expr) -> Expr:
     """expr with every Abs(e) replaced by s*e and every sign(e) by s, s a new
     constant for the sign of e (one per e). Lie point symmetries are local:
@@ -1606,7 +1642,7 @@ def determining_condition(
     """
     dep = convert_to_iterable(dep)
     indep = convert_to_iterable(indep)
-    eq = _local_signs(_exact_numbers(_canonical_derivatives_of(eq, dep)))
+    eq = _local_powers(_local_signs(_exact_numbers(_canonical_derivatives_of(eq, dep))))
 
     infinitesimals = create_infinitesimals(dep, indep, infinitesimals)
     _, highest_terms = order(eq, dep, indep)
@@ -1707,7 +1743,7 @@ def _ring_determining_equations(
     """
     dep = convert_to_iterable(dep)
     indep = convert_to_iterable(indep)
-    eq = _local_signs(_exact_numbers(_canonical_derivatives_of(eq, dep)))
+    eq = _local_powers(_local_signs(_exact_numbers(_canonical_derivatives_of(eq, dep))))
     infinitesimals = create_infinitesimals(dep, indep, infinitesimals)
     max_order, highest_terms = order(eq, dep, indep)
     highest_term = _leading_derivative(eq, highest_terms, dep)
@@ -1867,7 +1903,10 @@ def overdetermined_system_odes(  # pylint: disable=keyword-arg-before-vararg
     2*X*x - 2*Y*y + Y_t + 2*Y_x*x*y + Y_y*x**2 + Y_y*y**2
     """
     checked_arguments(eqs, dependent, independent)
-    eqs = [_local_signs(_exact_numbers(_canonical_derivatives_of(eq, dependent))) for eq in eqs]
+    eqs = [
+        _local_powers(_local_signs(_exact_numbers(_canonical_derivatives_of(eq, dependent))))
+        for eq in eqs
+    ]
     dep = convert_to_iterable(dependent)
     indep = convert_to_iterable(independent)
     if len(eqs) == 1 and len(dep) == 1:
@@ -2061,7 +2100,10 @@ def overdetermined_system_pdes(  # pylint: disable=keyword-arg-before-vararg,unu
     10
     """
     eqs, dep, indep = checked_arguments(eqs, dependent, independent)
-    eqs = [_local_signs(_exact_numbers(_canonical_derivatives_of(eq, dep))) for eq in eqs]
+    eqs = [
+        _local_powers(_local_signs(_exact_numbers(_canonical_derivatives_of(eq, dep))))
+        for eq in eqs
+    ]
     if len(eqs) == 1 and len(dep) == 1:
         return overdetermined_system_pde(eqs[0], dep, indep, infinitesimals)
     infinitesimals = create_infinitesimals(dep, indep, infinitesimals)
