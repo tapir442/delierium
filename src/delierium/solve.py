@@ -621,7 +621,10 @@ def _search_functions(  # pylint: disable=too-many-arguments,too-many-positional
     trace: bool | int,
 ) -> list[tuple[Expr, ...]]:
     """The families of candidate_functions one by one, each with increasing
-    degree, then those that helped together.
+    degree, then those that helped together; for a finite dimension not
+    reached, those with increasing degree beyond max_degree (up to twice
+    it, until two degrees in a row find nothing new), where the ansatz
+    raises the powers of the functions too: 1/x**4 (#166).
 
     >>> from sympy import Function, symbols
     >>> x, y, a, b = symbols("x y a b")
@@ -653,7 +656,15 @@ def _search_functions(  # pylint: disable=too-many-arguments,too-many-positional
         return found
     out(f"-> combining the families that helped: {helpful}")
     more = attempt(max_degree, helpful)
-    return more if len(more) > len(found) else found
+    best = more if len(more) > len(found) else found
+    stale = 0
+    for degree in range(max_degree + 1, 2 * max_degree + 1):
+        if dimension == oo or len(best) >= dimension or stale == 2:
+            break
+        out(f"-> {len(best)} < dimension {dimension}: degree {degree}")
+        result = attempt(degree, helpful)
+        best, stale = (result, 0) if len(result) > len(best) else (best, stale + 1)
+    return best
 
 
 # --------------------------------------------------------------------------
@@ -1334,12 +1345,14 @@ def ansatz(max_degree: int = 3, functions: Sequence[Expr] | None = None) -> Step
 
     def step(state: SolverState) -> bool:
         def attempt(degree: int, extra: Sequence[Expr]) -> list[tuple[Expr, ...]]:
+            # beyond max_degree (_search_functions) the functions' powers grow too
             return ansatz_generators(
                 state.system,
                 state.functions,
                 state.coordinates,
                 degree,
                 extra,
+                function_degree=2 if degree <= max_degree else degree,
                 trace=state.trace,
                 constants=state.constants,
                 result=state.infinitesimals,

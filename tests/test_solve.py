@@ -233,3 +233,14 @@ def test_exponentials_with_a_parameter():
     equation = a * y * diff(y, x) + b * y**2 + y * diff(y, x, 2) - diff(y, x) ** 2
     ok, generators = complete_and_verified(equation, y, x)
     assert ok and (0, y_ * exp(-a * x)) in generators
+
+
+def test_negative_powers_beyond_the_function_degree():
+    """#166: (0, 1/(x**3 y)) and (0, 1/(x**4 y)) need 1/x**4: found
+    beyond max_degree once the families that helped fall short."""
+    x = symbols("x")
+    y = Function("y")(x)
+    s = lie_symmetries((x**4 * y * y.diff(x) + 2 * x**3 * y**2 + x).diff(x), y, x)
+    generators = s.generators()
+    assert s.complete(generators)
+    assert all(s.verify(generators))
