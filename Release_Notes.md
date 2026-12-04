@@ -4,6 +4,11 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
+### Not released yet
+
+* `JanetBasis`, `determining_janet_basis`, `LieSymmetries`: optional `timeout`, `max_order` and `progress`
+  callback; `LimitExceededError` carries the progress ([#20](https://github.com/tapir442/delierium/issues/20)).
+
 ### 2.8.2
 
 * Kamke 6.171 and 6.219: the symbolic Janet bases take 0.3 s since 2.6.1; the last open problem

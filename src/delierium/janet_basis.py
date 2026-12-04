@@ -3,6 +3,7 @@ Janet Basis
 """
 
 import functools
+import time
 from collections import OrderedDict, namedtuple
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass
@@ -45,6 +46,8 @@ __all__ = [
     "JanetBasis",
     "JanetType",
     "LHDPList",
+    "LimitExceededError",
+    "Progress",
     "autoreduce",
     "complete",
     "complete_system",
@@ -926,6 +929,8 @@ def _reduce_by_system(e: LHDP, S: list[LHDP], context: Context) -> LHDP:
             changed = False
             for dp in S:
                 enew = _reduce(e, dp, context)
+                if context.limits is not None:
+                    context.limits.check()
                 if not enew:
                     return enew
                 if enew is not e:
@@ -1370,6 +1375,116 @@ def complete_system(S: Iterable[LHDP], context: Context) -> list[LHDP]:
 
 
 @dataclass(frozen=True)
+class Progress:
+    """How far a JanetBasis computation got (#20): the completion passes
+    done, the seconds elapsed, the reductions made, and the number of
+    equations and the highest order of a leading derivative after the last
+    pass.
+
+    >>> Progress(passes=2, elapsed=0.5, reductions=10, size=4, order=3)
+    Progress(passes=2, elapsed=0.5, reductions=10, size=4, order=3)
+    """
+
+    passes: int
+    elapsed: float
+    reductions: int
+    size: int
+    order: int
+
+
+class LimitExceededError(Exception):
+    """A JanetBasis computation stopped by its timeout or max_order: limit
+    names the limit, progress (Progress) tells how far it got.
+
+    >>> error = LimitExceededError("timeout", Progress(1, 2.0, 30, 5, 2))
+    >>> error.limit, error.progress.passes
+    ('timeout', 1)
+    >>> print(error)
+    timeout exceeded after 1 passes, 2.0 s, 30 reductions: 5 equations, order 2
+    """
+
+    def __init__(self, limit: str, progress: Progress) -> None:
+        p = progress
+        super().__init__(
+            f"{limit} exceeded after {p.passes} passes, {p.elapsed:.1f} s, "
+            f"{p.reductions} reductions: {p.size} equations, order {p.order}"
+        )
+        self.limit = limit
+        self.progress = progress
+
+
+class _Limits:
+    """The limits of one JanetBasis computation, set as context.limits:
+    check() after every reduction (the timeout), observe() after every
+    completion pass (max_order, the progress callback). A single reduction
+    is not interrupted, so a timeout can be overrun by one reduction.
+
+    >>> limits = _Limits(timeout=None, max_order=1, progress=print)
+    >>> limits.check()
+    >>> limits.reductions
+    1
+    """
+
+    def __init__(
+        self,
+        timeout: float | None,
+        max_order: int | None,
+        progress: Callable[[Progress], None] | None,
+    ) -> None:
+        self.timeout, self.max_order, self.callback = timeout, max_order, progress
+        self.start = time.perf_counter()
+        self.passes = self.reductions = self.size = self.order = 0
+
+    def progress(self) -> Progress:
+        """The progress so far.
+
+        >>> _Limits(None, None, None).progress().passes
+        0
+        """
+        return Progress(
+            self.passes, time.perf_counter() - self.start, self.reductions, self.size, self.order
+        )
+
+    def check(self) -> None:
+        """Count a reduction; LimitExceededError if the timeout has passed.
+
+        >>> limits = _Limits(timeout=0.0, max_order=None, progress=None)
+        >>> limits.check()
+        Traceback (most recent call last):
+        ...
+        delierium.janet_basis.LimitExceededError: timeout exceeded after 0 passes, ...
+        """
+        self.reductions += 1
+        if self.timeout is not None and time.perf_counter() - self.start > self.timeout:
+            raise LimitExceededError("timeout", self.progress())
+
+    def observe(self, S: Sequence[LHDP], passes: int | None = None) -> None:
+        """Record the system after a completion pass (passes=0: the input),
+        report it to the callback; LimitExceededError if a leading derivative is
+        of higher order than max_order.
+
+        >>> from sympy import Function, symbols
+        >>> x, y = symbols("x y")
+        >>> z = Function("z")(x, y)
+        >>> ctx = Context([z], [x, y])
+        >>> limits = _Limits(timeout=None, max_order=1, progress=None)
+        >>> limits.observe([LHDP(z.diff(x, y), ctx)])
+        Traceback (most recent call last):
+        ...
+        delierium.janet_basis.LimitExceededError: max_order exceeded after 1 passes, ...
+        """
+        self.passes = self.passes + 1 if passes is None else passes
+        self.size = len(S)
+        self.order = max((sum(e.order) for e in S), default=0)
+        if self.callback is not None and passes is None:
+            self.callback(self.progress())
+        if self.max_order is not None and self.order > self.max_order:
+            raise LimitExceededError("max_order", self.progress())
+        if self.timeout is not None and time.perf_counter() - self.start > self.timeout:
+            raise LimitExceededError("timeout", self.progress())
+
+
+@dataclass(frozen=True)
 class _Completion:
     """A state of the completion loop: the system, the equations dropped
     so far (their assumptions count, #31), and whether it is complete."""
@@ -1391,8 +1506,12 @@ def _completion(S: Iterable[LHDP], context: Context) -> tuple[list[LHDP], list[L
     ([D(z(x, y), y), D(z(x, y), x) + (-x) * z(x, y)], [])
     """
     state = _Completion(tuple(S))
+    if context.limits is not None:
+        context.limits.observe(state.S, passes=0)
     while True:
         step = _completion_step(state, context)
+        if context.limits is not None:
+            context.limits.observe(step.S)
         if step.done or step.S == state.S:
             break
         state = step
@@ -1584,6 +1703,10 @@ class JanetBasis:
         independent: Iterable[Basic],
         sort_order: WeightFunction = Mgrevlex,
         fraction_free: bool = True,
+        *,
+        timeout: float | None = None,
+        max_order: int | None = None,
+        progress: Callable[[Progress], None] | None = None,
     ) -> None:
         """
         Parameters:
@@ -1595,6 +1718,22 @@ class JanetBasis:
               every equation coprime polynomials instead of dividing by the
               leading coefficient; this avoids the growth of the rational
               function coefficients. The basis is made monic at the end.
+            * timeout (seconds), max_order (of a leading derivative): stop
+              with LimitExceededError, which carries the Progress, if exceeded
+              (#20); the timeout is checked after every reduction
+            * progress: called with the Progress after every completion pass
+
+        >>> from sympy import Function, symbols
+        >>> x, y = symbols("x y")
+        >>> z = Function("z")(x, y)
+        >>> basis = JanetBasis([z.diff(x) - y * z, z.diff(y) - x * z], [z], [x, y], progress=print)
+        Progress(passes=1, elapsed=..., reductions=..., size=2, order=1)
+        >>> basis.rank()
+        1
+        >>> JanetBasis([z.diff(x) - y * z, z.diff(y) - x**2 * z], [z], [x, y], max_order=0)
+        Traceback (most recent call last):
+        ...
+        delierium.janet_basis.LimitExceededError: max_order exceeded after 0 passes, ...
 
         >>> from sympy import *
         >>> from delierium.matrix_order import Mgrlex, Mlex
@@ -1695,8 +1834,11 @@ class JanetBasis:
         # the equations dropped while computing the basis (reduced to zero, or
         # equal to one kept): their assumptions count as well (#31)
         self._dropped: list[LHDP] = []
+        limits = None
+        if timeout is not None or max_order is not None or progress is not None:
+            limits = _Limits(timeout, max_order, progress)
         with fresh_field():  # a field of its own, see coefficients.fresh_field
-            self._build(S, dependent, independent, sort_order, fraction_free)
+            self._build(S, dependent, independent, sort_order, fraction_free, limits)
 
     def _build(
         self,
@@ -1705,8 +1847,11 @@ class JanetBasis:
         independent: Iterable[Basic],
         sort_order: WeightFunction,
         fraction_free: bool,
+        limits: "_Limits | None" = None,
     ) -> None:
-        """The Janet basis of S: the elements made, completed and minimized.
+        """The Janet basis of S: the elements made, completed and minimized,
+        within the limits (only while it is computed, not for later
+        reductions by the basis).
 
         >>> from sympy import Function, symbols
         >>> x, y = symbols("x y")
@@ -1722,13 +1867,17 @@ class JanetBasis:
         # equations that vanish after simplify() give empty LHDPs (#38)
         nonzero = [e for e in (LHDP(s, context, dterms=[]) for s in equations) if e.terms]
         self.S = reorder(nonzero, context, ascending=True)
-        self._complete(context)
-        if fraction_free:
-            context.fraction_free = False
-            for e in self.S:
-                e.make_monic()
-            self.S = reorder(self.S, context, ascending=True)
-        self.S, dropped = minimize(self.S, context)
+        context.limits = limits
+        try:
+            self._complete(context)
+            if fraction_free:
+                context.fraction_free = False
+                for e in self.S:
+                    e.make_monic()
+                self.S = reorder(self.S, context, ascending=True)
+            self.S, dropped = minimize(self.S, context)
+        finally:
+            context.limits = None
         self._dropped += dropped
 
     def _complete(self, context: Context) -> None:

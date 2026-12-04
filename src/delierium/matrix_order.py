@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Iterable, Sequence
 from functools import cache
+from typing import Any
 
 from sympy import Basic, Matrix, eye
 
@@ -124,6 +125,8 @@ class Context:  # pylint: disable=too-few-public-methods,too-many-instance-attri
         # LHDPs made while this is set are not normalized (janet_basis.
         # reduce_by_system normalizes only its result)
         self.defer_normalize = False
+        # janet_basis._Limits while a JanetBasis with limits is computed (#20)
+        self.limits: Any = None
         # the rows of the weight matrix, as Python ints where they are integers
         self._weight = [
             [int(w) if w.is_Integer else w for w in row]
