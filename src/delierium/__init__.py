@@ -81,7 +81,13 @@ from .infinitesimals import (
     verify_symmetries,
     verify_symmetry,
 )
-from .integration import OrderReduction, integrate_ode, lie_solve, reduce_order
+from .integration import (
+    OrderReduction,
+    ParametricSolution,
+    integrate_ode,
+    lie_solve,
+    reduce_order,
+)
 from .invariants import canonical_coordinates, differential_invariants, invariants
 from .janet_basis import (
     LHDP,
@@ -123,6 +129,7 @@ __all__ = [
     "NotClosedError",
     "OptimalSystem",
     "OrderReduction",
+    "ParametricSolution",
     "Progress",
     "SimilarityReduction",
     "SimpleSystem",

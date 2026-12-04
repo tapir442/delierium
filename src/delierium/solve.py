@@ -302,7 +302,7 @@ def ansatz_generators(  # pylint: disable=too-many-arguments,too-many-locals
     [(1, 0), (0, 1), (0, x)]
     >>> _ = ansatz_generators([diff(X, y), diff(Y, y), diff(X, x)], [X, Y], [x, y], 1, trace=True)
     ansatz: degree 1, functions [], 3 monomials, 6 unknowns
-      3 equations -> 3 conditions (split 3); rank 3 -> 3 solutions (0.0 s)
+      3 equations -> 3 conditions (split 3); rank 3 -> 3 solutions (... s)
     """
     out = _tracer(trace)
     start = time.time()
