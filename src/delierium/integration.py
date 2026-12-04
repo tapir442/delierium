@@ -32,7 +32,10 @@ How it works:
    (NotImplementedError). Going back up, a solution of the reduced ODE is
    solved for w = ds/dr, and s(x, y) = int w dr + C is a solution of the ODE
    one order higher: n symmetries of a solvable algebra give the general
-   solution of an ODE of order n by n quadratures.
+   solution of an ODE of order n by n quadratures. Where a solution is not
+   solved for w (an integral of an arbitrary function, y'' = f(y')), w or
+   the upper limit of the integral becomes the parameter p of a curve
+   r(p), w(p), and s = int w r'(p) dp: a ParametricSolution x(p), y(p).
 
 4. Second and third order ODEs by the symmetry class (lie_solve, #14;
    Schwarz, chapter 7, LieSolve), where the generators do not integrate the
@@ -73,6 +76,7 @@ from sympy import (
     Poly,
     S,
     Symbol,
+    Tuple,
     cancel,
     classify_ode,
     dsolve,
@@ -90,9 +94,25 @@ from delierium.helpers import numeric_value, plain_symbol, random_point
 from delierium.invariants import FAST_HINTS, canonical_coordinates
 from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField
 
-__all__ = ["OrderReduction", "integrate_ode", "lie_solve", "reduce_order"]
+__all__ = ["OrderReduction", "ParametricSolution", "integrate_ode", "lie_solve", "reduce_order"]
 
 type Generator = VectorField | Sequence[Any]
+
+
+@dataclass(frozen=True)
+class ParametricSolution:
+    """A family of solution curves x = x(p), y = y(p) with the parameter p
+    (#43): where a first integral is not solved for the derivative, the
+    derivative is the parameter (Kamke, y'' = f(y'): x = C1 + int dp/f(p),
+    y = C2 + int p dp/f(p)). x and y are expressions for the independent
+    and the dependent variable."""
+
+    parameter: Symbol
+    x: Expr
+    y: Expr
+
+
+type Solution = Eq | ParametricSolution
 
 # reductions tried per integration, choices that fail included
 _BUDGET = 12
@@ -455,9 +475,9 @@ class _Integration:
         self.used.add(c)
         return c
 
-    def solve(self, level: _Level) -> list[Eq]:
+    def solve(self, level: _Level) -> list[Solution]:
         """The general solution of the level, relations between t and w_0
-        with order constants.
+        (or curves t(p), w_0(p)) with order constants.
 
         >>> from sympy import S, symbols
         >>> x, w0, w1, w2 = symbols("x w0 w1 w2")
@@ -477,7 +497,7 @@ class _Integration:
                 error = e
         raise error
 
-    def _by(self, level: _Level, generator: tuple[Expr, Expr], others: list) -> list[Eq]:
+    def _by(self, level: _Level, generator: tuple[Expr, Expr], others: list) -> list[Solution]:
         """The general solution, by reduction by the generator.
 
         w' = w with the scaling w d/dw:
@@ -495,22 +515,42 @@ class _Integration:
         reduced, r, s = _reduce(level, generator, others)
         v = reduced.w[0]
         relations = [Eq(v, reduced.rhs)] if level.order == 1 else self.solve(reduced)
-        result = []
+        result: list[Solution] = []
         for relation in relations:
-            branches = (
-                [relation.rhs]
-                if relation.lhs == v and not relation.rhs.has(v)
-                else _solve(relation, v)
-            )
-            if not branches:
+            if isinstance(relation, ParametricSolution):
+                curves = [relation]
+            elif branches := _branches(relation, v):
+                for branch in branches:
+                    branch = _absorbed(branch, sorted(branch.free_symbols & self.used, key=str))
+                    quadrature = _quadrature(branch, reduced.t, r)
+                    # a branch with w = 0 or infinite
+                    if not quadrature.has(S.ComplexInfinity, S.NaN):
+                        result.append(Eq(s, quadrature + self.constant()))
+                continue
+            elif not (curves := _parametrized(relation, reduced.t, v)):
                 raise NotImplementedError(f"{relation} not solved for the derivative")
-            for branch in branches:
-                branch = _absorbed(branch, sorted(branch.free_symbols & self.used, key=str))
-                quadrature = _quadrature(branch, reduced.t, r)
-                # a branch with w = 0 or infinite
-                if not quadrature.has(S.ComplexInfinity, S.NaN):
-                    result.append(Eq(s, quadrature + self.constant()))
+            for curve in curves:
+                result.extend(self._lifted(curve, level, r, s))
         return result
+
+    def _lifted(
+        self, curve: ParametricSolution, level: _Level, r: Expr, s: Expr
+    ) -> list[ParametricSolution]:
+        """A curve r(p), w(p) of the reduced level as curves t(p), w_0(p) of
+        the level: s = int w dr = int w r'(p) dp + C, and r(t, w_0) = r(p),
+        s(t, w_0) = s(p) solved for t and w_0.
+
+        y'' = 0 by d/dy (r = x, s = y) and the curve x = p, y' = 1:
+
+        >>> from sympy import symbols
+        >>> x, w0, w1, w2, p = symbols("x w0 w1 w2 p")
+        >>> level = _Level(x, [w0, w1, w2], S(0), [])
+        >>> _Integration()._lifted(ParametricSolution(p, p, S(1)), level, x, w0)
+        [ParametricSolution(parameter=p, x=p, y=C1 + p)]
+        """
+        p, t, w0 = curve.parameter, level.t, level.w[0]
+        quadrature = _quadrature(cancel(curve.y * curve.x.diff(p)), p, p) + self.constant()
+        return _through(ParametricSolution(p, curve.x, quadrature), r, s, t, w0)
 
     def _without_symmetries(self, level: _Level) -> list[Eq]:
         """A first order ODE by dsolve's fast methods.
@@ -525,7 +565,9 @@ class _Integration:
                 f"no symmetries left for an ODE of order {level.order}: {level.rhs}"
             )
         t, w0 = level.t, level.w[0]
-        f = Function("f")(t)  # pylint: disable=not-callable
+        # a fresh name: the ODE may hold an arbitrary function f
+        name = _fresh(level.rhs, ["f"])[0]
+        f = Function(name)(t)  # pylint: disable=not-callable
         ode = Eq(f.diff(t), level.rhs.subs(w0, f))
         for hint in [h for h in classify_ode(ode, f) if h in FAST_HINTS]:
             try:
@@ -538,6 +580,59 @@ class _Integration:
                 for e in (solution if isinstance(solution, list) else [solution])
             ]
         raise NotImplementedError(f"first order ODE without symmetries not solved: {ode}")
+
+
+def _branches(relation: Eq, v: Symbol) -> list[Expr]:
+    """relation solved for v, [] if solve fails.
+
+    >>> from sympy import log, symbols
+    >>> r, v = symbols("r v")
+    >>> _branches(Eq(v**2, r), v), _branches(Eq(r, v + log(v) + v**v), v)
+    ([-sqrt(r), sqrt(r)], [])
+    """
+    if relation.lhs == v and not relation.rhs.has(v):
+        return [relation.rhs]
+    try:
+        return _solve(relation, v)
+    except NotImplementedError:
+        return []
+
+
+def _parametrized(relation: Eq, r: Symbol, v: Symbol) -> list[ParametricSolution]:
+    """The curves r(p), v(p) of a relation not solved for v: the parameter
+    p is v, or the upper limit phi(r, v) of an integral in it (phi = p
+    solved for v); the relation in r and p is solved for r. [] if that
+    fails.
+
+    >>> from sympy import log, symbols
+    >>> r, v = symbols("r v")
+    >>> _parametrized(Eq(r, v + log(v)), r, v)
+    [ParametricSolution(parameter=_p, x=_p + log(_p), y=_p)]
+    """
+    e = relation.lhs - relation.rhs
+    p = Dummy("p")
+    limits = {b for i in e.atoms(Integral) for _, *bounds in i.limits for b in bounds}
+    for phi in [v, *sorted((b for b in limits if b.has(v) and b != v), key=str)]:
+        try:
+            pairs = (
+                [(e.xreplace({v: p}), p)]
+                if phi == v
+                else [(e.xreplace({phi: p}).subs(v, V), V) for V in _solve(phi - p, v)]
+            )
+        except NotImplementedError:
+            continue
+        curves = []
+        for f, V in pairs:
+            if f.has(v):
+                continue
+            try:
+                ts = _solve(f, r)
+            except NotImplementedError:
+                continue
+            curves += [ParametricSolution(p, T, V.subs(r, T)) for T in ts if not T.has(r)]
+        if curves:
+            return curves
+    return []
 
 
 def _quadrature(f: Expr, t: Symbol, upper: Expr) -> Expr:
@@ -563,7 +658,8 @@ def _quadrature(f: Expr, t: Symbol, upper: Expr) -> Expr:
     for options, integrand in attempts:
         try:
             F = _generic(integrate(integrand, local, **options))
-        except NotImplementedError:
+        except (NotImplementedError, TypeError):
+            # TypeError: integrate compares None with 0 on some integrands (CRC 3, 8.2.2, L3;8 III)
             continue
         # integrate's manual method may return nan
         if not F.has(Integral, S.NaN, S.ComplexInfinity):
@@ -572,7 +668,7 @@ def _quadrature(f: Expr, t: Symbol, upper: Expr) -> Expr:
     return Integral(f.subs(t, rho), (rho, upper))
 
 
-def _absorbed(e: Expr, constants: Sequence[Symbol]) -> Expr:
+def _absorbed[B: Basic](e: B, constants: Sequence[Symbol]) -> B:
     """e with exp(k C + a) written C**k exp(a) for each constant C that
     occurs only in such exponentials (C for exp(C), another constant).
 
@@ -809,11 +905,12 @@ def integrate_ode(
     dependent: Expr,
     independent: Symbol,
     generators: Sequence[Generator] | None = None,
-) -> list[Eq]:
+) -> list[Solution]:
     """The general solution of a scalar ODE (= 0, or an Eq) by its point
     symmetries, as equations between the independent variable and the
     dependent function with constants C1, C2, ... (implicit where solving for
-    the function fails). Generators are tuples in the plain symbols of the
+    the function fails, ParametricSolution where a first integral is not
+    solved for the derivative). Generators are tuples in the plain symbols of the
     variables, or VectorFields; by default those of lie_symmetries.
     NotImplementedError if the symmetries do not suffice (an ODE of order
     two or more without symmetries remains) or a step fails, and for an ODE
@@ -872,7 +969,7 @@ def _symmetry_class(symmetries: Any) -> str | None:
         return None
 
 
-def _lie_solved(ode: Expr | Eq, y: Expr, symmetries: Any) -> list[Eq] | None:
+def _lie_solved(ode: Expr | Eq, y: Expr, symmetries: Any) -> list[Solution] | None:
     """lie_solve, None if it fails in any way: it is tried in addition to
     the generators, and its failure means only that it does not help.
 
@@ -894,7 +991,7 @@ def _integrated(
     dependent: Expr,
     independent: Symbol,
     generators: Sequence[Generator] | None = None,
-) -> list[Eq]:
+) -> list[Solution]:
     """integrate_ode by the generators alone, without lie_solve.
 
     >>> from sympy import Function, symbols
@@ -909,19 +1006,39 @@ def _integrated(
 
         generators = lie_symmetries(expression, dependent, independent).generators()
     gens = _independent(_generators(generators, dependent, w[0]), independent, w[0])
-    result = []
+    result: list[Solution] = []
     for rhs in branches:
         integration = _Integration()
         for relation in integration.solve(_Level(independent, w, rhs, gens)):
-            relation = _explicit(relation.subs(w[0], dependent), dependent)
             constants = sorted(integration.used, key=str)
+            if isinstance(relation, ParametricSolution):
+                result.append(_named(relation, constants))
+                continue
+            relation = _explicit(relation.subs(w[0], dependent), dependent)
             result.append(
                 _renumbered(Eq(relation.lhs, _absorbed(relation.rhs, constants)), constants)
             )
     return result
 
 
-def _renumbered(relation: Eq, constants: Sequence[Symbol]) -> Eq:
+def _named(curve: ParametricSolution, constants: Sequence[Symbol]) -> ParametricSolution:
+    """The curve with the parameter p (or p1, ... if p occurs) and the
+    constants absorbed and renumbered.
+
+    >>> from sympy import exp, symbols
+    >>> q, c2, c5 = symbols("q C2 C5")
+    >>> _named(ParametricSolution(q, q + c5, exp(c2 + q)), [c2, c5])
+    ParametricSolution(parameter=p, x=C2 + p, y=C1*exp(p))
+    """
+    name = _fresh(curve.x + curve.y, ["p"])[0]
+    p = Symbol(name)
+    # both at once: a constant is absorbed only if it occurs in exponentials in both
+    pair = Tuple(curve.x, curve.y).xreplace({curve.parameter: p})
+    named = _renumbered(_absorbed(pair, constants), constants)
+    return ParametricSolution(p, named[0], named[1])
+
+
+def _renumbered[B: Basic](relation: B, constants: Sequence[Symbol]) -> B:
     """The constants of relation renamed C1, C2, ... in their order.
 
     >>> from sympy import Eq, symbols
@@ -964,7 +1081,7 @@ def _dimension_and_order(symmetry_class: str) -> tuple[int, int]:
     return int(match.group(2)), int(match.group(1))
 
 
-def _constants(relations: list[Eq]) -> set[Symbol]:
+def _constants(relations: Sequence[Solution]) -> set[Symbol]:
     """The integration constants C1, C2, ... in relations.
 
     >>> from sympy import symbols
@@ -972,12 +1089,16 @@ def _constants(relations: list[Eq]) -> set[Symbol]:
     >>> sorted(_constants([Eq(u, C1 + C2 * u)]), key=str)
     [C1, C2]
     """
-    return {
-        s for r in relations for s in r.free_symbols if re.fullmatch(r"C\d+", s.name) is not None
-    }
+    symbols_ = set().union(
+        *(
+            (r.x + r.y).free_symbols if isinstance(r, ParametricSolution) else r.free_symbols
+            for r in relations
+        )
+    )
+    return {s for s in symbols_ if re.fullmatch(r"C\d+", s.name) is not None}
 
 
-def _canonical_solutions(equation: Expr, v: Expr, order: int) -> list[Eq]:
+def _canonical_solutions(equation: Expr, v: Expr, order: int) -> list[Solution]:
     """The general solution of a canonical form in v(u): integrate_ode, or
     dsolve if that fails; NotImplementedError unless it has order
     constants (dsolve may give a particular solution only).
@@ -989,6 +1110,7 @@ def _canonical_solutions(equation: Expr, v: Expr, order: int) -> list[Eq]:
     [Eq(v(u), C1*u + C2)]
     """
     u = v.args[0]
+    solutions: list[Solution]
     try:
         # not integrate_ode: its fallback would come back here
         solutions = _integrated(equation, v, u)
@@ -1000,10 +1122,10 @@ def _canonical_solutions(equation: Expr, v: Expr, order: int) -> list[Eq]:
     return solutions
 
 
-def lie_solve(ode: Expr | Eq, y: Expr, symmetries: Any = None) -> list[Eq]:
+def lie_solve(ode: Expr | Eq, y: Expr, symmetries: Any = None) -> list[Solution]:
     """The general solution of a second or third order ODE in y(x) by the
     canonical form of its symmetry class (see the module docstring, 4.): Eq(y, ...)
-    where y can be solved for, implicit relations otherwise, with constants
+    where y can be solved for, implicit relations or ParametricSolution otherwise, with constants
     C1, C2, ... NotImplementedError if the class has too few symmetries or
     its canonical form is not found or not solved. symmetries: the
     LieSymmetries of ode, if already computed.
@@ -1035,8 +1157,53 @@ def lie_solve(ode: Expr | Eq, y: Expr, symmetries: Any = None) -> list[Eq]:
     v = Function("v")(u)  # pylint: disable=not-callable
     equation = form.equation.xreplace({Symbol("u"): u})
     to_y = {plain_symbol(y): y}
-    result = []
+    result: list[Solution] = []
     for s in _canonical_solutions(equation, v, order):
+        if isinstance(s, ParametricSolution):
+            result.extend(_back(s, form.sigma, form.rho, y))
+            continue
         relation = s.xreplace({v: V}).xreplace({u: form.sigma, V: form.rho}).xreplace(to_y)
         result.append(_explicit(relation, y))
     return result
+
+
+def _back(curve: ParametricSolution, sigma: Expr, rho: Expr, y: Expr) -> list[ParametricSolution]:
+    """A curve u(p), v(p) of the canonical form as curves x(p), y(p):
+    sigma(x, y) = u(p), rho(x, y) = v(p) solved for x and y.
+
+    >>> from sympy import Function, symbols
+    >>> x, y_, p = symbols("x y p")
+    >>> y = Function("y")(x)
+    >>> _back(ParametricSolution(p, p, p**2), y_, x, y)
+    [ParametricSolution(parameter=p, x=p**2, y=p)]
+    """
+    return _through(curve, sigma, rho, y.args[0], plain_symbol(y))
+
+
+def _through(
+    curve: ParametricSolution, r: Expr, s: Expr, x: Symbol, y: Symbol
+) -> list[ParametricSolution]:
+    """The curves x(p), y(p) with r(x, y) = curve.x, s(x, y) = curve.y;
+    NotImplementedError if r, s are not solved for x, y (the curve
+    expressions are kept out of solve: they may hold integrals).
+
+    >>> from sympy import exp, symbols
+    >>> x, y, p = symbols("x y p")
+    >>> _through(ParametricSolution(p, p, p), x, exp(y), x, y)
+    [ParametricSolution(parameter=p, x=p, y=log(p))]
+    """
+    a, b = Dummy("a"), Dummy("b")
+    message = f"r = {r}, s = {s} not solved for {x}, {y}"
+    try:
+        solutions = solve([r - a, s - b], [x, y], dict=True)
+    except NotImplementedError as e:
+        raise NotImplementedError(message) from e
+    values = {a: curve.x, b: curve.y}
+    curves = [
+        ParametricSolution(curve.parameter, z[x].xreplace(values), z[y].xreplace(values))
+        for z in solutions
+        if x in z and y in z
+    ]
+    if not curves:
+        raise NotImplementedError(message)
+    return curves

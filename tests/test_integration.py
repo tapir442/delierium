@@ -1,5 +1,6 @@
 """Tests for delierium.integration: integration of ODEs by their symmetries
-(#43), reduction of order by one generator and lie_solve (#14)."""
+(#43), reduction of order by one generator and lie_solve (#14), parametric
+solutions (#43)."""
 
 import random
 
@@ -11,12 +12,14 @@ from sympy import (
     Function,
     Rational,
     Symbol,
+    exp,
     log,
     nsolve,
+    simplify,
     symbols,
 )
 
-from delierium import OrderReduction, integrate_ode, lie_solve, reduce_order
+from delierium import OrderReduction, ParametricSolution, integrate_ode, lie_solve, reduce_order
 
 x, y_ = symbols("x y")
 y = Function("y")(x)
@@ -176,3 +179,48 @@ def test_integrate_ode_by_the_class():
     for s in integrate_ode(ode, y, x):
         assert len(constants(s)) == 2
         assert residual(ode, s, 2)
+
+
+f = Function("f")
+
+
+def parametric_residual(ode, curve, order):
+    """The ODE on the curve x(p), y(p): y' = (dy/dp)/(dx/dp), ..."""
+    p = curve.parameter
+    derivatives = [curve.y]
+    for _ in range(order):
+        derivatives.append(derivatives[-1].diff(p) / curve.x.diff(p))
+    replacement = {Derivative(y, (x, k)): derivatives[k] for k in range(1, order + 1)}
+    replacement[y] = curve.y
+    return simplify(ode.xreplace(replacement).xreplace({x: curve.x}).doit())
+
+
+@pytest.mark.parametrize(
+    "ode, generators, order",
+    [
+        # Kamke: y'' = f(y'), x = C1 + int dp/f(p), y = C2 + int p dp/f(p)
+        (y.diff(x, 2) - f(y.diff(x)), [(1, 0), (0, 1)], 2),
+        (x * y.diff(x, 2) - f(y.diff(x)), [(0, 1), (x, y_)], 2),
+        (y.diff(x, 3) - f(y.diff(x, 2)), [(0, 1), (1, 0), (0, x)], 3),
+        # the constants occur in and outside exponentials: absorbed in x and y together
+        (
+            y.diff(x, 3) - y.diff(x, 2) * f(exp(x) / y.diff(x, 2)),
+            [(0, 1), (0, x), (1, y_)],
+            3,
+        ),
+    ],
+)
+def test_parametric_solution(ode, generators, order):
+    solutions = integrate_ode(ode, y, x, generators)
+    assert solutions
+    for s in solutions:
+        assert isinstance(s, ParametricSolution)
+        assert len(constants(s.x + s.y)) == order, s
+        assert parametric_residual(ode, s, order) == 0, s
+
+
+def test_arbitrary_function_named_f():
+    """y'' = f(y) + y' leaves an Abel equation in f: unsolved, not solved
+    for a clashing internal function f."""
+    with pytest.raises(NotImplementedError):
+        integrate_ode(y.diff(x, 2) - f(y) - y.diff(x), y, x, [(1, 0)])

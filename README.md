@@ -272,12 +272,20 @@ What it does:
   higher order raises `NotImplementedError`.
 * Solutions are equations with constants C1, ..., Cn, solved for y where possible;
   integrals that SymPy does not evaluate (or that are too large to try) stay unevaluated.
+* Where a first integral cannot be solved for the derivative, the solution is a
+  `ParametricSolution` x(p), y(p); y'' = f(y'):
+
+      >>> f = Function("f")
+      >>> print(integrate_ode(diff(y, x, 2) - f(diff(y, x)), y, x, [(1, 0), (0, 1)]))
+      [ParametricSolution(parameter=p, x=C1 + Integral(1/f(_rho), (_rho, p)), y=C2 + Integral(_rho/f(_rho), (_rho, p)))]
+
+* `lie_solve(ode, y)` integrates second and third order ODEs by the canonical form of their
+  symmetry class (Schwarz ch. 7); `integrate_ode` uses it for algebras that are not
+  solvable (sl(2), sl(3)) and when the generators fail.
 * `reduce_order(ode, X, y, x, others)` is one step: an `OrderReduction` with the reduced
   ODE, the canonical coordinates r and s of X, and the symmetries that go down.
 
-Not yet: parametric solutions where the reduced solution cannot be solved for the
-derivative (y'' = tan(y')), and algebras that are not solvable (sl(2)). Of the 231 scalar
-ODEs with generators in the catalogue, 140 are solved ([BENCHMARK.md](BENCHMARK.md)).
+Of the 238 scalar ODEs with generators in the catalogue, 157 are solved.
 
 ### Optimal systems (experimental)
 
@@ -365,7 +373,8 @@ The public interface is what `delierium` exports; `help(delierium)` lists it:
 * canonical forms of second and third order ODEs (Schwarz ch. 6; all second order classes,
   third order S^3_1, S^3_{2,1}, S^3_{2,2}, S^3_{4,5}, S^3_6, S^3_7):
   `canonical_form`, `CanonicalForm`
-* integration of ODEs: `integrate_ode`, `reduce_order`, `OrderReduction`
+* integration of ODEs: `integrate_ode`, `lie_solve`, `ParametricSolution`, `reduce_order`,
+  `OrderReduction`
 * optimal systems (experimental): `optimal_system`, `OptimalSystem`, `adjoint_matrix`,
   `adjoint_invariants`
 * group classification: `group_classification`, `classify`; `thomas_decomposition`
@@ -395,8 +404,9 @@ included.
 
 ### Notebooks
 
-* `notebooks/Catalogue_template.ipynb`: pick an equation of the catalogue by name; its
-  Janet basis and pictures.
+* `notebooks/Catalogue_template.ipynb`: pick an equation of the catalogue by name (`NAME`),
+  or give any ODE (`EQUATION = "y(x).diff(x, 2) - y(x).diff(x)**2/y(x)"`); its Janet basis,
+  generators and pictures.
 * `notebooks/Arrigo`, `Baumann`, `Schwarz`, `Khare-Timol`: the examples of these books and
   papers, in their order, built the same way.
 * `notebooks/Backlund`: Bäcklund transformations (sine-Gordon, Liouville, Burgers, KdV), and
