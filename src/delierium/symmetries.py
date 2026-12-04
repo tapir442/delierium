@@ -53,8 +53,10 @@ class LieSymmetries:  # pylint: disable=too-many-instance-attributes
         dependent: Variables,
         independent: Variables,
         sort_order: WeightFunction = Mgrevlex,
+        **limits: Any,
     ) -> None:
         """The determining equations; everything else on first access.
+        limits: timeout, max_order, progress of the Janet basis (#20).
 
         >>> from sympy import Function, Symbol
         >>> x = Symbol("x")
@@ -67,6 +69,7 @@ class LieSymmetries:  # pylint: disable=too-many-instance-attributes
         self.dependent = convert_to_iterable(dependent)
         self.independent = convert_to_iterable(independent)
         self.sort_order = sort_order
+        self.limits = limits
         system, functions, coordinates = determining_system(
             self.equations, self.dependent, self.independent
         )
@@ -87,7 +90,11 @@ class LieSymmetries:  # pylint: disable=too-many-instance-attributes
         2
         """
         return JanetBasis(
-            self.determining_equations, self.infinitesimals, self.coordinates, self.sort_order
+            self.determining_equations,
+            self.infinitesimals,
+            self.coordinates,
+            self.sort_order,
+            **self.limits,
         )
 
     @property

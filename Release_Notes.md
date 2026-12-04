@@ -6,6 +6,10 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* `JanetBasis`, `determining_janet_basis`, `LieSymmetries`: optional `timeout`, `max_order` and `progress`
+  callback; `LimitExceededError` carries the progress ([#20](https://github.com/tapir442/delierium/issues/20)).
+* `janet_basis_from_ode`, `is_janet_basis_of_ode`: wrappers of the `_odes` functions; the intermediate
+  symbol is y instead of H ([#66](https://github.com/tapir442/delierium/issues/66)).
 * `lie_solve`: second and third order ODEs by the canonical form of their symmetry class;
   `integrate_ode` falls back to it ([#14](https://github.com/tapir442/delierium/issues/14)).
 

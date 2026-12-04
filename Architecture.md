@@ -34,7 +34,7 @@ determining system, read without solving it. The functions below run for every e
 | --- | --- | --- | --- |
 | Determining equations, ODE/PDE | `infinitesimals.py` | `determining_system`, `overdetermined_system_ode/odes/pde`, `_ring_determining_equations`, `_JetSpace`, `_jet_coefficients` | Prolongation pr X in one sparse polynomial ring of jet coordinates, only the components eta_J of the derivatives in the equation (and those they are computed from); on N = 0 by substitution or pseudo-remainder in the highest derivative; coefficients by jet monomials |
 | Prolongation (symbolic) | `infinitesimals.py` | `prolongation`, `prolonged_infinitesimals` | Extended infinitesimals eta^(k) by total derivatives; used for systems of ODEs and as the expression-level route |
-| Janet basis | `janet_basis.py` | `JanetBasis`, `LHDP`, `_completion` / `_completion_step`, `complete_system` (Algorithm C1), `autoreduce`, `reduce_by_system`, `integrability_conditions_by_function`, `minimize` | Completion of the linear homogeneous system: `_completion` runs `_completion_step` (autoreduce, complete, integrability conditions over nonmultipliers) on immutable states, then the minimal reduced basis |
+| Janet basis | `janet_basis.py` | `JanetBasis`, `LHDP`, `_completion` / `_completion_step`, `complete_system` (Algorithm C1), `autoreduce`, `reduce_by_system`, `integrability_conditions_by_function`, `minimize` | Completion of the linear homogeneous system: `_completion` runs `_completion_step` (autoreduce, complete, integrability conditions over nonmultipliers) on immutable states, then the minimal reduced basis. Optional limits (`timeout`, `max_order`) and a `progress` callback: `_Limits` on `Context.limits`, checked after every reduction and every pass, `LimitExceededError` carries the `Progress` |
 | Janet division | `multipliers.py` | multipliers, Janet classes, minimal completion | Multiplier/nonmultiplier variables of the leading derivatives (exponent vectors) |
 | Ranking | `matrix_order.py` | `Mgrevlex`, `Context` | Term order of derivatives as a weight matrix |
 | Coefficient arithmetic | `coefficients.py` | `Coeff`, `fresh_field`, `primitive`, `cofactors` | Coefficients as elements of one rational function field (python-flint gcd); exact zero test |
@@ -80,6 +80,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `_exact_numbers` | Floats in the equation, as rationals |
 | `_lambert_w_rewritten` | LambertW identities: Kamke 1.565 (#77) |
 | `_ode_system_reduction`, `_check_termination` | Systems of ODEs: substitution of leading derivatives must terminate (orderly ranking) |
+| `janet_basis_from_ode`, `is_janet_basis_of_ode`, `_linear_system_ode` | A single ODE as a system of one equation: wrappers of the `_odes` functions; y(x) becomes the symbol y (#66) |
 | `simplified_residue` | Verification where `simplify` misses identities in symbolic powers |
 
 ### Coefficient field (`coefficients.py`, `janet_basis.py`)
