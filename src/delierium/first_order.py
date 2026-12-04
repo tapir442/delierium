@@ -28,13 +28,8 @@ from sympy import (
 )
 from sympy.polys.matrices import DomainMatrix
 
-from delierium.infinitesimals import (
-    Variables,
-    checked_arguments,
-    order,
-    plain_symbol,
-    verify_symmetries,
-)
+from delierium.determining import verify_symmetries
+from delierium.infinitesimals import Variables, checked_arguments, order, plain_symbol
 from delierium.lie_algebra import (
     VectorField,
     _exponentials_as_powers,
