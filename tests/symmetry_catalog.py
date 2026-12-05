@@ -6401,6 +6401,273 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
 ]
 
+PI_SOURCE = (
+    "Popovych, Ivanova, New results on group classification of nonlinear diffusion-convection "
+    "equations f(x) u_t = (D(u) u_x)_x + K(u) u_x, arXiv:math-ph/0306035 (2004)"
+)
+
+POPOVYCH_IVANOVA = [
+    pde(
+        "Popovych, Ivanova 2.1: f = x**lam, D = exp(mu*u), K = exp(nu*u)",
+        "(x**lam)*Derivative(u(x, t), t) - Derivative((exp(mu*u(x, t)))*Derivative(u(x, t), x), x) - (exp(nu*u(x, t)))*Derivative(u(x, t), x)",
+        ("x", "t"),
+        2,
+        [
+            ("0", "1", "0"),
+            ("(mu - nu)*x", "(lam*mu - lam*nu + mu - 2*nu)*t", "1"),
+        ],
+        f"{PI_SOURCE}, table 2, case 1",
+        note="x > 0",
+    ),
+    pde(
+        "Popovych, Ivanova 2.2: f = 1, D = exp(mu*u), K = exp(u)",
+        "(1)*Derivative(u(x, t), t) - Derivative((exp(mu*u(x, t)))*Derivative(u(x, t), x), x) - (exp(u(x, t)))*Derivative(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("(mu - 1)*x", "(mu - 2)*t", "1"),
+        ],
+        f"{PI_SOURCE}, table 2, case 2",
+    ),
+    pde(
+        "Popovych, Ivanova 2.3: f = 1, D = exp(u), K = u",
+        "(1)*Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (u(x, t))*Derivative(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("x - t", "t", "1"),
+        ],
+        f"{PI_SOURCE}, table 2, case 3",
+    ),
+    pde(
+        "Popovych, Ivanova 2.5c: f = 1/x, D = exp(u), K = 1",
+        "(1/x)*Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (1)*Derivative(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("x", "0", "1"),
+            ("-x*exp(-t)", "exp(-t)", "0"),
+        ],
+        f"{PI_SOURCE}, table 2, case 5c",
+    ),
+    pde(
+        "Popovych, Ivanova 2.6b: f = exp(-2*x), D = exp(u), K = exp(u)",
+        "(exp(-2*x))*Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (exp(u(x, t)))*Derivative(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "t", "-1"),
+            ("-1", "2*t", "0"),
+            ("exp(x)", "0", "0"),
+        ],
+        f"{PI_SOURCE}, table 2, case 6b",
+    ),
+    pde(
+        "Popovych, Ivanova 2.6c: f = exp(-2*x)*(exp(-x) + g)**(-3), D = exp(u), K = exp(u)",
+        "(exp(-2*x)*(exp(-x) + g)**(-3))*Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (exp(u(x, t)))*Derivative(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "t", "-1"),
+            ("(exp(-x) + g)*exp(x)", "0", "1"),
+            ("-(exp(-x) + g)**2*exp(x)", "0", "(exp(-x) + g)"),
+        ],
+        f"{PI_SOURCE}, table 2, case 6c",
+        note="g != 0",
+    ),
+    pde(
+        "Popovych, Ivanova 2.6d: f = x**(-3), D = exp(u), K = 0",
+        "(x**(-3))*Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (0)*Derivative(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "t", "-1"),
+            ("x", "0", "-1"),
+            ("x**2", "0", "x"),
+        ],
+        f"{PI_SOURCE}, table 2, case 6d",
+    ),
+    pde(
+        "Popovych, Ivanova 3.1: f = x**lam, D = u**mu, K = u**nu",
+        "(x**lam)*Derivative(u(x, t), t) - Derivative((u(x, t)**mu)*Derivative(u(x, t), x), x) - (u(x, t)**nu)*Derivative(u(x, t), x)",
+        ("x", "t"),
+        2,
+        [
+            ("0", "1", "0"),
+            ("(mu - nu)*x", "(mu + lam*mu - 2*nu - lam*nu)*t", "u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 1",
+        note="x > 0",
+    ),
+    pde(
+        "Popovych, Ivanova 3.2: f = 1, D = u**mu, K = u**nu",
+        "(1)*Derivative(u(x, t), t) - Derivative((u(x, t)**mu)*Derivative(u(x, t), x), x) - (u(x, t)**nu)*Derivative(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("(mu - nu)*x", "(mu - 2*nu)*t", "u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 2",
+    ),
+    pde(
+        "Popovych, Ivanova 3.3: f = 1, D = u**mu, K = log(u)",
+        "(1)*Derivative(u(x, t), t) - Derivative((u(x, t)**mu)*Derivative(u(x, t), x), x) - (log(u(x, t)))*Derivative(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("mu*x - t", "mu*t", "u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 3",
+    ),
+    pde(
+        "Popovych, Ivanova 3.5c: f = 1/x, D = u**mu, K = 1",
+        "(1/x)*Derivative(u(x, t), t) - Derivative((u(x, t)**mu)*Derivative(u(x, t), x), x) - (1)*Derivative(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("-x*exp(-t)", "exp(-t)", "0"),
+            ("mu*x", "0", "u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 5c",
+        note="mu != -3/2",
+    ),
+    pde(
+        "Popovych, Ivanova 3.6a: f = 1, D = u**mu, K = 0",
+        "(1)*Derivative(u(x, t), t) - Derivative((u(x, t)**mu)*Derivative(u(x, t), x), x) - (0)*Derivative(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "mu*t", "-u"),
+            ("1", "0", "0"),
+            ("x", "2*t", "0"),
+        ],
+        f"{PI_SOURCE}, table 3, case 6a",
+        note="mu != 0, -4/3",
+    ),
+    pde(
+        "Popovych, Ivanova 3.6b: f = exp(-2*x), D = u**mu, K = u**mu",
+        "(exp(-2*x))*Derivative(u(x, t), t) - Derivative((u(x, t)**mu)*Derivative(u(x, t), x), x) - (u(x, t)**mu)*Derivative(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "mu*t", "-u"),
+            ("-1", "2*t", "0"),
+            ("exp(x)", "0", "0"),
+        ],
+        f"{PI_SOURCE}, table 3, case 6b",
+        note="mu != 0, -4/3",
+    ),
+    pde(
+        "Popovych, Ivanova 3.6c: f = exp(g*x), D = 1/u, K = 0",
+        "(exp(g*x))*Derivative(u(x, t), t) - Derivative((1/u(x, t))*Derivative(u(x, t), x), x) - (0)*Derivative(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "t", "u"),
+            ("1", "0", "-g*u"),
+            ("x", "2*t", "-g*x*u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 6c",
+    ),
+    pde(
+        "Popovych, Ivanova 3.6d: f = exp(-2*x + g*exp(-x)), D = 1/u, K = 1/u",
+        "(exp(-2*x + g*exp(-x)))*Derivative(u(x, t), t) - Derivative((1/u(x, t))*Derivative(u(x, t), x), x) - (1/u(x, t))*Derivative(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "t", "u"),
+            ("exp(x)", "0", "g*u"),
+            ("-1", "2*t", "-g*exp(-x)*u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 6d",
+    ),
+    pde(
+        "Popovych, Ivanova 3.6e: f = x**(-(4 + 3*mu)/(1 + mu)), D = u**mu, K = 0",
+        "(x**(-(4 + 3*mu)/(1 + mu)))*Derivative(u(x, t), t) - Derivative((u(x, t)**mu)*Derivative(u(x, t), x), x) - (0)*Derivative(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "mu*t", "-u"),
+            ("-(1 + mu)*x", "(2 + mu)*t", "0"),
+            ("(1 + mu)*x**2", "0", "x*u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 6e",
+        note="mu != 0, -1, -4/3; x > 0",
+    ),
+    pde(
+        "Popovych, Ivanova 3.6f: f = exp(-2*x)/(exp(-x) + g)**((4 + 3*mu)/(1 + mu)), D = u**mu, K = u**mu",
+        "(exp(-2*x)/(exp(-x) + g)**((4 + 3*mu)/(1 + mu)))*Derivative(u(x, t), t) - Derivative((u(x, t)**mu)*Derivative(u(x, t), x), x) - (u(x, t)**mu)*Derivative(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "mu*t", "-u"),
+            ("(1 + mu)*(exp(-x) + g)*exp(x)", "(2 + mu)*t", "0"),
+            ("-(1 + mu)*(exp(-x) + g)**2*exp(x)", "0", "(exp(-x) + g)*u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 6f",
+        note="mu != 0, -1, -4/3; g != 0",
+    ),
+    pde(
+        "Popovych, Ivanova 3.6g: f = 1/x, D = u**(-3/2), K = 1",
+        "(1/x)*Derivative(u(x, t), t) - Derivative((u(x, t)**(-3/2))*Derivative(u(x, t), x), x) - (1)*Derivative(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("-x*exp(-t)", "exp(-t)", "0"),
+            ("3*x", "0", "-2*u"),
+            ("x**2*exp(t)", "0", "-2*x*u*exp(t)"),
+        ],
+        f"{PI_SOURCE}, table 3, case 6g",
+    ),
+    pde(
+        "Popovych, Ivanova 3.7b: f = exp(-2*x), D = u**(-4/3), K = u**(-4/3)",
+        "(exp(-2*x))*Derivative(u(x, t), t) - Derivative((u(x, t)**(-4/3))*Derivative(u(x, t), x), x) - (u(x, t)**(-4/3))*Derivative(u(x, t), x)",
+        ("x", "t"),
+        5,
+        [
+            ("0", "1", "0"),
+            ("0", "4*t", "3*u"),
+            ("-1", "2*t", "0"),
+            ("exp(-x)", "0", "3*exp(-x)*u"),
+            ("exp(x)", "0", "0"),
+        ],
+        f"{PI_SOURCE}, table 3, case 7b",
+    ),
+    pde(
+        "Popovych, Ivanova 4.7b: f = 1, D = u**(-2), K = u**(-2)",
+        "(1)*Derivative(u(x, t), t) - Derivative((u(x, t)**(-2))*Derivative(u(x, t), x), x) - (u(x, t)**(-2))*Derivative(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "2*t", "u"),
+            ("exp(-x)", "0", "exp(-x)*u"),
+        ],
+        f"{PI_SOURCE}, table 4, case 7b",
+    ),
+]
+
 ZHDANOV_2005 = [
     pde(
         "Zhdanov 2005, dimension 5: u_t = u**(-4) u_xx - 2 u**(-5) u_x**2",
@@ -15407,6 +15674,7 @@ CATALOG = (
     + JADAUN_KUMAR
     + BIHLO_CARDOSO_POPOVYCH
     + VANEEVA_BIHLO_POPOVYCH
+    + POPOVYCH_IVANOVA
     + ZHDANOV_2005
     + GUNGOR_LAHNO_ZHDANOV
     + NADJAFIKHAH
