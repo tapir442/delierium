@@ -20,6 +20,7 @@ from sympy import (
     exp,
     expand,
     expand_log,
+    expand_trig,
     log,
     numer,
     powdenest,
@@ -28,6 +29,7 @@ from sympy import (
     together,
 )
 from sympy.core.function import AppliedUndef
+from sympy.functions.elementary.trigonometric import TrigonometricFunction
 
 from delierium.infinitesimals import (
     InfinitesimalNames,
@@ -230,6 +232,9 @@ def simplified_residue(residue: Expr) -> Expr:
     0
     >>> simplified_residue(sqrt(x**2) - x), simplified_residue(x - 1)
     (0, x - 1)
+    >>> from sympy import cos, sin, tan
+    >>> simplified_residue(sin(2 * x) * tan(x) + cos(2 * x) - 1)
+    0
     """
     residue = simplify(residue)
     if residue == 0:
@@ -241,6 +246,9 @@ def simplified_residue(residue: Expr) -> Expr:
             n, s = p.exp.as_coeff_Add()
             powers[p] = generators.setdefault((p.base, s), Dummy()) * p.base**n
     if expand(numer(together(residue.xreplace(powers)))) == 0:
+        return sympify(0)
+    # simplify misses sin(2 x) tan(x) + cos(2 x) - 1 (CRC Vol. 2, 18.1)
+    if residue.has(TrigonometricFunction) and simplify(expand_trig(residue)) == 0:
         return sympify(0)
     # symmetries are local: where the variables and parameters are positive,
     # Abs(y) = y and ((f*g)**(1/n))**n = f*g (Kamke 1.57, 1.552)
