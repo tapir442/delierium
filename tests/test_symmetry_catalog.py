@@ -27,7 +27,9 @@ from sympy import (
     symbols,
     together,
 )
+from sympy.polys.domains import QQ
 from sympy.polys.matrices import DomainMatrix
+from sympy.polys.rings import ring
 
 from delierium import (
     LieAlgebra,
@@ -174,6 +176,40 @@ def test_scaling_symmetries(entry):
         assert span.col_join(Matrix([factors])).rank(simplify=True) == rank, generator
 
 
+def _prem(f, g, x):
+    """The pseudo-remainder of f by g as polynomials in the generator x of
+    their ring (Poly.prem): lc(g)**(deg f - deg g + 1) f modulo g."""
+    n, lc = g.degree(x), g.coeff_wrt(x, g.degree(x))
+    e = f.degree(x) - n + 1
+    while f and f.degree(x) >= n:
+        f = lc * f - f.coeff_wrt(x, f.degree(x)) * x ** (f.degree(x) - n) * g
+        e -= 1
+    return lc ** max(e, 0) * f
+
+
+def _series_dimension(G, X, Y, p, N):
+    """The dimension of the solutions of degree N of series_dimensions."""
+    # all arithmetic in QQ[a, b, X, Y, p] (sparse): Expr and Poly conversions were minutes
+    exponents = [(i, j) for i in range(N + 1) for j in range(N + 1 - i)]
+    m = len(exponents)
+    R, *gens = ring([*symbols(f"a:{m}"), *symbols(f"b:{m}"), X, Y, p], QQ)
+    X, Y, p = gens[2 * m :]
+    G = R.from_expr(G)
+    xi, eta = (
+        sum((c * X**i * Y**j for c, (i, j) in zip(cs, exponents, strict=True)), R.zero)
+        for cs in (gens[:m], gens[m : 2 * m])
+    )
+    eta1 = eta.diff(X) + (eta.diff(Y) - xi.diff(X)) * p - xi.diff(Y) * p**2
+    remainder = _prem(xi * G.diff(X) + eta * G.diff(Y) + eta1 * G.diff(p), G, p)
+    rows = {}
+    for monomial, c in remainder.terms():
+        *unknown, i, j, k = monomial
+        if i + j < N:
+            rows.setdefault((i, j, k), {})[unknown.index(1)] = c
+    M = DomainMatrix(dict(enumerate(rows.values())), (len(rows), 2 * m), QQ)
+    return 2 * m - M.rank()
+
+
 def series_dimensions(F, x, y, p, orders, seed=0):
     """Dimensions of the truncated power series solutions (xi, eta of degree
     N around a regular point) of the symmetry condition of F(x, y, p) = 0,
@@ -190,27 +226,7 @@ def series_dimensions(F, x, y, p, orders, seed=0):
         G = expand(F.subs({x: x0 + X, y: y0 + Y}))
         if Poly(G, p).LC().subs({X: 0, Y: 0}) != 0:
             break
-    result = []
-    for N in orders:
-        monomials = [X**i * Y**j for i in range(N + 1) for j in range(N + 1 - i)]
-        a, b = symbols(f"a:{len(monomials)}"), symbols(f"b:{len(monomials)}")
-        xi = sum(c * m for c, m in zip(a, monomials, strict=True))
-        eta = sum(c * m for c, m in zip(b, monomials, strict=True))
-        eta1 = eta.diff(X) + (eta.diff(Y) - xi.diff(X)) * p - xi.diff(Y) * p**2
-        remainder = Poly(expand(xi * G.diff(X) + eta * G.diff(Y) + eta1 * G.diff(p)), p).prem(
-            Poly(G, p)
-        )
-        equations = [
-            v
-            for coeff in remainder.all_coeffs()
-            for (i, j), v in Poly(expand(coeff), X, Y).terms()
-            if i + j < N
-        ]
-        unknowns = [*a, *b]
-        rows = [[Poly(e, *unknowns).coeff_monomial(u) for u in unknowns] for e in equations]
-        M = DomainMatrix.from_list_sympy(len(rows), len(unknowns), rows).to_field()
-        result.append(len(unknowns) - M.rank())
-    return result
+    return [_series_dimension(G, X, Y, p, N) for N in orders]
 
 
 @pytest.mark.parametrize("entry", [pytest.param(e, id=e.name) for e in KAMKE_FIRST_ORDER])
