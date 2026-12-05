@@ -42,7 +42,10 @@ pytestmark = pytest.mark.slow
 
 # Known problems, by entry name. An xfail that starts passing fails the run
 # (xfail_strict), so remove the entry here when the problem is fixed.
-XFAIL: dict[str, str] = {}
+XFAIL: dict[str, str] = {
+    "Bluman-Kumei Exercise 4.3-9: incompressible Navier-Stokes in 3D": "#173: no orderly leaders: "
+    "the continuity equation takes the u leader, the pressure only p_x (whose value has u_xx)",
+}
 # Known problems of the Janet basis (dimension and its algebra; the generators are confirmed)
 XFAIL_DIMENSION: dict[str, str] = {}
 # Dimension checks too slow for the catalogue run; the dimension was computed once.

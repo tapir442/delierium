@@ -38,6 +38,8 @@ Sources:
   Differential Equations, Springer 2002 (Applied Mathematical Sciences 154).
 - Bluman, Kumei: G. W. Bluman, S. Kumei, Symmetries and Differential Equations,
   Springer 1989 (Applied Mathematical Sciences 81).
+- Olver: P. J. Olver, Applications of Lie Groups to Differential Equations,
+  Springer, 2nd ed. 1993 (Graduate Texts in Mathematics 107).
 - CRC 1: N. H. Ibragimov (ed.), CRC Handbook of Lie Group Analysis of
   Differential Equations, Vol. 1, CRC Press 1994, Part B (group
   classifications); cited with section and page.
@@ -68,6 +70,7 @@ HYDON = "Hydon, Symmetry Methods for Differential Equations (2000)"
 BAUMANN = "Baumann, Symmetry Analysis of Differential Equations with Mathematica (2000)"
 BLUMAN_ANCO = "Bluman, Anco, Symmetry and Integration Methods for Differential Equations (2002)"
 BLUMAN_KUMEI = "Bluman, Kumei, Symmetries and Differential Equations (1989)"
+OLVER = "Olver, Applications of Lie Groups to Differential Equations (2nd ed. 1993)"
 BLUMAN_ANCO_DELIERIUM = (
     "the book gives no dimension: it is delierium's, the generators checked against the "
     "determining equations"
@@ -11786,6 +11789,376 @@ PDE_SYSTEMS = [
         ],
         f"{PDEBENCH_SOURCE}, appendix D, bathymetry b = 0",
         "isentropic gas dynamics with gamma = 2: in 2D the extra projective symmetry (Ovsiannikov)",
+    ),
+    # #173: systems from the textbooks (Arrigo 3.4, Bluman-Kumei 4.3.4 and
+    # Exercises 4.3 = Bluman-Anco 4.3.3 and Exercises 4.3, Olver 2.45).
+    # Variables x1, x2 (x3) of Bluman-Kumei are x, t (x, y, t) here.
+    pdes(
+        "Arrigo 3.19: v_x = u, v_t = u_x/(1 + u**2)",
+        [
+            "Derivative(v(x, t), x) - u(x, t)",
+            "Derivative(v(x, t), t) - Derivative(u(x, t), x)/(1 + u(x, t)**2)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        5,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "0", "1"),
+            ("x", "2*t", "0", "v"),
+            ("v", "0", "-(1 + u**2)", "-x"),
+        ],
+        f"{ARRIGO}, Example 3.19, (3.110)",
+        "the potential system of u_t = (u_x/(1 + u**2))_x",
+    ),
+    pdes(
+        "Arrigo 3.20: steady boundary layer u_x + v_y = 0, u u_x + v u_y = u_yy",
+        [
+            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) - Derivative(u(x, y), (y, 2))",
+        ],
+        ("x", "y"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("x", "0", "u", "0"),
+            ("0", "y", "-2*u", "-v"),
+            ("0", "1", "0", "0"),
+            ("0", "x", "0", "u"),
+        ],
+        f"{ARRIGO}, Example 3.20, (3.125), (3.126)",
+        "a(x) d/dy + a'(x) u d/dv for arbitrary a, here a = 1, x",
+    ),
+    pdes(
+        "Bluman-Kumei 4.118: v_t = u_x, u_t = x**4 v_x",
+        [
+            "Derivative(v(x, t), t) - Derivative(u(x, t), x)",
+            "Derivative(u(x, t), t) - x**4*Derivative(v(x, t), x)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("x", "-t", "0", "-2*v"),
+            ("2*x*t", "-(x**(-2) + t**2)", "3*t*u - x*v", "-(t*v + x**(-3)*u)"),
+            ("0", "0", "u", "v"),
+        ],
+        f"{BLUMAN_KUMEI}, 4.3.4 (1), (4.122); {BLUMAN_ANCO}, 4.3.3 (1)",
+        "linear: four generators and the superposition of solutions",
+    ),
+    pdes(
+        "Bluman-Kumei 4.148, c = x**C: v_t = u_x, u_t = x**(2 C) v_x",
+        [
+            "Derivative(v(x, t), t) - Derivative(u(x, t), x)",
+            "Derivative(u(x, t), t) - x**(2*C)*Derivative(v(x, t), x)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("x", "(1 - C)*t", "0", "-C*v"),
+            (
+                "2*x*t",
+                "(1 - C)*t**2 + x**(2 - 2*C)/(1 - C)",
+                "(2*C - 1)*t*u - x*v",
+                "-(t*v + x**(1 - 2*C)*u)",
+            ),
+            ("0", "0", "u", "v"),
+        ],
+        f"{BLUMAN_KUMEI}, 4.3.4 (3), Case Ia, (4.157); {BLUMAN_ANCO}, 4.3.3 (3)",
+        "wave equation u_tt = c(x)**2 u_xx for an inhomogeneous medium as a system, C != 0, 1; "
+        "linear: four generators and the superposition of solutions",
+    ),
+    pdes(
+        "Bluman-Kumei 4.148, c = x: v_t = u_x, u_t = x**2 v_x",
+        [
+            "Derivative(v(x, t), t) - Derivative(u(x, t), x)",
+            "Derivative(u(x, t), t) - x**2*Derivative(v(x, t), x)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("x", "0", "0", "-v"),
+            ("2*x*t", "2*log(x)", "t*u - x*v", "-(t*v + u/x)"),
+            ("0", "0", "u", "v"),
+        ],
+        f"{BLUMAN_KUMEI}, 4.3.4 (3), Case Ib, (4.158); {BLUMAN_ANCO}, 4.3.3 (3)",
+        "linear: four generators and the superposition of solutions",
+    ),
+    pdes(
+        "Bluman-Kumei 4.148, c = exp(x): v_t = u_x, u_t = exp(2 x) v_x",
+        [
+            "Derivative(v(x, t), t) - Derivative(u(x, t), x)",
+            "Derivative(u(x, t), t) - exp(2*x)*Derivative(v(x, t), x)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "-t", "0", "-v"),
+            ("-4*t", "2*(t**2 + exp(-2*x))", "2*(-2*t*u + v)", "2*exp(-2*x)*u"),
+            ("0", "0", "u", "v"),
+        ],
+        f"{BLUMAN_KUMEI}, 4.3.4 (3), Case Ic, (4.159); {BLUMAN_ANCO}, 4.3.3 (3)",
+        "linear: four generators and the superposition of solutions",
+    ),
+    pdes(
+        "Bluman-Kumei 4.138: v_x = u, v_t = K(u) u_x",
+        [
+            "Derivative(v(x, t), x) - u(x, t)",
+            "Derivative(v(x, t), t) - K(u(x, t))*Derivative(u(x, t), x)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("x", "2*t", "0", "v"),
+            ("0", "0", "0", "1"),
+        ],
+        f"{BLUMAN_KUMEI}, 4.3.4 (2), Case I, (4.143); {BLUMAN_ANCO}, 4.3.3 (2)",
+        "the potential system of u_t = (K(u) u_x)_x, K arbitrary",
+    ),
+    pdes(
+        "Bluman-Kumei 4.138, K = lam (u + kap)**nu",
+        [
+            "Derivative(v(x, t), x) - u(x, t)",
+            "Derivative(v(x, t), t) - lam*(u(x, t) + kap)**nu*Derivative(u(x, t), x)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        5,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("x", "2*t", "0", "v"),
+            ("0", "0", "0", "1"),
+            ("x", "0", "2*(u + kap)/nu", "(1 + 2/nu)*v + 2*kap*x/nu"),
+        ],
+        f"{BLUMAN_KUMEI}, 4.3.4 (2), Case II, (4.144); {BLUMAN_ANCO}, 4.3.3 (2)",
+    ),
+    pdes(
+        "Bluman-Kumei 4.138, K = lam (u + kap)**(-2)",
+        [
+            "Derivative(v(x, t), x) - u(x, t)",
+            "Derivative(v(x, t), t) - lam*(u(x, t) + kap)**(-2)*Derivative(u(x, t), x)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("x", "2*t", "0", "v"),
+            ("0", "0", "0", "1"),
+            ("x", "0", "-(u + kap)", "-kap*x"),
+            (
+                "-x*(v + kap*x)",
+                "0",
+                "(u + kap)*(v + x*(u + 2*kap))",
+                "2*lam*t + kap*x*(v + kap*x)",
+            ),
+            (
+                "-x*((v + kap*x)**2 + 2*lam*t)",
+                "4*lam*t**2",
+                "(u + kap)*(6*lam*t + (v + kap*x)**2 + 2*x*(u + kap)*(v + kap*x))",
+                "kap*x*(v + kap*x)**2 + 2*lam*t*(2*v + 3*kap*x)",
+            ),
+            ("v + kap*x", "0", "-(u + kap)**2", "-kap*(v + kap*x)"),
+        ],
+        f"{BLUMAN_KUMEI}, 4.3.4 (2), Case III, (4.145); {BLUMAN_ANCO}, 4.3.3 (2)",
+        "linearizable: X_oo for every solution phi(z, t) of lam phi_zz = phi_t, z = v + kap x; "
+        "here phi = z",
+    ),
+    pdes(
+        "Bluman-Kumei 4.138, K = exp(r atan(u))/(u**2 + 1)",
+        [
+            "Derivative(v(x, t), x) - u(x, t)",
+            "Derivative(v(x, t), t) - exp(r*atan(u(x, t)))/(u(x, t)**2 + 1)*Derivative(u(x, t), x)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        5,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("x", "2*t", "0", "v"),
+            ("0", "0", "0", "1"),
+            ("v", "r*t", "-(u**2 + 1)", "-x"),
+        ],
+        f"{BLUMAN_KUMEI}, 4.3.4 (2), Case IV, (4.146); {BLUMAN_ANCO}, 4.3.3 (2)",
+        "Case IV with p = 0, q = 1",
+    ),
+    pdes(
+        "Bluman-Kumei Exercise 4.3-7: nonstationary boundary layer",
+        [
+            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x)"
+            " + v(x, y, t)*Derivative(u(x, y, t), y) + Derivative(p(x, y, t), x)"
+            " - Derivative(u(x, y, t), (y, 2))",
+            "Derivative(p(x, y, t), y)",
+            "Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y)",
+        ],
+        ("x", "y", "t"),
+        ("u", "v", "p"),
+        INFINITE,
+        [
+            ("0", "0", "1", "0", "0", "0"),
+            ("2*x", "y", "2*t", "0", "-v", "0"),
+            ("x", "0", "0", "u", "0", "2*p"),
+            ("t", "0", "0", "1", "0", "0"),
+            ("t**2", "0", "0", "2*t", "0", "-2*x"),
+            ("0", "t", "0", "0", "1", "0"),
+            ("0", "0", "0", "0", "0", "t"),
+        ],
+        f"{BLUMAN_KUMEI}, Exercise 4.3-7, (4.161); {BLUMAN_ANCO}, Exercise 4.3-7",
+        "Ovsiannikov: delta(t), eps(t), pi(t) arbitrary, here delta = t, t**2, eps = t, pi = t",
+    ),
+    pdes(
+        "Bluman-Kumei Exercise 4.3-8: steady boundary layer with pressure",
+        [
+            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y)"
+            " + Derivative(p(x, y), x) - Derivative(u(x, y), (y, 2))",
+            "Derivative(p(x, y), y)",
+            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+        ],
+        ("x", "y"),
+        ("u", "v", "p"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("2*x", "y", "0", "-v", "0"),
+            ("x", "0", "u", "0", "2*p"),
+            ("0", "0", "0", "0", "1"),
+            ("0", "x", "0", "u", "0"),
+            ("0", "x**2", "0", "2*x*u", "0"),
+        ],
+        f"{BLUMAN_KUMEI}, Exercise 4.3-8; {BLUMAN_ANCO}, Exercise 4.3-8",
+        "Ovsiannikov: phi(x) d/dy + u phi'(x) d/dv for arbitrary phi, here phi = x, x**2",
+    ),
+    pdes(
+        "Bluman-Kumei Exercise 4.3-9: incompressible Navier-Stokes in 3D",
+        [
+            "Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z)",
+        ]
+        + [
+            f"Derivative({f}(x, y, z, t), t) + u(x, y, z, t)*Derivative({f}(x, y, z, t), x)"
+            f" + v(x, y, z, t)*Derivative({f}(x, y, z, t), y)"
+            f" + w(x, y, z, t)*Derivative({f}(x, y, z, t), z) + Derivative(p(x, y, z, t), {c})"
+            f" - Derivative({f}(x, y, z, t), (x, 2)) - Derivative({f}(x, y, z, t), (y, 2))"
+            f" - Derivative({f}(x, y, z, t), (z, 2))"
+            for f, c in (("u", "x"), ("v", "y"), ("w", "z"))
+        ],
+        ("x", "y", "z", "t"),
+        ("u", "v", "w", "p"),
+        INFINITE,
+        [
+            ("0", "0", "0", "1", "0", "0", "0", "0"),
+            ("x", "y", "z", "2*t", "-u", "-v", "-w", "-2*p"),
+            ("y", "-x", "0", "0", "v", "-u", "0", "0"),
+            ("z", "0", "-x", "0", "w", "0", "-u", "0"),
+            ("0", "z", "-y", "0", "0", "w", "-v", "0"),
+            ("t", "0", "0", "0", "1", "0", "0", "0"),
+            ("t**2", "0", "0", "0", "2*t", "0", "0", "-2*x"),
+            ("0", "0", "0", "0", "0", "0", "0", "t"),
+        ],
+        f"{BLUMAN_KUMEI}, Exercise 4.3-9; {BLUMAN_ANCO}, Exercise 4.3-9",
+        "Boisvert, Ames, Srivastava (1983): alpha_j(t), beta(t) arbitrary, here alpha_1 = t, t**2, "
+        "beta = t",
+    ),
+    pdes(
+        "Bluman-Kumei Exercise 4.3-10: Madelung fluid, V(x) = -x",
+        [
+            "Derivative(u(x, t), t) + Derivative(u(x, t), x)**2/2 + 2*v(x, t) - 2*x"
+            " - 2*v(x, t)**(-Rational(1, 2))*Derivative(sqrt(v(x, t)), (x, 2))",
+            "Derivative(v(x, t), t) + Derivative(v(x, t)*Derivative(u(x, t), x), x)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        5,
+        [
+            ("x + 3*t**2", "2*t", "6*x*t + 2*t**3", "-2*v"),
+            ("0", "1", "0", "0"),
+            ("t", "0", "x + t**2", "0"),
+            ("0", "0", "1", "0"),
+            ("1", "0", "2*t", "0"),
+        ],
+        f"{BLUMAN_KUMEI}, Exercise 4.3-10, (4.163); {BLUMAN_ANCO}, Exercise 4.3-10",
+        "the NLS i psi_t = -psi_xx + V psi + |psi|**2 psi with psi = sqrt(v) exp(-i u/2) "
+        "(Baumann, Nonnenmacher 1987); the dimension is delierium's",
+    ),
+    pdes(
+        "Bluman-Anco Exercise 4.3-11: coupled 2D Schroedinger system, u = a + i b",
+        [
+            "-Derivative(b(x, y, t), t) - Derivative(a(x, y, t), (x, 2)) + Derivative(a(x, y, t), (y, 2))"
+            " + (a(x, y, t)**2 + b(x, y, t)**2)*a(x, y, t) - 2*a(x, y, t)*v(x, y, t)",
+            "Derivative(a(x, y, t), t) - Derivative(b(x, y, t), (x, 2)) + Derivative(b(x, y, t), (y, 2))"
+            " + (a(x, y, t)**2 + b(x, y, t)**2)*b(x, y, t) - 2*b(x, y, t)*v(x, y, t)",
+            "Derivative(v(x, y, t), (x, 2)) + Derivative(v(x, y, t), (y, 2))"
+            " - Derivative(a(x, y, t)**2 + b(x, y, t)**2, (x, 2))",
+        ],
+        ("x", "y", "t"),
+        ("a", "b", "v"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0", "0"),
+            ("0", "0", "1", "0", "0", "0"),
+            ("x", "y", "2*t", "-a", "-b", "-2*v"),
+            ("-t", "0", "0", "-x*b/2", "x*a/2", "0"),
+            ("0", "t", "0", "-y*b/2", "y*a/2", "0"),
+            (
+                "x*t",
+                "y*t",
+                "t**2",
+                "-(t*a - (x**2 - y**2)*b/4)",
+                "-(t*b + (x**2 - y**2)*a/4)",
+                "-2*t*v",
+            ),
+            ("0", "0", "0", "-b", "a", "0"),
+            ("0", "0", "0", "2*t*b", "-2*t*a", "1"),
+            ("0", "0", "0", "t**2*b", "-t**2*a", "t"),
+        ],
+        f"{BLUMAN_ANCO}, Exercise 4.3-11",
+        "i u_t - u_xx + u_yy + |u|**2 u - 2 u v = 0, v_xx + v_yy = (|u|**2)_xx with v real; the "
+        "book lists X1..X8 (Tajiri, Hagiwara 1983), but v -> v + c(t), u -> u exp(-2 i int c) is a "
+        "symmetry for every c(t): infinite; here c = 1, t",
+    ),
+    pdes(
+        "Olver 2.45: Euler equations of an incompressible ideal fluid in 3D",
+        [
+            f"Derivative({f}(x, y, z, t), t) + u(x, y, z, t)*Derivative({f}(x, y, z, t), x)"
+            f" + v(x, y, z, t)*Derivative({f}(x, y, z, t), y)"
+            f" + w(x, y, z, t)*Derivative({f}(x, y, z, t), z) + Derivative(p(x, y, z, t), {c})"
+            for f, c in (("u", "x"), ("v", "y"), ("w", "z"))
+        ]
+        + [
+            "Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z)",
+        ],
+        ("x", "y", "z", "t"),
+        ("u", "v", "w", "p"),
+        INFINITE,
+        [
+            ("0", "0", "0", "1", "0", "0", "0", "0"),
+            ("x", "y", "z", "t", "0", "0", "0", "0"),
+            ("0", "0", "0", "t", "-u", "-v", "-w", "-2*p"),
+            ("y", "-x", "0", "0", "v", "-u", "0", "0"),
+            ("z", "0", "-x", "0", "w", "0", "-u", "0"),
+            ("0", "z", "-y", "0", "0", "w", "-v", "0"),
+            ("t", "0", "0", "0", "1", "0", "0", "0"),
+            ("t**2", "0", "0", "0", "2*t", "0", "0", "-2*x"),
+            ("0", "0", "0", "0", "0", "0", "0", "t"),
+        ],
+        f"{OLVER}, Example 2.45",
+        "two scalings, rotations, alpha(t) d/dx + alpha'(t) d/du - x alpha''(t) d/dp (and in y, z), "
+        "beta(t) d/dp; here alpha = t, t**2, beta = t",
     ),
 ]
 
