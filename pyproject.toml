@@ -29,6 +29,7 @@ dependencies = [
 jupyter = ["ipython>=8"]
 plot = ["matplotlib>=3.8"]
 profile = ["line-profiler>=4"]
+fast = ["symengine>=0.14"]
 
 [project.urls]
 Source = "https://github.com/tapir442/delierium"
@@ -183,7 +184,7 @@ disallow_incomplete_defs = true
 
 [[tool.mypy.overrides]]
 # sympy and mpmath have no type annotations (no py.typed marker)
-module = ["line_profiler.*", "IPython.*", "sympy.*", "mpmath.*"]
+module = ["line_profiler.*", "IPython.*", "sympy.*", "mpmath.*", "symengine.*"]
 ignore_missing_imports = true
 
 # --------------------------------------------------------------------------

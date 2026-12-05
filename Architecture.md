@@ -112,6 +112,8 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `_powers_of_logs` | dsolve's exp(a log y) back to y^a |
 | `_split_free`, `_divides_unevenly` | Splitting by coordinates free of the unknowns; poles at v = 0 |
 | `_from_constants` | No equations left: one generator per constant |
+| `_substituted`, `_linear_matrix`, `_nullspace` | The ansatz: its components' derivatives computed once per derivative; the condition matrix in one pass over the terms; the null space by exact row reduction (`DomainMatrix` over QQ or the rational functions in the parameters) |
+| `_in_symengine`, `_substituted_symengine` | With the optional `symengine` (extra `fast`): substitution, differentiation, expansion and the numerator of the ansatz conditions in SymEngine, converted once each way; Dummy symbols mapped to plain ones and back; `DELIERIUM_SYMENGINE=0` turns it off |
 | `commutators` | Called by `LieSymmetries.generators` for a finite algebra with an incomplete solution (then `generators_by_linearization` for dimension 8): commutators of the found generators that are independent of them (Kamke 6.134, 6.184, 6.210) |
 
 ### Lie algebra and applications

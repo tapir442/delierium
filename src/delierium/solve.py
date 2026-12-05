@@ -18,6 +18,7 @@ your own and add it to the list. The default steps:
 This finds generators of elementary type; the rank of the Janet basis tells
 whether all are found."""
 
+import os
 import random
 import time
 from collections import Counter
@@ -75,6 +76,14 @@ from sympy import (
     together,
 )
 from sympy.core.function import AppliedUndef
+from sympy.polys.matrices import DomainMatrix
+
+try:
+    import symengine as _symengine
+except ImportError:  # optional
+    _symengine = None
+from sympy.core.sympify import SympifyError
+from sympy.polys.polyerrors import CoercionFailed
 
 from delierium.determining import simplified_residue
 from delierium.helpers import commensurable_families, generic_case
@@ -194,7 +203,8 @@ def _identity_coefficients(
     >>> _identity_coefficients(a * exp(x) + b * exp(2 * x), [x], [a, b])
     ([b, a], 'split')
     """
-    e = sympify(expand_power_exp(expand(e)))
+    fast = _in_symengine(sympify(e), "expand")
+    e = sympify(expand_power_exp(expand(e) if fast is None else fast))
     # functions of the coordinates that are no unknowns (an arbitrary f(x) of
     # the equation, its derivatives) first, so that v = s**L does not reach
     # into them
@@ -227,7 +237,9 @@ def _identity_coefficients(
         e, exponentials = _common_exponentials(e, v, coordinates)
         variables += exponentials
     e, powers = _common_powers(e, variables)
-    numerator: Basic = numer(together(_sines(e)))
+    e = _sines(e)
+    fast = _in_symengine(e, "numerator")
+    numerator: Basic = numer(together(e)) if fast is None else fast
     if numerator == 0:
         return [], "vanishes"
     atoms = [
@@ -253,6 +265,153 @@ def _identity_coefficients(
         point = {g: Rational(rng.randint(1, 97), rng.randint(1, 13)) for g in generators}
         samples.append(expand(polynomial.xreplace(point)))
     return [c for c in samples if c != 0 and not c.has(*generators)], "sampled"
+
+
+def _substituted(
+    e: Expr,
+    components: dict[Expr, Expr],
+    substitution: dict[Any, Lambda],
+    derivatives: dict[Expr, Expr],
+) -> Expr:
+    """e with the unknown functions (keys of components) and their
+    derivatives replaced by the components and their derivatives, computed
+    once per derivative (derivatives is the cache); subs and doit where a
+    derivative is not of an unknown function itself (Subs, nested).
+
+    >>> from sympy import Function, Lambda, symbols
+    >>> x, a, b = symbols("x a b")
+    >>> X = Function("X")(x)
+    >>> _substituted(X.diff(x, 2) + X, {X: a * x**2 + b}, {X.func: Lambda((x,), a * x**2 + b)}, {})
+    a*x**2 + 2*a + b
+    """
+    if e.atoms(Subs):
+        return e.subs(substitution).doit()
+    if _symengine is not None and os.environ.get("DELIERIUM_SYMENGINE", "1") != "0":
+        fast = _substituted_symengine(e, components, derivatives)
+        if fast is not None:
+            return fast
+    replacements: dict[Expr, Expr] = {}
+    for d in e.atoms(Derivative):
+        if d.expr not in components:
+            return e.subs(substitution).doit()
+        if d not in derivatives:
+            derivatives[d] = diff(components[d.expr], *d.variable_count)
+        replacements[d] = derivatives[d]
+    replaced = e.xreplace(replacements).xreplace(components)
+    if replaced.has(*(f.func for f in components)):
+        return e.subs(substitution).doit()
+    return replaced
+
+
+def _in_symengine(e: Expr, operation: str) -> Expr | None:
+    """e expanded (operation "expand") or its numerator (operation
+    "numerator", of e as one fraction) computed in SymEngine; the Dummy
+    symbols mapped to plain symbols and back (SymEngine keeps neither their
+    identity nor their assumptions). None without SymEngine or where it
+    cannot convert e."""
+    if _symengine is None or os.environ.get("DELIERIUM_SYMENGINE", "1") == "0":
+        return None
+    dummies = {d: Symbol(f"_se_dummy_{k}") for k, d in enumerate(e.atoms(Dummy))}
+    back = {v: d for d, v in dummies.items()}
+    try:
+        se_e = _symengine.sympify(e.xreplace(dummies))
+        if operation == "expand":
+            result = _symengine.expand(se_e)
+        else:
+            result = _symengine.expand(se_e.as_numer_denom()[0])
+        return sympify(result).xreplace(back)
+    except (RuntimeError, TypeError, NotImplementedError, SympifyError):
+        return None
+
+
+def _substituted_symengine(
+    e: Expr, components: dict[Expr, Expr], derivatives: dict[Any, Any]
+) -> Expr | None:
+    """_substituted in SymEngine: the components and their derivatives
+    converted, differentiated and e expanded there, converted back once;
+    None where SymEngine cannot convert (the SymPy path then)."""
+    try:
+        if "symengine" not in derivatives:
+            derivatives["symengine"] = {
+                _symengine.sympify(f): _symengine.sympify(c) for f, c in components.items()
+            }
+        se_components = derivatives["symengine"]
+        replacements = {}
+        for d in e.atoms(Derivative):
+            if d.expr not in components:
+                return None
+            key = ("symengine", d)
+            if key not in derivatives:
+                c = se_components[_symengine.sympify(d.expr)]
+                for v, n in d.variable_count:
+                    c = c.diff(_symengine.sympify(v), int(n))
+                derivatives[key] = c
+            replacements[_symengine.sympify(d)] = derivatives[key]
+        se_e = _symengine.sympify(e).xreplace(replacements).xreplace(se_components)
+        return sympify(_symengine.expand(se_e))
+    except (RuntimeError, TypeError, NotImplementedError, SympifyError):
+        return None
+
+
+def _linear_matrix(rows: Sequence[Expr], unknowns: Sequence[Basic]) -> Matrix:
+    """The coefficient matrix of the rows, expanded and linear homogeneous
+    in the unknowns: one pass over the terms; coeff per unknown for a row
+    with a term not of one unknown.
+
+    >>> from sympy import symbols
+    >>> a, b, c = symbols("a b c")
+    >>> _linear_matrix([2 * a + c * b, b - a], [a, b])
+    Matrix([
+    [ 2, c],
+    [-1, 1]])
+    """
+    index = {u: i for i, u in enumerate(unknowns)}
+    known = set(index)
+    entries = []
+    for r in rows:
+        row = [S.Zero] * len(unknowns)
+        for term in Add.make_args(r):
+            found = term.free_symbols & known
+            if len(found) != 1:
+                row = [r.coeff(u) for u in unknowns]
+                break
+            (u,) = found
+            row[index[u]] += term.xreplace({u: S.One})
+        entries.append(row)
+    return Matrix(entries)
+
+
+def _nullspace(matrix: Matrix) -> list[Matrix]:
+    """A basis of the null space, by exact row reduction over the field of
+    the entries (rationals or rational functions in the parameters,
+    DomainMatrix); Matrix.nullspace with simplify where the entries are not
+    in such a field (sqrt, exp of parameters).
+
+    >>> from sympy import Matrix, symbols
+    >>> a = symbols("a")
+    >>> _nullspace(Matrix([[1, a, 0], [0, 0, 1]]))
+    [Matrix([
+    [-a],
+    [ 1],
+    [ 0]])]
+    """
+    try:
+        dm = DomainMatrix.from_Matrix(matrix).to_field()
+    except (CoercionFailed, NotImplementedError, ValueError):
+        return matrix.nullspace(simplify=True)
+    if not (dm.domain.is_QQ or dm.domain.is_FractionField or dm.domain.is_ZZ):
+        return matrix.nullspace(simplify=True)
+    reduced, pivots = dm.rref()
+    rows = reduced.to_Matrix()
+    basis = []
+    for free in (j for j in range(matrix.cols) if j not in pivots):
+        # as Matrix.nullspace: the free variable 1, the other free ones 0
+        vector = [S.Zero] * matrix.cols
+        vector[free] = S.One
+        for i, p in enumerate(pivots):
+            vector[p] = -rows[i, free]
+        basis.append(Matrix(vector))
+    return basis
 
 
 def _tracer(trace: bool | int) -> Callable[..., None]:
@@ -335,14 +494,15 @@ def ansatz_generators(  # pylint: disable=too-many-arguments,too-many-locals
     # conditions on the unknown constants
     rows = []
     how: Counter[str] = Counter()
+    derivatives: dict[Expr, Expr] = {}
     for k, e in enumerate(system):
-        conditions, method = _identity_coefficients(e.subs(substitution).doit(), coordinates, flat)
+        conditions, method = _identity_coefficients(
+            _substituted(e, components, substitution, derivatives), coordinates, flat
+        )
         how[method] += 1
         rows += [expand(r) for r in conditions]
         out(f"    equation {k}: {e}  ->  {len(conditions)} conditions ({method})", 2)
-    matrix = (
-        Matrix([[r.coeff(c) for c in flat] for r in rows]) if rows else Matrix.zeros(1, len(flat))
-    )
+    matrix = _linear_matrix(rows, flat) if rows else Matrix.zeros(1, len(flat))
     targets = (
         [components[f] for f in infinitesimals]
         if result is None
@@ -350,7 +510,7 @@ def ansatz_generators(  # pylint: disable=too-many-arguments,too-many-locals
     )
     # the null space: one solution per basis vector
     solutions: list[tuple[Expr, ...]] = []
-    for vector in matrix.nullspace(simplify=True):
+    for vector in _nullspace(matrix):
         values = dict(zip(flat, vector, strict=True))
         solutions.append(tuple(simplify(sympify(c).xreplace(values)) for c in targets))
     solutions = linearly_independent(solutions, coordinates)
