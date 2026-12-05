@@ -55,7 +55,7 @@ Built on the main path, each a main algorithm of its own:
 | Integration, order reduction (#43, #14) | `integration.py` | generators | Reduction level by level by the algebra's structure, quadratures; `ParametricSolution` x(p), y(p) where a first integral is not solved for the derivative |
 | Inherited symmetries of first-order ODEs (#158) | `first_order.py` | first-order ODE or system | `inherited_symmetries`: generators of the differentiated equations, the constant combinations the first-order ones admit (null space at random points, `_RationalAtPoints`, checked exactly), closed under brackets up to a limit; `integrate_ode` tries them first (Janet basis timeout 10 s) |
 | `lie_solve` (#14) | `integration.py`, `canonical_forms.py` | 2nd/3rd order ODE | Canonical form of the symmetry class solved, back by u = sigma, v = rho; `integrate_ode` uses it for groups that are not solvable or when the generators fail |
-| Invariants, canonical coordinates (#42) | `invariants.py` | one generator | Characteristic system by quadratures, else `dsolve` (fast hints) |
+| Invariants, canonical coordinates (#42) | `invariants.py` | one generator | Characteristic system by quadratures, else `dsolve` (fast hints); parameter z_k preferably one whose xi depends on z_k alone, parameters aside |
 | Similarity reduction (#15) | `reduction.py` | PDE + generator | Invariants as new variables |
 | Optimal systems (#44, experimental) | `optimal_systems.py` | Lie algebra | Adjoint action, numeric equivalence search |
 | Group classification (#16) | `classification.py` | system with parameters | Janet bases split into disjoint parameter cases |

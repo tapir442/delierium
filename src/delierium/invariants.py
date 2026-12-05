@@ -169,7 +169,15 @@ class _Characteristics:  # pylint: disable=too-few-public-methods
         self.coordinates = list(field.coordinates)
         xi = dict(zip(self.coordinates, field.coefficients, strict=True))
         active = [z for z in self.coordinates if xi[z] != 0]
-        self.k = min(active, key=lambda z: (xi[z].free_symbols - {z} != set(), xi[z].count_ops()))
+        # a z_k whose xi depends on z_k alone (parameters aside): dz/dz_k by quadratures
+        self.k = min(
+            active,
+            key=lambda z: (
+                bool(xi[z].free_symbols & set(self.coordinates) - {z}),
+                bool(xi[z].free_symbols - {z}),
+                xi[z].count_ops(),
+            ),
+        )
         self.fixed = {z for z in self.coordinates if xi[z] == 0}
         self.invariants: dict[Basic, Expr] = {z: z for z in self.fixed}
         self.on_curve: dict[Basic, Expr] = {}
