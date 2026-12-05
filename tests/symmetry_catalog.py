@@ -16239,6 +16239,165 @@ PDE_SYSTEMS = [
     ),
 ]
 
+GUNGOR_SOURCE = "Gungor, Lie symmetry group methods for differential equations, review (2021)"
+
+GUNGOR_REVIEW = [
+    ode(
+        "Gungor Example 3.8, E(2)",
+        "(1 + D(y(x), x)**2)*D(y(x), (x, 3)) - 3*D(y(x), x)*D(y(x), (x, 2))**2 - c*D(y(x), (x, 2))**3/(1 + D(y(x), x)**2)**(3/2)",
+        3,
+        [
+            ("1", "0"),
+            ("0", "1"),
+            ("-y", "x"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 3.8",
+        note="(43) with H = c kappa, c != 0; invariant under the rigid motions",
+    ),
+    ode(
+        "Gungor Example 3.8, nilpotent",
+        "D(y(x), x)*D(y(x), (x, 3)) - 3*D(y(x), (x, 2))**2 - c*D(y(x), x)**5",
+        7,
+        [
+            ("1", "0"),
+            ("0", "1"),
+            ("y", "0"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 3.8",
+        note="y1 y3 = 3 y2**2 + y1**5 H(tau) with H = c; maximal symmetry (dimension 7, delierium): for x(y) it is x''' = -c",
+    ),
+    ode(
+        "Gungor Example 4.5, sphere",
+        "D(y(x), (x, 2)) - 2*cot(y(x))*D(y(x), x)**2 - sin(y(x))*cos(y(x)) - nu*sin(y(x))**2*(1 + D(y(x), x)**2/sin(y(x))**2)**(3/2)",
+        3,
+        [
+            ("1", "0"),
+            ("cos(x)*cot(y)", "sin(x)"),
+            ("-sin(x)*cot(y)", "cos(x)"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.5",
+        note="(71), nu != 0; so(3) on the sphere. The PDF prints (1 + csc(y)**2)**(3/2), the invariant gives (1 + csc(y)**2 y1**2)**(3/2)",
+    ),
+    ode(
+        "Gungor Example 4.5, (85)",
+        "D(y(x), (x, 2)) - (1 + D(y(x), x)**2)*(2*(x*D(y(x), x) - y(x)) + c*sqrt(1 + D(y(x), x)**2))/(1 + x**2 + y(x)**2)",
+        3,
+        [
+            ("-y", "x"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.5",
+        note="(85); invariant under so(3) realized with the rotation -y d/dx + x d/dy",
+    ),
+    ode(
+        "Gungor Example 4.11, Emden-Fowler",
+        "D(y(x), (x, 2)) - K*x**(-(n + 3))*y(x)**n",
+        2,
+        [
+            ("x**2", "x*y"),
+            ("x", "(n + 1)*y/(n - 1)"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.11",
+        note="(90), n != 0, 1, -3, K != 0",
+    ),
+    ode(
+        "Gungor Example 4.11, m = -15/7",
+        "D(y(x), (x, 2)) - K*x**(-15/7)*y(x)**2",
+        2,
+        [
+            ("x", "y/7"),
+            (
+                "x**(6/7)",
+                "3*(49*K*y*(49*K*x**(6/7)*y + 10*x) + 24*x**(8/7))/(343*K*(49*K*x*y + 6*x**(8/7)))",
+            ),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.11",
+        note="y'' = K x**m y**2, one of the two exceptional m with a non-abelian 2-dimensional algebra; K != 0",
+    ),
+    ode(
+        "Gungor Example 4.11, m = -20/7",
+        "D(y(x), (x, 2)) - K*x**(-20/7)*y(x)**2",
+        2,
+        [
+            ("x", "6*y/7"),
+            (
+                "x**(8/7)",
+                "4*(2401*K**2*x**(8/7)*y**2 + 147*K*x**2*y - 18*x**(20/7))/(343*K*(49*K*x*y + 6*x**(13/7)))",
+            ),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.11",
+        note="y'' = K x**m y**2, one of the two exceptional m with a non-abelian 2-dimensional algebra; K != 0",
+    ),
+    ode(
+        "Gungor Example 4.16, (133)",
+        "D(y(x), (x, 2)) - D(y(x), x) - exp(2*y(x)) + 1",
+        2,
+        [
+            ("1", "0"),
+            ("exp(-x)", "exp(-x)"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.16",
+    ),
+    ode(
+        "Gungor Example 4.16, k = 1",
+        "D(y(x), (x, 2)) - D(y(x), x) - a/y(x)",
+        2,
+        [
+            ("1", "0"),
+            ("exp(x)", "exp(x)*y"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.16",
+        note="F = alpha/(y + delta) with delta = 0; a != 0",
+    ),
+    ode(
+        "Gungor Example 4.16, (137)",
+        "D(y(x), (x, 2)) - D(y(x), x) - y(x)**((1 - 3*k)/(k + 1)) - (k**2 - 1)*y(x)/4",
+        2,
+        [
+            ("1", "0"),
+            ("exp(k*x)", "(k + 1)*exp(k*x)*y/2"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.16",
+        note="k != 0, -1, 1/3 (gamma = (1 - 3 k)/(k + 1) != 0, 1)",
+    ),
+    ode(
+        "Gungor Example 5.12",
+        "D(y(x), (x, 2)) + x*y(x) - s*D(y(x), x)**2/y(x)",
+        8,
+        [
+            ("0", "y"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 5.12",
+        note="(221) with p(x) = x; s != 1; y = z**(1/(1 - s)) linearizes",
+    ),
+    ode(
+        "Gungor Example 5.13",
+        "x*D(y(x), (x, 2)) - a*D(y(x), x)**3 - D(y(x), x)",
+        8,
+        [
+            ("1/x", "0"),
+            ("y/x", "0"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 5.13",
+        note="(227), a != 0; linearizable",
+    ),
+    pde(
+        "Gungor Example 5.10: u_t = u_xxx + 6 u_x u_xx/u + 2 u_x**3/u**2",
+        "D(u(x, t), t) - D(u(x, t), (x, 3)) - 6*D(u(x, t), x)*D(u(x, t), (x, 2))/u(x, t) - 2*D(u(x, t), x)**3/u(x, t)**2",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("x", "3*t", "0"),
+            ("0", "0", "u"),
+            ("0", "0", "1/u**2"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 5.10",
+        note="the review prints u_x**3/u**2; u**3 solves the linear u_t = u_xxx only with 2 u_x**3/u**2, which the generators (rho(t, x) u**(-2) d/du) confirm",
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -16283,4 +16442,5 @@ CATALOG = (
     + CRC_VOL3
     + CHERNIHA
     + MDPI_SYMMETRY
+    + GUNGOR_REVIEW
 )
