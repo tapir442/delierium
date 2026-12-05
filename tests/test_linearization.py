@@ -4,7 +4,7 @@ Lyakhov, Gerdt, Michels, J. Symb. Comput. 98 (2020)."""
 import pytest
 from sympy import Function, Symbol, cancel, diff, simplify, symbols
 
-from delierium import is_linearizable, linearizing_system
+from delierium import is_linearizable, lie_symmetries, linearizing_system
 
 x = Symbol("x")
 y = Function("y")(x)
@@ -128,3 +128,20 @@ def test_first_order():
 def test_not_linear_in_the_highest_derivative():
     with pytest.raises(ValueError, match="highest derivative"):
         linearizing_system(y.diff(x, 2) ** 2 - y, y, x)
+
+
+@pytest.mark.slow
+def test_kamke_6_193_completed_by_linearization():
+    """#175: (x + y**2) y'' - 2 (x - y**2) y'**3 + (1 + 4 y y') y' = 0: the
+    solver finds 4 of 8; the commuting pair (x + y**2, 0), (y (x + y**2), 0)
+    linearizes it (t = y, u = log(x + y**2), u'' = 0)."""
+    x = Symbol("x")
+    y = Function("y")(x)
+    ode = (
+        (x + y**2) * y.diff(x, 2)
+        - (2 * x - 2 * y**2) * y.diff(x) ** 3
+        + (4 * y * y.diff(x) + 1) * y.diff(x)
+    )
+    s = lie_symmetries(ode, y, x)
+    generators = s.generators()
+    assert s.complete(generators) and all(s.verify(generators))

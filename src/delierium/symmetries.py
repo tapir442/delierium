@@ -222,8 +222,27 @@ class LieSymmetries:  # pylint: disable=too-many-instance-attributes
             if self.is_finite and 0 < len(result) < self.dimension:
                 # the algebra is closed: missing generators can be commutators
                 result += commutators(result, self.coordinates, self.dimension)
+            if (
+                0 < len(result) < 8 == self.dimension
+                and len(self.equations) == 1
+                and len(self.independent) == 1
+            ):
+                result = self._linearized(result)
             self._generators[key] = result
         return self._generators[key]
+
+    def _linearized(self, generators: list[tuple[Expr, ...]]) -> list[tuple[Expr, ...]]:
+        """All 8 generators of a second-order ODE by generators_by_linearization
+        if it finds them and they are symmetries; else the generators."""
+        # pylint: disable-next=import-outside-toplevel,cyclic-import
+        from delierium.linearization import generators_by_linearization
+
+        found = generators_by_linearization(
+            self.equations[0], self.dependent[0], self.independent[0], generators
+        )
+        if found is None or not all(self.verify(found)):
+            return generators
+        return [tuple(g) for g in found]
 
     def complete(self, generators: Sequence[Sequence[Any]]) -> bool:
         """Whether generators span the whole (finite) algebra: as many as
