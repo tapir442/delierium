@@ -43,7 +43,7 @@ from sympy import (
 )
 from sympy.core.function import AppliedUndef
 
-from delierium.helpers import numeric_value, plain_symbol, random_point
+from delierium.helpers import numeric_value, numerically_zero, plain_symbol, random_point
 from delierium.invariants import Generator, invariants
 
 __all__ = ["SimilarityReduction", "similarity_reduction"]
@@ -320,7 +320,7 @@ def _free_of_numerically(e: Expr, symbols: list[Dummy]) -> bool:
         values = [numeric_value(e, point | random_point(symbols, rng)) for _ in range(2)]
         if values[0] is None or values[1] is None:
             return False
-        if abs(values[0] - values[1]) > 1e-10 * max(1.0, abs(values[0])):
+        if not numerically_zero(values[0] - values[1], abs(values[0])):
             return False
     return True
 

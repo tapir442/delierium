@@ -246,6 +246,22 @@ def numeric_value(e: Expr, point: dict[Basic, Expr]) -> complex | None:
         return None
 
 
+# Relative tolerance of the numeric zero tests. numeric_value computes with
+# 30 digits, so an expression that is zero comes out far below it, a nonzero
+# one far above.
+NUMERIC_TOLERANCE = 1e-12
+
+
+def numerically_zero(value: complex, scale: float = 0.0) -> bool:
+    """Whether a value from numeric_value is zero: below NUMERIC_TOLERANCE
+    relative to 1 + scale (the size of the terms it came from).
+
+    >>> numerically_zero(1e-20), numerically_zero(1e-3, 1e12), numerically_zero(1e-3)
+    (True, True, False)
+    """
+    return abs(value) <= NUMERIC_TOLERANCE * (1 + scale)
+
+
 def _function_name(f: Basic) -> str:
     """y for y(x) or the symbol y: the name of a function or symbol.
 
