@@ -142,7 +142,8 @@ singular coefficients.
   staircase.
 - **Tests**: `tests/symmetry_catalog.py` holds the catalogue (1046 entries: Kamke,
   Schwarz, Bluman–Anco, Hydon, EqWorld, CRC, MDPI papers and others), each with its
-  dimension and generators. Catalogue-wide checks are marked `slow` and deselected by
+  dimension and generators. Equations are SymPy strings with `D` for `Derivative`,
+  e.g. `D(u(x, t), (x, 2))`. Catalogue-wide checks are marked `slow` and deselected by
   default.
 - **Benchmarks** (`benchmarks/`): cross-checks against BLAD, CoCoA, GAP, MathLie, DIMSYM
   and others; results in [BENCHMARK.md](BENCHMARK.md).
