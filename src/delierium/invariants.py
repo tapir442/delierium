@@ -292,7 +292,9 @@ def _solutions(ode: Eq, g: Expr) -> Iterator[list[Eq]]:
     for hint in dict.fromkeys(hints):
         try:
             solution = dsolve(ode, g, hint=hint)
-        except (NotImplementedError, ValueError, RecursionError, TypeError):
+        # KeyError, IndexError: raised inside SymPy (KeyError zoo in the
+        # lie_group heuristic, Bluman-Kumei 4.138, #185)
+        except (NotImplementedError, ValueError, RecursionError, TypeError, KeyError, IndexError):
             continue
         yield solution if isinstance(solution, list) else [solution]
 
