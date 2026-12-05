@@ -36,7 +36,8 @@ The public interface is what this package exports (``from delierium import
   into Janet-involutive simple systems), DifferentialSystem
 * linearization of ODEs by point transformations: is_linearizable (from the
   symmetry algebra), linearizing_system (the transformations, by the
-  differential Thomas decomposition)
+  differential Thomas decomposition), generators_by_linearization (all 8
+  generators of y'' = F from a commuting pair among some of them)
 * first-order ODEs and systems: inherited_symmetries (finitely many point
   symmetries from the differentiated equations, Sinkala's method)
 * rankings: Context, Mgrevlex, Mgrlex, Mlex
@@ -113,7 +114,7 @@ from .janet_basis import (
 )
 from .lie_algebra import LieAlgebra, NotClosedError, VectorField
 from .lie_algebra_types import LieAlgebraType
-from .linearization import is_linearizable, linearizing_system
+from .linearization import generators_by_linearization, is_linearizable, linearizing_system
 from .matrix_order import Context, Mgrevlex, Mgrlex, Mlex
 from .optimal_systems import OptimalSystem, adjoint_invariants, adjoint_matrix, optimal_system
 from .reduction import SimilarityReduction, similarity_reduction
@@ -163,6 +164,7 @@ __all__ = [
     "differential_thomas_decomposition",
     "euler_operator",
     "frechet_derivative",
+    "generators_by_linearization",
     "group_classification",
     "inherited_symmetries",
     "integrability_conditions",

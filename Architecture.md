@@ -61,7 +61,7 @@ Built on the main path, each a main algorithm of its own:
 | Group classification (#16) | `classification.py` | system with parameters | Janet bases split into disjoint parameter cases |
 | Thomas decomposition (#58) | `thomas.py` | polynomial system | Split into simple systems (algebraic stage): `_decompose` runs `_step` depth first on immutable `_System`s; `normal_form=False` skips the Groebner normal form |
 | Differential Thomas decomposition (#58 stage 3) | `differential_thomas.py`, `thomas.py` | polynomial PDEs, inequations, functions | rankings orderly, elimination or blocks; coefficients reduced modulo lower equations only where that shrinks the polynomial (`reduce_coefficients`); factors and resultants by python-flint, generators by index (SymPy's lookup by object dominated); `_DifferentialRing(_Ring)`: jets up to an order bound (raised on `_OrderBoundError`), total derivatives, Janet division from the last derivation; overrides the hooks `reductor` (Algorithm 3.3), `insert_equation` (3.2: requeues entries in the new cone, queues non-reductive prolongations once, `_System.prolonged`) and `is_coefficient` (independent variables are the coefficient field); the algebraic `_decompose` unchanged |
-| Linearization of ODEs (#47) | `linearization.py` | ODE linear in its highest derivative | `is_linearizable`: dimension and derived algebra (Lyakhov et al., Test I); `linearizing_system`: the conditions on phi, psi and the Laguerre-Forsyth coefficients, split by `differential_thomas_decomposition` (Test II); arbitrary functions as a lower block of the ranking |
+| Linearization of ODEs (#47) | `linearization.py` | ODE linear in its highest derivative | `is_linearizable`: dimension and derived algebra (Lyakhov et al., Test I); `linearizing_system`: the conditions on phi, psi and the Laguerre-Forsyth coefficients, split by `differential_thomas_decomposition` (Test II); arbitrary functions as a lower block of the ranking; `generators_by_linearization`: all 8 generators of y'' = F from a commuting pair X2 = rho X1 among the found ones (t = rho, X1(u) = 1, u'' = f(t)), called by `LieSymmetries.generators` when fewer than 8 are found |
 | Branches of an ODE (#72) | `symmetries.py`, `differential_thomas.py` | ODE polynomial in its derivatives | `branch_symmetries`: differential Thomas decomposition; `Branch` kind (ode, lower order, parameters), one equation in y each, symmetries of the ode and lower order branches |
 | Scaling symmetries (#48) | `scaling.py` | equation | Linear algebra on exponents, no Janet basis |
 
@@ -112,6 +112,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `_powers_of_logs` | dsolve's exp(a log y) back to y^a |
 | `_split_free`, `_divides_unevenly` | Splitting by coordinates free of the unknowns; poles at v = 0 |
 | `_from_constants` | No equations left: one generator per constant |
+| `commutators` | Called by `LieSymmetries.generators` for a finite algebra with an incomplete solution (then `generators_by_linearization` for dimension 8): commutators of the found generators that are independent of them (Kamke 6.134, 6.184, 6.210) |
 
 ### Lie algebra and applications
 
@@ -140,9 +141,10 @@ singular coefficients.
   the adjoint; used for variational problems, not on the symmetry path.
 - **`visualization.py`**: generator LaTeX, vector-field and flow plots, the Janet
   staircase.
-- **Tests**: `tests/symmetry_catalog.py` holds the catalogue (1046 entries: Kamke,
+- **Tests**: `tests/symmetry_catalog.py` holds the catalogue (1355 entries: Kamke,
   Schwarz, Bluman–Anco, Hydon, EqWorld, CRC, MDPI papers and others), each with its
-  dimension and generators. Catalogue-wide checks are marked `slow` and deselected by
+  dimension and generators. Equations are SymPy strings with `D` for `Derivative`,
+  e.g. `D(u(x, t), (x, 2))`. Catalogue-wide checks are marked `slow` and deselected by
   default.
 - **Benchmarks** (`benchmarks/`): cross-checks against BLAD, CoCoA, GAP, MathLie, DIMSYM
   and others; results in [BENCHMARK.md](BENCHMARK.md).

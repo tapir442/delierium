@@ -10,8 +10,9 @@ symbols named like the variables: (x**2, x*y) for the ODE y(x) means
 x**2 d/dx + x*y d/dy.
 
 Equations are strings in SymPy syntax: the dependent variables are written as
-functions of the independent ones, y(x) or u(x, t); every other name is a
-constant parameter, assumed to be generic (unconstrained), as in the sources.
+functions of the independent ones, y(x) or u(x, t), and D is Derivative,
+D(u(x, t), (x, 2)); every other name is a constant parameter, assumed to be
+generic (unconstrained), as in the sources.
 
 Starting point and inspiration has been:
 
@@ -59,7 +60,7 @@ Sources:
 
 from dataclasses import dataclass
 
-from sympy import Function, Symbol
+from sympy import Derivative, Function, Symbol
 from sympy.parsing.sympy_parser import parse_expr
 
 INFINITE = "infinite"
@@ -220,11 +221,11 @@ class Entry:
     def parsed_equations(self):
         indep, dep = self.variables()
         names = {str(v): v for v in indep} | {f.func.__name__: f.func for f in dep}
-        return [parse_expr(e, local_dict=names) for e in self.equations]
+        return [parse_expr(e, local_dict=names | {"D": Derivative}) for e in self.equations]
 
     def parsed_generators(self):
         """The generators as tuples of expressions in plain symbols."""
-        names = {v: Symbol(v) for v in self.independent + self.dependent}
+        names = {v: Symbol(v) for v in self.independent + self.dependent} | {"D": Derivative}
         return [tuple(parse_expr(c, local_dict=names) for c in g) for g in self.generators]
 
 
@@ -264,7 +265,7 @@ def kamke(number, equation, dimension, generators=(), note=""):
 CLASSICAL_ODES = [
     ode(
         "y'' = 0",
-        "Derivative(y(x), (x, 2))",
+        "D(y(x), (x, 2))",
         8,
         [
             ("1", "0"),
@@ -280,21 +281,21 @@ CLASSICAL_ODES = [
     ),
     ode(
         "Arrigo 2.18",
-        "Derivative(y(x), (x, 2)) + y(x)*Derivative(y(x), x) + x*y(x)**4",
+        "D(y(x), (x, 2)) + y(x)*D(y(x), x) + x*y(x)**4",
         1,
         [("x", "-y")],
         f"{ARRIGO}, Example 2.18, (2.111)",
     ),
     ode(
         "Arrigo 2.19 (modified Emden equation)",
-        "Derivative(y(x), (x, 2)) + 3*y(x)*Derivative(y(x), x) + y(x)**3",
+        "D(y(x), (x, 2)) + 3*y(x)*D(y(x), x) + y(x)**3",
         8,
         [("1", "0"), ("x", "-y"), ("y", "-y**3"), ("x*y", "-x*y**3 + y**2")],
         f"{ARRIGO}, Example 2.19",
     ),
     ode(
         "modified Emden family, k = 1/3",
-        "Derivative(y(x), (x, 2)) + y(x)*Derivative(y(x), x)/3 + y(x)**3",
+        "D(y(x), (x, 2)) + y(x)*D(y(x), x)/3 + y(x)**3",
         2,
         [("1", "0"), ("x", "-y")],
         "classical: y'' + k*y*y' + y**3 has d/dx and x d/dx - y d/dy for every k",
@@ -303,18 +304,18 @@ CLASSICAL_ODES = [
     ),
     ode(
         "Schwarz Example 5.46",
-        "-x*y(x)*Derivative(y(x), x)**2*Derivative(y(x), (x, 2)) "
-        "+ 2*x*Derivative(y(x), x)**4 "
-        "- 2*y(x)**2*Derivative(y(x), x)*Derivative(y(x), (x, 2)) "
-        "+ 3*y(x)*Derivative(y(x), x)**3 + y(x)*Derivative(y(x), x)*Derivative(y(x), (x, 3)) "
-        "- 3*y(x)*Derivative(y(x), (x, 2))**2 "
-        "+ 3*Derivative(y(x), x)**2*Derivative(y(x), (x, 2)) "
-        "- y(x)**3*Derivative(y(x), (x, 2))/x - y(x)**2*Derivative(y(x), x)**2/x "
-        "+ y(x)**2*Derivative(y(x), (x, 3))/x "
-        "- 12*y(x)*Derivative(y(x), x)*Derivative(y(x), (x, 2))/x "
-        "+ 15*Derivative(y(x), x)**3/x - 3*y(x)**3*Derivative(y(x), x)/x**2 "
-        "- 3*y(x)**2*Derivative(y(x), (x, 2))/x**2 - 3*y(x)*Derivative(y(x), x)**2/x**2 "
-        "- y(x)**4/x**3 - 9*y(x)**2*Derivative(y(x), x)/x**3 - 3*y(x)**3/x**4",
+        "-x*y(x)*D(y(x), x)**2*D(y(x), (x, 2)) "
+        "+ 2*x*D(y(x), x)**4 "
+        "- 2*y(x)**2*D(y(x), x)*D(y(x), (x, 2)) "
+        "+ 3*y(x)*D(y(x), x)**3 + y(x)*D(y(x), x)*D(y(x), (x, 3)) "
+        "- 3*y(x)*D(y(x), (x, 2))**2 "
+        "+ 3*D(y(x), x)**2*D(y(x), (x, 2)) "
+        "- y(x)**3*D(y(x), (x, 2))/x - y(x)**2*D(y(x), x)**2/x "
+        "+ y(x)**2*D(y(x), (x, 3))/x "
+        "- 12*y(x)*D(y(x), x)*D(y(x), (x, 2))/x "
+        "+ 15*D(y(x), x)**3/x - 3*y(x)**3*D(y(x), x)/x**2 "
+        "- 3*y(x)**2*D(y(x), (x, 2))/x**2 - 3*y(x)*D(y(x), x)**2/x**2 "
+        "- y(x)**4/x**3 - 9*y(x)**2*D(y(x), x)/x**3 - 3*y(x)**3/x**4",
         5,
         source="Schwarz, Algorithmic Lie Theory (2008), Example 5.46",
         note="type J^(2,2)_{5,3} Janet basis, symmetry class S^3_{5,1}; canonical form "
@@ -322,77 +323,190 @@ CLASSICAL_ODES = [
     ),
     ode(
         "Schwarz Example 5.13",
-        "4*x**6*Derivative(y(x), x)**4 - 4*x**4*(x**2*y(x) - 2)*Derivative(y(x), x)**2*Derivative(y(x), (x, 2)) + 24*x**3*Derivative(y(x), x)**3 + x**2*(x**2*y(x) - 2)**2*Derivative(y(x), (x, 2))**2 + 24*x**2*y(x)*Derivative(y(x), x)**2 - 8*x*(x**2*y(x) - 2)*Derivative(y(x), x)*Derivative(y(x), (x, 2)) + 24*x*y(x)**2*Derivative(y(x), x) + 8*y(x)**3 + 16*Derivative(y(x), x)**2",
+        "4*x**6*D(y(x), x)**4 - 4*x**4*(x**2*y(x) - 2)*D(y(x), x)**2*D(y(x), (x, 2)) + 24*x**3*D(y(x), x)**3 + x**2*(x**2*y(x) - 2)**2*D(y(x), (x, 2))**2 + 24*x**2*y(x)*D(y(x), x)**2 - 8*x*(x**2*y(x) - 2)*D(y(x), x)*D(y(x), (x, 2)) + 24*x*y(x)**2*D(y(x), x) + 8*y(x)**3 + 16*D(y(x), x)**2",
         3,
         source="Schwarz, Algorithmic Lie Theory (2008), Example 5.13",
         note="type J3,6 Janet basis, symmetry class S3,1",
     ),
     ode(
         "Schwarz Example 5.15, (5.32)",
-        "x**6*y(x)*Derivative(y(x), x)*Derivative(y(x), (x, 2)) - 2*x**6*Derivative(y(x), x)**3 + 2*x**5*y(x)*Derivative(y(x), x)**2 + y(x)**5",
+        "x**6*y(x)*D(y(x), x)*D(y(x), (x, 2)) - 2*x**6*D(y(x), x)**3 + 2*x**5*y(x)*D(y(x), x)**2 + y(x)**5",
         3,
         source="Schwarz, Algorithmic Lie Theory (2008), Example 5.15",
         note="type J3,6 Janet basis, symmetry class S3,3",
     ),
     ode(
         "Schwarz Example 5.15, second equation",
-        "-Derivative(y(x), x)**4 - 12*Derivative(y(x), x)**3 - 54*Derivative(y(x), x)**2 + Derivative(y(x), x)*Derivative(y(x), (x, 2)) - 108*Derivative(y(x), x) + 2*Derivative(y(x), (x, 2)) - 81",
+        "-D(y(x), x)**4 - 12*D(y(x), x)**3 - 54*D(y(x), x)**2 + D(y(x), x)*D(y(x), (x, 2)) - 108*D(y(x), x) + 2*D(y(x), (x, 2)) - 81",
         3,
         source="Schwarz, Algorithmic Lie Theory (2008), Example 5.15",
         note="type J3,7 Janet basis, symmetry class S3,3",
     ),
     ode(
         "Schwarz Example 5.16, (5.33)",
-        "-2*x**2*exp((-2*y(x)*Derivative(y(x), x) - 1)/(2*x)) + y(x)*Derivative(y(x), (x, 2)) + Derivative(y(x), x)**2 - y(x)*Derivative(y(x), x)/x - 1/(2*x)",
+        "-2*x**2*exp((-2*y(x)*D(y(x), x) - 1)/(2*x)) + y(x)*D(y(x), (x, 2)) + D(y(x), x)**2 - y(x)*D(y(x), x)/x - 1/(2*x)",
         3,
         source="Schwarz, Algorithmic Lie Theory (2008), Example 5.16",
         note="type J3,6 Janet basis, symmetry class S3,3; an exponential in y'",
     ),
     ode(
         "Schwarz Example 5.17",
-        "-9*x**5*Derivative(y(x), x)**4 + 8*x*y(x)**6*Derivative(y(x), (x, 2)) - 16*x*y(x)**5*Derivative(y(x), x)**2 + 16*y(x)**6*Derivative(y(x), x)",
+        "-9*x**5*D(y(x), x)**4 + 8*x*y(x)**6*D(y(x), (x, 2)) - 16*x*y(x)**5*D(y(x), x)**2 + 16*y(x)**6*D(y(x), x)",
         3,
         source="Schwarz, Algorithmic Lie Theory (2008), Example 5.17",
         note="all absolute invariants constant: a three-parameter group",
     ),
     ode(
         "Schwarz Example 5.33",
-        "x**5*y(x)**6*Derivative(y(x), x)*Derivative(y(x), (x, 3)) - 3*x**5*y(x)**6*Derivative(y(x), (x, 2))**2 + 6*x**5*y(x)**5*Derivative(y(x), x)**2*Derivative(y(x), (x, 2)) - 6*x**5*y(x)**4*Derivative(y(x), x)**4 + 3*x**4*y(x)**6*Derivative(y(x), x)*Derivative(y(x), (x, 2)) - 6*x**4*y(x)**5*Derivative(y(x), x)**3 + 2*x**3*y(x)**4*Derivative(y(x), x)**2*Derivative(y(x), (x, 2)) - 4*x**3*y(x)**3*Derivative(y(x), x)**4 - Derivative(y(x), x)**5",
+        "x**5*y(x)**6*D(y(x), x)*D(y(x), (x, 3)) - 3*x**5*y(x)**6*D(y(x), (x, 2))**2 + 6*x**5*y(x)**5*D(y(x), x)**2*D(y(x), (x, 2)) - 6*x**5*y(x)**4*D(y(x), x)**4 + 3*x**4*y(x)**6*D(y(x), x)*D(y(x), (x, 2)) - 6*x**4*y(x)**5*D(y(x), x)**3 + 2*x**3*y(x)**4*D(y(x), x)**2*D(y(x), (x, 2)) - 4*x**3*y(x)**3*D(y(x), x)**4 - D(y(x), x)**5",
         3,
         source="Schwarz, Algorithmic Lie Theory (2008), Example 5.33",
         note="type J3,7 Janet basis, symmetry class S3,2",
     ),
     ode(
         "Schwarz Example 5.43",
-        "-8*x*y(x)**2*Derivative(y(x), x)/(2*x - 1) + y(x)**2*Derivative(y(x), (x, 3)) - 6*y(x)*Derivative(y(x), x)*Derivative(y(x), (x, 2)) + 6*Derivative(y(x), x)**3 + 3*y(x)**2*Derivative(y(x), (x, 2))/x - 6*y(x)*Derivative(y(x), x)**2/x",
+        "-8*x*y(x)**2*D(y(x), x)/(2*x - 1) + y(x)**2*D(y(x), (x, 3)) - 6*y(x)*D(y(x), x)*D(y(x), (x, 2)) + 6*D(y(x), x)**3 + 3*y(x)**2*D(y(x), (x, 2))/x - 6*y(x)*D(y(x), x)**2/x",
         4,
         source="Schwarz, Algorithmic Lie Theory (2008), Example 5.43",
         note="type J4,2 Janet basis, symmetry class S4,5",
     ),
     ode(
         "Schwarz Example 5.45",
-        "-4*x*Derivative(y(x), x)**5 + 4*(-4*x + y(x))*Derivative(y(x), x)**4 + 8*(-3*x + 2*y(x))*Derivative(y(x), x)**3 + 8*(-2*x + 3*y(x))*Derivative(y(x), x)**2 + 4*(-x + 4*y(x))*Derivative(y(x), x) + (Derivative(y(x), x) + 1)*(x + y(x) - 1/2)*Derivative(y(x), (x, 3)) - 3*(x + y(x) - 1/2)*Derivative(y(x), (x, 2))**2 + 4*y(x)",
+        "-4*x*D(y(x), x)**5 + 4*(-4*x + y(x))*D(y(x), x)**4 + 8*(-3*x + 2*y(x))*D(y(x), x)**3 + 8*(-2*x + 3*y(x))*D(y(x), x)**2 + 4*(-x + 4*y(x))*D(y(x), x) + (D(y(x), x) + 1)*(x + y(x) - 1/2)*D(y(x), (x, 3)) - 3*(x + y(x) - 1/2)*D(y(x), (x, 2))**2 + 4*y(x)",
         4,
         source="Schwarz, Algorithmic Lie Theory (2008), Example 5.45",
         note="type J4,17 Janet basis, symmetry class S4,5",
     ),
     ode(
         "Schwarz Example 5.49",
-        "y(x)*Derivative(y(x), x)*Derivative(y(x), (x, 3)) - 3*y(x)*Derivative(y(x), (x, 2))**2 + 3*Derivative(y(x), x)**2*Derivative(y(x), (x, 2)) + y(x)**2*Derivative(y(x), (x, 3))/x - 12*y(x)*Derivative(y(x), x)*Derivative(y(x), (x, 2))/x + 15*Derivative(y(x), x)**3/x - 3*y(x)**2*Derivative(y(x), (x, 2))/x**2 - 3*y(x)*Derivative(y(x), x)**2/x**2 - 9*y(x)**2*Derivative(y(x), x)/x**3 - 3*y(x)**3/x**4",
+        "y(x)*D(y(x), x)*D(y(x), (x, 3)) - 3*y(x)*D(y(x), (x, 2))**2 + 3*D(y(x), x)**2*D(y(x), (x, 2)) + y(x)**2*D(y(x), (x, 3))/x - 12*y(x)*D(y(x), x)*D(y(x), (x, 2))/x + 15*D(y(x), x)**3/x - 3*y(x)**2*D(y(x), (x, 2))/x**2 - 3*y(x)*D(y(x), x)**2/x**2 - 9*y(x)**2*D(y(x), x)/x**3 - 3*y(x)**3/x**4",
         7,
         source="Schwarz, Algorithmic Lie Theory (2008), Example 5.49",
         note="symmetry class S^3_7; the book prints no Janet basis",
     ),
     ode(
+        "Schwarz Example 5.1",
+        "2*y(x)*D(y(x), (x, 2)) - D(y(x), x)**2",
+        8,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.1",
+        note="general solution y = (C1 x + C2)**2: linearizable (y = v**2)",
+    ),
+    ode(
+        "Schwarz Example 5.10",
+        "-2*x*(x - 1)*D(y(x), x)**2/(x + 1) + D(y(x), (x, 2)) - (4*x - 4)*y(x)*D(y(x), x)/(x + 1) - (2*x - 2)*y(x)**2/(x*(x + 1)) + (2*x + 1)*y(x)/(x*(x + 1)**2) + (4*x**2 + 5*x + 2)*D(y(x), x)/(x*(x + 1)**2)",
+        1,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.10",
+        note="equation (5.30), type J1,1 Janet basis",
+    ),
+    ode(
+        "Schwarz Example 5.18",
+        "y(x)**3 + y(x)**2*D(y(x), (x, 2)) + D(y(x), x)**2*D(y(x), (x, 2))",
+        2,
+        [("1", "0"), ("0", "y")],
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.18",
+        note="the example for Tresse's invariants; dimension and generators by delierium",
+    ),
+    ode(
+        "Schwarz Example 5.34",
+        "(D(y(x), (x, 3)) + 3*D(y(x), (x, 2))/x)*(D(y(x), x)**3 - 3*y(x)*D(y(x), x)**2/x + 3*y(x)**2*D(y(x), x)/x**2 - y(x)**3/x**3) + x**(-8)",
+        3,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.34",
+        note="type J3,6 Janet basis, symmetry class S3,3(3/2)",
+    ),
+    ode(
+        "Schwarz Example 5.35",
+        "D(y(x), x)**2*D(y(x), (x, 3)) - 3*D(y(x), x)*D(y(x), (x, 2))**2 - D(y(x), (x, 2))**2 - exp(-2/D(y(x), x))*D(y(x), x)**6",
+        3,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.35",
+        note="type J3,6 Janet basis, symmetry class S3,4",
+    ),
+    ode(
+        "Schwarz Example 5.36",
+        "x**2*y(x)**4*D(y(x), x)*D(y(x), (x, 3)) - 4*x**2*y(x)**4*D(y(x), (x, 2))**2 + 10*x**2*y(x)**3*D(y(x), x)**2*D(y(x), (x, 2)) - 10*x**2*y(x)**2*D(y(x), x)**4 + 2*x**2*D(y(x), x)**4 - 10*x*y(x)**4*D(y(x), x)*D(y(x), (x, 2)) + 20*x*y(x)**3*D(y(x), x)**3 - 10*y(x)**4*D(y(x), x)**2",
+        3,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.36",
+        note="type J3,6 Janet basis, symmetry class S3,5",
+    ),
+    ode(
+        "Schwarz Example 5.37 a",
+        "x**10*D(y(x), (x, 2))*D(y(x), (x, 3)) + 2*x**9*D(y(x), x)*D(y(x), (x, 3)) + x**8*(6*x - 1)*D(y(x), (x, 2))**2 + 2*x**7*(9*x - 2)*D(y(x), x)*D(y(x), (x, 2)) + 4*x**6*(3*x - 1)*D(y(x), x)**2 - 1",
+        3,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.37",
+        note="the book prints x**10 y''' y' for x**10 y''' y'' (as in the three other equations); type J3,4 Janet basis, symmetry class S3,6",
+    ),
+    ode(
+        "Schwarz Example 5.37 b",
+        "x**10*D(y(x), (x, 2))*D(y(x), (x, 3)) + 2*x**8*(x + 1)*D(y(x), x)*D(y(x), (x, 3)) + x**8*(6*x + 1)*D(y(x), (x, 2))**2 + x**6*(18*x**2 + 16*x + 1)*D(y(x), x)*D(y(x), (x, 2)) + x**6*y(x)*D(y(x), (x, 3)) + 6*x**5*y(x)*D(y(x), (x, 2)) + 2*x**4*(x + 1)*(6*x**2 + 2*x - 1)*D(y(x), x)**2 + 3*x**2*(2*x**2 - 1)*y(x)*D(y(x), x) - y(x)**2 - 1",
+        3,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.37",
+        note="type J3,4 Janet basis, symmetry class S3,7",
+    ),
+    ode(
+        "Schwarz Example 5.37 c",
+        "x**10*D(y(x), (x, 2))*D(y(x), (x, 3)) + 6*x**9*D(y(x), (x, 2))**2 + x**8*(2*x + 1)*D(y(x), x)*D(y(x), (x, 3)) + x**6*(18*x**2 + 6*x - 1)*D(y(x), x)*D(y(x), (x, 2)) + x**4*(2*x + 1)*(6*x**2 - 1)*D(y(x), x)**2 - 1",
+        3,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.37",
+        note="type J3,4 Janet basis, symmetry class S3,8",
+    ),
+    ode(
+        "Schwarz Example 5.37 d",
+        "x**10*D(y(x), (x, 2))*D(y(x), (x, 3)) + 2*x**8*(x + 2)*D(y(x), x)*D(y(x), (x, 3)) + 3*x**8*(2*x + 1)*D(y(x), (x, 2))**2 + x**6*(18*x**2 + 36*x + 11)*D(y(x), x)*D(y(x), (x, 2)) + 3*x**6*y(x)*D(y(x), (x, 3)) + 2*x**4*(x + 2)*(6*x**2 + 6*x - 1)*D(y(x), x)**2 + 6*x**4*(3*x + 1)*y(x)*D(y(x), (x, 2)) + 3*x**2*(6*x**2 + 4*x - 5)*y(x)*D(y(x), x) - 9*y(x)**2 - 1",
+        3,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.37",
+        note="type J3,4 Janet basis, symmetry class S3,9",
+    ),
+    ode(
+        "Schwarz Example 5.38",
+        "x**6*D(y(x), x)**2*D(y(x), (x, 2))**2 + 4*x**5*D(y(x), x)**3*D(y(x), (x, 2)) + 4*x**4*D(y(x), x)**4 + x**2*D(y(x), x)*D(y(x), (x, 3)) + x**2*D(y(x), (x, 2))**2 + 10*x*D(y(x), x)*D(y(x), (x, 2)) + 10*D(y(x), x)**2",
+        3,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.38",
+        note="type J3,6 Janet basis, symmetry class S3,10",
+    ),
+    ode(
+        "Schwarz Example 5.39",
+        "4*x*D(y(x), x)**6 + (D(y(x), x) + y(x)/x)*y(x)**3*D(y(x), x)*D(y(x), (x, 3)) - (D(y(x), x) + 11*y(x)/x)*y(x)**2*D(y(x), x)**2*D(y(x), (x, 2)) - (3*D(y(x), x) + y(x)/(2*x))*y(x)**3*D(y(x), (x, 2))**2 + 16*y(x)*D(y(x), x)**5 + 22*y(x)**2*D(y(x), x)**4/x",
+        4,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.39",
+        note="type J4,14 Janet basis, symmetry class S4,1",
+    ),
+    ode(
+        "Schwarz Example 5.40",
+        "-x**8*D(y(x), (x, 2))**3 - 6*x**6*(2*x*D(y(x), x) + y(x))*D(y(x), (x, 2))**2 - 64*x**5*D(y(x), x)**3 - 96*x**4*y(x)*D(y(x), x)**2 - 8*x**2*y(x)**3 - (48*x**3*y(x)**2 - 18/x**2)*D(y(x), x) - (48*x**6*D(y(x), x)**2 + 48*x**5*y(x)*D(y(x), x) + 12*x**4*y(x)**2 - 9/x)*D(y(x), (x, 2)) + D(y(x), (x, 3)) + 6*y(x)/x**3",
+        4,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.40",
+        note="the book prints 6 x**6 (2 x y y' + y) y''**2 for 6 x**6 (2 x y' + y) y''**2 (the other coefficients are powers of 2 x y' + y); type J4,9 Janet basis, symmetry class S4,3(3/2)",
+    ),
+    ode(
+        "Schwarz Example 5.44",
+        "-x*(8*y(x)**3 - 6*y(x) + 3)*D(y(x), x)**5 + (D(y(x), x)*D(y(x), (x, 3)) - 3*D(y(x), (x, 2))**2)*(y(x) - 1/2)*y(x)**3 - 3*(y(x) - 1/2)*y(x)**2*D(y(x), x)**2*D(y(x), (x, 2)) + (4*y(x)**3 - 6*y(x) + 3)*y(x)*D(y(x), x)**4",
+        4,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.44",
+        note="type J4,19 Janet basis, symmetry class S4,5",
+    ),
+    ode(
+        "Schwarz Example 5.47",
+        "3*x*y(x)**2*D(y(x), x)**5 + 8*x*y(x)*D(y(x), x)**5 + 6*x*D(y(x), x)**5 - 3*y(x)**3*D(y(x), x)**4 - 4*y(x)**3*D(y(x), x)**2*D(y(x), (x, 2)) + y(x)**3*D(y(x), x)*D(y(x), (x, 3)) - 3*y(x)**3*D(y(x), (x, 2))**2 - 8*y(x)**2*D(y(x), x)**4 - 3*y(x)**2*D(y(x), x)**2*D(y(x), (x, 2)) - 6*y(x)*D(y(x), x)**4",
+        5,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.47",
+        note="type J5,2 Janet basis, symmetry class S5,2(a)",
+    ),
+    ode(
+        "Schwarz Example 5.51",
+        "(9/16 + 9/x**2)*y(x) - (5/2 + 20/x**2)*D(y(x), (x, 2)) + D(y(x), (x, 4)) + 40*D(y(x), x)/x**3",
+        8,
+        source="Schwarz, Algorithmic Lie Theory (2008), Example 5.51",
+        note="equation (5.46), maximal symmetry",
+    ),
+    ode(
         "Hydon Example 3.3",
-        "Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2/y(x) + y(x)**2",
+        "D(y(x), (x, 2)) - D(y(x), x)**2/y(x) + y(x)**2",
         2,
         [("1", "0"), ("x", "-2*y")],
         f"{HYDON}, Examples 3.3 and 6.1",
     ),
     ode(
         "Hydon Example 4.1",
-        "Derivative(y(x), (x, 2)) - (3/x - 2*x)*Derivative(y(x), x) - 4*y(x)",
+        "D(y(x), (x, 2)) - (3/x - 2*x)*D(y(x), x) - 4*y(x)",
         8,
         [("0", "y")],
         f"{HYDON}, Example 4.1",
@@ -400,14 +514,14 @@ CLASSICAL_ODES = [
     ),
     ode(
         "Blasius equation",
-        "Derivative(y(x), (x, 3)) + y(x)*Derivative(y(x), (x, 2))",
+        "D(y(x), (x, 3)) + y(x)*D(y(x), (x, 2))",
         2,
         [("1", "0"), ("x", "-y")],
         f"{ARRIGO}, Example 2.20, (2.144); {HYDON}, Example 4.6",
     ),
     ode(
         "y''' = 0",
-        "Derivative(y(x), (x, 3))",
+        "D(y(x), (x, 3))",
         7,
         [
             ("1", "0"),
@@ -422,7 +536,7 @@ CLASSICAL_ODES = [
     ),
     ode(
         "y''' = 1",
-        "Derivative(y(x), (x, 3)) - 1",
+        "D(y(x), (x, 3)) - 1",
         7,
         [("1", "0"), ("0", "1"), ("x", "3*y")],
         "Kumar, Solution of Third Order Non-Homogeneous Ordinary Differential Equations "
@@ -431,7 +545,7 @@ CLASSICAL_ODES = [
     ),
     ode(
         "y'''' = 0",
-        "Derivative(y(x), (x, 4))",
+        "D(y(x), (x, 4))",
         8,
         [
             ("1", "0"),
@@ -447,28 +561,28 @@ CLASSICAL_ODES = [
     ),
     ode(
         "harmonic oscillator",
-        "Derivative(y(x), (x, 2)) + y(x)",
+        "D(y(x), (x, 2)) + y(x)",
         8,
         [("1", "0"), ("0", "y"), ("0", "sin(x)"), ("0", "cos(x)")],
         "classical: every linear second order ODE has 8 point symmetries",
     ),
     ode(
         "Ermakov-Pinney equation",
-        "Derivative(y(x), (x, 2)) - y(x)**(-3)",
+        "D(y(x), (x, 2)) - y(x)**(-3)",
         3,
         [("1", "0"), ("2*x", "y"), ("x**2", "x*y")],
         f"classical (sl(2)); {HYDON}, Example 10.3",
     ),
     ode(
         "y'' = exp(y)",
-        "Derivative(y(x), (x, 2)) - exp(y(x))",
+        "D(y(x), (x, 2)) - exp(y(x))",
         2,
         [("1", "0"), ("x", "-2")],
         "classical",
     ),
     ode(
         "Chazy equation",
-        "Derivative(y(x), (x, 3)) - 2*y(x)*Derivative(y(x), (x, 2)) + 3*Derivative(y(x), x)**2",
+        "D(y(x), (x, 3)) - 2*y(x)*D(y(x), (x, 2)) + 3*D(y(x), x)**2",
         3,
         [("1", "0"), ("x", "-y"), ("x**2", "-2*x*y - 6")],
         "classical (sl(2)); Clarkson and Olver, J. Diff. Eqns. 124 (1996), "
@@ -476,7 +590,7 @@ CLASSICAL_ODES = [
     ),
     ode(
         "Arrigo Exercises 2.6, 1 (i)",
-        "Derivative(y(x), (x, 3)) + y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2",
+        "D(y(x), (x, 3)) + y(x)*D(y(x), (x, 2)) - D(y(x), x)**2",
         2,
         [("1", "0"), ("x", "-y")],
         f"{ARRIGO}, Exercises 2.6, 1 (i)",
@@ -484,8 +598,8 @@ CLASSICAL_ODES = [
     ),
     ode(
         "Arrigo Exercises 2.6, 1 (ii)",
-        "Derivative(y(x), (x, 3)) + 4*y(x)*Derivative(y(x), (x, 2)) + 3*Derivative(y(x), x)**2"
-        " + 6*y(x)**2*Derivative(y(x), x) + y(x)**4",
+        "D(y(x), (x, 3)) + 4*y(x)*D(y(x), (x, 2)) + 3*D(y(x), x)**2"
+        " + 6*y(x)**2*D(y(x), x) + y(x)**4",
         3,
         [("1", "0"), ("x", "-y"), ("x**2", "3 - 2*x*y")],
         f"{ARRIGO}, Exercises 2.6, 1 (ii)",
@@ -493,7 +607,7 @@ CLASSICAL_ODES = [
     ),
     ode(
         "Arrigo Exercises 2.6, 1 (iii)",
-        "Derivative(y(x), (x, 3)) - y(x)**(-3)",
+        "D(y(x), (x, 3)) - y(x)**(-3)",
         2,
         [("1", "0"), ("4*x", "3*y")],
         f"{ARRIGO}, Exercises 2.6, 1 (iii)",
@@ -501,7 +615,7 @@ CLASSICAL_ODES = [
     ),
     ode(
         "Arrigo Exercises 2.6, 3",
-        "Derivative(y(x)*Derivative(y(x), x)*Derivative(y(x)/Derivative(y(x), x), (x, 2)), x)",
+        "D(y(x)*D(y(x), x)*D(y(x)/D(y(x), x), (x, 2)), x)",
         3,
         [("1", "0"), ("x", "0"), ("0", "y")],
         f"{ARRIGO}, Exercises 2.6, 3 (from the symmetries of the wave equation, Bluman and Kumei)",
@@ -509,14 +623,14 @@ CLASSICAL_ODES = [
     ),
     ode(
         "pendulum",
-        "Derivative(y(x), (x, 2)) + sin(y(x))",
+        "D(y(x), (x, 2)) + sin(y(x))",
         1,
         [("1", "0")],
         "classical",
     ),
     ode(
         "Lane-Emden equation, n = 5",
-        "Derivative(y(x), (x, 2)) + 2*Derivative(y(x), x)/x + y(x)**5",
+        "D(y(x), (x, 2)) + 2*D(y(x), x)/x + y(x)**5",
         1,
         [("x", "-y/2")],
         "classical: the Lane-Emden equation has the scaling symmetry x d/dx - 2/(n-1) y d/dy",
@@ -530,7 +644,7 @@ CLASSICAL_ODES = [
 FIRST_ORDER_ODES = [
     ode(
         "Arrigo 2.1",
-        "Derivative(y(x), x) - y(x)**2 + y(x)/x + 1/x**2",
+        "D(y(x), x) - y(x)**2 + y(x)/x + 1/x**2",
         INFINITE,
         [("x", "-y")],
         f"{ARRIGO}, Example 2.1, (2.23)",
@@ -538,14 +652,14 @@ FIRST_ORDER_ODES = [
     ),
     ode(
         "Arrigo 2.2",
-        "Derivative(y(x), x) - y(x)/x - x**2/(x + y(x))",
+        "D(y(x), x) - y(x)/x - x**2/(x + y(x))",
         INFINITE,
         [("1", "y/x")],
         f"{ARRIGO}, Examples 2.2 and 2.9",
     ),
     ode(
         "Baumann p. 136: u' = F(u, x)",
-        "Derivative(u(x), x) - F(u(x), x)",
+        "D(u(x), x) - F(u(x), x)",
         INFINITE,
         [],
         f"{BAUMANN}, Example 1, p. 136",
@@ -555,7 +669,7 @@ FIRST_ORDER_ODES = [
     ),
     ode(
         "Baumann p. 137: u' = f(x) g(u)",
-        "Derivative(u(x), x) - f(x)*g(u(x))",
+        "D(u(x), x) - f(x)*g(u(x))",
         INFINITE,
         [("0", "g(u)"), ("1/f(x)", "0")],
         f"{BAUMANN}, Example 2, p. 137",
@@ -564,7 +678,7 @@ FIRST_ORDER_ODES = [
     ),
     ode(
         "Baumann p. 138: u'' = F(x, u, u')",
-        "Derivative(u(x), (x, 2)) - F(x, u(x), Derivative(u(x), x))",
+        "D(u(x), (x, 2)) - F(x, u(x), D(u(x), x))",
         0,
         [],
         f"{BAUMANN}, p. 138",
@@ -575,7 +689,7 @@ FIRST_ORDER_ODES = [
     ),
     ode(
         "Bluman-Reid: 2 (K(u) u')' + x u' = 0",
-        "2*Derivative(K(u(x))*Derivative(u(x), x), x) + x*Derivative(u(x), x)",
+        "2*D(K(u(x))*D(u(x), x), x) + x*D(u(x), x)",
         0,
         [],
         "G. W. Bluman, G. J. Reid, New symmetries for ordinary differential equations",
@@ -587,7 +701,7 @@ FIRST_ORDER_ODES = [
     ),
     ode(
         "Khare-Timol Example 3: y'' = F(x)/y**2",
-        "Derivative(y(x), (x, 2)) - F(x)/y(x)**2",
+        "D(y(x), (x, 2)) - F(x)/y(x)**2",
         0,
         [],
         f"{KHARE_TIMOL}, Example 3",
@@ -597,7 +711,7 @@ FIRST_ORDER_ODES = [
     ),
     ode(
         "Kamke 1.535",
-        "8*x*Derivative(y(x), x)**3 - 12*y(x)*Derivative(y(x), x)**2 + 9*y(x)",
+        "8*x*D(y(x), x)**3 - 12*y(x)*D(y(x), x)**2 + 9*y(x)",
         3,
         [
             ("x", "y"),
@@ -616,7 +730,7 @@ FIRST_ORDER_ODES = [
 ODE_SYSTEMS = [
     odes(
         "Arrigo 2.21",
-        ["Derivative(x(t), t) - 2*x(t)*y(t)", "Derivative(y(t), t) - x(t)**2 - y(t)**2"],
+        ["D(x(t), t) - 2*x(t)*y(t)", "D(y(t), t) - x(t)**2 - y(t)**2"],
         ("x", "y"),
         INFINITE,
         [("1", "0", "0"), ("t", "-x", "-y")],
@@ -627,8 +741,8 @@ ODE_SYSTEMS = [
     odes(
         "Arrigo 2.22",
         [
-            "Derivative(x(t), (t, 2)) - x(t)/(x(t)**2 + y(t)**2)**2",
-            "Derivative(y(t), (t, 2)) - y(t)/(x(t)**2 + y(t)**2)**2",
+            "D(x(t), (t, 2)) - x(t)/(x(t)**2 + y(t)**2)**2",
+            "D(y(t), (t, 2)) - y(t)/(x(t)**2 + y(t)**2)**2",
         ],
         ("x", "y"),
         4,
@@ -637,7 +751,7 @@ ODE_SYSTEMS = [
     ),
     odes(
         "free particle in the plane",
-        ["Derivative(x(t), (t, 2))", "Derivative(y(t), (t, 2))"],
+        ["D(x(t), (t, 2))", "D(y(t), (t, 2))"],
         ("x", "y"),
         15,
         [
@@ -661,7 +775,7 @@ ODE_SYSTEMS = [
     ),
     odes(
         "isotropic harmonic oscillator in the plane",
-        ["Derivative(x(t), (t, 2)) + x(t)", "Derivative(y(t), (t, 2)) + y(t)"],
+        ["D(x(t), (t, 2)) + x(t)", "D(y(t), (t, 2)) + y(t)"],
         ("x", "y"),
         15,
         [("1", "0", "0"), ("0", "y", "-x"), ("0", "x", "y"), ("0", "sin(t)", "0")],
@@ -670,8 +784,8 @@ ODE_SYSTEMS = [
     odes(
         "Kepler problem in the plane",
         [
-            "Derivative(x(t), (t, 2)) + x(t)/(x(t)**2 + y(t)**2)**Rational(3, 2)",
-            "Derivative(y(t), (t, 2)) + y(t)/(x(t)**2 + y(t)**2)**Rational(3, 2)",
+            "D(x(t), (t, 2)) + x(t)/(x(t)**2 + y(t)**2)**Rational(3, 2)",
+            "D(y(t), (t, 2)) + y(t)/(x(t)**2 + y(t)**2)**Rational(3, 2)",
         ],
         ("x", "y"),
         3,
@@ -683,7 +797,7 @@ ODE_SYSTEMS = [
 PDES = [
     pde(
         "u_t = u_x**2",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), x)**2",
+        "D(u(x, t), t) - D(u(x, t), x)**2",
         ("x", "t"),
         10,
         [
@@ -702,7 +816,7 @@ PDES = [
     ),
     pde(
         "potential Burgers equation",
-        "Derivative(u(x, t), t) + Derivative(u(x, t), x)**2/2 - Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), t) + D(u(x, t), x)**2/2 - D(u(x, t), (x, 2))",
         ("x", "t"),
         INFINITE,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1"), ("x", "2*t", "0")],
@@ -711,7 +825,7 @@ PDES = [
     ),
     pde(
         "heat equation with exponential source",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) - exp(-u(x, t))",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) - exp(-u(x, t))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "2*t", "2")],
@@ -719,7 +833,7 @@ PDES = [
     ),
     pde(
         "heat equation with power source",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) - u(x, t)**2",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) - u(x, t)**2",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "2*t", "-2*u")],
@@ -727,7 +841,7 @@ PDES = [
     ),
     pde(
         "heat equation with logarithmic source",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) - u(x, t)*log(u(x, t))",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) - u(x, t)*log(u(x, t))",
         ("x", "t"),
         4,
         [
@@ -740,7 +854,7 @@ PDES = [
     ),
     pde(
         "u_t = u_xx - 2u**3",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) + 2*u(x, t)**3",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) + 2*u(x, t)**3",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "2*t", "-u")],
@@ -748,8 +862,7 @@ PDES = [
     ),
     pde(
         "nonlinear diffusion in the plane",
-        "Derivative(u(x, y, t), t) - Derivative(u(x, y, t)*Derivative(u(x, y, t), x), x)"
-        " - Derivative(u(x, y, t)*Derivative(u(x, y, t), y), y)",
+        "D(u(x, y, t), t) - D(u(x, y, t)*D(u(x, y, t), x), x) - D(u(x, y, t)*D(u(x, y, t), y), y)",
         ("x", "y", "t"),
         6,
         [
@@ -764,7 +877,7 @@ PDES = [
     ),
     pde(
         "Harry Dym equation",
-        "Derivative(u(x, t), t) - u(x, t)**3*Derivative(u(x, t), (x, 3))",
+        "D(u(x, t), t) - u(x, t)**3*D(u(x, t), (x, 3))",
         ("x", "t"),
         5,
         [
@@ -778,7 +891,7 @@ PDES = [
     ),
     pde(
         "modified KdV equation",
-        "Derivative(u(x, t), t) + u(x, t)**2*Derivative(u(x, t), x) + Derivative(u(x, t), (x, 3))",
+        "D(u(x, t), t) + u(x, t)**2*D(u(x, t), x) + D(u(x, t), (x, 3))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "3*t", "-u")],
@@ -786,7 +899,7 @@ PDES = [
     ),
     pde(
         "nonlinear diffusion u_t = (u**2 u_x)_x",
-        "Derivative(u(x, t), t) - Derivative(u(x, t)**2*Derivative(u(x, t), x), x)",
+        "D(u(x, t), t) - D(u(x, t)**2*D(u(x, t), x), x)",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "2*t", "0"), ("x", "0", "u")],
@@ -794,7 +907,7 @@ PDES = [
     ),
     pde(
         "nonlinear diffusion u_t = (u**(-4/3) u_x)_x",
-        "Derivative(u(x, t), t) - Derivative(u(x, t)**Rational(-4, 3)*Derivative(u(x, t), x), x)",
+        "D(u(x, t), t) - D(u(x, t)**Rational(-4, 3)*D(u(x, t), x), x)",
         ("x", "t"),
         5,
         [
@@ -808,8 +921,7 @@ PDES = [
     ),
     pde(
         "Kuramoto-Sivashinsky equation",
-        "Derivative(u(x, t), t) + u(x, t)*Derivative(u(x, t), x)"
-        " + Derivative(u(x, t), (x, 2)) + Derivative(u(x, t), (x, 4))",
+        "D(u(x, t), t) + u(x, t)*D(u(x, t), x) + D(u(x, t), (x, 2)) + D(u(x, t), (x, 4))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("t", "0", "1")],
@@ -817,7 +929,7 @@ PDES = [
     ),
     pde(
         "Huxley equation u_t = u_xx + 2u**2 (1 - u)",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) - 2*u(x, t)**2*(1 - u(x, t))",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) - 2*u(x, t)**2*(1 - u(x, t))",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -826,7 +938,7 @@ PDES = [
     ),
     pde(
         "sine-Gordon equation",
-        "Derivative(u(x, t), x, t) - sin(u(x, t))",
+        "D(u(x, t), x, t) - sin(u(x, t))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "-t", "0")],
@@ -834,7 +946,7 @@ PDES = [
     ),
     pde(
         "Liouville equation",
-        "Derivative(u(x, t), x, t) - exp(u(x, t))",
+        "D(u(x, t), x, t) - exp(u(x, t))",
         ("x", "t"),
         INFINITE,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "0", "-1"), ("x**2", "0", "-2*x")],
@@ -842,7 +954,7 @@ PDES = [
     ),
     pde(
         "wave equation in light-cone coordinates",
-        "Derivative(u(x, t), x, t)",
+        "D(u(x, t), x, t)",
         ("x", "t"),
         INFINITE,
         [
@@ -858,8 +970,7 @@ PDES = [
     ),
     pde(
         "Boyer-Finley equation",
-        "Derivative(u(x, y, z), (x, 2)) + Derivative(u(x, y, z), (y, 2))"
-        " + Derivative(exp(u(x, y, z)), (z, 2))",
+        "D(u(x, y, z), (x, 2)) + D(u(x, y, z), (y, 2)) + D(exp(u(x, y, z)), (z, 2))",
         ("x", "y", "z"),
         INFINITE,
         [
@@ -877,7 +988,7 @@ PDES = [
     ),
     pde(
         "nonlinear Klein-Gordon equation",
-        "Derivative(u(x, t), (t, 2)) - Derivative(u(x, t), (x, 2)) - u(x, t)**3",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) - u(x, t)**3",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("t", "x", "0"), ("x", "t", "-u")],
@@ -885,8 +996,7 @@ PDES = [
     ),
     pde(
         "Benjamin-Bona-Mahony equation",
-        "Derivative(u(x, t), t) + Derivative(u(x, t), x) + u(x, t)*Derivative(u(x, t), x)"
-        " - Derivative(u(x, t), (x, 2), t)",
+        "D(u(x, t), t) + D(u(x, t), x) + u(x, t)*D(u(x, t), x) - D(u(x, t), (x, 2), t)",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "t", "-1 - u")],
@@ -894,9 +1004,9 @@ PDES = [
     ),
     pde(
         "minimal surface equation",
-        "(1 + Derivative(u(x, y), y)**2)*Derivative(u(x, y), (x, 2))"
-        " - 2*Derivative(u(x, y), x)*Derivative(u(x, y), y)*Derivative(u(x, y), x, y)"
-        " + (1 + Derivative(u(x, y), x)**2)*Derivative(u(x, y), (y, 2))",
+        "(1 + D(u(x, y), y)**2)*D(u(x, y), (x, 2))"
+        " - 2*D(u(x, y), x)*D(u(x, y), y)*D(u(x, y), x, y)"
+        " + (1 + D(u(x, y), x)**2)*D(u(x, y), (y, 2))",
         ("x", "y"),
         7,
         [
@@ -912,8 +1022,7 @@ PDES = [
     ),
     pde(
         "heat equation in the plane",
-        "Derivative(u(x, y, t), t) - Derivative(u(x, y, t), (x, 2))"
-        " - Derivative(u(x, y, t), (y, 2))",
+        "D(u(x, y, t), t) - D(u(x, y, t), (x, 2)) - D(u(x, y, t), (y, 2))",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -930,9 +1039,9 @@ PDES = [
     pde(
         "Heston stochastic volatility: u_t + v s**2 u_ss/2 + rho sigma v s u_sv + sigma**2 v u_vv/2"
         " + r s u_s + kappa (theta - v) u_v - r u = 0",
-        "Derivative(u(t, s, v), t) + v*s**2*Derivative(u(t, s, v), (s, 2))/2"
-        " + rho*sigma*v*s*Derivative(u(t, s, v), s, v) + sigma**2*v*Derivative(u(t, s, v), (v, 2))/2"
-        " + r*s*Derivative(u(t, s, v), s) + kappa*(theta - v)*Derivative(u(t, s, v), v) - r*u(t, s, v)",
+        "D(u(t, s, v), t) + v*s**2*D(u(t, s, v), (s, 2))/2"
+        " + rho*sigma*v*s*D(u(t, s, v), s, v) + sigma**2*v*D(u(t, s, v), (v, 2))/2"
+        " + r*s*D(u(t, s, v), s) + kappa*(theta - v)*D(u(t, s, v), v) - r*u(t, s, v)",
         ("t", "s", "v"),
         INFINITE,
         [
@@ -959,7 +1068,7 @@ BAUMANN_EXAMPLES = [
     # 4.4.1 first order ODEs: the generators Baumann uses
     ode(
         "Baumann p. 150: Riccati u' + u**2 - 2/x**2 = 0",
-        "Derivative(u(x), x) + u(x)**2 - 2/x**2",
+        "D(u(x), x) + u(x)**2 - 2/x**2",
         INFINITE,
         [("x", "-u")],
         f"{BAUMANN_4_4}, Example 1, p. 150",
@@ -968,7 +1077,7 @@ BAUMANN_EXAMPLES = [
     ),
     ode(
         "Baumann p. 153: u**2/x**2 + u**3/x - u'/x**2 = 0",
-        "-Derivative(u(x), x)/x**2 + u(x)**2/x**2 + u(x)**3/x",
+        "-D(u(x), x)/x**2 + u(x)**2/x**2 + u(x)**3/x",
         INFINITE,
         [("x", "-u")],
         f"{BAUMANN_4_4}, Example 2, p. 153",
@@ -976,7 +1085,7 @@ BAUMANN_EXAMPLES = [
     ),
     ode(
         "Baumann p. 155: x u' - u + sqrt(u/x) = 0",
-        "x*Derivative(u(x), x) - u(x) + sqrt(u(x)/x)",
+        "x*D(u(x), x) - u(x) + sqrt(u(x)/x)",
         INFINITE,
         [("x**2", "x*u")],
         f"{BAUMANN_4_4}, Example 3, p. 155",
@@ -985,7 +1094,7 @@ BAUMANN_EXAMPLES = [
     ),
     ode(
         "Baumann p. 164: u' = 1 + tan(x - u)/x",
-        "Derivative(u(x), x) - 1 - tan(x - u(x))/x",
+        "D(u(x), x) - 1 - tan(x - u(x))/x",
         INFINITE,
         [("0", "1/(x*cos(x - u))")],
         f"{BAUMANN_4_4}, integrating factor, Example 1, p. 164",
@@ -993,7 +1102,7 @@ BAUMANN_EXAMPLES = [
     ),
     ode(
         "Baumann p. 169: u' = (x**2 + u**2)/(x u)",
-        "Derivative(u(x), x) - (x**2 + u(x)**2)/(x*u(x))",
+        "D(u(x), x) - (x**2 + u(x)**2)/(x*u(x))",
         INFINITE,
         [("x", "u")],
         f"{BAUMANN_4_4}, integrating factor, Example 3, p. 169",
@@ -1001,7 +1110,7 @@ BAUMANN_EXAMPLES = [
     ),
     ode(
         "Baumann p. 170: u' = u (1 - u**2 exp(u))",
-        "Derivative(u(x), x) - u(x)*(1 - u(x)**2*exp(u(x)))",
+        "D(u(x), x) - u(x)*(1 - u(x)**2*exp(u(x)))",
         INFINITE,
         [("1", "0")],
         f"{BAUMANN_4_4}, integrating factor, Example 4, p. 170",
@@ -1010,7 +1119,7 @@ BAUMANN_EXAMPLES = [
     # 4.4.2 second order ODEs
     ode(
         "Baumann p. 176: u'' - u'/u**2 + 1/(u x) = 0",
-        "Derivative(u(x), (x, 2)) - Derivative(u(x), x)/u(x)**2 + 1/(u(x)*x)",
+        "D(u(x), (x, 2)) - D(u(x), x)/u(x)**2 + 1/(u(x)*x)",
         2,
         [("x", "u/2"), ("x**2", "x*u")],
         f"{BAUMANN_4_4}, group classification, Example 1, p. 176",
@@ -1019,7 +1128,7 @@ BAUMANN_EXAMPLES = [
     ),
     ode(
         "Baumann p. 181: Ames u'' + u'/x + a exp(u) = 0",
-        "Derivative(u(x), (x, 2)) + Derivative(u(x), x)/x + a*exp(u(x))",
+        "D(u(x), (x, 2)) + D(u(x), x)/x + a*exp(u(x))",
         2,
         [("x", "-2"), ("x*(1 - log(x))", "2*log(x)")],
         f"{BAUMANN_4_4}, group classification, Example 2, p. 181",
@@ -1028,7 +1137,7 @@ BAUMANN_EXAMPLES = [
     ),
     ode(
         "Baumann p. 185: u'' - a u'**2 = 0",
-        "Derivative(u(x), (x, 2)) - a*Derivative(u(x), x)**2",
+        "D(u(x), (x, 2)) - a*D(u(x), x)**2",
         8,
         [
             ("0", "x*exp(a*u)/a"),
@@ -1046,7 +1155,7 @@ BAUMANN_EXAMPLES = [
     ),
     ode(
         "Baumann p. 189: generalized cable u'' - a (1 + u'**2)**nu = 0",
-        "Derivative(u(x), (x, 2)) - a*(1 + Derivative(u(x), x)**2)**nu",
+        "D(u(x), (x, 2)) - a*(1 + D(u(x), x)**2)**nu",
         2,
         [("1", "0"), ("0", "1")],
         f"{BAUMANN_4_4}, integrating factor, Example 2, p. 189",
@@ -1056,7 +1165,7 @@ BAUMANN_EXAMPLES = [
     ),
     ode(
         "Baumann p. 196: 4 w**2 w'' - 4 w' + 2 w - w**3 = 0",
-        "4*w(t)**2*Derivative(w(t), (t, 2)) - 4*Derivative(w(t), t) + 2*w(t) - w(t)**3",
+        "4*w(t)**2*D(w(t), (t, 2)) - 4*D(w(t), t) + 2*w(t) - w(t)**3",
         2,
         [("2*exp(t)", "exp(t)*w"), ("1", "0")],
         f"{BAUMANN_4_4}, canonical variables, pp. 196 and 198",
@@ -1066,7 +1175,7 @@ BAUMANN_EXAMPLES = [
     ),
     ode(
         "Baumann p. 198: v' - v**2 v'' = 0",
-        "Derivative(v(s), s) - v(s)**2*Derivative(v(s), (s, 2))",
+        "D(v(s), s) - v(s)**2*D(v(s), (s, 2))",
         2,
         [("1", "0"), ("s", "v/2")],
         f"{BAUMANN_4_4}, canonical variables, p. 198",
@@ -1078,8 +1187,7 @@ BAUMANN_EXAMPLES = [
     # 4.4.3 higher order ODEs
     ode(
         "Baumann p. 203: Kamke 7.13 u'' u''' - a sqrt(1 + b**2 u''**2) = 0",
-        "Derivative(u(x), (x, 2))*Derivative(u(x), (x, 3))"
-        " - a*sqrt(1 + b**2*Derivative(u(x), (x, 2))**2)",
+        "D(u(x), (x, 2))*D(u(x), (x, 3)) - a*sqrt(1 + b**2*D(u(x), (x, 2))**2)",
         3,
         [("1", "0"), ("0", "1"), ("0", "x")],
         f"{BAUMANN_4_4}, Example 1, p. 203",
@@ -1087,8 +1195,7 @@ BAUMANN_EXAMPLES = [
     ),
     ode(
         "Baumann p. 209: u''' + R (u' u'' - u u''') = 0",
-        "Derivative(u(x), (x, 3))"
-        " + R*(Derivative(u(x), x)*Derivative(u(x), (x, 2)) - u(x)*Derivative(u(x), (x, 3)))",
+        "D(u(x), (x, 3)) + R*(D(u(x), x)*D(u(x), (x, 2)) - u(x)*D(u(x), (x, 3)))",
         3,
         [("1", "0"), ("x", "0"), ("0", "u - 1/R")],
         f"{BAUMANN_4_4}, Example 2, p. 209",
@@ -1097,7 +1204,7 @@ BAUMANN_EXAMPLES = [
     ),
     ode(
         "Baumann p. 212: Kamke 7.16 3 u'' u'''' - 5 u'''**2 = 0",
-        "3*Derivative(u(x), (x, 2))*Derivative(u(x), (x, 4)) - 5*Derivative(u(x), (x, 3))**2",
+        "3*D(u(x), (x, 2))*D(u(x), (x, 4)) - 5*D(u(x), (x, 3))**2",
         6,
         [("1", "0"), ("x", "0"), ("u", "0"), ("0", "1"), ("0", "x"), ("0", "u")],
         f"{BAUMANN_4_4}, Example 3, p. 212",
@@ -1108,10 +1215,10 @@ BAUMANN_EXAMPLES = [
     pde(
         "Baumann p. 270: Karpman-Belashov"
         " (u_t + 6 u u_x - mu u_xx - epsilon u_xxx - lambda u_xxxxx)_x - u_yy = 0",
-        "6*Derivative(u(x, y, t), x)**2 + Derivative(u(x, y, t), t, x)"
-        " + 6*u(x, y, t)*Derivative(u(x, y, t), (x, 2)) - Derivative(u(x, y, t), (y, 2))"
-        " - mu*Derivative(u(x, y, t), (x, 3)) - epsilon*Derivative(u(x, y, t), (x, 4))"
-        " - lambda_*Derivative(u(x, y, t), (x, 6))",
+        "6*D(u(x, y, t), x)**2 + D(u(x, y, t), t, x)"
+        " + 6*u(x, y, t)*D(u(x, y, t), (x, 2)) - D(u(x, y, t), (y, 2))"
+        " - mu*D(u(x, y, t), (x, 3)) - epsilon*D(u(x, y, t), (x, 4))"
+        " - lambda_*D(u(x, y, t), (x, 6))",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -1132,7 +1239,7 @@ BAUMANN_EXAMPLES = [
     # equation, is the heat equation above)
     pde(
         "Baumann p. 289: single flux line u_t = k u_xx/(1 + u_x**2)",
-        "Derivative(u(x, t), t) - k*Derivative(u(x, t), (x, 2))/(1 + Derivative(u(x, t), x)**2)",
+        "D(u(x, t), t) - k*D(u(x, t), (x, 2))/(1 + D(u(x, t), x)**2)",
         ("x", "t"),
         5,
         [
@@ -1149,8 +1256,7 @@ BAUMANN_EXAMPLES = [
     ),
     pde(
         "Baumann p. 297: cylindrical KdV u_t + 6 u u_x + u_xxx + u/(2t) = 0",
-        "Derivative(u(x, t), t) + 6*u(x, t)*Derivative(u(x, t), x)"
-        " + Derivative(u(x, t), (x, 3)) + u(x, t)/(2*t)",
+        "D(u(x, t), t) + 6*u(x, t)*D(u(x, t), x) + D(u(x, t), (x, 3)) + u(x, t)/(2*t)",
         ("x", "t"),
         4,
         [
@@ -1164,8 +1270,7 @@ BAUMANN_EXAMPLES = [
     ),
     pde(
         "Baumann p. 298: spherical KdV u_t + 6 u u_x + u_xxx + u/t = 0",
-        "Derivative(u(x, t), t) + 6*u(x, t)*Derivative(u(x, t), x)"
-        " + Derivative(u(x, t), (x, 3)) + u(x, t)/t",
+        "D(u(x, t), t) + 6*u(x, t)*D(u(x, t), x) + D(u(x, t), (x, 3)) + u(x, t)/t",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("x", "3*t", "-2*u"), ("log(t)", "0", "1/(6*t)")],
@@ -1173,8 +1278,7 @@ BAUMANN_EXAMPLES = [
     ),
     pde(
         "Baumann p. 298: KdV with slowly varying coefficients",
-        "Derivative(u(x, t), t) + A(e*t)*u(x, t)*Derivative(u(x, t), x)"
-        " + B(e*t)*Derivative(u(x, t), (x, 3))",
+        "D(u(x, t), t) + A(e*t)*u(x, t)*D(u(x, t), x) + B(e*t)*D(u(x, t), (x, 3))",
         ("x", "t"),
         2,
         [("1", "0", "0")],
@@ -1184,8 +1288,7 @@ BAUMANN_EXAMPLES = [
     ),
     pde(
         "Baumann p. 299: u_t - 6 u**2 u_x + 6 lambda u_x + u_xxx = 0",
-        "Derivative(u(x, t), t) - 6*u(x, t)**2*Derivative(u(x, t), x)"
-        " + 6*lambda_*Derivative(u(x, t), x) + Derivative(u(x, t), (x, 3))",
+        "D(u(x, t), t) - 6*u(x, t)**2*D(u(x, t), x) + 6*lambda_*D(u(x, t), x) + D(u(x, t), (x, 3))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x + 12*lambda_*t", "3*t", "-u")],
@@ -1194,8 +1297,7 @@ BAUMANN_EXAMPLES = [
     ),
     pde(
         "Baumann p. 300: generalized KdV u_t + b u**alpha u_x + u_xxx = 0",
-        "Derivative(u(x, t), t) + b*u(x, t)**alpha*Derivative(u(x, t), x)"
-        " + Derivative(u(x, t), (x, 3))",
+        "D(u(x, t), t) + b*u(x, t)**alpha*D(u(x, t), x) + D(u(x, t), (x, 3))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "3*t", "-2*u/alpha")],
@@ -1204,9 +1306,9 @@ BAUMANN_EXAMPLES = [
     ),
     pde(
         "Baumann p. 300: perturbed KdV",
-        "Derivative(u(x, t), t) + 6*u(x, t)*Derivative(u(x, t), x) + Derivative(u(x, t), (x, 3))"
-        " + e*(-a*u(x, t)**2*Derivative(u(x, t), x) + b*u(x, t)*Derivative(u(x, t), (x, 3))"
-        " + g*Derivative(u(x, t), x)*Derivative(u(x, t), (x, 2)) + d*Derivative(u(x, t), (x, 5)))",
+        "D(u(x, t), t) + 6*u(x, t)*D(u(x, t), x) + D(u(x, t), (x, 3))"
+        " + e*(-a*u(x, t)**2*D(u(x, t), x) + b*u(x, t)*D(u(x, t), (x, 3))"
+        " + g*D(u(x, t), x)*D(u(x, t), (x, 2)) + d*D(u(x, t), (x, 5)))",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -1215,8 +1317,7 @@ BAUMANN_EXAMPLES = [
     ),
     pde(
         "Baumann p. 301: KdV-Burgers u_t + u u_x + mu u_xxx - nu u_xx = 0",
-        "Derivative(u(x, t), t) + u(x, t)*Derivative(u(x, t), x)"
-        " + mu*Derivative(u(x, t), (x, 3)) - nu*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), t) + u(x, t)*D(u(x, t), x) + mu*D(u(x, t), (x, 3)) - nu*D(u(x, t), (x, 2))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("t", "0", "1")],
@@ -1225,9 +1326,9 @@ BAUMANN_EXAMPLES = [
     ),
     pde(
         "Baumann p. 301: Kadomtsev-Petviashvili (u_t + u u_x + mu u_xxx)_x + sigma u_yy = 0",
-        "Derivative(u(x, y, t), t, x) + Derivative(u(x, y, t), x)**2"
-        " + u(x, y, t)*Derivative(u(x, y, t), (x, 2)) + mu*Derivative(u(x, y, t), (x, 4))"
-        " + sigma*Derivative(u(x, y, t), (y, 2))",
+        "D(u(x, y, t), t, x) + D(u(x, y, t), x)**2"
+        " + u(x, y, t)*D(u(x, y, t), (x, 2)) + mu*D(u(x, y, t), (x, 4))"
+        " + sigma*D(u(x, y, t), (y, 2))",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -1243,17 +1344,17 @@ BAUMANN_EXAMPLES = [
     ),
     pde(
         "Baumann p. 305: Stokes' creeping flow",
-        "Derivative(Psi(r, theta), (r, 4))"
-        " - 2*cot(theta)*Derivative(Psi(r, theta), (r, 2), theta)/r**2"
-        " + 2*Derivative(Psi(r, theta), (r, 2), (theta, 2))/r**2"
-        " + 4*cot(theta)*Derivative(Psi(r, theta), r, theta)/r**3"
-        " - 4*Derivative(Psi(r, theta), r, (theta, 2))/r**3"
-        " - 3*cot(theta)**3*Derivative(Psi(r, theta), theta)/r**4"
-        " + 3*cot(theta)**2*Derivative(Psi(r, theta), (theta, 2))/r**4"
-        " - 9*cot(theta)*Derivative(Psi(r, theta), theta)/r**4"
-        " - 2*cot(theta)*Derivative(Psi(r, theta), (theta, 3))/r**4"
-        " + 8*Derivative(Psi(r, theta), (theta, 2))/r**4"
-        " + Derivative(Psi(r, theta), (theta, 4))/r**4",
+        "D(Psi(r, theta), (r, 4))"
+        " - 2*cot(theta)*D(Psi(r, theta), (r, 2), theta)/r**2"
+        " + 2*D(Psi(r, theta), (r, 2), (theta, 2))/r**2"
+        " + 4*cot(theta)*D(Psi(r, theta), r, theta)/r**3"
+        " - 4*D(Psi(r, theta), r, (theta, 2))/r**3"
+        " - 3*cot(theta)**3*D(Psi(r, theta), theta)/r**4"
+        " + 3*cot(theta)**2*D(Psi(r, theta), (theta, 2))/r**4"
+        " - 9*cot(theta)*D(Psi(r, theta), theta)/r**4"
+        " - 2*cot(theta)*D(Psi(r, theta), (theta, 3))/r**4"
+        " + 8*D(Psi(r, theta), (theta, 2))/r**4"
+        " + D(Psi(r, theta), (theta, 4))/r**4",
         ("r", "theta"),
         INFINITE,
         [("r", "0", "0"), ("0", "0", "Psi")],
@@ -1264,8 +1365,7 @@ BAUMANN_EXAMPLES = [
     ),
     pde(
         "Baumann p. 341: Fokker-Planck equation of the Rayleigh particle",
-        "Derivative(P(v, tau), tau) - P(v, tau) - v*Derivative(P(v, tau), v)"
-        " - Derivative(P(v, tau), (v, 2))",
+        "D(P(v, tau), tau) - P(v, tau) - v*D(P(v, tau), v) - D(P(v, tau), (v, 2))",
         ("v", "tau"),
         INFINITE,
         [
@@ -1283,11 +1383,11 @@ BAUMANN_EXAMPLES = [
     ),
     pde(
         "Baumann p. 348: molecular beam epitaxy",
-        "Derivative(a(x, t), t) + kappa*Derivative(a(x, t), (x, 4))"
-        " - alpha*Derivative(a(x, t), (x, 2))"
-        " - g*(2*Derivative(a(x, t), (x, 2))**2"
-        " + 2*Derivative(a(x, t), x)*Derivative(a(x, t), (x, 3)))"
-        " - 3*lambda_*Derivative(a(x, t), x)**2*Derivative(a(x, t), (x, 2)) - Phi",
+        "D(a(x, t), t) + kappa*D(a(x, t), (x, 4))"
+        " - alpha*D(a(x, t), (x, 2))"
+        " - g*(2*D(a(x, t), (x, 2))**2"
+        " + 2*D(a(x, t), x)*D(a(x, t), (x, 3)))"
+        " - 3*lambda_*D(a(x, t), x)**2*D(a(x, t), (x, 2)) - Phi",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1")],
@@ -1298,9 +1398,9 @@ BAUMANN_EXAMPLES = [
     ),
     pde(
         "Baumann p. 350: molecular beam epitaxy, surface diffusion",
-        "Derivative(a(x, t), t) + kappa*Derivative(a(x, t), (x, 4))"
-        " - g*(2*Derivative(a(x, t), (x, 2))**2"
-        " + 2*Derivative(a(x, t), x)*Derivative(a(x, t), (x, 3))) - Phi",
+        "D(a(x, t), t) + kappa*D(a(x, t), (x, 4))"
+        " - g*(2*D(a(x, t), (x, 2))**2"
+        " + 2*D(a(x, t), x)*D(a(x, t), (x, 3))) - Phi",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1"), ("x/4", "t", "t*Phi")],
@@ -1310,8 +1410,8 @@ BAUMANN_EXAMPLES = [
     ),
     pde(
         "Baumann p. 352: molecular beam epitaxy, desorption",
-        "Derivative(a(x, t), t) - alpha*Derivative(a(x, t), (x, 2))"
-        " - 3*lambda_*Derivative(a(x, t), x)**2*Derivative(a(x, t), (x, 2)) - Phi",
+        "D(a(x, t), t) - alpha*D(a(x, t), (x, 2))"
+        " - 3*lambda_*D(a(x, t), x)**2*D(a(x, t), (x, 2)) - Phi",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1"), ("x", "2*t", "a + t*Phi")],
@@ -1331,14 +1431,14 @@ BAUMANN_EXAMPLES = [
 HYDON_EXAMPLES = [
     ode(
         "Hydon Example 2.10: Riccati y' = x y**2 - 2 y/x - 1/x**3",
-        "Derivative(y(x), x) - x*y(x)**2 + 2*y(x)/x + 1/x**3",
+        "D(y(x), x) - x*y(x)**2 + 2*y(x)/x + 1/x**3",
         INFINITE,
         [("x", "-2*y")],
         f"{HYDON}, Example 2.10",
     ),
     ode(
         "Hydon Example 2.11: y' = (y + 1)/x + y**2/x**3",
-        "Derivative(y(x), x) - (y(x) + 1)/x - y(x)**2/x**3",
+        "D(y(x), x) - (y(x) + 1)/x - y(x)**2/x**3",
         INFINITE,
         [("x**2", "x*y")],
         f"{HYDON}, Examples 1.2 and 2.11",
@@ -1346,28 +1446,28 @@ HYDON_EXAMPLES = [
     ),
     ode(
         "Hydon Example 2.12: y' = (y - 4 x y**2 - 16 x**3)/(y**3 + 4 x**2 y + x)",
-        "Derivative(y(x), x) - (y(x) - 4*x*y(x)**2 - 16*x**3)/(y(x)**3 + 4*x**2*y(x) + x)",
+        "D(y(x), x) - (y(x) - 4*x*y(x)**2 - 16*x**3)/(y(x)**3 + 4*x**2*y(x) + x)",
         INFINITE,
         [("-y", "4*x")],
         f"{HYDON}, Examples 2.12 and 2.14",
     ),
     ode(
         "Hydon Example 2.13: y' = (1 - y**2)/(x y) + 1",
-        "Derivative(y(x), x) - (1 - y(x)**2)/(x*y(x)) - 1",
+        "D(y(x), x) - (1 - y(x)**2)/(x*y(x)) - 1",
         INFINITE,
         [("1/x", "-y/x**2")],
         f"{HYDON}, Example 2.13",
     ),
     ode(
         "Hydon Example 2.17: y' = (y**3 + y - 3 x**2 y)/(3 x y**2 + x - x**3)",
-        "Derivative(y(x), x) - (y(x)**3 + y(x) - 3*x**2*y(x))/(3*x*y(x)**2 + x - x**3)",
+        "D(y(x), x) - (y(x)**3 + y(x) - 3*x**2*y(x))/(3*x*y(x)**2 + x - x**3)",
         INFINITE,
         [("y**3 + y - 3*x**2*y", "x**3 - x - 3*x*y**2")],
         f"{HYDON}, Example 2.17",
     ),
     ode(
         "Hydon Example 3.4: y''' = y**(-3)",
-        "Derivative(y(x), (x, 3)) - y(x)**(-3)",
+        "D(y(x), (x, 3)) - y(x)**(-3)",
         2,
         [("1", "0"), ("x", "3*y/4")],
         f"{HYDON}, Examples 3.4, 4.3, 4.7 and 5.4",
@@ -1375,7 +1475,7 @@ HYDON_EXAMPLES = [
     ),
     ode(
         "Hydon Example 4.2: y'' = y'**2/y + (y - 1/y) y'",
-        "Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2/y(x) - (y(x) - 1/y(x))*Derivative(y(x), x)",
+        "D(y(x), (x, 2)) - D(y(x), x)**2/y(x) - (y(x) - 1/y(x))*D(y(x), x)",
         1,
         [("1", "0")],
         f"{HYDON}, Example 4.2",
@@ -1383,7 +1483,7 @@ HYDON_EXAMPLES = [
     ),
     ode(
         "Hydon Example 4.5: y'' = y'/x + 3 y**2/(2 x**3)",
-        "Derivative(y(x), (x, 2)) - Derivative(y(x), x)/x - 3*y(x)**2/(2*x**3)",
+        "D(y(x), (x, 2)) - D(y(x), x)/x - 3*y(x)**2/(2*x**3)",
         1,
         [("x", "y")],
         f"{HYDON}, Example 4.5",
@@ -1392,14 +1492,14 @@ HYDON_EXAMPLES = [
     ),
     ode(
         "Hydon Example 5.2: y'''' = 2 (1 - y') y'''/y",
-        "Derivative(y(x), (x, 4)) - 2*(1 - Derivative(y(x), x))*Derivative(y(x), (x, 3))/y(x)",
+        "D(y(x), (x, 4)) - 2*(1 - D(y(x), x))*D(y(x), (x, 3))/y(x)",
         3,
         [("1", "0"), ("x", "y"), ("x**2", "2*x*y")],
         f"{HYDON}, Examples 5.2 and 6.6",
     ),
     ode(
         "Hydon Example 5.8: y'''' = y'''**(4/3)",
-        "Derivative(y(x), (x, 4)) - Derivative(y(x), (x, 3))**(4/3)",
+        "D(y(x), (x, 4)) - D(y(x), (x, 3))**(4/3)",
         5,
         [("0", "1"), ("0", "x"), ("0", "x**2"), ("1", "0"), ("x", "0")],
         f"{HYDON}, Example 5.8",
@@ -1407,21 +1507,21 @@ HYDON_EXAMPLES = [
     ),
     ode(
         "Hydon Example 6.2: y''' = y''**2/(y' (1 + y'))",
-        "Derivative(y(x), (x, 3)) - Derivative(y(x), (x, 2))**2/(Derivative(y(x), x)*(1 + Derivative(y(x), x)))",
+        "D(y(x), (x, 3)) - D(y(x), (x, 2))**2/(D(y(x), x)*(1 + D(y(x), x)))",
         3,
         [("1", "0"), ("0", "1"), ("x", "y")],
         f"{HYDON}, Example 6.2",
     ),
     ode(
         "Hydon Example 6.4: y'' = y'**3/(y'**3 - 2)",
-        "Derivative(y(x), (x, 2)) - Derivative(y(x), x)**3/(Derivative(y(x), x)**3 - 2)",
+        "D(y(x), (x, 2)) - D(y(x), x)**3/(D(y(x), x)**3 - 2)",
         2,
         [("1", "0"), ("0", "1")],
         f"{HYDON}, Example 6.4",
     ),
     ode(
         "Hydon Example 6.5: y''' = 2 y''**2/y' + y''/x + y'**2/x",
-        "Derivative(y(x), (x, 3)) - 2*Derivative(y(x), (x, 2))**2/Derivative(y(x), x) - Derivative(y(x), (x, 2))/x - Derivative(y(x), x)**2/x",
+        "D(y(x), (x, 3)) - 2*D(y(x), (x, 2))**2/D(y(x), x) - D(y(x), (x, 2))/x - D(y(x), x)**2/x",
         2,
         [("0", "1"), ("x", "0")],
         f"{HYDON}, Example 6.5",
@@ -1429,14 +1529,14 @@ HYDON_EXAMPLES = [
     ),
     ode(
         "Hydon Example 7.2: y''' = (3 y' - 1) y''**2/y'**2",
-        "Derivative(y(x), (x, 3)) - (3*Derivative(y(x), x) - 1)*Derivative(y(x), (x, 2))**2/Derivative(y(x), x)**2",
+        "D(y(x), (x, 3)) - (3*D(y(x), x) - 1)*D(y(x), (x, 2))**2/D(y(x), x)**2",
         4,
         [("0", "1"), ("1", "0"), ("x", "y"), ("y", "0")],
         f"{HYDON}, Example 7.2",
     ),
     ode(
         "Hydon Example 7.5: y'''' = (y''' + y'''**2)/y''",
-        "Derivative(y(x), (x, 4)) - (Derivative(y(x), (x, 3)) + Derivative(y(x), (x, 3))**2)/Derivative(y(x), (x, 2))",
+        "D(y(x), (x, 4)) - (D(y(x), (x, 3)) + D(y(x), (x, 3))**2)/D(y(x), (x, 2))",
         4,
         [("0", "1"), ("1", "0"), ("0", "x"), ("x", "3*y")],
         f"{HYDON}, Example 7.5",
@@ -1445,7 +1545,7 @@ HYDON_EXAMPLES = [
     ),
     ode(
         "Hydon Example 7.7: y''' = 3 y y'",
-        "Derivative(y(x), (x, 3)) - 3*y(x)*Derivative(y(x), x)",
+        "D(y(x), (x, 3)) - 3*y(x)*D(y(x), x)",
         2,
         [("1", "0"), ("x", "-2*y")],
         f"{HYDON}, Example 7.7",
@@ -1454,8 +1554,8 @@ HYDON_EXAMPLES = [
     odes(
         "Hydon Example 7.8: y1' = (x y1 + y2**2)/(y1 y2 - x**2), y2' = (x y2 + y1**2)/(y1 y2 - x**2)",
         [
-            "Derivative(y1(x), x) - (x*y1(x) + y2(x)**2)/(y1(x)*y2(x) - x**2)",
-            "Derivative(y2(x), x) - (x*y2(x) + y1(x)**2)/(y1(x)*y2(x) - x**2)",
+            "D(y1(x), x) - (x*y1(x) + y2(x)**2)/(y1(x)*y2(x) - x**2)",
+            "D(y2(x), x) - (x*y2(x) + y1(x)**2)/(y1(x)*y2(x) - x**2)",
         ],
         ["y1", "y2"],
         INFINITE,
@@ -1466,7 +1566,7 @@ HYDON_EXAMPLES = [
     ),
     pde(
         "Hydon Example 8.4: Thomas equation u_xt = u_x u_t - 1",
-        "Derivative(u(x, t), x, t) - Derivative(u(x, t), x)*Derivative(u(x, t), t) + 1",
+        "D(u(x, t), x, t) - D(u(x, t), x)*D(u(x, t), t) + 1",
         ["x", "t"],
         INFINITE,
         [
@@ -1482,21 +1582,21 @@ HYDON_EXAMPLES = [
     ),
     ode(
         "Hydon Example 11.1: y'' = tan(y')",
-        "Derivative(y(x), (x, 2)) - tan(Derivative(y(x), x))",
+        "D(y(x), (x, 2)) - tan(D(y(x), x))",
         2,
         [("1", "0"), ("0", "1")],
         f"{HYDON}, Example 11.1",
     ),
     ode(
         "Hydon Example 11.4: y''' = y''**2/x - y''/y'",
-        "Derivative(y(x), (x, 3)) - Derivative(y(x), (x, 2))**2/x + Derivative(y(x), (x, 2))/Derivative(y(x), x)",
+        "D(y(x), (x, 3)) - D(y(x), (x, 2))**2/x + D(y(x), (x, 2))/D(y(x), x)",
         2,
         [("0", "1"), ("x/2", "y")],
         f"{HYDON}, Example 11.4",
     ),
     ode(
         "Hydon Example 11.5: Chazy y''' = 2 y y'' - 3 y'**2 + lam (6 y' - y**2)**2",
-        "Derivative(y(x), (x, 3)) - 2*y(x)*Derivative(y(x), (x, 2)) + 3*Derivative(y(x), x)**2 - lam*(6*Derivative(y(x), x) - y(x)**2)**2",
+        "D(y(x), (x, 3)) - 2*y(x)*D(y(x), (x, 2)) + 3*D(y(x), x)**2 - lam*(6*D(y(x), x) - y(x)**2)**2",
         3,
         [("1", "0"), ("x", "-y"), ("x**2", "-(2*x*y + 6)")],
         f"{HYDON}, Example 11.5",
@@ -1509,7 +1609,7 @@ HYDON_EXAMPLES = [
 HYDON_EXERCISES = [
     ode(
         "Hydon Exercise 2.3: y' = 2 y/x",
-        "Derivative(y(x), x) - 2*y(x)/x",
+        "D(y(x), x) - 2*y(x)/x",
         INFINITE,
         [("x", "a*y")],
         f"{HYDON}, Exercise 2.3",
@@ -1517,28 +1617,28 @@ HYDON_EXERCISES = [
     ),
     ode(
         "Hydon Exercise 2.5: y' = 3 y/x + x**5/(2 y + x**3)",
-        "Derivative(y(x), x) - 3*y(x)/x - x**5/(2*y(x) + x**3)",
+        "D(y(x), x) - 3*y(x)/x - x**5/(2*y(x) + x**3)",
         INFINITE,
         [("x", "3*y")],
         f"{HYDON}, Exercise 2.5",
     ),
     ode(
         "Hydon Exercise 2.6: y' = exp(-x) y**2 + y + exp(x)",
-        "Derivative(y(x), x) - exp(-x)*y(x)**2 - y(x) - exp(x)",
+        "D(y(x), x) - exp(-x)*y(x)**2 - y(x) - exp(x)",
         INFINITE,
         [("1", "y")],
         f"{HYDON}, Exercise 2.6 and its solution",
     ),
     ode(
         "Hydon Exercise 2.7: y' = (y + y**3)/(x + (x + 1) y**2)",
-        "Derivative(y(x), x) - (y(x) + y(x)**3)/(x + (x + 1)*y(x)**2)",
+        "D(y(x), x) - (y(x) + y(x)**3)/(x + (x + 1)*y(x)**2)",
         INFINITE,
         [("y", "0")],
         f"{HYDON}, Exercise 2.7 and its solution",
     ),
     ode(
         "Hydon Exercise 3.4: y'' = y'**4 + a y'**2",
-        "Derivative(y(x), (x, 2)) - Derivative(y(x), x)**4 - a*Derivative(y(x), x)**2",
+        "D(y(x), (x, 2)) - D(y(x), x)**4 - a*D(y(x), x)**2",
         2,
         [("1", "0"), ("0", "1")],
         f"{HYDON}, Exercise 3.4 and its solution",
@@ -1547,7 +1647,7 @@ HYDON_EXERCISES = [
     ),
     ode(
         "Hydon Exercise 3.5: y''' = 7 y' - 6 y",
-        "Derivative(y(x), (x, 3)) - 7*Derivative(y(x), x) + 6*y(x)",
+        "D(y(x), (x, 3)) - 7*D(y(x), x) + 6*y(x)",
         5,
         [("1", "0"), ("0", "exp(x)"), ("0", "exp(2*x)"), ("0", "exp(-3*x)"), ("0", "y")],
         f"{HYDON}, Exercise 3.5 and its solution",
@@ -1555,14 +1655,14 @@ HYDON_EXERCISES = [
     ),
     ode(
         "Hydon Exercise 4.5: y' = y**3/((x + 1) y**2 - x**2)",
-        "Derivative(y(x), x) - y(x)**3/((x + 1)*y(x)**2 - x**2)",
+        "D(y(x), x) - y(x)**3/((x + 1)*y(x)**2 - x**2)",
         INFINITE,
         [("x*y", "y**2")],
         f"{HYDON}, Exercise 4.5",
     ),
     ode(
         "Hydon Exercise 4.8: Poisson-Boltzmann y'' = -k y'/x - d exp(y)",
-        "Derivative(y(x), (x, 2)) + k*Derivative(y(x), x)/x + d*exp(y(x))",
+        "D(y(x), (x, 2)) + k*D(y(x), x)/x + d*exp(y(x))",
         1,
         [("x", "-2")],
         f"{HYDON}, Exercise 4.8",
@@ -1570,28 +1670,28 @@ HYDON_EXERCISES = [
     ),
     ode(
         "Hydon Exercise 6.1: y'' = y' (1 - y')/y",
-        "Derivative(y(x), (x, 2)) - Derivative(y(x), x)*(1 - Derivative(y(x), x))/y(x)",
+        "D(y(x), (x, 2)) - D(y(x), x)*(1 - D(y(x), x))/y(x)",
         2,
         [("1", "0"), ("x", "y")],
         f"{HYDON}, Exercise 6.1",
     ),
     ode(
         "Hydon Exercise 6.2: y'' = y y'/x**3 - y**2/x**4",
-        "Derivative(y(x), (x, 2)) - y(x)*Derivative(y(x), x)/x**3 + y(x)**2/x**4",
+        "D(y(x), (x, 2)) - y(x)*D(y(x), x)/x**3 + y(x)**2/x**4",
         2,
         [("x**2", "x*y"), ("x", "2*y")],
         f"{HYDON}, Exercise 6.2 and its solution",
     ),
     ode(
         "Hydon Exercise 6.5: y'' = y'**2/y - y**2/(x**3 y')",
-        "Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2/y(x) + y(x)**2/(x**3*Derivative(y(x), x))",
+        "D(y(x), (x, 2)) - D(y(x), x)**2/y(x) + y(x)**2/(x**3*D(y(x), x))",
         2,
         [("x", "0"), ("0", "y")],
         f"{HYDON}, Exercise 6.5",
     ),
     ode(
         "Hydon Exercise 6.6: y''' = 3 y''**2/(2 y') + (y**2/2 + 1) y'**3",
-        "Derivative(y(x), (x, 3)) - 3*Derivative(y(x), (x, 2))**2/(2*Derivative(y(x), x)) - (y(x)**2/2 + 1)*Derivative(y(x), x)**3",
+        "D(y(x), (x, 3)) - 3*D(y(x), (x, 2))**2/(2*D(y(x), x)) - (y(x)**2/2 + 1)*D(y(x), x)**3",
         6,
         [("1", "0"), ("x", "0"), ("x**2", "0")],
         f"{HYDON}, Exercise 6.6",
@@ -1602,7 +1702,7 @@ HYDON_EXERCISES = [
     ),
     pde(
         "Hydon Exercise 8.2: u_t = u_x**3",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), x)**3",
+        "D(u(x, t), t) - D(u(x, t), x)**3",
         ["x", "t"],
         5,
         [("0", "-2*t", "u"), ("0", "0", "1"), ("x", "3*t", "0"), ("1", "0", "0"), ("0", "1", "0")],
@@ -1611,7 +1711,7 @@ HYDON_EXERCISES = [
     ),
     ode(
         "Hydon Exercise 11.1: y'' = y'/x + 4 y**2/x**3",
-        "Derivative(y(x), (x, 2)) - Derivative(y(x), x)/x - 4*y(x)**2/x**3",
+        "D(y(x), (x, 2)) - D(y(x), x)/x - 4*y(x)**2/x**3",
         1,
         [("x", "y")],
         f"{HYDON}, Exercise 11.1",
@@ -1626,7 +1726,7 @@ HYDON_EXERCISES = [
 BLUMAN_ANCO_EXAMPLES = [
     ode(
         "Bluman-Anco (3.173): y y' (y/y')'' = 1",
-        "y(x)*Derivative(y(x), x)*Derivative(y(x)/Derivative(y(x), x), (x, 2)) - 1",
+        "y(x)*D(y(x), x)*D(y(x)/D(y(x), x), (x, 2)) - 1",
         2,
         [("1", "0"), ("x", "y")],
         f"{BLUMAN_ANCO}, (3.173)",
@@ -1635,7 +1735,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     ode(
         "Bluman-Anco (3.194): (y y' (y/y')'')' = 0",
-        "Derivative(y(x)*Derivative(y(x), x)*Derivative(y(x)/Derivative(y(x), x), (x, 2)), x)",
+        "D(y(x)*D(y(x), x)*D(y(x)/D(y(x), x), (x, 2)), x)",
         3,
         [("1", "0"), ("x", "0"), ("0", "y")],
         f"{BLUMAN_ANCO}, (3.194) and (3.264)",
@@ -1644,7 +1744,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     ode(
         "Bluman-Anco (3.245): y''' = 6 x y''**3/y'**2 + 6 y''**2/y'",
-        "Derivative(y(x), (x, 3)) - 6*x*Derivative(y(x), (x, 2))**3/Derivative(y(x), x)**2 - 6*Derivative(y(x), (x, 2))**2/Derivative(y(x), x)",
+        "D(y(x), (x, 3)) - 6*x*D(y(x), (x, 2))**3/D(y(x), x)**2 - 6*D(y(x), (x, 2))**2/D(y(x), x)",
         3,
         [("x", "0"), ("0", "y"), ("0", "1")],
         f"{BLUMAN_ANCO}, (3.245) and (3.506)",
@@ -1652,7 +1752,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     ode(
         "Bluman-Anco (3.257): y'''' = 4 y'''**2/(3 y'')",
-        "Derivative(y(x), (x, 4)) - 4*Derivative(y(x), (x, 3))**2/(3*Derivative(y(x), (x, 2)))",
+        "D(y(x), (x, 4)) - 4*D(y(x), (x, 3))**2/(3*D(y(x), (x, 2)))",
         6,
         [("1", "0"), ("0", "1"), ("x", "0"), ("0", "y"), ("0", "x"), ("x**2", "x*y")],
         f"{BLUMAN_ANCO}, (3.257)",
@@ -1662,7 +1762,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     ode(
         "Bluman-Anco (3.413): y'' = 2 (x y' - y)(1 + y'**2)/(x**2 + y**2)",
-        "Derivative(y(x), (x, 2)) - 2*(x*Derivative(y(x), x) - y(x))*(1 + Derivative(y(x), x)**2)/(x**2 + y(x)**2)",
+        "D(y(x), (x, 2)) - 2*(x*D(y(x), x) - y(x))*(1 + D(y(x), x)**2)/(x**2 + y(x)**2)",
         8,
         [("y", "-x"), ("x", "y")],
         f"{BLUMAN_ANCO}, (3.413) and Exercise 3.3-9",
@@ -1671,7 +1771,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     ode(
         "Bluman-Anco (3.499): KdV traveling waves y''' = -y y'",
-        "Derivative(y(x), (x, 3)) + y(x)*Derivative(y(x), x)",
+        "D(y(x), (x, 3)) + y(x)*D(y(x), x)",
         2,
         [("1", "0"), ("x", "-2*y")],
         f"{BLUMAN_ANCO}, (3.499) and Exercise 3.5-5",
@@ -1679,7 +1779,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     ode(
         "Bluman-Anco Exercise 3.3-3: y'' = a y'**k",
-        "Derivative(y(x), (x, 2)) - a*Derivative(y(x), x)**k",
+        "D(y(x), (x, 2)) - a*D(y(x), x)**k",
         3,
         [("1", "0"), ("0", "1")],
         f"{BLUMAN_ANCO}, Exercise 3.3-3",
@@ -1687,7 +1787,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     ode(
         "Bluman-Anco Exercise 3.3-4: y'' = exp(-y')",
-        "Derivative(y(x), (x, 2)) - exp(-Derivative(y(x), x))",
+        "D(y(x), (x, 2)) - exp(-D(y(x), x))",
         3,
         [("1", "0"), ("0", "1")],
         f"{BLUMAN_ANCO}, Exercise 3.3-4 (b)",
@@ -1695,7 +1795,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     ode(
         "Bluman-Anco Exercise 3.5-2: Duffing y'' + a y' + b y + y**3 = 0",
-        "Derivative(y(x), (x, 2)) + a*Derivative(y(x), x) + b*y(x) + y(x)**3",
+        "D(y(x), (x, 2)) + a*D(y(x), x) + b*y(x) + y(x)**3",
         1,
         [("1", "0")],
         f"{BLUMAN_ANCO}, Exercise 3.5-2",
@@ -1703,7 +1803,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     ode(
         "Bluman-Anco Exercise 3.5-3: y'' = 2 y'**2 cot(y) + sin(y) cos(y)",
-        "Derivative(y(x), (x, 2)) - 2*Derivative(y(x), x)**2*cot(y(x)) - sin(y(x))*cos(y(x))",
+        "D(y(x), (x, 2)) - 2*D(y(x), x)**2*cot(y(x)) - sin(y(x))*cos(y(x))",
         8,
         [],
         f"{BLUMAN_ANCO}, Exercise 3.5-3 (Stephani 1989)",
@@ -1712,7 +1812,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     ode(
         "Bluman-Anco Exercise 3.5-4: y''' = x (x - 1) y''**3 - 2 x y''**2 + y''",
-        "Derivative(y(x), (x, 3)) - x*(x - 1)*Derivative(y(x), (x, 2))**3 + 2*x*Derivative(y(x), (x, 2))**2 - Derivative(y(x), (x, 2))",
+        "D(y(x), (x, 3)) - x*(x - 1)*D(y(x), (x, 2))**3 + 2*x*D(y(x), (x, 2))**2 - D(y(x), (x, 2))",
         2,
         [],
         f"{BLUMAN_ANCO}, Exercise 3.5-4 (b); {HYDON}, Example 7.4",
@@ -1720,7 +1820,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     ode(
         "Bluman-Anco Exercise 3.5-4: y''' = y (y''/y')**3",
-        "Derivative(y(x), (x, 3)) - y(x)*(Derivative(y(x), (x, 2))/Derivative(y(x), x))**3",
+        "D(y(x), (x, 3)) - y(x)*(D(y(x), (x, 2))/D(y(x), x))**3",
         3,
         [],
         f"{BLUMAN_ANCO}, Exercise 3.5-4 (c)",
@@ -1728,7 +1828,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     ode(
         "Bluman-Anco Exercise 3.5-6: y'''' = y' y'''/y",
-        "Derivative(y(x), (x, 4)) - Derivative(y(x), x)*Derivative(y(x), (x, 3))/y(x)",
+        "D(y(x), (x, 4)) - D(y(x), x)*D(y(x), (x, 3))/y(x)",
         3,
         [],
         f"{BLUMAN_ANCO}, Exercise 3.5-6",
@@ -1736,7 +1836,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     ode(
         "Bluman-Anco Exercise 3.5-7: y'''' = y**(-5/3)",
-        "Derivative(y(x), (x, 4)) - y(x)**(-5/3)",
+        "D(y(x), (x, 4)) - y(x)**(-5/3)",
         3,
         [("1", "0"), ("2*x", "3*y"), ("x**2", "3*x*y")],
         f"{BLUMAN_ANCO}, Exercise 3.5-7 (Sheftel 1997)",
@@ -1745,7 +1845,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     pde(
         "Bluman-Anco (4.80): biharmonic equation u_xxxx + 2 u_xxyy + u_yyyy = 0",
-        "Derivative(u(x, y), (x, 4)) + 2*Derivative(u(x, y), (x, 2), (y, 2)) + Derivative(u(x, y), (y, 4))",
+        "D(u(x, y), (x, 4)) + 2*D(u(x, y), (x, 2), (y, 2)) + D(u(x, y), (y, 4))",
         ["x", "y"],
         INFINITE,
         [
@@ -1763,7 +1863,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     pde(
         "Bluman-Anco (4.64): u_tt = c(x)**2 u_xx, c = (1 + x**2) exp(A atan(x))",
-        "Derivative(u(x, t), (t, 2)) - (1 + x**2)**2*exp(2*A*atan(x))*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), (t, 2)) - (1 + x**2)**2*exp(2*A*atan(x))*D(u(x, t), (x, 2))",
         ["x", "t"],
         INFINITE,
         [
@@ -1778,7 +1878,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     pde(
         "Bluman-Anco (4.64): u_tt = c(x)**2 u_xx, c = (1 + x)**(1 + A/2) (1 - x)**(1 - A/2)",
-        "Derivative(u(x, t), (t, 2)) - (1 + x)**(2 + A)*(1 - x)**(2 - A)*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), (t, 2)) - (1 + x)**(2 + A)*(1 - x)**(2 - A)*D(u(x, t), (x, 2))",
         ["x", "t"],
         INFINITE,
         [
@@ -1793,7 +1893,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     pde(
         "Bluman-Anco (4.64): u_tt = c(x)**2 u_xx, c = x**2 exp(1/x)",
-        "Derivative(u(x, t), (t, 2)) - x**4*exp(2/x)*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), (t, 2)) - x**4*exp(2/x)*D(u(x, t), (x, 2))",
         ["x", "t"],
         INFINITE,
         [
@@ -1807,7 +1907,7 @@ BLUMAN_ANCO_EXAMPLES = [
     ),
     pde(
         "Bluman-Anco (4.88): axisymmetric wave equation u_tt = u_rr + u_r/r",
-        "Derivative(u(r, t), (t, 2)) - Derivative(u(r, t), (r, 2)) - Derivative(u(r, t), r)/r",
+        "D(u(r, t), (t, 2)) - D(u(r, t), (r, 2)) - D(u(r, t), r)/r",
         ["r", "t"],
         INFINITE,
         [("r", "t", "0"), ("2*r*t", "r**2 + t**2", "-t*u"), ("0", "0", "u"), ("0", "1", "0")],
@@ -1825,7 +1925,7 @@ BLUMAN_ANCO_EXAMPLES = [
 BLUMAN_KUMEI_EXAMPLES = [
     pde(
         "Bluman-Kumei Exercise 4.2-6: heat equation in space u_t = u_xx + u_yy + u_zz",
-        "Derivative(u(x, y, z, t), t) - Derivative(u(x, y, z, t), (x, 2)) - Derivative(u(x, y, z, t), (y, 2)) - Derivative(u(x, y, z, t), (z, 2))",
+        "D(u(x, y, z, t), t) - D(u(x, y, z, t), (x, 2)) - D(u(x, y, z, t), (y, 2)) - D(u(x, y, z, t), (z, 2))",
         ["x", "y", "z", "t"],
         INFINITE,
         [
@@ -1840,7 +1940,7 @@ BLUMAN_KUMEI_EXAMPLES = [
     ),
     pde(
         "Bluman-Kumei Exercise 4.2-8: u_tt = c(u)**2 u_xx",
-        "Derivative(u(x, t), (t, 2)) - c(u(x, t))**2*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), (t, 2)) - c(u(x, t))**2*D(u(x, t), (x, 2))",
         ["x", "t"],
         3,
         [("x", "t", "0"), ("1", "0", "0"), ("0", "1", "0")],
@@ -1849,7 +1949,7 @@ BLUMAN_KUMEI_EXAMPLES = [
     ),
     pde(
         "Bluman-Kumei Exercise 4.2-8: u_tt = A**2 (u + B)**(2 C) u_xx",
-        "Derivative(u(x, t), (t, 2)) - A**2*(u(x, t) + B)**(2*C)*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), (t, 2)) - A**2*(u(x, t) + B)**(2*C)*D(u(x, t), (x, 2))",
         ["x", "t"],
         4,
         [("x", "t", "0"), ("1", "0", "0"), ("0", "1", "0"), ("C*x", "0", "u + B")],
@@ -1857,7 +1957,7 @@ BLUMAN_KUMEI_EXAMPLES = [
     ),
     pde(
         "Bluman-Kumei Exercise 4.2-8: u_tt = A**2 (u + B)**4 u_xx",
-        "Derivative(u(x, t), (t, 2)) - A**2*(u(x, t) + B)**4*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), (t, 2)) - A**2*(u(x, t) + B)**4*D(u(x, t), (x, 2))",
         ["x", "t"],
         5,
         [
@@ -1871,7 +1971,7 @@ BLUMAN_KUMEI_EXAMPLES = [
     ),
     pde(
         "Bluman-Kumei Exercise 4.2-9: Laplace equation in space u_xx + u_yy + u_zz = 0",
-        "Derivative(u(x, y, z), (x, 2)) + Derivative(u(x, y, z), (y, 2)) + Derivative(u(x, y, z), (z, 2))",
+        "D(u(x, y, z), (x, 2)) + D(u(x, y, z), (y, 2)) + D(u(x, y, z), (z, 2))",
         ["x", "y", "z"],
         INFINITE,
         [
@@ -1887,7 +1987,7 @@ BLUMAN_KUMEI_EXAMPLES = [
     ),
     pde(
         "Bluman-Kumei Exercise 4.2-10: u_xx = u_x**2 u_t",
-        "Derivative(u(x, t), (x, 2)) - Derivative(u(x, t), x)**2*Derivative(u(x, t), t)",
+        "D(u(x, t), (x, 2)) - D(u(x, t), x)**2*D(u(x, t), t)",
         ["x", "t"],
         INFINITE,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1")],
@@ -1897,7 +1997,7 @@ BLUMAN_KUMEI_EXAMPLES = [
     ),
     pde(
         "Bluman-Kumei Exercise 4.2-14: stream function (Lap u)_t + u_y (Lap u)_x - u_x (Lap u)_y = nu Lap Lap u",
-        "Derivative(Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)), t) + Derivative(u(x, y, t), y)*Derivative(Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)), x) - Derivative(u(x, y, t), x)*Derivative(Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)), y) - nu*(Derivative(u(x, y, t), (x, 4)) + 2*Derivative(u(x, y, t), (x, 2), (y, 2)) + Derivative(u(x, y, t), (y, 4)))",
+        "D(D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)), t) + D(u(x, y, t), y)*D(D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)), x) - D(u(x, y, t), x)*D(D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)), y) - nu*(D(u(x, y, t), (x, 4)) + 2*D(u(x, y, t), (x, 2), (y, 2)) + D(u(x, y, t), (y, 4)))",
         ["x", "y", "t"],
         INFINITE,
         [
@@ -1915,7 +2015,7 @@ BLUMAN_KUMEI_EXAMPLES = [
     ),
     pde(
         "Bluman-Kumei Exercise 4.2-15: u_t = u_xx + F(u)",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) - F(u(x, t))",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) - F(u(x, t))",
         ["x", "t"],
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -1932,7 +2032,7 @@ BLUMAN_KUMEI_EXAMPLES = [
 CRC_VOL1 = [
     pde(
         "CRC 1, 10.2: nonlinear heat equation u_t = (k(u) u_x)_x",
-        "Derivative(u(x, t), t) - Derivative(k(u(x, t))*Derivative(u(x, t), x), x)",
+        "D(u(x, t), t) - D(k(u(x, t))*D(u(x, t), x), x)",
         ("x", "t"),
         3,
         [
@@ -1945,7 +2045,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.2: nonlinear heat equation u_t = (u**sigma u_x)_x",
-        "Derivative(u(x, t), t) - Derivative(u(x, t)**sigma*Derivative(u(x, t), x), x)",
+        "D(u(x, t), t) - D(u(x, t)**sigma*D(u(x, t), x), x)",
         ("x", "t"),
         4,
         [
@@ -1959,7 +2059,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.3: nonlinear filtration equation v_t = k(v_x) v_xx",
-        "Derivative(v(x, t), t) - k(Derivative(v(x, t), x))*Derivative(v(x, t), (x, 2))",
+        "D(v(x, t), t) - k(D(v(x, t), x))*D(v(x, t), (x, 2))",
         ("x", "t"),
         4,
         [
@@ -1974,7 +2074,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.3: nonlinear filtration equation v_t = v_x**n v_xx",
-        "Derivative(v(x, t), t) - Derivative(v(x, t), x)**n*Derivative(v(x, t), (x, 2))",
+        "D(v(x, t), t) - D(v(x, t), x)**n*D(v(x, t), (x, 2))",
         ("x", "t"),
         5,
         [
@@ -1990,7 +2090,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.3: nonlinear filtration equation v_t = exp(n atan(v_x))/(1 + v_x**2) v_xx",
-        "Derivative(v(x, t), t) - exp(n*atan(Derivative(v(x, t), x)))*Derivative(v(x, t), (x, 2))/(1 + Derivative(v(x, t), x)**2)",
+        "D(v(x, t), t) - exp(n*atan(D(v(x, t), x)))*D(v(x, t), (x, 2))/(1 + D(v(x, t), x)**2)",
         ("x", "t"),
         5,
         [
@@ -2005,7 +2105,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.4: potential filtration equation w_t = K(w_xx)",
-        "Derivative(w(x, t), (x, 2)) - G(Derivative(w(x, t), t))",
+        "D(w(x, t), (x, 2)) - G(D(w(x, t), t))",
         ("x", "t"),
         5,
         [
@@ -2021,7 +2121,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.4: potential filtration equation w_t = exp(w_xx)",
-        "Derivative(w(x, t), (x, 2)) - log(Derivative(w(x, t), t))",
+        "D(w(x, t), (x, 2)) - log(D(w(x, t), t))",
         ("x", "t"),
         6,
         [
@@ -2038,7 +2138,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.4: potential filtration equation w_t = w_xx**sigma/sigma",
-        "Derivative(w(x, t), (x, 2)) - (sigma*Derivative(w(x, t), t))**(1/sigma)",
+        "D(w(x, t), (x, 2)) - (sigma*D(w(x, t), t))**(1/sigma)",
         ("x", "t"),
         6,
         [
@@ -2055,7 +2155,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.4: potential filtration equation w_t = 3 w_xx**(1/3)",
-        "Derivative(w(x, t), (x, 2)) - (Derivative(w(x, t), t)/3)**3",
+        "D(w(x, t), (x, 2)) - (D(w(x, t), t)/3)**3",
         ("x", "t"),
         7,
         [
@@ -2073,7 +2173,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.4: potential filtration equation w_t = -3 w_xx**(-1/3)",
-        "Derivative(w(x, t), (x, 2)) + 27/Derivative(w(x, t), t)**3",
+        "D(w(x, t), (x, 2)) + 27/D(w(x, t), t)**3",
         ("x", "t"),
         7,
         [
@@ -2091,7 +2191,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.4: potential filtration equation w_t = log(w_xx)",
-        "Derivative(w(x, t), (x, 2)) - exp(Derivative(w(x, t), t))",
+        "D(w(x, t), (x, 2)) - exp(D(w(x, t), t))",
         ("x", "t"),
         6,
         [
@@ -2108,7 +2208,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.5: heat equation with a source u_t = (k(u) u_x)_x + q(u)",
-        "Derivative(u(x, t), t) - Derivative(k(u(x, t))*Derivative(u(x, t), x), x) - (q(u(x, t)))",
+        "D(u(x, t), t) - D(k(u(x, t))*D(u(x, t), x), x) - (q(u(x, t)))",
         ("x", "t"),
         2,
         [
@@ -2120,7 +2220,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.5: u_t = (exp(u) u_x)_x + a exp(m u)",
-        "Derivative(u(x, t), t) - Derivative(exp(u(x, t))*Derivative(u(x, t), x), x) - (a*exp(m*u(x, t)))",
+        "D(u(x, t), t) - D(exp(u(x, t))*D(u(x, t), x), x) - (a*exp(m*u(x, t)))",
         ("x", "t"),
         3,
         [
@@ -2133,7 +2233,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.5: u_t = (exp(u) u_x)_x + d",
-        "Derivative(u(x, t), t) - Derivative(exp(u(x, t))*Derivative(u(x, t), x), x) - (d)",
+        "D(u(x, t), t) - D(exp(u(x, t))*D(u(x, t), x), x) - (d)",
         ("x", "t"),
         4,
         [
@@ -2147,7 +2247,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.5: u_t = (u**sigma u_x)_x + a u**n",
-        "Derivative(u(x, t), t) - Derivative(u(x, t)**sigma*Derivative(u(x, t), x), x) - (a*u(x, t)**n)",
+        "D(u(x, t), t) - D(u(x, t)**sigma*D(u(x, t), x), x) - (a*u(x, t)**n)",
         ("x", "t"),
         3,
         [
@@ -2160,7 +2260,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.5: u_t = (u**sigma u_x)_x + d u",
-        "Derivative(u(x, t), t) - Derivative(u(x, t)**sigma*Derivative(u(x, t), x), x) - (d*u(x, t))",
+        "D(u(x, t), t) - D(u(x, t)**sigma*D(u(x, t), x), x) - (d*u(x, t))",
         ("x", "t"),
         4,
         [
@@ -2174,7 +2274,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.5: u_t = (u**(-4/3) u_x)_x + a u**n",
-        "Derivative(u(x, t), t) - Derivative(u(x, t)**Rational(-4, 3)*Derivative(u(x, t), x), x) - (a*u(x, t)**n)",
+        "D(u(x, t), t) - D(u(x, t)**Rational(-4, 3)*D(u(x, t), x), x) - (a*u(x, t)**n)",
         ("x", "t"),
         3,
         [
@@ -2187,7 +2287,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.5: u_t = (u**(-4/3) u_x)_x + a u**(-1/3)",
-        "Derivative(u(x, t), t) - Derivative(u(x, t)**Rational(-4, 3)*Derivative(u(x, t), x), x) - (a*u(x, t)**Rational(-1, 3))",
+        "D(u(x, t), t) - D(u(x, t)**Rational(-4, 3)*D(u(x, t), x), x) - (a*u(x, t)**Rational(-1, 3))",
         ("x", "t"),
         5,
         [
@@ -2202,7 +2302,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.5: u_t = (u**(-4/3) u_x)_x + d u",
-        "Derivative(u(x, t), t) - Derivative(u(x, t)**Rational(-4, 3)*Derivative(u(x, t), x), x) - (d*u(x, t))",
+        "D(u(x, t), t) - D(u(x, t)**Rational(-4, 3)*D(u(x, t), x), x) - (d*u(x, t))",
         ("x", "t"),
         5,
         [
@@ -2217,7 +2317,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.7: u_t = div(k(u) grad u) + q(u) in the plane",
-        "Derivative(u(x, y, t), t) - Derivative(k(u(x, y, t))*Derivative(u(x, y, t), x), x) - Derivative(k(u(x, y, t))*Derivative(u(x, y, t), y), y) - (q(u(x, y, t)))",
+        "D(u(x, y, t), t) - D(k(u(x, y, t))*D(u(x, y, t), x), x) - D(k(u(x, y, t))*D(u(x, y, t), y), y) - (q(u(x, y, t)))",
         ("x", "y", "t"),
         4,
         [
@@ -2231,7 +2331,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.7: u_t = div(k(u) grad u) in the plane",
-        "Derivative(u(x, y, t), t) - Derivative(k(u(x, y, t))*Derivative(u(x, y, t), x), x) - Derivative(k(u(x, y, t))*Derivative(u(x, y, t), y), y)",
+        "D(u(x, y, t), t) - D(k(u(x, y, t))*D(u(x, y, t), x), x) - D(k(u(x, y, t))*D(u(x, y, t), y), y)",
         ("x", "y", "t"),
         5,
         [
@@ -2246,7 +2346,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.7: u_t = div(exp(u) grad u) in the plane",
-        "Derivative(u(x, y, t), t) - Derivative(exp(u(x, y, t))*Derivative(u(x, y, t), x), x) - Derivative(exp(u(x, y, t))*Derivative(u(x, y, t), y), y)",
+        "D(u(x, y, t), t) - D(exp(u(x, y, t))*D(u(x, y, t), x), x) - D(exp(u(x, y, t))*D(u(x, y, t), y), y)",
         ("x", "y", "t"),
         6,
         [
@@ -2261,7 +2361,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.7: u_t = div(u**sigma grad u) in the plane",
-        "Derivative(u(x, y, t), t) - Derivative(u(x, y, t)**sigma*Derivative(u(x, y, t), x), x) - Derivative(u(x, y, t)**sigma*Derivative(u(x, y, t), y), y)",
+        "D(u(x, y, t), t) - D(u(x, y, t)**sigma*D(u(x, y, t), x), x) - D(u(x, y, t)**sigma*D(u(x, y, t), y), y)",
         ("x", "y", "t"),
         6,
         [
@@ -2277,7 +2377,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.7: u_t = div(grad u/u) in the plane",
-        "Derivative(u(x, y, t), t) - Derivative(1/u(x, y, t)*Derivative(u(x, y, t), x), x) - Derivative(1/u(x, y, t)*Derivative(u(x, y, t), y), y)",
+        "D(u(x, y, t), t) - D(1/u(x, y, t)*D(u(x, y, t), x), x) - D(1/u(x, y, t)*D(u(x, y, t), y), y)",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -2293,7 +2393,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.7: u_t = div(u**(-4/5) grad u) in space",
-        "Derivative(u(x, y, z, t), t) - Derivative(u(x, y, z, t)**Rational(-4, 5)*Derivative(u(x, y, z, t), x), x) - Derivative(u(x, y, z, t)**Rational(-4, 5)*Derivative(u(x, y, z, t), y), y) - Derivative(u(x, y, z, t)**Rational(-4, 5)*Derivative(u(x, y, z, t), z), z)",
+        "D(u(x, y, z, t), t) - D(u(x, y, z, t)**Rational(-4, 5)*D(u(x, y, z, t), x), x) - D(u(x, y, z, t)**Rational(-4, 5)*D(u(x, y, z, t), y), y) - D(u(x, y, z, t)**Rational(-4, 5)*D(u(x, y, z, t), z), z)",
         ("x", "y", "z", "t"),
         12,
         [
@@ -2315,7 +2415,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.8: anisotropic u_t = (k1(u) u_x)_x + (k2(u) u_y)_y",
-        "Derivative(u(x, y, t), t) - Derivative(k1(u(x, y, t))*Derivative(u(x, y, t), x), x) - Derivative(k2(u(x, y, t))*Derivative(u(x, y, t), y), y)",
+        "D(u(x, y, t), t) - D(k1(u(x, y, t))*D(u(x, y, t), x), x) - D(k2(u(x, y, t))*D(u(x, y, t), y), y)",
         ("x", "y", "t"),
         4,
         [
@@ -2329,7 +2429,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.8: anisotropic u_t = (exp(a1 u) u_x)_x + (exp(a2 u) u_y)_y",
-        "Derivative(u(x, y, t), t) - Derivative(exp(a1*u(x, y, t))*Derivative(u(x, y, t), x), x) - Derivative(exp(a2*u(x, y, t))*Derivative(u(x, y, t), y), y)",
+        "D(u(x, y, t), t) - D(exp(a1*u(x, y, t))*D(u(x, y, t), x), x) - D(exp(a2*u(x, y, t))*D(u(x, y, t), y), y)",
         ("x", "y", "t"),
         5,
         [
@@ -2345,7 +2445,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.8: anisotropic u_t = (u**s1 u_x)_x + (u**s2 u_y)_y",
-        "Derivative(u(x, y, t), t) - Derivative(u(x, y, t)**s1*Derivative(u(x, y, t), x), x) - Derivative(u(x, y, t)**s2*Derivative(u(x, y, t), y), y)",
+        "D(u(x, y, t), t) - D(u(x, y, t)**s1*D(u(x, y, t), x), x) - D(u(x, y, t)**s2*D(u(x, y, t), y), y)",
         ("x", "y", "t"),
         5,
         [
@@ -2360,7 +2460,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.10: potential hyperbolic heat equation tau0 u_tt + u_t = k(u_x) u_xx",
-        "tau0*Derivative(u(x, t), (t, 2)) + Derivative(u(x, t), t) - k(Derivative(u(x, t), x))*Derivative(u(x, t), (x, 2))",
+        "tau0*D(u(x, t), (t, 2)) + D(u(x, t), t) - k(D(u(x, t), x))*D(u(x, t), (x, 2))",
         ("x", "t"),
         4,
         [
@@ -2374,7 +2474,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.10: potential hyperbolic heat equation tau0 u_tt + u_t = k0 u_x**n u_xx",
-        "tau0*Derivative(u(x, t), (t, 2)) + Derivative(u(x, t), t) - k0*Derivative(u(x, t), x)**n*Derivative(u(x, t), (x, 2))",
+        "tau0*D(u(x, t), (t, 2)) + D(u(x, t), t) - k0*D(u(x, t), x)**n*D(u(x, t), (x, 2))",
         ("x", "t"),
         5,
         [
@@ -2388,7 +2488,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.10: potential hyperbolic heat equation tau0 u_tt + u_t = k0 exp(m u_x) u_xx",
-        "tau0*Derivative(u(x, t), (t, 2)) + Derivative(u(x, t), t) - k0*exp(m*Derivative(u(x, t), x))*Derivative(u(x, t), (x, 2))",
+        "tau0*D(u(x, t), (t, 2)) + D(u(x, t), t) - k0*exp(m*D(u(x, t), x))*D(u(x, t), (x, 2))",
         ("x", "t"),
         5,
         [
@@ -2402,7 +2502,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.10: potential hyperbolic heat equation tau0 u_x**l u_tt + u_t = k0 u_x**n u_xx",
-        "tau0*Derivative(u(x, t), x)**l*Derivative(u(x, t), (t, 2)) + Derivative(u(x, t), t) - k0*Derivative(u(x, t), x)**n*Derivative(u(x, t), (x, 2))",
+        "tau0*D(u(x, t), x)**l*D(u(x, t), (t, 2)) + D(u(x, t), t) - k0*D(u(x, t), x)**n*D(u(x, t), (x, 2))",
         ("x", "t"),
         4,
         [
@@ -2419,7 +2519,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.10: potential hyperbolic heat equation tau0 exp(l u_x) u_tt + u_t = k0 exp(m u_x) u_xx",
-        "tau0*exp(l*Derivative(u(x, t), x))*Derivative(u(x, t), (t, 2)) + Derivative(u(x, t), t) - k0*exp(m*Derivative(u(x, t), x))*Derivative(u(x, t), (x, 2))",
+        "tau0*exp(l*D(u(x, t), x))*D(u(x, t), (t, 2)) + D(u(x, t), t) - k0*exp(m*D(u(x, t), x))*D(u(x, t), (x, 2))",
         ("x", "t"),
         4,
         [
@@ -2435,7 +2535,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.11: hyperbolic heat equation u_tt + u_t = (k(u) u_x)_x",
-        "Derivative(u(x, t), (t, 2)) + Derivative(u(x, t), t) - Derivative(k(u(x, t))*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) + D(u(x, t), t) - D(k(u(x, t))*D(u(x, t), x), x)",
         ("x", "t"),
         2,
         [
@@ -2447,7 +2547,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.11: hyperbolic heat equation u_tt + u_t = (lam exp(nu u) u_x)_x",
-        "Derivative(u(x, t), (t, 2)) + Derivative(u(x, t), t) - Derivative(lam*exp(nu*u(x, t))*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) + D(u(x, t), t) - D(lam*exp(nu*u(x, t))*D(u(x, t), x), x)",
         ("x", "t"),
         3,
         [
@@ -2459,7 +2559,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.11: hyperbolic heat equation u_tt + u_t = (lam (u + mu)**nu u_x)_x",
-        "Derivative(u(x, t), (t, 2)) + Derivative(u(x, t), t) - Derivative(lam*(u(x, t) + mu)**nu*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) + D(u(x, t), t) - D(lam*(u(x, t) + mu)**nu*D(u(x, t), x), x)",
         ("x", "t"),
         3,
         [
@@ -2472,7 +2572,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.11: hyperbolic heat equation u_tt + u_t = (lam (u + mu)**(-4/3) u_x)_x",
-        "Derivative(u(x, t), (t, 2)) + Derivative(u(x, t), t) - Derivative(lam*(u(x, t) + mu)**Rational(-4, 3)*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) + D(u(x, t), t) - D(lam*(u(x, t) + mu)**Rational(-4, 3)*D(u(x, t), x), x)",
         ("x", "t"),
         4,
         [
@@ -2485,7 +2585,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 10.11: hyperbolic heat equation u_tt + u_t = (lam (u + mu)**(-2) u_x)_x",
-        "Derivative(u(x, t), (t, 2)) + Derivative(u(x, t), t) - Derivative(lam*(u(x, t) + mu)**(-2)*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) + D(u(x, t), t) - D(lam*(u(x, t) + mu)**(-2)*D(u(x, t), x), x)",
         ("x", "t"),
         4,
         [
@@ -2498,7 +2598,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 11.1: w_s = 0",
-        "Derivative(w(s, y), s)",
+        "D(w(s, y), s)",
         ("s", "y"),
         INFINITE,
         [
@@ -2515,7 +2615,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 11.2: simplest transfer equation v_t = v v_x",
-        "Derivative(v(x, t), t) - v(x, t)*Derivative(v(x, t), x)",
+        "D(v(x, t), t) - v(x, t)*D(v(x, t), x)",
         ("x", "t"),
         INFINITE,
         [
@@ -2531,20 +2631,20 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 11.3: transfer equation u_t = h(u) u_x",
-        "Derivative(u(x, t), t) - h(u(x, t))*Derivative(u(x, t), x)",
+        "D(u(x, t), t) - h(u(x, t))*D(u(x, t), x)",
         ("x", "t"),
         INFINITE,
         [
             ("-h(u)", "1", "0"),
             ("1", "0", "0"),
-            ("-t*Derivative(h(u), u)", "0", "1"),
+            ("-t*D(h(u), u)", "0", "1"),
         ],
         f"{CRC1}, section 11.3, p. 179",
         note="h arbitrary; three arbitrary functions",
     ),
     pde(
         "CRC 1, 11.6: generalized Hopf equation u_t + u u_x = (k(u) u_x)_x",
-        "Derivative(u(x, t), t) + u(x, t)*Derivative(u(x, t), x) - Derivative(k(u(x, t))*Derivative(u(x, t), x), x)",
+        "D(u(x, t), t) + u(x, t)*D(u(x, t), x) - D(k(u(x, t))*D(u(x, t), x), x)",
         ("x", "t"),
         2,
         [
@@ -2556,7 +2656,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 11.6: generalized Hopf equation u_t + u u_x = (u**(2 m) u_x)_x",
-        "Derivative(u(x, t), t) + u(x, t)*Derivative(u(x, t), x) - Derivative(u(x, t)**(2*m)*Derivative(u(x, t), x), x)",
+        "D(u(x, t), t) + u(x, t)*D(u(x, t), x) - D(u(x, t)**(2*m)*D(u(x, t), x), x)",
         ("x", "t"),
         3,
         [
@@ -2569,7 +2669,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 11.8: u_t + g u u_x - mu u_xx + b u_xxx = 0",
-        "Derivative(u(x, t), t) + g*u(x, t)*Derivative(u(x, t), x) - mu*Derivative(u(x, t), (x, 2)) + b*Derivative(u(x, t), (x, 3))",
+        "D(u(x, t), t) + g*u(x, t)*D(u(x, t), x) - mu*D(u(x, t), (x, 2)) + b*D(u(x, t), (x, 3))",
         ("x", "t"),
         3,
         [
@@ -2582,7 +2682,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 11.8: u_t + g u_x - mu u_xx + b u_xxx = 0",
-        "Derivative(u(x, t), t) + g*Derivative(u(x, t), x) - mu*Derivative(u(x, t), (x, 2)) + b*Derivative(u(x, t), (x, 3))",
+        "D(u(x, t), t) + g*D(u(x, t), x) - mu*D(u(x, t), (x, 2)) + b*D(u(x, t), (x, 3))",
         ("x", "t"),
         INFINITE,
         [
@@ -2598,7 +2698,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 11.8: u_t + g u**m u_x - mu u_xx + b u_xxx = 0",
-        "Derivative(u(x, t), t) + g*u(x, t)**m*Derivative(u(x, t), x) - mu*Derivative(u(x, t), (x, 2)) + b*Derivative(u(x, t), (x, 3))",
+        "D(u(x, t), t) + g*u(x, t)**m*D(u(x, t), x) - mu*D(u(x, t), (x, 2)) + b*D(u(x, t), (x, 3))",
         ("x", "t"),
         2,
         [
@@ -2610,7 +2710,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 11.8: linearized KdV u_t + j u/(2t) + b u_xxx = 0",
-        "Derivative(u(x, t), t) + j*u(x, t)/(2*t) + b*Derivative(u(x, t), (x, 3))",
+        "D(u(x, t), t) + j*u(x, t)/(2*t) + b*D(u(x, t), (x, 3))",
         ("x", "t"),
         INFINITE,
         [
@@ -2626,7 +2726,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 11.8: cylindrical Burgers u_t + u/(2t) + u u_x - mu u_xx = 0",
-        "Derivative(u(x, t), t) + 1*u(x, t)/(2*t) + 1*u(x, t)*Derivative(u(x, t), x) - mu*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), t) + 1*u(x, t)/(2*t) + 1*u(x, t)*D(u(x, t), x) - mu*D(u(x, t), (x, 2))",
         ("x", "t"),
         3,
         [
@@ -2639,7 +2739,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 11.8: spherical Burgers u_t + u/t + u u_x - mu u_xx = 0",
-        "Derivative(u(x, t), t) + 2*u(x, t)/(2*t) + 1*u(x, t)*Derivative(u(x, t), x) - mu*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), t) + 2*u(x, t)/(2*t) + 1*u(x, t)*D(u(x, t), x) - mu*D(u(x, t), (x, 2))",
         ("x", "t"),
         3,
         [
@@ -2652,7 +2752,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 11.10: u_t + u u_x + b u_ttt = 0",
-        "Derivative(u(x, t), t) + u(x, t)*Derivative(u(x, t), x) + b*Derivative(u(x, t), (t, 3))",
+        "D(u(x, t), t) + u(x, t)*D(u(x, t), x) + b*D(u(x, t), (t, 3))",
         ("x", "t"),
         3,
         [
@@ -2667,7 +2767,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.1: wave equation u_tt = u_xx",
-        "Derivative(u(x, t), (t, 2)) - Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2))",
         ("x", "t"),
         INFINITE,
         [
@@ -2684,7 +2784,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.2: u_tt = c(x)**2 u_xx",
-        "Derivative(u(x, t), (t, 2)) - (c(x))**2*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), (t, 2)) - (c(x))**2*D(u(x, t), (x, 2))",
         ("x", "t"),
         INFINITE,
         [
@@ -2696,7 +2796,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.2: u_tt = (A x + B)**(2 C) u_xx",
-        "Derivative(u(x, t), (t, 2)) - ((A*x + B)**C)**2*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), (t, 2)) - ((A*x + B)**C)**2*D(u(x, t), (x, 2))",
         ("x", "t"),
         INFINITE,
         [
@@ -2710,7 +2810,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.2: u_tt = (A x + B)**2 u_xx",
-        "Derivative(u(x, t), (t, 2)) - (A*x + B)**2*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), (t, 2)) - (A*x + B)**2*D(u(x, t), (x, 2))",
         ("x", "t"),
         INFINITE,
         [
@@ -2724,7 +2824,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.2: u_tt = A**2 exp(2 B x) u_xx",
-        "Derivative(u(x, t), (t, 2)) - (A*exp(B*x))**2*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), (t, 2)) - (A*exp(B*x))**2*D(u(x, t), (x, 2))",
         ("x", "t"),
         INFINITE,
         [
@@ -2738,7 +2838,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.3: z_xy = F(z)",
-        "Derivative(z(x, y), x, y) - F(z(x, y))",
+        "D(z(x, y), x, y) - F(z(x, y))",
         ("x", "y"),
         3,
         [
@@ -2752,7 +2852,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.3: z_xy = z",
-        "Derivative(z(x, y), x, y) - z(x, y)",
+        "D(z(x, y), x, y) - z(x, y)",
         ("x", "y"),
         INFINITE,
         [
@@ -2767,7 +2867,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.3: z_xy = z**(1 - s)",
-        "Derivative(z(x, y), x, y) - z(x, y)**(1 - s)",
+        "D(z(x, y), x, y) - z(x, y)**(1 - s)",
         ("x", "y"),
         4,
         [
@@ -2782,7 +2882,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: nonlinear wave equation u_tt = (phi(u) u_x)_x",
-        "Derivative(u(x, t), (t, 2)) - Derivative(phi(u(x, t))*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) - D(phi(u(x, t))*D(u(x, t), x), x)",
         ("x", "t"),
         3,
         [
@@ -2795,7 +2895,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: nonlinear wave equation u_tt = (exp(u) u_x)_x",
-        "Derivative(u(x, t), (t, 2)) - Derivative(exp(u(x, t))*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) - D(exp(u(x, t))*D(u(x, t), x), x)",
         ("x", "t"),
         4,
         [
@@ -2808,7 +2908,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: nonlinear wave equation u_tt = (k u**sigma u_x)_x",
-        "Derivative(u(x, t), (t, 2)) - Derivative(k*u(x, t)**sigma*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) - D(k*u(x, t)**sigma*D(u(x, t), x), x)",
         ("x", "t"),
         4,
         [
@@ -2822,7 +2922,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: nonlinear wave equation u_tt = (k u**(-4/3) u_x)_x",
-        "Derivative(u(x, t), (t, 2)) - Derivative(k*u(x, t)**Rational(-4, 3)*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) - D(k*u(x, t)**Rational(-4, 3)*D(u(x, t), x), x)",
         ("x", "t"),
         5,
         [
@@ -2837,7 +2937,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: nonlinear wave equation u_tt = (k u**(-4) u_x)_x",
-        "Derivative(u(x, t), (t, 2)) - Derivative(k*u(x, t)**(-4)*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) - D(k*u(x, t)**(-4)*D(u(x, t), x), x)",
         ("x", "t"),
         5,
         [
@@ -2855,7 +2955,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: v_tt = phi(v_x) v_xx",
-        "Derivative(v(x, t), (t, 2)) - phi(Derivative(v(x, t), x))*Derivative(v(x, t), (x, 2))",
+        "D(v(x, t), (t, 2)) - phi(D(v(x, t), x))*D(v(x, t), (x, 2))",
         ("x", "t"),
         5,
         [
@@ -2871,7 +2971,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: v_tt = k exp(v_x) v_xx",
-        "Derivative(v(x, t), (t, 2)) - k*exp(Derivative(v(x, t), x))*Derivative(v(x, t), (x, 2))",
+        "D(v(x, t), (t, 2)) - k*exp(D(v(x, t), x))*D(v(x, t), (x, 2))",
         ("x", "t"),
         6,
         [
@@ -2888,7 +2988,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: v_tt = k v_x**m v_xx",
-        "Derivative(v(x, t), (t, 2)) - k*Derivative(v(x, t), x)**m*Derivative(v(x, t), (x, 2))",
+        "D(v(x, t), (t, 2)) - k*D(v(x, t), x)**m*D(v(x, t), (x, 2))",
         ("x", "t"),
         6,
         [
@@ -2905,7 +3005,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: v_tt = k v_x**(-4) v_xx",
-        "Derivative(v(x, t), (t, 2)) - k*Derivative(v(x, t), x)**(-4)*Derivative(v(x, t), (x, 2))",
+        "D(v(x, t), (t, 2)) - k*D(v(x, t), x)**(-4)*D(v(x, t), (x, 2))",
         ("x", "t"),
         7,
         [
@@ -2923,7 +3023,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: w_tt = F(w_xx)",
-        "Derivative(w(x, t), (t, 2)) - F(Derivative(w(x, t), (x, 2)))",
+        "D(w(x, t), (t, 2)) - F(D(w(x, t), (x, 2)))",
         ("x", "t"),
         7,
         [
@@ -2941,7 +3041,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: w_tt = k exp(w_xx)",
-        "Derivative(w(x, t), (t, 2)) - k*exp(Derivative(w(x, t), (x, 2)))",
+        "D(w(x, t), (t, 2)) - k*exp(D(w(x, t), (x, 2)))",
         ("x", "t"),
         8,
         [
@@ -2960,7 +3060,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: w_tt = k w_xx**m",
-        "Derivative(w(x, t), (t, 2)) - k*Derivative(w(x, t), (x, 2))**m",
+        "D(w(x, t), (t, 2)) - k*D(w(x, t), (x, 2))**m",
         ("x", "t"),
         8,
         [
@@ -2979,7 +3079,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: w_tt = k w_xx**(-3)",
-        "Derivative(w(x, t), (t, 2)) - k*Derivative(w(x, t), (x, 2))**(-3)",
+        "D(w(x, t), (t, 2)) - k*D(w(x, t), (x, 2))**(-3)",
         ("x", "t"),
         9,
         [
@@ -2999,7 +3099,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: w_tt = k w_xx**(-1/3)",
-        "Derivative(w(x, t), (t, 2)) - k*Derivative(w(x, t), (x, 2))**Rational(-1, 3)",
+        "D(w(x, t), (t, 2)) - k*D(w(x, t), (x, 2))**Rational(-1, 3)",
         ("x", "t"),
         9,
         [
@@ -3019,7 +3119,7 @@ CRC_VOL1 = [
     ),
     pde(
         "CRC 1, 12.4: w_tt = k log(w_xx)",
-        "Derivative(w(x, t), (t, 2)) - k*log(Derivative(w(x, t), (x, 2)))",
+        "D(w(x, t), (t, 2)) - k*log(D(w(x, t), (x, 2)))",
         ("x", "t"),
         8,
         [
@@ -3044,7 +3144,7 @@ CRC_VOL1 = [
 PDEBENCH = [
     pde(
         "PDEBench: advection u_t + b u_x = 0",
-        "Derivative(u(x, t), t) + b*Derivative(u(x, t), x)",
+        "D(u(x, t), t) + b*D(u(x, t), x)",
         ("x", "t"),
         INFINITE,
         [
@@ -3059,7 +3159,7 @@ PDEBENCH = [
     ),
     pde(
         "PDEBench: Fisher-KPP u_t = nu u_xx + rho u (1 - u)",
-        "Derivative(u(x, t), t) - nu*Derivative(u(x, t), (x, 2)) - rho*u(x, t)*(1 - u(x, t))",
+        "D(u(x, t), t) - nu*D(u(x, t), (x, 2)) - rho*u(x, t)*(1 - u(x, t))",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -3067,8 +3167,8 @@ PDEBENCH = [
         note="the 1D diffusion-reaction set; only the translations",
     ),
     pde(
-        "PDEBench: diffusion-sorption u_t = D u_xx / (1 + c u**m)",
-        "Derivative(u(x, t), t) - D*Derivative(u(x, t), (x, 2))/(1 + c*u(x, t)**m)",
+        "PDEBench: diffusion-sorption u_t = d u_xx / (1 + c u**m)",
+        "D(u(x, t), t) - d*D(u(x, t), (x, 2))/(1 + c*u(x, t)**m)",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "2*t", "0")],
@@ -3088,7 +3188,7 @@ PDEBENCH = [
 APEBENCH = [
     pde(
         "APEBench phy_adv: u_t = -1/4 u_x",
-        "Derivative(u(x, t), t) + Derivative(u(x, t), x)/4",
+        "D(u(x, t), t) + D(u(x, t), x)/4",
         ("x", "t"),
         INFINITE,
         [
@@ -3103,7 +3203,7 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_diff: u_t = 1/125 u_xx",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2))/125",
+        "D(u(x, t), t) - D(u(x, t), (x, 2))/125",
         ("x", "t"),
         INFINITE,
         [
@@ -3121,7 +3221,7 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_adv_diff: u_t = -1/4 u_x + 1/125 u_xx",
-        "Derivative(u(x, t), t) + Derivative(u(x, t), x)/4 - Derivative(u(x, t), (x, 2))/125",
+        "D(u(x, t), t) + D(u(x, t), x)/4 - D(u(x, t), (x, 2))/125",
         ("x", "t"),
         INFINITE,
         [
@@ -3137,7 +3237,7 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_disp: u_t = 1/4000 u_xxx",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 3))/4000",
+        "D(u(x, t), t) - D(u(x, t), (x, 3))/4000",
         ("x", "t"),
         INFINITE,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "u"), ("x", "3*t", "0")],
@@ -3146,7 +3246,7 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_hyp_diff: u_t = -3/40000 u_xxxx",
-        "Derivative(u(x, t), t) + 3*Derivative(u(x, t), (x, 4))/40000",
+        "D(u(x, t), t) + 3*D(u(x, t), (x, 4))/40000",
         ("x", "t"),
         INFINITE,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "u"), ("x", "4*t", "0")],
@@ -3155,8 +3255,8 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_four: u_t = -2500 u_x + 80 u_xx + 1/40 u_xxx - 3/40000 u_xxxx",
-        "Derivative(u(x, t), t) + 2500*Derivative(u(x, t), x) - 80*Derivative(u(x, t), (x, 2))"
-        " - Derivative(u(x, t), (x, 3))/40 + 3*Derivative(u(x, t), (x, 4))/40000",
+        "D(u(x, t), t) + 2500*D(u(x, t), x) - 80*D(u(x, t), (x, 2))"
+        " - D(u(x, t), (x, 3))/40 + 3*D(u(x, t), (x, 4))/40000",
         ("x", "t"),
         INFINITE,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "u")],
@@ -3165,8 +3265,7 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_burgers: u_t + 1/8 u u_x = 3/10000 u_xx",
-        "Derivative(u(x, t), t) + u(x, t)*Derivative(u(x, t), x)/8"
-        " - 3*Derivative(u(x, t), (x, 2))/10000",
+        "D(u(x, t), t) + u(x, t)*D(u(x, t), x)/8 - 3*D(u(x, t), (x, 2))/10000",
         ("x", "t"),
         5,
         [
@@ -3182,8 +3281,7 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_kdv: u_t = -6 u u_x - u_xxx - 1/8 u_xxxx",
-        "Derivative(u(x, t), t) + 6*u(x, t)*Derivative(u(x, t), x) + Derivative(u(x, t), (x, 3))"
-        " + Derivative(u(x, t), (x, 4))/8",
+        "D(u(x, t), t) + 6*u(x, t)*D(u(x, t), x) + D(u(x, t), (x, 3)) + D(u(x, t), (x, 4))/8",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("6*t", "0", "1")],
@@ -3192,8 +3290,7 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_ks: u_t = -1/2 u_x**2 - u_xx - u_xxxx",
-        "Derivative(u(x, t), t) + Derivative(u(x, t), x)**2/2 + Derivative(u(x, t), (x, 2))"
-        " + Derivative(u(x, t), (x, 4))",
+        "D(u(x, t), t) + D(u(x, t), x)**2/2 + D(u(x, t), (x, 2)) + D(u(x, t), (x, 4))",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1"), ("t", "0", "x")],
@@ -3204,8 +3301,8 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_ks_cons: u_t + 18/5 u u_x = -36/25 u_xx - 2/5 u_xxxx",
-        "Derivative(u(x, t), t) + 18*u(x, t)*Derivative(u(x, t), x)/5"
-        " + 36*Derivative(u(x, t), (x, 2))/25 + 2*Derivative(u(x, t), (x, 4))/5",
+        "D(u(x, t), t) + 18*u(x, t)*D(u(x, t), x)/5"
+        " + 36*D(u(x, t), (x, 2))/25 + 2*D(u(x, t), (x, 4))/5",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("18*t/5", "0", "1")],
@@ -3214,7 +3311,7 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_fisher: u_t = 1/250 u_xx + 20 u (1 - u)",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2))/250 - 20*u(x, t)*(1 - u(x, t))",
+        "D(u(x, t), t) - D(u(x, t), (x, 2))/250 - 20*u(x, t)*(1 - u(x, t))",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -3224,7 +3321,7 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_adv, 2D: u_t = -1/4 (u_x + u_y)",
-        "Derivative(u(x, y, t), t) + (Derivative(u(x, y, t), x) + Derivative(u(x, y, t), y))/4",
+        "D(u(x, y, t), t) + (D(u(x, y, t), x) + D(u(x, y, t), y))/4",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -3241,8 +3338,7 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_diff, 2D: u_t = 1/125 Laplace u",
-        "Derivative(u(x, y, t), t)"
-        " - (Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))/125",
+        "D(u(x, y, t), t) - (D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))/125",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -3260,8 +3356,8 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_adv_diff, 2D: u_t = -1/4 (u_x + u_y) + 1/125 Laplace u",
-        "Derivative(u(x, y, t), t) + (Derivative(u(x, y, t), x) + Derivative(u(x, y, t), y))/4"
-        " - (Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))/125",
+        "D(u(x, y, t), t) + (D(u(x, y, t), x) + D(u(x, y, t), y))/4"
+        " - (D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))/125",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -3278,8 +3374,7 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_disp, 2D: u_t = 1/4000 (u_xxx + u_yyy)",
-        "Derivative(u(x, y, t), t)"
-        " - (Derivative(u(x, y, t), (x, 3)) + Derivative(u(x, y, t), (y, 3)))/4000",
+        "D(u(x, y, t), t) - (D(u(x, y, t), (x, 3)) + D(u(x, y, t), (y, 3)))/4000",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -3294,8 +3389,7 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_hyp_diff, 2D: u_t = -3/40000 (u_xxxx + u_yyyy)",
-        "Derivative(u(x, y, t), t)"
-        " + 3*(Derivative(u(x, y, t), (x, 4)) + Derivative(u(x, y, t), (y, 4)))/40000",
+        "D(u(x, y, t), t) + 3*(D(u(x, y, t), (x, 4)) + D(u(x, y, t), (y, 4)))/40000",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -3310,8 +3404,8 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_four, 2D: the four linear terms of phy_four in x and y",
-        "Derivative(u(x, y, t), t) + 2500*(Derivative(u(x, y, t), x) + Derivative(u(x, y, t), y)) - 80*(Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))"
-        " - (Derivative(u(x, y, t), (x, 3)) + Derivative(u(x, y, t), (y, 3)))/40 + 3*(Derivative(u(x, y, t), (x, 4)) + Derivative(u(x, y, t), (y, 4)))/40000",
+        "D(u(x, y, t), t) + 2500*(D(u(x, y, t), x) + D(u(x, y, t), y)) - 80*(D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))"
+        " - (D(u(x, y, t), (x, 3)) + D(u(x, y, t), (y, 3)))/40 + 3*(D(u(x, y, t), (x, 4)) + D(u(x, y, t), (y, 4)))/40000",
         ("x", "y", "t"),
         INFINITE,
         [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("0", "0", "1", "0"), ("0", "0", "0", "u")],
@@ -3320,8 +3414,8 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_burgers_sc, 2D: u_t + 1/8 u (u_x + u_y) = 3/10000 Laplace u",
-        "Derivative(u(x, y, t), t) + u(x, y, t)*(Derivative(u(x, y, t), x) + Derivative(u(x, y, t), y))/8"
-        " - 3*(Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))/10000",
+        "D(u(x, y, t), t) + u(x, y, t)*(D(u(x, y, t), x) + D(u(x, y, t), y))/8"
+        " - 3*(D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))/10000",
         ("x", "y", "t"),
         5,
         [
@@ -3336,8 +3430,8 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_kdv, 2D: u_t = -6 u (u_x + u_y) - (u_xxx + u_yyy) - 1/8 (u_xxxx + u_yyyy)",
-        "Derivative(u(x, y, t), t) + 6*u(x, y, t)*(Derivative(u(x, y, t), x) + Derivative(u(x, y, t), y))"
-        " + Derivative(u(x, y, t), (x, 3)) + Derivative(u(x, y, t), (y, 3)) + (Derivative(u(x, y, t), (x, 4)) + Derivative(u(x, y, t), (y, 4)))/8",
+        "D(u(x, y, t), t) + 6*u(x, y, t)*(D(u(x, y, t), x) + D(u(x, y, t), y))"
+        " + D(u(x, y, t), (x, 3)) + D(u(x, y, t), (y, 3)) + (D(u(x, y, t), (x, 4)) + D(u(x, y, t), (y, 4)))/8",
         ("x", "y", "t"),
         4,
         [
@@ -3351,8 +3445,8 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_ks, 2D: u_t = -1/2 |grad u|**2 - Laplace u - (u_xxxx + u_yyyy)",
-        "Derivative(u(x, y, t), t) + (Derivative(u(x, y, t), x)**2 + Derivative(u(x, y, t), y)**2)/2"
-        " + Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)) + Derivative(u(x, y, t), (x, 4)) + Derivative(u(x, y, t), (y, 4))",
+        "D(u(x, y, t), t) + (D(u(x, y, t), x)**2 + D(u(x, y, t), y)**2)/2"
+        " + D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)) + D(u(x, y, t), (x, 4)) + D(u(x, y, t), (y, 4))",
         ("x", "y", "t"),
         6,
         [
@@ -3368,8 +3462,8 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_fisher, 2D: u_t = 1/250 Laplace u + 20 u (1 - u)",
-        "Derivative(u(x, y, t), t)"
-        " - (Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))/250 - 20*u(x, y, t)*(1 - u(x, y, t))",
+        "D(u(x, y, t), t)"
+        " - (D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))/250 - 20*u(x, y, t)*(1 - u(x, y, t))",
         ("x", "y", "t"),
         4,
         [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("0", "0", "1", "0"), ("y", "-x", "0", "0")],
@@ -3378,8 +3472,8 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_mix_disp: u_t = 1/4000 (d/dx + d/dy) Laplace u",
-        "Derivative(u(x, y, t), t)"
-        " - (Derivative(u(x, y, t), (x, 3)) + Derivative(u(x, y, t), (x, 2), y) + Derivative(u(x, y, t), x, (y, 2)) + Derivative(u(x, y, t), (y, 3)))/4000",
+        "D(u(x, y, t), t)"
+        " - (D(u(x, y, t), (x, 3)) + D(u(x, y, t), (x, 2), y) + D(u(x, y, t), x, (y, 2)) + D(u(x, y, t), (y, 3)))/4000",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -3394,8 +3488,8 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_mix_hyp: u_t = -3/40000 Laplace(Laplace u)",
-        "Derivative(u(x, y, t), t)"
-        " + 3*(Derivative(u(x, y, t), (x, 4)) + 2*Derivative(u(x, y, t), (x, 2), (y, 2)) + Derivative(u(x, y, t), (y, 4)))/40000",
+        "D(u(x, y, t), t)"
+        " + 3*(D(u(x, y, t), (x, 4)) + 2*D(u(x, y, t), (x, 2), (y, 2)) + D(u(x, y, t), (y, 4)))/40000",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -3411,10 +3505,10 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_sh: u_t = 7/10 u - (1 + Laplace)**2 u + u**2 - u**3 in the plane",
-        "Derivative(u(x, y, t), t) + 3*u(x, y, t)/10"
-        " + 2*(Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))"
-        " + Derivative(u(x, y, t), (x, 4)) + 2*Derivative(u(x, y, t), (x, 2), (y, 2))"
-        " + Derivative(u(x, y, t), (y, 4)) - u(x, y, t)**2 + u(x, y, t)**3",
+        "D(u(x, y, t), t) + 3*u(x, y, t)/10"
+        " + 2*(D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))"
+        " + D(u(x, y, t), (x, 4)) + 2*D(u(x, y, t), (x, 2), (y, 2))"
+        " + D(u(x, y, t), (y, 4)) - u(x, y, t)**2 + u(x, y, t)**3",
         ("x", "y", "t"),
         4,
         [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("0", "0", "1", "0"), ("y", "-x", "0", "0")],
@@ -3424,8 +3518,7 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_diag_diff: u_t = 1/1000 u_xx + 1/500 u_yy",
-        "Derivative(u(x, y, t), t) - Derivative(u(x, y, t), (x, 2))/1000"
-        " - Derivative(u(x, y, t), (y, 2))/500",
+        "D(u(x, y, t), t) - D(u(x, y, t), (x, 2))/1000 - D(u(x, y, t), (y, 2))/500",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -3442,8 +3535,8 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_aniso_diff: u_t = div(A grad u), A = ((1/1000, 1/2000), (1/2000, 1/500))",
-        "Derivative(u(x, y, t), t) - Derivative(u(x, y, t), (x, 2))/1000"
-        " - Derivative(u(x, y, t), x, y)/1000 - Derivative(u(x, y, t), (y, 2))/500",
+        "D(u(x, y, t), t) - D(u(x, y, t), (x, 2))/1000"
+        " - D(u(x, y, t), x, y)/1000 - D(u(x, y, t), (y, 2))/500",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -3461,8 +3554,8 @@ APEBENCH = [
     ),
     pde(
         "APEBench phy_unbal_adv: u_t + 1/100 u_x - 1/25 u_y + 1/200 u_z = 0",
-        "Derivative(u(x, y, z, t), t) + Derivative(u(x, y, z, t), x)/100"
-        " - Derivative(u(x, y, z, t), y)/25 + Derivative(u(x, y, z, t), z)/200",
+        "D(u(x, y, z, t), t) + D(u(x, y, z, t), x)/100"
+        " - D(u(x, y, z, t), y)/25 + D(u(x, y, z, t), z)/200",
         ("x", "y", "z", "t"),
         INFINITE,
         [
@@ -3487,7 +3580,7 @@ APEBENCH = [
 GABEL = [
     pde(
         "Gabel et al. 1: u_t = 1/10 u_xx",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2))/10",
+        "D(u(x, t), t) - D(u(x, t), (x, 2))/10",
         ("x", "t"),
         INFINITE,
         [
@@ -3500,7 +3593,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 2: u_t = u_xx",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), t) - D(u(x, t), (x, 2))",
         ("x", "t"),
         INFINITE,
         [
@@ -3513,7 +3606,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 3: u_t = 10 u_xx",
-        "Derivative(u(x, t), t) - 10*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), t) - 10*D(u(x, t), (x, 2))",
         ("x", "t"),
         INFINITE,
         [
@@ -3526,7 +3619,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 4: u_t = (exp(u) u_x)_x",
-        "Derivative(u(x, t), t) - Derivative(exp(u(x, t))*Derivative(u(x, t), x), x)",
+        "D(u(x, t), t) - D(exp(u(x, t))*D(u(x, t), x), x)",
         ("x", "t"),
         4,
         [
@@ -3541,7 +3634,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 5: u_t = exp(u_x) u_xx",
-        "Derivative(u(x, t), t) - exp(Derivative(u(x, t), x))*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), t) - exp(D(u(x, t), x))*D(u(x, t), (x, 2))",
         ("x", "t"),
         5,
         [
@@ -3557,7 +3650,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 6: u_t = exp(3 atan(u_x)) u_xx / (u_x**2 + 1)",
-        "Derivative(u(x, t), t) - exp(3*atan(Derivative(u(x, t), x)))*Derivative(u(x, t), (x, 2))/(Derivative(u(x, t), x)**2 + 1)",
+        "D(u(x, t), t) - exp(3*atan(D(u(x, t), x)))*D(u(x, t), (x, 2))/(D(u(x, t), x)**2 + 1)",
         ("x", "t"),
         5,
         [
@@ -3570,7 +3663,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 7: u_t = atan(u_xx)",
-        "Derivative(u(x, t), t) - atan(Derivative(u(x, t), (x, 2)))",
+        "D(u(x, t), t) - atan(D(u(x, t), (x, 2)))",
         ("x", "t"),
         5,
         [
@@ -3585,7 +3678,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 8: u_t = (exp(u) u_x)_x + exp(-2u)",
-        "Derivative(u(x, t), t) - Derivative(exp(u(x, t))*Derivative(u(x, t), x), x) - exp(-2*u(x, t))",
+        "D(u(x, t), t) - D(exp(u(x, t))*D(u(x, t), x), x) - exp(-2*u(x, t))",
         ("x", "t"),
         3,
         [
@@ -3596,7 +3689,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 9: u_t = (exp(u) u_x)_x + exp(-u)",
-        "Derivative(u(x, t), t) - Derivative(exp(u(x, t))*Derivative(u(x, t), x), x) - exp(-u(x, t))",
+        "D(u(x, t), t) - D(exp(u(x, t))*D(u(x, t), x), x) - exp(-u(x, t))",
         ("x", "t"),
         3,
         [
@@ -3607,7 +3700,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 10: u_t = (exp(u) u_x)_x - exp(u)",
-        "Derivative(u(x, t), t) - Derivative(exp(u(x, t))*Derivative(u(x, t), x), x) + exp(u(x, t))",
+        "D(u(x, t), t) - D(exp(u(x, t))*D(u(x, t), x), x) + exp(u(x, t))",
         ("x", "t"),
         3,
         [
@@ -3618,7 +3711,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 11: u_t = (exp(u) u_x)_x - exp(2u)",
-        "Derivative(u(x, t), t) - Derivative(exp(u(x, t))*Derivative(u(x, t), x), x) + exp(2*u(x, t))",
+        "D(u(x, t), t) - D(exp(u(x, t))*D(u(x, t), x), x) + exp(2*u(x, t))",
         ("x", "t"),
         3,
         [
@@ -3629,7 +3722,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 12: u_t = (exp(u) u_x)_x + 1",
-        "Derivative(u(x, t), t) - Derivative(exp(u(x, t))*Derivative(u(x, t), x), x) - 1",
+        "D(u(x, t), t) - D(exp(u(x, t))*D(u(x, t), x), x) - 1",
         ("x", "t"),
         4,
         [
@@ -3641,7 +3734,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 13: u_t = (exp(u) u_x)_x - 1",
-        "Derivative(u(x, t), t) - Derivative(exp(u(x, t))*Derivative(u(x, t), x), x) + 1",
+        "D(u(x, t), t) - D(exp(u(x, t))*D(u(x, t), x), x) + 1",
         ("x", "t"),
         4,
         [
@@ -3653,7 +3746,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 14: u_t = u_xx - exp(u)",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) + exp(u(x, t))",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) + exp(u(x, t))",
         ("x", "t"),
         3,
         [
@@ -3663,7 +3756,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 15: u_t = u_xx + 1/u",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) - 1/u(x, t)",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) - 1/u(x, t)",
         ("x", "t"),
         3,
         [
@@ -3673,7 +3766,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 17: u_t = u_xx - u**2",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) + u(x, t)**2",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) + u(x, t)**2",
         ("x", "t"),
         3,
         [
@@ -3683,7 +3776,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 18: u_t = u_xx + u",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) - u(x, t)",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) - u(x, t)",
         ("x", "t"),
         INFINITE,
         [
@@ -3694,7 +3787,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 19: u_t = u_xx - u",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) + u(x, t)",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) + u(x, t)",
         ("x", "t"),
         INFINITE,
         [
@@ -3705,7 +3798,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 20: u_t = u_xx + 1",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) - 1",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) - 1",
         ("x", "t"),
         INFINITE,
         [
@@ -3717,7 +3810,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 21: u_t = u_xx - 1",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) + 1",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) + 1",
         ("x", "t"),
         INFINITE,
         [
@@ -3730,7 +3823,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 22: u_t = u u_x + u_xx",
-        "Derivative(u(x, t), t) - u(x, t)*Derivative(u(x, t), x) - Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), t) - u(x, t)*D(u(x, t), x) - D(u(x, t), (x, 2))",
         ("x", "t"),
         5,
         [
@@ -3742,7 +3835,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 23: u_t = u_xx + u_x**2",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) - Derivative(u(x, t), x)**2",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) - D(u(x, t), x)**2",
         ("x", "t"),
         INFINITE,
         [
@@ -3755,8 +3848,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 24: u_t = (exp(u) u_x)_x - u u_x",
-        "Derivative(u(x, t), t) + u(x, t)*Derivative(u(x, t), x)"
-        " - Derivative(exp(u(x, t))*Derivative(u(x, t), x), x)",
+        "D(u(x, t), t) + u(x, t)*D(u(x, t), x) - D(exp(u(x, t))*D(u(x, t), x), x)",
         ("x", "t"),
         3,
         [
@@ -3770,7 +3862,7 @@ GABEL = [
     ),
     pde(
         "Gabel et al. 25: u_t = u u_x + u_txx",
-        "Derivative(u(x, t), t) - u(x, t)*Derivative(u(x, t), x) - Derivative(u(x, t), t, (x, 2))",
+        "D(u(x, t), t) - u(x, t)*D(u(x, t), x) - D(u(x, t), t, (x, 2))",
         ("x", "t"),
         3,
         [
@@ -3790,7 +3882,7 @@ GABEL = [
 ODEBENCH = [
     ode(
         "ODEBench 1: RC-circuit (charging capacitor)",
-        "Derivative(x0(t), t) - (c0 - x0(t)/c1)/c2",
+        "D(x0(t), t) - (c0 - x0(t)/c1)/c2",
         INFINITE,
         [("1", "0"), ("0", "-c0*c1 + x0")],
         f"{ODEBENCH_SOURCE}, strogatz p.20",
@@ -3800,7 +3892,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 2: Population growth (naive)",
-        "-c0*x0(t) + Derivative(x0(t), t)",
+        "-c0*x0(t) + D(x0(t), t)",
         INFINITE,
         [("1", "0"), ("0", "x0")],
         f"{ODEBENCH_SOURCE}, strogatz p.22",
@@ -3810,7 +3902,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 3: Population growth with carrying capacity",
-        "-c0*(1 - x0(t)/c1)*x0(t) + Derivative(x0(t), t)",
+        "-c0*(1 - x0(t)/c1)*x0(t) + D(x0(t), t)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.22",
@@ -3820,7 +3912,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 4: RC-circuit with non-linear resistor (charging capacitor)",
-        "Derivative(x0(t), t) + 1/2 - 1/(exp(c0 - x0(t)/c1) + 1)",
+        "D(x0(t), t) + 1/2 - 1/(exp(c0 - x0(t)/c1) + 1)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.38",
@@ -3830,7 +3922,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 5: Velocity of a falling object with air resistance",
-        "-c0 + c1*x0(t)**2 + Derivative(x0(t), t)",
+        "-c0 + c1*x0(t)**2 + D(x0(t), t)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.38",
@@ -3840,7 +3932,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 6, 12: Autocatalysis with one fixed abundant chemical",
-        "-c0*x0(t) + c1*x0(t)**2 + Derivative(x0(t), t)",
+        "-c0*x0(t) + c1*x0(t)**2 + D(x0(t), t)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.39",
@@ -3850,7 +3942,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 7: Gompertz law for tumor growth",
-        "-c0*x0(t)*log(c1*x0(t)) + Derivative(x0(t), t)",
+        "-c0*x0(t)*log(c1*x0(t)) + D(x0(t), t)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.39",
@@ -3860,7 +3952,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 8: Logistic equation with Allee effect",
-        "-c0*(-1 + x0(t)/c2)*(1 - x0(t)/c1)*x0(t) + Derivative(x0(t), t)",
+        "-c0*(-1 + x0(t)/c2)*(1 - x0(t)/c1)*x0(t) + D(x0(t), t)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.39",
@@ -3870,7 +3962,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 9: Language death model for two languages",
-        "-c0*(1 - x0(t)) + c1*x0(t) + Derivative(x0(t), t)",
+        "-c0*(1 - x0(t)) + c1*x0(t) + D(x0(t), t)",
         INFINITE,
         [("1", "0"), ("0", "-c0/(c0 + c1) + x0")],
         f"{ODEBENCH_SOURCE}, strogatz p.40",
@@ -3880,7 +3972,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 10: Refined language death model for two languages",
-        "-c0*(1 - x0(t))*x0(t)**c1 + (1 - c0)*(1 - x0(t))**c1*x0(t) + Derivative(x0(t), t)",
+        "-c0*(1 - x0(t))*x0(t)**c1 + (1 - c0)*(1 - x0(t))**c1*x0(t) + D(x0(t), t)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.40",
@@ -3890,7 +3982,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 11: Naive critical slowing down (statistical mechanics)",
-        "x0(t)**3 + Derivative(x0(t), t)",
+        "x0(t)**3 + D(x0(t), t)",
         INFINITE,
         [("1", "0"), ("-2*t", "x0")],
         f"{ODEBENCH_SOURCE}, strogatz p.41",
@@ -3900,7 +3992,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 13: Overdamped bead on a rotating hoop",
-        "-c0*(c1*cos(x0(t)) - 1)*sin(x0(t)) + Derivative(x0(t), t)",
+        "-c0*(c1*cos(x0(t)) - 1)*sin(x0(t)) + D(x0(t), t)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.63",
@@ -3910,7 +4002,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 14: Budworm outbreak model with predation",
-        "-c0*(1 - x0(t)/c1)*x0(t) + c3*x0(t)**2/(c2**2 + x0(t)**2) + Derivative(x0(t), t)",
+        "-c0*(1 - x0(t)/c1)*x0(t) + c3*x0(t)**2/(c2**2 + x0(t)**2) + D(x0(t), t)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.75",
@@ -3920,7 +4012,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 15: Budworm outbreak with predation (dimensionless)",
-        "-c0*(1 - x0(t)/c1)*x0(t) + Derivative(x0(t), t) + x0(t)**2/(x0(t)**2 + 1)",
+        "-c0*(1 - x0(t)/c1)*x0(t) + D(x0(t), t) + x0(t)**2/(x0(t)**2 + 1)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.76",
@@ -3930,7 +4022,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 16: Landau equation (typical time scale tau = 1)",
-        "-c0*x0(t) + c1*x0(t)**3 + c2*x0(t)**5 + Derivative(x0(t), t)",
+        "-c0*x0(t) + c1*x0(t)**3 + c2*x0(t)**5 + D(x0(t), t)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.87",
@@ -3940,7 +4032,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 17: Logistic equation with harvesting/fishing",
-        "-c0*(1 - x0(t)/c1)*x0(t) + c2 + Derivative(x0(t), t)",
+        "-c0*(1 - x0(t)/c1)*x0(t) + c2 + D(x0(t), t)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.89",
@@ -3950,7 +4042,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 18: Improved logistic equation with harvesting/fishing",
-        "-c0*(1 - x0(t)/c1)*x0(t) + c2*x0(t)/(c3 + x0(t)) + Derivative(x0(t), t)",
+        "-c0*(1 - x0(t)/c1)*x0(t) + c2*x0(t)/(c3 + x0(t)) + D(x0(t), t)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.90",
@@ -3960,7 +4052,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 19: Improved logistic equation with harvesting/fishing (dimensionless)",
-        "c0*x0(t)/(c1 + x0(t)) - (1 - x0(t))*x0(t) + Derivative(x0(t), t)",
+        "c0*x0(t)/(c1 + x0(t)) - (1 - x0(t))*x0(t) + D(x0(t), t)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.90",
@@ -3970,7 +4062,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 20: Autocatalytic gene switching (dimensionless)",
-        "-c0 + c1*x0(t) + Derivative(x0(t), t) - x0(t)**2/(x0(t)**2 + 1)",
+        "-c0 + c1*x0(t) + D(x0(t), t) - x0(t)**2/(x0(t)**2 + 1)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.91",
@@ -3980,7 +4072,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 21: Dimensionally reduced SIR infection model for dead people (dimensionless)",
-        "-c0 + c1*x0(t) + Derivative(x0(t), t) + exp(-x0(t))",
+        "-c0 + c1*x0(t) + D(x0(t), t) + exp(-x0(t))",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.92",
@@ -3990,7 +4082,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 22: Hysteretic activation of a protein expression (positive feedback, basal promoter expression)",
-        "-c0 - c1*x0(t)**5/(c2 + x0(t)**5) + c3*x0(t) + Derivative(x0(t), t)",
+        "-c0 - c1*x0(t)**5/(c2 + x0(t)**5) + c3*x0(t) + D(x0(t), t)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.93",
@@ -4000,7 +4092,7 @@ ODEBENCH = [
     ),
     ode(
         "ODEBench 23: Overdamped pendulum with constant driving torque/fireflies/Josephson junction (dimensionless)",
-        "-c0 + sin(x0(t)) + Derivative(x0(t), t)",
+        "-c0 + sin(x0(t)) + D(x0(t), t)",
         INFINITE,
         [("1", "0")],
         f"{ODEBENCH_SOURCE}, strogatz p.104",
@@ -4010,7 +4102,7 @@ ODEBENCH = [
     ),
     odes(
         "ODEBench 24: Harmonic oscillator without damping",
-        ["-x1(t) + Derivative(x0(t), t)", "c0*x0(t) + Derivative(x1(t), t)"],
+        ["-x1(t) + D(x0(t), t)", "c0*x0(t) + D(x1(t), t)"],
         ("x0", "x1"),
         INFINITE,
         [("1", "0", "0"), ("0", "-x1/c0", "x0"), ("0", "x0", "x1")],
@@ -4019,7 +4111,7 @@ ODEBENCH = [
     ),
     odes(
         "ODEBench 25: Harmonic oscillator with damping",
-        ["-x1(t) + Derivative(x0(t), t)", "c0*x0(t) + c1*x1(t) + Derivative(x1(t), t)"],
+        ["-x1(t) + D(x0(t), t)", "c0*x0(t) + c1*x1(t) + D(x1(t), t)"],
         ("x0", "x1"),
         INFINITE,
         [("1", "0", "0"), ("0", "-c1*x0/c0 - x1/c0", "x0"), ("0", "x0", "x1")],
@@ -4029,8 +4121,8 @@ ODEBENCH = [
     odes(
         "ODEBench 26: Lotka-Volterra competition model (Strogatz version with sheeps and rabbits)",
         [
-            "-(c0 - c1*x1(t) - x0(t))*x0(t) + Derivative(x0(t), t)",
-            "-(c2 - x0(t) - x1(t))*x1(t) + Derivative(x1(t), t)",
+            "-(c0 - c1*x1(t) - x0(t))*x0(t) + D(x0(t), t)",
+            "-(c2 - x0(t) - x1(t))*x1(t) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4041,8 +4133,8 @@ ODEBENCH = [
     odes(
         "ODEBench 27: Lotka-Volterra simple (as on Wikipedia)",
         [
-            "-(c0 - c1*x1(t))*x0(t) + Derivative(x0(t), t)",
-            "(c2 - c3*x0(t))*x1(t) + Derivative(x1(t), t)",
+            "-(c0 - c1*x1(t))*x0(t) + D(x0(t), t)",
+            "(c2 - c3*x0(t))*x1(t) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4052,7 +4144,7 @@ ODEBENCH = [
     ),
     odes(
         "ODEBench 28: Pendulum without friction",
-        ["-x1(t) + Derivative(x0(t), t)", "c0*sin(x0(t)) + Derivative(x1(t), t)"],
+        ["-x1(t) + D(x0(t), t)", "c0*sin(x0(t)) + D(x1(t), t)"],
         ("x0", "x1"),
         INFINITE,
         [("1", "0", "0")],
@@ -4061,7 +4153,7 @@ ODEBENCH = [
     ),
     odes(
         "ODEBench 29: Dipole fixed point",
-        ["-c0*x0(t)*x1(t) + Derivative(x0(t), t)", "x0(t)**2 - x1(t)**2 + Derivative(x1(t), t)"],
+        ["-c0*x0(t)*x1(t) + D(x0(t), t)", "x0(t)**2 - x1(t)**2 + D(x1(t), t)"],
         ("x0", "x1"),
         INFINITE,
         [("1", "0", "0"), ("-t", "x0", "x1")],
@@ -4071,8 +4163,8 @@ ODEBENCH = [
     odes(
         "ODEBench 30: RNA molecules catalyzing each others replication",
         [
-            "-(-c0*x0(t)*x1(t) + x1(t))*x0(t) + Derivative(x0(t), t)",
-            "-(-c0*x0(t)*x1(t) + x0(t))*x1(t) + Derivative(x1(t), t)",
+            "-(-c0*x0(t)*x1(t) + x1(t))*x0(t) + D(x0(t), t)",
+            "-(-c0*x0(t)*x1(t) + x0(t))*x1(t) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4083,8 +4175,8 @@ ODEBENCH = [
     odes(
         "ODEBench 31: SIR infection model only for healthy and sick",
         [
-            "c0*x0(t)*x1(t) + Derivative(x0(t), t)",
-            "-c0*x0(t)*x1(t) + c1*x1(t) + Derivative(x1(t), t)",
+            "c0*x0(t)*x1(t) + D(x0(t), t)",
+            "-c0*x0(t)*x1(t) + c1*x1(t) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4094,7 +4186,7 @@ ODEBENCH = [
     ),
     odes(
         "ODEBench 32: Damped double well oscillator",
-        ["-x1(t) + Derivative(x0(t), t)", "c0*x1(t) + x0(t)**3 - x0(t) + Derivative(x1(t), t)"],
+        ["-x1(t) + D(x0(t), t)", "c0*x1(t) + x0(t)**3 - x0(t) + D(x1(t), t)"],
         ("x0", "x1"),
         INFINITE,
         [("1", "0", "0")],
@@ -4104,8 +4196,8 @@ ODEBENCH = [
     odes(
         "ODEBench 33: Glider (dimensionless)",
         [
-            "c0*x0(t)**2 + sin(x1(t)) + Derivative(x0(t), t)",
-            "-x0(t) + Derivative(x1(t), t) + cos(x1(t))/x0(t)",
+            "c0*x0(t)**2 + sin(x1(t)) + D(x0(t), t)",
+            "-x0(t) + D(x1(t), t) + cos(x1(t))/x0(t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4115,7 +4207,7 @@ ODEBENCH = [
     ),
     odes(
         "ODEBench 34: Frictionless bead on a rotating hoop (dimensionless)",
-        ["-x1(t) + Derivative(x0(t), t)", "-(-c0 + cos(x0(t)))*sin(x0(t)) + Derivative(x1(t), t)"],
+        ["-x1(t) + D(x0(t), t)", "-(-c0 + cos(x0(t)))*sin(x0(t)) + D(x1(t), t)"],
         ("x0", "x1"),
         INFINITE,
         [("1", "0", "0")],
@@ -4125,8 +4217,8 @@ ODEBENCH = [
     odes(
         "ODEBench 35: Rotational dynamics of an object in a shear flow",
         [
-            "-cos(x0(t))*cot(x1(t)) + Derivative(x0(t), t)",
-            "-(c0*sin(x1(t))**2 + cos(x1(t))**2)*sin(x0(t)) + Derivative(x1(t), t)",
+            "-cos(x0(t))*cot(x1(t)) + D(x0(t), t)",
+            "-(c0*sin(x1(t))**2 + cos(x1(t))**2)*sin(x0(t)) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4137,8 +4229,8 @@ ODEBENCH = [
     odes(
         "ODEBench 36: Pendulum with non-linear damping, no driving (dimensionless)",
         [
-            "-x1(t) + Derivative(x0(t), t)",
-            "c0*x1(t)*cos(x0(t)) + x1(t) + sin(x0(t)) + Derivative(x1(t), t)",
+            "-x1(t) + D(x0(t), t)",
+            "c0*x1(t)*cos(x0(t)) + x1(t) + sin(x0(t)) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4148,7 +4240,7 @@ ODEBENCH = [
     ),
     odes(
         "ODEBench 37: Van der Pol oscillator (standard form)",
-        ["-x1(t) + Derivative(x0(t), t)", "c0*(x0(t)**2 - 1)*x1(t) + x0(t) + Derivative(x1(t), t)"],
+        ["-x1(t) + D(x0(t), t)", "c0*(x0(t)**2 - 1)*x1(t) + x0(t) + D(x1(t), t)"],
         ("x0", "x1"),
         INFINITE,
         [("1", "0", "0")],
@@ -4158,8 +4250,8 @@ ODEBENCH = [
     odes(
         "ODEBench 38: Van der Pol oscillator (simplified form from Strogatz)",
         [
-            "-c0*(-x0(t)**3/3 + x0(t) + x1(t)) + Derivative(x0(t), t)",
-            "Derivative(x1(t), t) + x0(t)/c0",
+            "-c0*(-x0(t)**3/3 + x0(t) + x1(t)) + D(x0(t), t)",
+            "D(x1(t), t) + x0(t)/c0",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4170,8 +4262,8 @@ ODEBENCH = [
     odes(
         "ODEBench 39: Glycolytic oscillator, e.g., ADP and F6P in yeast (dimensionless)",
         [
-            "-c0*x1(t) - x0(t)**2*x1(t) + x0(t) + Derivative(x0(t), t)",
-            "c0*x0(t) - c1 + x0(t)**2*x1(t) + Derivative(x1(t), t)",
+            "-c0*x1(t) - x0(t)**2*x1(t) + x0(t) + D(x0(t), t)",
+            "c0*x0(t) - c1 + x0(t)**2*x1(t) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4182,8 +4274,8 @@ ODEBENCH = [
     odes(
         "ODEBench 40: Duffing equation (weakly non-linear oscillation)",
         [
-            "-x1(t) + Derivative(x0(t), t)",
-            "-c0*(1 - x0(t)**2)*x1(t) + x0(t) + Derivative(x1(t), t)",
+            "-x1(t) + D(x0(t), t)",
+            "-c0*(1 - x0(t)**2)*x1(t) + x0(t) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4194,8 +4286,8 @@ ODEBENCH = [
     odes(
         "ODEBench 41: Cell cycle model by Tyson for interaction between protein cdc2 and cyclin (dimensionless)",
         [
-            "-c0*(c1 + x0(t)**2)*(-x0(t) + x1(t)) + x0(t) + Derivative(x0(t), t)",
-            "-c2 + x0(t) + Derivative(x1(t), t)",
+            "-c0*(c1 + x0(t)**2)*(-x0(t) + x1(t)) + x0(t) + D(x0(t), t)",
+            "-c2 + x0(t) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4206,8 +4298,8 @@ ODEBENCH = [
     odes(
         "ODEBench 42: Reduced model for chlorine dioxide-iodine-malonic acid rection (dimensionless)",
         [
-            "-c0 + c1*x0(t)*x1(t)/(x0(t)**2 + 1) + x0(t) + Derivative(x0(t), t)",
-            "-c2*(1 - x1(t)/(x0(t)**2 + 1))*x0(t) + Derivative(x1(t), t)",
+            "-c0 + c1*x0(t)*x1(t)/(x0(t)**2 + 1) + x0(t) + D(x0(t), t)",
+            "-c2*(1 - x1(t)/(x0(t)**2 + 1))*x0(t) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4217,7 +4309,7 @@ ODEBENCH = [
     ),
     odes(
         "ODEBench 43: Driven pendulum with linear damping / Josephson junction (dimensionless)",
-        ["-x1(t) + Derivative(x0(t), t)", "-c0 + c1*x1(t) + sin(x0(t)) + Derivative(x1(t), t)"],
+        ["-x1(t) + D(x0(t), t)", "-c0 + c1*x1(t) + sin(x0(t)) + D(x1(t), t)"],
         ("x0", "x1"),
         INFINITE,
         [("1", "0", "0")],
@@ -4227,8 +4319,8 @@ ODEBENCH = [
     odes(
         "ODEBench 44: Driven pendulum with quadratic damping (dimensionless)",
         [
-            "-x1(t) + Derivative(x0(t), t)",
-            "-c0 + c1*x1(t)*Abs(x1(t)) + sin(x0(t)) + Derivative(x1(t), t)",
+            "-x1(t) + D(x0(t), t)",
+            "-c0 + c1*x1(t)*Abs(x1(t)) + sin(x0(t)) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4239,8 +4331,8 @@ ODEBENCH = [
     odes(
         "ODEBench 45: Isothermal autocatalytic reaction model by Gray and Scott 1985 (dimensionless)",
         [
-            "-c0*(1 - x0(t)) + x0(t)*x1(t)**2 + Derivative(x0(t), t)",
-            "c1*x1(t) - x0(t)*x1(t)**2 + Derivative(x1(t), t)",
+            "-c0*(1 - x0(t)) + x0(t)*x1(t)**2 + D(x0(t), t)",
+            "c1*x1(t) - x0(t)*x1(t)**2 + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4251,8 +4343,8 @@ ODEBENCH = [
     odes(
         "ODEBench 46: Interacting bar magnets",
         [
-            "-c0*sin(x0(t) - x1(t)) + sin(x0(t)) + Derivative(x0(t), t)",
-            "c0*sin(x0(t) - x1(t)) + sin(x1(t)) + Derivative(x1(t), t)",
+            "-c0*sin(x0(t) - x1(t)) + sin(x0(t)) + D(x0(t), t)",
+            "c0*sin(x0(t) - x1(t)) + sin(x1(t)) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4263,8 +4355,8 @@ ODEBENCH = [
     odes(
         "ODEBench 47: Binocular rivalry model (no oscillations)",
         [
-            "x0(t) + Derivative(x0(t), t) - 1/(exp(c0*x1(t) - c1) + 1)",
-            "x1(t) + Derivative(x1(t), t) - 1/(exp(c0*x0(t) - c1) + 1)",
+            "x0(t) + D(x0(t), t) - 1/(exp(c0*x1(t) - c1) + 1)",
+            "x1(t) + D(x1(t), t) - 1/(exp(c0*x0(t) - c1) + 1)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4275,8 +4367,8 @@ ODEBENCH = [
     odes(
         "ODEBench 48: Bacterial respiration model for nutrients and oxygen levels",
         [
-            "-c0 + x0(t) + Derivative(x0(t), t) + x0(t)*x1(t)/(c1*x0(t)**2 + 1)",
-            "-c2 + Derivative(x1(t), t) + x0(t)*x1(t)/(c1*x0(t)**2 + 1)",
+            "-c0 + x0(t) + D(x0(t), t) + x0(t)*x1(t)/(c1*x0(t)**2 + 1)",
+            "-c2 + D(x1(t), t) + x0(t)*x1(t)/(c1*x0(t)**2 + 1)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4287,8 +4379,8 @@ ODEBENCH = [
     odes(
         "ODEBench 49: Brusselator: hypothetical chemical oscillation model (dimensionless)",
         [
-            "-c1*x0(t)**2*x1(t) + (c0 + 1)*x0(t) + Derivative(x0(t), t) - 1",
-            "-c0*x0(t) + c1*x0(t)**2*x1(t) + Derivative(x1(t), t)",
+            "-c1*x0(t)**2*x1(t) + (c0 + 1)*x0(t) + D(x0(t), t) - 1",
+            "-c0*x0(t) + c1*x0(t)**2*x1(t) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4299,8 +4391,8 @@ ODEBENCH = [
     odes(
         "ODEBench 50: Chemical oscillator model by Schnackenberg 1979 (dimensionless)",
         [
-            "-c0 - x0(t)**2*x1(t) + x0(t) + Derivative(x0(t), t)",
-            "-c1 + x0(t)**2*x1(t) + Derivative(x1(t), t)",
+            "-c0 - x0(t)**2*x1(t) + x0(t) + D(x0(t), t)",
+            "-c1 + x0(t)**2*x1(t) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4311,8 +4403,8 @@ ODEBENCH = [
     odes(
         "ODEBench 51: Oscillator death model by Ermentrout and Kopell 1990",
         [
-            "-c0 - sin(x1(t))*cos(x0(t)) + Derivative(x0(t), t)",
-            "-c1 - sin(x1(t))*cos(x0(t)) + Derivative(x1(t), t)",
+            "-c0 - sin(x1(t))*cos(x0(t)) + D(x0(t), t)",
+            "-c1 - sin(x1(t))*cos(x0(t)) + D(x1(t), t)",
         ],
         ("x0", "x1"),
         INFINITE,
@@ -4323,9 +4415,9 @@ ODEBENCH = [
     odes(
         "ODEBench 52: Maxwell-Bloch equations (laser dynamics)",
         [
-            "-c0*(-x0(t) + x1(t)) + Derivative(x0(t), t)",
-            "-c1*(x0(t)*x2(t) - x1(t)) + Derivative(x1(t), t)",
-            "-c2*(-c3*x0(t)*x1(t) + c3 - x2(t) + 1) + Derivative(x2(t), t)",
+            "-c0*(-x0(t) + x1(t)) + D(x0(t), t)",
+            "-c1*(x0(t)*x2(t) - x1(t)) + D(x1(t), t)",
+            "-c2*(-c3*x0(t)*x1(t) + c3 - x2(t) + 1) + D(x2(t), t)",
         ],
         ("x0", "x1", "x2"),
         INFINITE,
@@ -4336,9 +4428,9 @@ ODEBENCH = [
     odes(
         "ODEBench 53: Model for apoptosis (cell death)",
         [
-            "-c0 + c4*x0(t) + c5*x0(t)*x1(t)/(c9 + x0(t)) + Derivative(x0(t), t)",
-            "-c1*(c8 + x1(t))*x2(t) + c2*x1(t)/(c6 + x1(t)) + c3*x0(t)*x1(t)/(c7 + x1(t)) + Derivative(x1(t), t)",
-            "c1*(c8 + x1(t))*x2(t) - c2*x1(t)/(c6 + x1(t)) - c3*x0(t)*x1(t)/(c7 + x1(t)) + Derivative(x2(t), t)",
+            "-c0 + c4*x0(t) + c5*x0(t)*x1(t)/(c9 + x0(t)) + D(x0(t), t)",
+            "-c1*(c8 + x1(t))*x2(t) + c2*x1(t)/(c6 + x1(t)) + c3*x0(t)*x1(t)/(c7 + x1(t)) + D(x1(t), t)",
+            "c1*(c8 + x1(t))*x2(t) - c2*x1(t)/(c6 + x1(t)) - c3*x0(t)*x1(t)/(c7 + x1(t)) + D(x2(t), t)",
         ],
         ("x0", "x1", "x2"),
         INFINITE,
@@ -4349,9 +4441,9 @@ ODEBENCH = [
     odes(
         "ODEBench 54, 55, 56: Lorenz equations in well-behaved periodic regime",
         [
-            "-c0*(-x0(t) + x1(t)) + Derivative(x0(t), t)",
-            "-c1*x0(t) + x0(t)*x2(t) + x1(t) + Derivative(x1(t), t)",
-            "c2*x2(t) - x0(t)*x1(t) + Derivative(x2(t), t)",
+            "-c0*(-x0(t) + x1(t)) + D(x0(t), t)",
+            "-c1*x0(t) + x0(t)*x2(t) + x1(t) + D(x1(t), t)",
+            "c2*x2(t) - x0(t)*x1(t) + D(x2(t), t)",
         ],
         ("x0", "x1", "x2"),
         INFINITE,
@@ -4362,9 +4454,9 @@ ODEBENCH = [
     odes(
         "ODEBench 57, 58, 59: R\u00f6ssler attractor (stable fixed point)",
         [
-            "-c3*(-x1(t) - x2(t)) + Derivative(x0(t), t)",
-            "-c3*(c0*x1(t) + x0(t)) + Derivative(x1(t), t)",
-            "-c3*(c1 + (-c2 + x0(t))*x2(t)) + Derivative(x2(t), t)",
+            "-c3*(-x1(t) - x2(t)) + D(x0(t), t)",
+            "-c3*(c0*x1(t) + x0(t)) + D(x1(t), t)",
+            "-c3*(c1 + (-c2 + x0(t))*x2(t)) + D(x2(t), t)",
         ],
         ("x0", "x1", "x2"),
         INFINITE,
@@ -4375,9 +4467,9 @@ ODEBENCH = [
     odes(
         "ODEBench 60: Aizawa attractor (chaotic)",
         [
-            "c3*x1(t) - (-c1 + x2(t))*x0(t) + Derivative(x0(t), t)",
-            "-c3*x0(t) - (-c1 + x2(t))*x1(t) + Derivative(x1(t), t)",
-            "-c0*x2(t) - c2 - c5*x0(t)**3*x2(t) + (c4*x2(t) + 1)*(x0(t)**2 + x1(t)**2) + x2(t)**3/3 + Derivative(x2(t), t)",
+            "c3*x1(t) - (-c1 + x2(t))*x0(t) + D(x0(t), t)",
+            "-c3*x0(t) - (-c1 + x2(t))*x1(t) + D(x1(t), t)",
+            "-c0*x2(t) - c2 - c5*x0(t)**3*x2(t) + (c4*x2(t) + 1)*(x0(t)**2 + x1(t)**2) + x2(t)**3/3 + D(x2(t), t)",
         ],
         ("x0", "x1", "x2"),
         INFINITE,
@@ -4388,9 +4480,9 @@ ODEBENCH = [
     odes(
         "ODEBench 61: Chen-Lee attractor; system for gyro motion with feedback control of rigid body (chaotic)",
         [
-            "-c0*x0(t) + x1(t)*x2(t) + Derivative(x0(t), t)",
-            "-c1*x1(t) - x0(t)*x2(t) + Derivative(x1(t), t)",
-            "-c2*x2(t) + Derivative(x2(t), t) - x0(t)*x1(t)/c3",
+            "-c0*x0(t) + x1(t)*x2(t) + D(x0(t), t)",
+            "-c1*x1(t) - x0(t)*x2(t) + D(x1(t), t)",
+            "-c2*x2(t) + D(x2(t), t) - x0(t)*x1(t)/c3",
         ],
         ("x0", "x1", "x2"),
         INFINITE,
@@ -4401,10 +4493,10 @@ ODEBENCH = [
     odes(
         "ODEBench 62: Binocular rivalry model with adaptation (oscillations)",
         [
-            "x0(t) + Derivative(x0(t), t) - 1/(exp(c0*x2(t) + c1*x1(t) - c2) + 1)",
-            "-c3*(x0(t) - x1(t)) + Derivative(x1(t), t)",
-            "x2(t) + Derivative(x2(t), t) - 1/(exp(c0*x0(t) + c1*x3(t) - c2) + 1)",
-            "-c3*(x2(t) - x3(t)) + Derivative(x3(t), t)",
+            "x0(t) + D(x0(t), t) - 1/(exp(c0*x2(t) + c1*x1(t) - c2) + 1)",
+            "-c3*(x0(t) - x1(t)) + D(x1(t), t)",
+            "x2(t) + D(x2(t), t) - 1/(exp(c0*x0(t) + c1*x3(t) - c2) + 1)",
+            "-c3*(x2(t) - x3(t)) + D(x3(t), t)",
         ],
         ("x0", "x1", "x2", "x3"),
         INFINITE,
@@ -4415,10 +4507,10 @@ ODEBENCH = [
     odes(
         "ODEBench 63: SEIR infection model (proportions)",
         [
-            "c1*x0(t)*x2(t) + Derivative(x0(t), t)",
-            "c0*x1(t) - c1*x0(t)*x2(t) + Derivative(x1(t), t)",
-            "-c0*x1(t) + c2*x2(t) + Derivative(x2(t), t)",
-            "-c2*x2(t) + Derivative(x3(t), t)",
+            "c1*x0(t)*x2(t) + D(x0(t), t)",
+            "c0*x1(t) - c1*x0(t)*x2(t) + D(x1(t), t)",
+            "-c0*x1(t) + c2*x2(t) + D(x2(t), t)",
+            "-c2*x2(t) + D(x3(t), t)",
         ],
         ("x0", "x1", "x2", "x3"),
         INFINITE,
@@ -4440,7 +4532,7 @@ ODEBENCH = [
 KO_KIM_LEE = [
     pde(
         "Ko, Kim, Lee: KdV u_t + u u_x + u_xxx = 0",
-        "Derivative(u(x, t), t) + u(x, t)*Derivative(u(x, t), x) + Derivative(u(x, t), (x, 3))",
+        "D(u(x, t), t) + u(x, t)*D(u(x, t), x) + D(u(x, t), (x, 3))",
         ("x", "t"),
         4,
         [("0", "1", "0"), ("x", "3*t", "-2*u"), ("1", "0", "0"), ("t", "0", "1")],
@@ -4450,7 +4542,7 @@ KO_KIM_LEE = [
     ),
     pde(
         "Ko, Kim, Lee: Burgers u_t + u u_x - nu u_xx = 0",
-        "Derivative(u(x, t), t) + u(x, t)*Derivative(u(x, t), x) - nu*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), t) + u(x, t)*D(u(x, t), x) - nu*D(u(x, t), (x, 2))",
         ("x", "t"),
         5,
         [
@@ -4465,8 +4557,7 @@ KO_KIM_LEE = [
     ),
     pde(
         "Ko, Kim, Lee: nKdV exp(-t/t0) u_t + u u_x + u_xxx = 0",
-        "exp(-t/t0)*Derivative(u(x, t), t) + u(x, t)*Derivative(u(x, t), x)"
-        " + Derivative(u(x, t), (x, 3))",
+        "exp(-t/t0)*D(u(x, t), t) + u(x, t)*D(u(x, t), x) + D(u(x, t), (x, 3))",
         ("x", "t"),
         4,
         [
@@ -4482,8 +4573,7 @@ KO_KIM_LEE = [
     ),
     pde(
         "Ko, Kim, Lee: cKdV u_t + u u_x + u_xxx + u/(2(t + 1)) = 0",
-        "Derivative(u(x, t), t) + u(x, t)*Derivative(u(x, t), x) + Derivative(u(x, t), (x, 3))"
-        " + u(x, t)/(2*(t + 1))",
+        "D(u(x, t), t) + u(x, t)*D(u(x, t), x) + D(u(x, t), (x, 3)) + u(x, t)/(2*(t + 1))",
         ("x", "t"),
         4,
         [
@@ -4509,7 +4599,7 @@ KO_KIM_LEE = [
 EQWORLD = [
     pde(
         "EqWorld 1.1.1: w_t = w_xx + a w (1 - w). Fisher equation",
-        "Derivative(w(x, t), t) - Derivative(w(x, t), (x, 2)) - a*w(x, t)*(1 - w(x, t))",
+        "D(w(x, t), t) - D(w(x, t), (x, 2)) - a*w(x, t)*(1 - w(x, t))",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -4518,7 +4608,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.1.2: w_t = w_xx + a w - b w**3. Newell-Whitehead equation",
-        "Derivative(w(x, t), t) - Derivative(w(x, t), (x, 2)) - a*w(x, t) + b*w(x, t)**3",
+        "D(w(x, t), t) - D(w(x, t), (x, 2)) - a*w(x, t) + b*w(x, t)**3",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -4527,7 +4617,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.1.3: w_t = w_xx - w (1 - w)(a - w). FitzHugh-Nagumo equation",
-        "Derivative(w(x, t), t) - Derivative(w(x, t), (x, 2)) + w(x, t)*(1 - w(x, t))*(a - w(x, t))",
+        "D(w(x, t), t) - D(w(x, t), (x, 2)) + w(x, t)*(1 - w(x, t))*(a - w(x, t))",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -4536,7 +4626,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.1.4: w_t = w_xx + a w + b w**m",
-        "Derivative(w(x, t), t) - Derivative(w(x, t), (x, 2)) - a*w(x, t) - b*w(x, t)**m",
+        "D(w(x, t), t) - D(w(x, t), (x, 2)) - a*w(x, t) - b*w(x, t)**m",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -4545,7 +4635,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.1.5: w_t = w_xx + a + b exp(lam w)",
-        "Derivative(w(x, t), t) - Derivative(w(x, t), (x, 2)) - a - b*exp(lam*w(x, t))",
+        "D(w(x, t), t) - D(w(x, t), (x, 2)) - a - b*exp(lam*w(x, t))",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -4554,7 +4644,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.1.6: w_t = w_xx + a w ln w",
-        "Derivative(w(x, t), t) - Derivative(w(x, t), (x, 2)) - a*w(x, t)*log(w(x, t))",
+        "D(w(x, t), t) - D(w(x, t), (x, 2)) - a*w(x, t)*log(w(x, t))",
         ("x", "t"),
         4,
         [
@@ -4568,7 +4658,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.2.1: w_t = a (w**m w_x)_x. Heat equation with a power-law nonlinearity",
-        "Derivative(w(x, t), t) - a*Derivative(w(x, t)**m*Derivative(w(x, t), x), x)",
+        "D(w(x, t), t) - a*D(w(x, t)**m*D(w(x, t), x), x)",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "2*t", "0"), ("m*x", "0", "2*w")],
@@ -4577,7 +4667,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.2.2: w_t = a (w**m w_x)_x + b w",
-        "Derivative(w(x, t), t) - a*Derivative(w(x, t)**m*Derivative(w(x, t), x), x) - b*w(x, t)",
+        "D(w(x, t), t) - a*D(w(x, t)**m*D(w(x, t), x), x) - b*w(x, t)",
         ("x", "t"),
         4,
         [
@@ -4592,7 +4682,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.2.3: w_t = a (w**m w_x)_x + b w**(m + 1)",
-        "Derivative(w(x, t), t) - a*Derivative(w(x, t)**m*Derivative(w(x, t), x), x) - b*w(x, t)**(m + 1)",
+        "D(w(x, t), t) - a*D(w(x, t)**m*D(w(x, t), x), x) - b*w(x, t)**(m + 1)",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "-m*t", "w")],
@@ -4601,7 +4691,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.2.4: w_t = a (w**m w_x)_x + b w**(1 - m)",
-        "Derivative(w(x, t), t) - a*Derivative(w(x, t)**m*Derivative(w(x, t), x), x) - b*w(x, t)**(1 - m)",
+        "D(w(x, t), t) - a*D(w(x, t)**m*D(w(x, t), x), x) - b*w(x, t)**(1 - m)",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("m*x", "m*t", "w")],
@@ -4610,7 +4700,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.2.5: w_t = a (w**(2n) w_x)_x + b w**(1 - n)",
-        "Derivative(w(x, t), t) - a*Derivative(w(x, t)**(2*n)*Derivative(w(x, t), x), x) - b*w(x, t)**(1 - n)",
+        "D(w(x, t), t) - a*D(w(x, t)**(2*n)*D(w(x, t), x), x) - b*w(x, t)**(1 - n)",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("3*n*x", "2*n*t", "2*w")],
@@ -4619,7 +4709,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.2.6: w_t = a (w**n w_x)_x + b w + c1 w**m + c2 w**k",
-        "Derivative(w(x, t), t) - a*Derivative(w(x, t)**n*Derivative(w(x, t), x), x) - b*w(x, t) - c1*w(x, t)**m - c2*w(x, t)**k",
+        "D(w(x, t), t) - a*D(w(x, t)**n*D(w(x, t), x), x) - b*w(x, t) - c1*w(x, t)**m - c2*w(x, t)**k",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -4628,7 +4718,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.2.7: w_t = a (exp(lam w) w_x)_x. Heat equation with a exponential nonlinearity",
-        "Derivative(w(x, t), t) - a*Derivative(exp(lam*w(x, t))*Derivative(w(x, t), x), x)",
+        "D(w(x, t), t) - a*D(exp(lam*w(x, t))*D(w(x, t), x), x)",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "2*t", "0"), ("lam*x", "0", "2")],
@@ -4637,7 +4727,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.2.8: w_t = a (exp(lam w) w_x)_x + b + c1 exp(be w) + c2 exp(sig w)",
-        "Derivative(w(x, t), t) - a*Derivative(exp(lam*w(x, t))*Derivative(w(x, t), x), x) - b - c1*exp(be*w(x, t)) - c2*exp(sig*w(x, t))",
+        "D(w(x, t), t) - a*D(exp(lam*w(x, t))*D(w(x, t), x), x) - b - c1*exp(be*w(x, t)) - c2*exp(sig*w(x, t))",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -4646,7 +4736,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.2.9: w_t = [f(w) w_x]_x. Nonlinear heat equation of general form",
-        "Derivative(w(x, t), t) - Derivative(f(w(x, t))*Derivative(w(x, t), x), x)",
+        "D(w(x, t), t) - D(f(w(x, t))*D(w(x, t), x), x)",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "2*t", "0")],
@@ -4655,7 +4745,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.2.10: w_t = [f(w) w_x]_x + g(w). Nonlinear heat equation with a source of general form",
-        "Derivative(w(x, t), t) - Derivative(f(w(x, t))*Derivative(w(x, t), x), x) - g(w(x, t))",
+        "D(w(x, t), t) - D(f(w(x, t))*D(w(x, t), x), x) - g(w(x, t))",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -4664,7 +4754,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.3.2: w_t + sig w w_x = a w_xx + b0 + b1 w + b2 w**2 + b3 w**3",
-        "Derivative(w(x, t), t) + sig*w(x, t)*Derivative(w(x, t), x) - a*Derivative(w(x, t), (x, 2)) - b0 - b1*w(x, t) - b2*w(x, t)**2 - b3*w(x, t)**3",
+        "D(w(x, t), t) + sig*w(x, t)*D(w(x, t), x) - a*D(w(x, t), (x, 2)) - b0 - b1*w(x, t) - b2*w(x, t)**2 - b3*w(x, t)**3",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -4673,7 +4763,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.3.3: w_t = x**(-n)[x**n f(w) w_x]_x + g(w)",
-        "Derivative(w(x, t), t) - x**(-n)*Derivative(x**n*f(w(x, t))*Derivative(w(x, t), x), x) - g(w(x, t))",
+        "D(w(x, t), t) - x**(-n)*D(x**n*f(w(x, t))*D(w(x, t), x), x) - g(w(x, t))",
         ("x", "t"),
         1,
         [("0", "1", "0")],
@@ -4682,7 +4772,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 1.3.4: w_t = [f(w)(w_x)**n]_x + g(w)",
-        "Derivative(w(x, t), t) - Derivative(f(w(x, t))*Derivative(w(x, t), x)**n, x) - g(w(x, t))",
+        "D(w(x, t), t) - D(f(w(x, t))*D(w(x, t), x)**n, x) - g(w(x, t))",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -4691,7 +4781,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 2.1.1: w_tt = a w_xx + a w + b w**n. Klein-Gordon equation with a power-law nonlinearity",
-        "Derivative(w(x, t), (t, 2)) - a*Derivative(w(x, t), (x, 2)) - a*w(x, t) - b*w(x, t)**n",
+        "D(w(x, t), (t, 2)) - a*D(w(x, t), (x, 2)) - a*w(x, t) - b*w(x, t)**n",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("a*t", "x", "0")],
@@ -4700,7 +4790,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 2.1.2: w_tt = w_xx + a w**n + b w**(2n - 1). Klein-Gordon equation with a power-law nonlinearity",
-        "Derivative(w(x, t), (t, 2)) - Derivative(w(x, t), (x, 2)) - a*w(x, t)**n - b*w(x, t)**(2*n - 1)",
+        "D(w(x, t), (t, 2)) - D(w(x, t), (x, 2)) - a*w(x, t)**n - b*w(x, t)**(2*n - 1)",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("t", "x", "0")],
@@ -4709,7 +4799,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 2.1.3: w_tt = a**2 w_xx + b exp(be w). Modified Liouville equation",
-        "Derivative(w(x, t), (t, 2)) - a**2*Derivative(w(x, t), (x, 2)) - b*exp(be*w(x, t))",
+        "D(w(x, t), (t, 2)) - a**2*D(w(x, t), (x, 2)) - b*exp(be*w(x, t))",
         ("x", "t"),
         INFINITE,
         [("1", "0", "0"), ("0", "1", "0"), ("a**2*t", "x", "0"), ("x", "t", "-2/be")],
@@ -4718,7 +4808,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 2.1.4: w_tt = w_xx + a exp(be w) + b exp(2 be w). Klein-Gordon equation with a exponential nonlinearity",
-        "Derivative(w(x, t), (t, 2)) - Derivative(w(x, t), (x, 2)) - a*exp(be*w(x, t)) - b*exp(2*be*w(x, t))",
+        "D(w(x, t), (t, 2)) - D(w(x, t), (x, 2)) - a*exp(be*w(x, t)) - b*exp(2*be*w(x, t))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("t", "x", "0")],
@@ -4727,7 +4817,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 2.1.5: w_tt = a w_xx + b sinh(lam w). Sinh-Gordon equation",
-        "Derivative(w(x, t), (t, 2)) - a*Derivative(w(x, t), (x, 2)) - b*sinh(lam*w(x, t))",
+        "D(w(x, t), (t, 2)) - a*D(w(x, t), (x, 2)) - b*sinh(lam*w(x, t))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("a*t", "x", "0")],
@@ -4737,7 +4827,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 2.1.6: w_tt = a w_xx + b sin(lam w). Sine-Gordon equation",
-        "Derivative(w(x, t), (t, 2)) - a*Derivative(w(x, t), (x, 2)) - b*sin(lam*w(x, t))",
+        "D(w(x, t), (t, 2)) - a*D(w(x, t), (x, 2)) - b*sin(lam*w(x, t))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("a*t", "x", "0")],
@@ -4747,7 +4837,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 2.1.7: w_tt = w_xx + f(w). Nonlinear Klein-Gordon equation",
-        "Derivative(w(x, t), (t, 2)) - Derivative(w(x, t), (x, 2)) - f(w(x, t))",
+        "D(w(x, t), (t, 2)) - D(w(x, t), (x, 2)) - f(w(x, t))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("t", "x", "0")],
@@ -4757,7 +4847,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 2.2.1: w_tt = a (w w_x)_x",
-        "Derivative(w(x, t), (t, 2)) - a*Derivative(w(x, t)*Derivative(w(x, t), x), x)",
+        "D(w(x, t), (t, 2)) - a*D(w(x, t)*D(w(x, t), x), x)",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "0", "2*w"), ("0", "t", "-2*w")],
@@ -4766,7 +4856,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 2.2.2: w_tt = a (w**n w_x)_x + b w**k",
-        "Derivative(w(x, t), (t, 2)) - a*Derivative(w(x, t)**n*Derivative(w(x, t), x), x) - b*w(x, t)**k",
+        "D(w(x, t), (t, 2)) - a*D(w(x, t)**n*D(w(x, t), x), x) - b*w(x, t)**k",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("(n + 1 - k)*x", "(1 - k)*t", "2*w")],
@@ -4775,7 +4865,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 2.2.3: w_tt = a (exp(lam w) w_x)_x",
-        "Derivative(w(x, t), (t, 2)) - a*Derivative(exp(lam*w(x, t))*Derivative(w(x, t), x), x)",
+        "D(w(x, t), (t, 2)) - a*D(exp(lam*w(x, t))*D(w(x, t), x), x)",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "t", "0"), ("lam*x", "0", "2")],
@@ -4784,7 +4874,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 2.2.4: w_tt = a x**(-n)(x**n w_x)_x + f(w)",
-        "Derivative(w(x, t), (t, 2)) - a*x**(-n)*Derivative(x**n*Derivative(w(x, t), x), x) - f(w(x, t))",
+        "D(w(x, t), (t, 2)) - a*x**(-n)*D(x**n*D(w(x, t), x), x) - f(w(x, t))",
         ("x", "t"),
         1,
         [("0", "1", "0")],
@@ -4793,7 +4883,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 2.2.5: w_tt = [a (x + b)**n w_x]_x + f(w)",
-        "Derivative(w(x, t), (t, 2)) - Derivative(a*(x + b)**n*Derivative(w(x, t), x), x) - f(w(x, t))",
+        "D(w(x, t), (t, 2)) - D(a*(x + b)**n*D(w(x, t), x), x) - f(w(x, t))",
         ("x", "t"),
         1,
         [("0", "1", "0")],
@@ -4802,7 +4892,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 2.2.6: w_tt = a (exp(lam x) w_x)_x + f(w)",
-        "Derivative(w(x, t), (t, 2)) - a*Derivative(exp(lam*x)*Derivative(w(x, t), x), x) - f(w(x, t))",
+        "D(w(x, t), (t, 2)) - a*D(exp(lam*x)*D(w(x, t), x), x) - f(w(x, t))",
         ("x", "t"),
         1,
         [("0", "1", "0")],
@@ -4811,7 +4901,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 2.2.7: w_tt = [f(w) w_x]_x",
-        "Derivative(w(x, t), (t, 2)) - Derivative(f(w(x, t))*Derivative(w(x, t), x), x)",
+        "D(w(x, t), (t, 2)) - D(f(w(x, t))*D(w(x, t), x), x)",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "t", "0")],
@@ -4820,7 +4910,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 3.1.1: w_xx + w_yy = a w + b w**n",
-        "Derivative(w(x, y), (x, 2)) + Derivative(w(x, y), (y, 2)) - a*w(x, y) - b*w(x, y)**n",
+        "D(w(x, y), (x, 2)) + D(w(x, y), (y, 2)) - a*w(x, y) - b*w(x, y)**n",
         ("x", "y"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("y", "-x", "0")],
@@ -4829,7 +4919,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 3.1.2: w_xx + w_yy = a w**n + b w**(2n - 1)",
-        "Derivative(w(x, y), (x, 2)) + Derivative(w(x, y), (y, 2)) - a*w(x, y)**n - b*w(x, y)**(2*n - 1)",
+        "D(w(x, y), (x, 2)) + D(w(x, y), (y, 2)) - a*w(x, y)**n - b*w(x, y)**(2*n - 1)",
         ("x", "y"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("y", "-x", "0")],
@@ -4838,7 +4928,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 3.1.3: w_xx + w_yy = a exp(be w)",
-        "Derivative(w(x, y), (x, 2)) + Derivative(w(x, y), (y, 2)) - a*exp(be*w(x, y))",
+        "D(w(x, y), (x, 2)) + D(w(x, y), (y, 2)) - a*exp(be*w(x, y))",
         ("x", "y"),
         INFINITE,
         [("1", "0", "0"), ("0", "1", "0"), ("y", "-x", "0"), ("x", "y", "-2/be")],
@@ -4847,7 +4937,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 3.1.4: w_xx + w_yy = a exp(be w) + b exp(2 be w)",
-        "Derivative(w(x, y), (x, 2)) + Derivative(w(x, y), (y, 2)) - a*exp(be*w(x, y)) - b*exp(2*be*w(x, y))",
+        "D(w(x, y), (x, 2)) + D(w(x, y), (y, 2)) - a*exp(be*w(x, y)) - b*exp(2*be*w(x, y))",
         ("x", "y"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("y", "-x", "0")],
@@ -4856,7 +4946,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 3.1.5: w_xx + w_yy = a w ln(be w)",
-        "Derivative(w(x, y), (x, 2)) + Derivative(w(x, y), (y, 2)) - a*w(x, y)*log(be*w(x, y))",
+        "D(w(x, y), (x, 2)) + D(w(x, y), (y, 2)) - a*w(x, y)*log(be*w(x, y))",
         ("x", "y"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("y", "-x", "0")],
@@ -4865,7 +4955,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 3.1.6: w_xx + w_yy = a sin(be w)",
-        "Derivative(w(x, y), (x, 2)) + Derivative(w(x, y), (y, 2)) - a*sin(be*w(x, y))",
+        "D(w(x, y), (x, 2)) + D(w(x, y), (y, 2)) - a*sin(be*w(x, y))",
         ("x", "y"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("y", "-x", "0")],
@@ -4874,7 +4964,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 3.1.7: w_xx + w_yy = f(w)",
-        "Derivative(w(x, y), (x, 2)) + Derivative(w(x, y), (y, 2)) - f(w(x, y))",
+        "D(w(x, y), (x, 2)) + D(w(x, y), (y, 2)) - f(w(x, y))",
         ("x", "y"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("y", "-x", "0")],
@@ -4884,7 +4974,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 3.2.2: a w_xx + (b exp(mu y) w_y)_y = f(w). Anisotropic heat (diffusion) equation",
-        "a*Derivative(w(x, y), (x, 2)) + Derivative(b*exp(mu*y)*Derivative(w(x, y), y), y) - f(w(x, y))",
+        "a*D(w(x, y), (x, 2)) + D(b*exp(mu*y)*D(w(x, y), y), y) - f(w(x, y))",
         ("x", "y"),
         1,
         [("1", "0", "0")],
@@ -4893,7 +4983,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 3.3.1: w_xx + [(al w + be) w_y]_y = 0. Stationary Khokhlov-Zabolotskaya equation",
-        "Derivative(w(x, y), (x, 2)) + Derivative((al*w(x, y) + be)*Derivative(w(x, y), y), y)",
+        "D(w(x, y), (x, 2)) + D((al*w(x, y) + be)*D(w(x, y), y), y)",
         ("x", "y"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "y", "0"), ("0", "y", "2*w + 2*be/al")],
@@ -4902,7 +4992,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 3.3.2: w_xx + (a exp(be w) w_y)_y = 0. Anisotropic heat (diffusion) equation",
-        "Derivative(w(x, y), (x, 2)) + Derivative(a*exp(be*w(x, y))*Derivative(w(x, y), y), y)",
+        "D(w(x, y), (x, 2)) + D(a*exp(be*w(x, y))*D(w(x, y), y), y)",
         ("x", "y"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "y", "0"), ("0", "y", "2/be")],
@@ -4911,7 +5001,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 3.3.3: [f(w) w_x]_x + [g(w) w_y]_y = 0. Anisotropic heat (diffusion) equation",
-        "Derivative(f(w(x, y))*Derivative(w(x, y), x), x) + Derivative(g(w(x, y))*Derivative(w(x, y), y), y)",
+        "D(f(w(x, y))*D(w(x, y), x), x) + D(g(w(x, y))*D(w(x, y), y), y)",
         ("x", "y"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "y", "0")],
@@ -4920,7 +5010,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 4.1.1: a w_x w_xx + w_yy = 0. Equation of steady transonic gas flow",
-        "a*Derivative(w(x, y), x)*Derivative(w(x, y), (x, 2)) + Derivative(w(x, y), (y, 2))",
+        "a*D(w(x, y), x)*D(w(x, y), (x, 2)) + D(w(x, y), (y, 2))",
         ("x", "y"),
         6,
         [
@@ -4937,7 +5027,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 4.1.2: w_yy + a y**(-1) w_y + b w_x w_xx = 0. Equation of steady transonic gas flow",
-        "Derivative(w(x, y), (y, 2)) + a*Derivative(w(x, y), y)/y + b*Derivative(w(x, y), x)*Derivative(w(x, y), (x, 2))",
+        "D(w(x, y), (y, 2)) + a*D(w(x, y), y)/y + b*D(w(x, y), x)*D(w(x, y), (x, 2))",
         ("x", "y"),
         5,
         [
@@ -4953,7 +5043,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 4.2.1: (w_xy)**2 - w_xx w_yy = 0. Homogeneous Monge-Ampere equation",
-        "Derivative(w(x, y), x, y)**2 - Derivative(w(x, y), (x, 2))*Derivative(w(x, y), (y, 2))",
+        "D(w(x, y), x, y)**2 - D(w(x, y), (x, 2))*D(w(x, y), (y, 2))",
         ("x", "y"),
         15,
         [
@@ -4979,7 +5069,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 4.2.2: (w_xy)**2 - w_xx w_yy = A. Nonhomogeneous Monge-Ampere equation",
-        "Derivative(w(x, y), x, y)**2 - Derivative(w(x, y), (x, 2))*Derivative(w(x, y), (y, 2)) - A",
+        "D(w(x, y), x, y)**2 - D(w(x, y), (x, 2))*D(w(x, y), (y, 2)) - A",
         ("x", "y"),
         9,
         [
@@ -4998,7 +5088,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 5.1.1: w_t + w_xxx - 6 w w_x = 0. Korteweg-de Vries equation",
-        "Derivative(w(x, t), t) + Derivative(w(x, t), (x, 3)) - 6*w(x, t)*Derivative(w(x, t), x)",
+        "D(w(x, t), t) + D(w(x, t), (x, 3)) - 6*w(x, t)*D(w(x, t), x)",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "3*t", "-2*w"), ("-6*t", "0", "1")],
@@ -5008,7 +5098,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 5.1.2: w_t + w_xxx - 6 w w_x + (2 t)**(-1) w = 0. Cylindrical Korteweg-de Vries equation",
-        "Derivative(w(x, t), t) + Derivative(w(x, t), (x, 3)) - 6*w(x, t)*Derivative(w(x, t), x) + w(x, t)/(2*t)",
+        "D(w(x, t), t) + D(w(x, t), (x, 3)) - 6*w(x, t)*D(w(x, t), x) + w(x, t)/(2*t)",
         ("x", "t"),
         4,
         [
@@ -5023,7 +5113,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 5.1.3: w_t + w_xxx + 6 sig w**2 w_x = 0. Modified Korteweg-de Vries equation",
-        "Derivative(w(x, t), t) + Derivative(w(x, t), (x, 3)) + 6*sig*w(x, t)**2*Derivative(w(x, t), x)",
+        "D(w(x, t), t) + D(w(x, t), (x, 3)) + 6*sig*w(x, t)**2*D(w(x, t), x)",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "3*t", "-w")],
@@ -5032,7 +5122,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 5.1.4: w_t + w_xxx + f(w) w_x = 0. Generalized Korteweg-de Vries equation",
-        "Derivative(w(x, t), t) + Derivative(w(x, t), (x, 3)) + f(w(x, t))*Derivative(w(x, t), x)",
+        "D(w(x, t), t) + D(w(x, t), (x, 3)) + f(w(x, t))*D(w(x, t), x)",
         ("x", "t"),
         2,
         [("1", "0", "0"), ("0", "1", "0")],
@@ -5041,7 +5131,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 5.1.5: w_y w_xy - w_x w_yy = a w_yyy. Hydrodynamic boundary layer equation",
-        "Derivative(w(x, y), y)*Derivative(w(x, y), x, y) - Derivative(w(x, y), x)*Derivative(w(x, y), (y, 2)) - a*Derivative(w(x, y), (y, 3))",
+        "D(w(x, y), y)*D(w(x, y), x, y) - D(w(x, y), x)*D(w(x, y), (y, 2)) - a*D(w(x, y), (y, 3))",
         ("x", "y"),
         INFINITE,
         [("1", "0", "0"), ("0", "0", "1"), ("0", "x**2", "0"), ("x", "y", "0"), ("0", "y", "-w")],
@@ -5051,7 +5141,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 5.1.6: w_y w_xy - w_x w_yy = a w_yyy + f(x). Boundary layer equation with pressure gradient",
-        "Derivative(w(x, y), y)*Derivative(w(x, y), x, y) - Derivative(w(x, y), x)*Derivative(w(x, y), (y, 2)) - a*Derivative(w(x, y), (y, 3)) - f(x)",
+        "D(w(x, y), y)*D(w(x, y), x, y) - D(w(x, y), x)*D(w(x, y), (y, 2)) - a*D(w(x, y), (y, 3)) - f(x)",
         ("x", "y"),
         INFINITE,
         [("0", "0", "1"), ("0", "x**2", "0"), ("0", "1", "0")],
@@ -5061,7 +5151,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 6.1.1: w_tt + (w w_x)_x + w_xxxx = 0. Boussinesq equation",
-        "Derivative(w(x, t), (t, 2)) + Derivative(w(x, t)*Derivative(w(x, t), x), x) + Derivative(w(x, t), (x, 4))",
+        "D(w(x, t), (t, 2)) + D(w(x, t)*D(w(x, t), x), x) + D(w(x, t), (x, 4))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "2*t", "-2*w")],
@@ -5071,7 +5161,7 @@ EQWORLD = [
     ),
     pde(
         "EqWorld 6.1.2: w_y (Laplace w)_x - w_x (Laplace w)_y = a Laplace Laplace w. Equation of motion of viscous fluid; it is obtained from the Navier-Stokes equations",
-        "Derivative(w(x, y), y)*(Derivative(w(x, y), (x, 3)) + Derivative(w(x, y), x, (y, 2))) - Derivative(w(x, y), x)*(Derivative(w(x, y), (x, 2), y) + Derivative(w(x, y), (y, 3))) - a*(Derivative(w(x, y), (x, 4)) + 2*Derivative(w(x, y), (x, 2), (y, 2)) + Derivative(w(x, y), (y, 4)))",
+        "D(w(x, y), y)*(D(w(x, y), (x, 3)) + D(w(x, y), x, (y, 2))) - D(w(x, y), x)*(D(w(x, y), (x, 2), y) + D(w(x, y), (y, 3))) - a*(D(w(x, y), (x, 4)) + 2*D(w(x, y), (x, 2), (y, 2)) + D(w(x, y), (y, 4)))",
         ("x", "y"),
         5,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1"), ("x", "y", "0"), ("y", "-x", "0")],
@@ -5089,8 +5179,8 @@ ODESYM = [
     odes(
         "Kahlmeyer et al. example1: y' = (y0*(t + y1/y0)**2, t**2*y0)",
         [
-            "-(t + y1(t)/y0(t))**2*y0(t) + Derivative(y0(t), t)",
-            "-t**2*y0(t) + Derivative(y1(t), t)",
+            "-(t + y1(t)/y0(t))**2*y0(t) + D(y0(t), t)",
+            "-t**2*y0(t) + D(y1(t), t)",
         ],
         ("y0", "y1"),
         INFINITE,
@@ -5100,8 +5190,8 @@ ODESYM = [
     odes(
         "Kahlmeyer et al. example2: y' = (y0**2*y1*exp(1/y0), t*exp(-1/y0))",
         [
-            "-y0(t)**2*y1(t)*exp(1/y0(t)) + Derivative(y0(t), t)",
-            "-t*exp(-1/y0(t)) + Derivative(y1(t), t)",
+            "-y0(t)**2*y1(t)*exp(1/y0(t)) + D(y0(t), t)",
+            "-t*exp(-1/y0(t)) + D(y1(t), t)",
         ],
         ("y0", "y1"),
         INFINITE,
@@ -5111,8 +5201,8 @@ ODESYM = [
     odes(
         "Kahlmeyer et al. example3: y' = (t*y0*(y1 - log(y0)), t + y1 - log(y0))",
         [
-            "-t*(y1(t) - log(y0(t)))*y0(t) + Derivative(y0(t), t)",
-            "-t - y1(t) + log(y0(t)) + Derivative(y1(t), t)",
+            "-t*(y1(t) - log(y0(t)))*y0(t) + D(y0(t), t)",
+            "-t - y1(t) + log(y0(t)) + D(y1(t), t)",
         ],
         ("y0", "y1"),
         INFINITE,
@@ -5122,8 +5212,8 @@ ODESYM = [
     odes(
         "Kahlmeyer et al. example4: y' = ((2*y0 + y1*exp(-y0/t**2))/t, y1)",
         [
-            "Derivative(y0(t), t) - (2*y0(t) + y1(t)*exp(-y0(t)/t**2))/t",
-            "-y1(t) + Derivative(y1(t), t)",
+            "D(y0(t), t) - (2*y0(t) + y1(t)*exp(-y0(t)/t**2))/t",
+            "-y1(t) + D(y1(t), t)",
         ],
         ("y0", "y1"),
         INFINITE,
@@ -5133,8 +5223,8 @@ ODESYM = [
     odes(
         "Kahlmeyer et al. example5: y' = (y0*(t - log(y0)*tan(t)), -y1*log(y0)*tan(t) + y1)",
         [
-            "-(t - log(y0(t))*tan(t))*y0(t) + Derivative(y0(t), t)",
-            "y1(t)*log(y0(t))*tan(t) - y1(t) + Derivative(y1(t), t)",
+            "-(t - log(y0(t))*tan(t))*y0(t) + D(y0(t), t)",
+            "y1(t)*log(y0(t))*tan(t) - y1(t) + D(y1(t), t)",
         ],
         ("y0", "y1"),
         INFINITE,
@@ -5144,8 +5234,8 @@ ODESYM = [
     odes(
         "Kahlmeyer et al. example6: y' = (y0*(t*y1/y0 + 2*log(y0)/t), 2*y1*log(y0)/t)",
         [
-            "-(t*y1(t)/y0(t) + 2*log(y0(t))/t)*y0(t) + Derivative(y0(t), t)",
-            "Derivative(y1(t), t) - 2*y1(t)*log(y0(t))/t",
+            "-(t*y1(t)/y0(t) + 2*log(y0(t))/t)*y0(t) + D(y0(t), t)",
+            "D(y1(t), t) - 2*y1(t)*log(y0(t))/t",
         ],
         ("y0", "y1"),
         INFINITE,
@@ -5155,8 +5245,8 @@ ODESYM = [
     odes(
         "Kahlmeyer et al. example7: y' = (y1*exp(-y0**2/(2*t**2))/y0 + y0/(2*t), -y0**2*y1/(2*t**3))",
         [
-            "Derivative(y0(t), t) - y1(t)*exp(-y0(t)**2/(2*t**2))/y0(t) - y0(t)/(2*t)",
-            "Derivative(y1(t), t) + y0(t)**2*y1(t)/(2*t**3)",
+            "D(y0(t), t) - y1(t)*exp(-y0(t)**2/(2*t**2))/y0(t) - y0(t)/(2*t)",
+            "D(y1(t), t) + y0(t)**2*y1(t)/(2*t**3)",
         ],
         ("y0", "y1"),
         INFINITE,
@@ -5165,7 +5255,7 @@ ODESYM = [
     ),
     odes(
         "Kahlmeyer et al. example8: y' = (exp(-t)*sin(y1), exp(-t)*sin(y0))",
-        ["Derivative(y0(t), t) - exp(-t)*sin(y1(t))", "Derivative(y1(t), t) - exp(-t)*sin(y0(t))"],
+        ["D(y0(t), t) - exp(-t)*sin(y1(t))", "D(y1(t), t) - exp(-t)*sin(y0(t))"],
         ("y0", "y1"),
         INFINITE,
         [("0", "sin(y1)", "sin(y0)")],
@@ -5173,7 +5263,7 @@ ODESYM = [
     ),
     odes(
         "Kahlmeyer et al. example9: y' = (t*y1*sin(y0), t*sin(y0))",
-        ["-t*y1(t)*sin(y0(t)) + Derivative(y0(t), t)", "-t*sin(y0(t)) + Derivative(y1(t), t)"],
+        ["-t*y1(t)*sin(y0(t)) + D(y0(t), t)", "-t*sin(y0(t)) + D(y1(t), t)"],
         ("y0", "y1"),
         INFINITE,
         [("0", "y1*sin(y0)", "sin(y0)")],
@@ -5181,7 +5271,7 @@ ODESYM = [
     ),
     odes(
         "Kahlmeyer et al. example10: y' = (t*log(y1), t*y0**2)",
-        ["-t*log(y1(t)) + Derivative(y0(t), t)", "-t*y0(t)**2 + Derivative(y1(t), t)"],
+        ["-t*log(y1(t)) + D(y0(t), t)", "-t*y0(t)**2 + D(y1(t), t)"],
         ("y0", "y1"),
         INFINITE,
         [("0", "log(y1)", "y0**2")],
@@ -5189,7 +5279,7 @@ ODESYM = [
     ),
     odes(
         "Kahlmeyer et al. example1 (independent): y' = (y1*log(t), y0*log(t))",
-        ["-y1(t)*log(t) + Derivative(y0(t), t)", "-y0(t)*log(t) + Derivative(y1(t), t)"],
+        ["-y1(t)*log(t) + D(y0(t), t)", "-y0(t)*log(t) + D(y1(t), t)"],
         ("y0", "y1"),
         INFINITE,
         [("0", "y1", "y0")],
@@ -5197,7 +5287,7 @@ ODESYM = [
     ),
     odes(
         "Kahlmeyer et al. example2 (independent): y' = (t*sqrt(y0), t*y0*y1)",
-        ["-t*sqrt(y0(t)) + Derivative(y0(t), t)", "-t*y0(t)*y1(t) + Derivative(y1(t), t)"],
+        ["-t*sqrt(y0(t)) + D(y0(t), t)", "-t*y0(t)*y1(t) + D(y1(t), t)"],
         ("y0", "y1"),
         INFINITE,
         [("0", "sqrt(y0)", "y0*y1")],
@@ -5215,7 +5305,7 @@ ODESYM = [
 PINNACLE = [
     ode(
         "PINNacle Poisson1D: u'' + sin(x) = 0",
-        "Derivative(u(x), (x, 2)) + sin(x)",
+        "D(u(x), (x, 2)) + sin(x)",
         8,
         [
             ("1", "cos(x)"),
@@ -5233,7 +5323,7 @@ PINNACLE = [
     ),
     pde(
         "PINNacle Burgers1D: u_t + u u_x = u_xx/(100 pi)",
-        "Derivative(u(x, t), t) + u(x, t)*Derivative(u(x, t), x) - Derivative(u(x, t), (x, 2))/(100*pi)",
+        "D(u(x, t), t) + u(x, t)*D(u(x, t), x) - D(u(x, t), (x, 2))/(100*pi)",
         ("x", "t"),
         5,
         [
@@ -5247,7 +5337,7 @@ PINNACLE = [
     ),
     pde(
         "PINNacle Poisson2D_Classic: Laplace u = 0",
-        "Derivative(u(x, y), (x, 2)) + Derivative(u(x, y), (y, 2))",
+        "D(u(x, y), (x, 2)) + D(u(x, y), (y, 2))",
         ("x", "y"),
         INFINITE,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "y", "0"), ("y", "-x", "0"), ("0", "0", "u")],
@@ -5256,7 +5346,7 @@ PINNACLE = [
     ),
     pde(
         "PINNacle PoissonBoltzmann2D: -Laplace u + 64 u = 10 (17 + x**2 + y**2) sin(pi x) sin(4 pi y)",
-        "-Derivative(u(x, y), (x, 2)) - Derivative(u(x, y), (y, 2)) + 64*u(x, y) - 10*(17 + x**2 + y**2)*sin(pi*x)*sin(4*pi*y)",
+        "-D(u(x, y), (x, 2)) - D(u(x, y), (y, 2)) + 64*u(x, y) - 10*(17 + x**2 + y**2)*sin(pi*x)*sin(4*pi*y)",
         ("x", "y"),
         INFINITE,
         [("0", "0", "exp(8*x)"), ("0", "0", "exp(8*y)")],
@@ -5265,7 +5355,7 @@ PINNACLE = [
     ),
     pde(
         "PINNacle Helmholtz2D: Laplace u + u = (1 - 32 pi**2) sin(4 pi x) sin(4 pi y)",
-        "Derivative(u(x, y), (x, 2)) + Derivative(u(x, y), (y, 2)) + u(x, y) - sin(4*pi*x)*sin(4*pi*y)*(1 - 32*pi**2)",
+        "D(u(x, y), (x, 2)) + D(u(x, y), (y, 2)) + u(x, y) - sin(4*pi*x)*sin(4*pi*y)*(1 - 32*pi**2)",
         ("x", "y"),
         INFINITE,
         [("0", "0", "sin(x)"), ("0", "0", "cos(y)")],
@@ -5274,7 +5364,7 @@ PINNACLE = [
     ),
     pde(
         "PINNacle Heat2D_Multiscale: u_t = u_xx/(500 pi)**2 + u_yy/pi**2",
-        "Derivative(u(x, y, t), t) - Derivative(u(x, y, t), (x, 2))/(250000*pi**2) - Derivative(u(x, y, t), (y, 2))/pi**2",
+        "D(u(x, y, t), t) - D(u(x, y, t), (x, 2))/(250000*pi**2) - D(u(x, y, t), (y, 2))/pi**2",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -5291,7 +5381,7 @@ PINNACLE = [
     ),
     pde(
         "PINNacle Heat2D_LongTime: u_t = Laplace u/1000 + 5 sin(u**2)(1 + 2 sin(pi t/4)) sin(4 pi x) sin(2 pi y)",
-        "Derivative(u(x, y, t), t) - (Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))/1000 - 5*sin(u(x, y, t)**2)*(1 + 2*sin(pi*t/4))*sin(4*pi*x)*sin(2*pi*y)",
+        "D(u(x, y, t), t) - (D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))/1000 - 5*sin(u(x, y, t)**2)*(1 + 2*sin(pi*t/4))*sin(4*pi*x)*sin(2*pi*y)",
         ("x", "y", "t"),
         0,
         [],
@@ -5300,7 +5390,7 @@ PINNACLE = [
     ),
     pde(
         "PINNacle Wave1D: u_tt = 4 u_xx",
-        "Derivative(u(x, t), (t, 2)) - 4*Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), (t, 2)) - 4*D(u(x, t), (x, 2))",
         ("x", "t"),
         INFINITE,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "u"), ("x", "t", "0"), ("4*t", "x", "0")],
@@ -5309,7 +5399,7 @@ PINNACLE = [
     ),
     pde(
         "PINNacle Wave2D_LongTime: u_tt = u_xx + 2 u_yy",
-        "Derivative(u(x, y, t), (t, 2)) - Derivative(u(x, y, t), (x, 2)) - 2*Derivative(u(x, y, t), (y, 2))",
+        "D(u(x, y, t), (t, 2)) - D(u(x, y, t), (x, 2)) - 2*D(u(x, y, t), (y, 2))",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -5327,7 +5417,7 @@ PINNACLE = [
     ),
     pde(
         "PINNacle KuramotoSivashinskyEquation: u_t + 25/4 u u_x + 25/64 u_xx + 25/16384 u_xxxx = 0",
-        "Derivative(u(x, t), t) + 25*u(x, t)*Derivative(u(x, t), x)/4 + 25*Derivative(u(x, t), (x, 2))/64 + 25*Derivative(u(x, t), (x, 4))/16384",
+        "D(u(x, t), t) + 25*u(x, t)*D(u(x, t), x)/4 + 25*D(u(x, t), (x, 2))/64 + 25*D(u(x, t), (x, 4))/16384",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("25*t/4", "0", "1")],
@@ -5335,7 +5425,7 @@ PINNACLE = [
     ),
     pde(
         "PINNacle PoissonND: Laplace u + pi**2/4 (sin(pi x1/2) + ... + sin(pi x5/2)) = 0 in 5D",
-        "Derivative(u(x1, x2, x3, x4, x5), (x1, 2)) + Derivative(u(x1, x2, x3, x4, x5), (x2, 2)) + Derivative(u(x1, x2, x3, x4, x5), (x3, 2)) + Derivative(u(x1, x2, x3, x4, x5), (x4, 2)) + Derivative(u(x1, x2, x3, x4, x5), (x5, 2)) + pi**2/4*(sin(pi*x1/2) + sin(pi*x2/2) + sin(pi*x3/2) + sin(pi*x4/2) + sin(pi*x5/2))",
+        "D(u(x1, x2, x3, x4, x5), (x1, 2)) + D(u(x1, x2, x3, x4, x5), (x2, 2)) + D(u(x1, x2, x3, x4, x5), (x3, 2)) + D(u(x1, x2, x3, x4, x5), (x4, 2)) + D(u(x1, x2, x3, x4, x5), (x5, 2)) + pi**2/4*(sin(pi*x1/2) + sin(pi*x2/2) + sin(pi*x3/2) + sin(pi*x4/2) + sin(pi*x5/2))",
         ("x1", "x2", "x3", "x4", "x5"),
         INFINITE,
         [("0", "0", "0", "0", "0", "1"), ("0", "0", "0", "0", "0", "x1")],
@@ -5344,7 +5434,7 @@ PINNACLE = [
     ),
     pde(
         "PINNacle HeatND: u_t = Laplace u/5 - |x|**2/5 exp(|x|**2/2 + t) in 5D",
-        "Derivative(u(x1, x2, x3, x4, x5, t), (x1, 2)) + Derivative(u(x1, x2, x3, x4, x5, t), (x2, 2)) + Derivative(u(x1, x2, x3, x4, x5, t), (x3, 2)) + Derivative(u(x1, x2, x3, x4, x5, t), (x4, 2)) + Derivative(u(x1, x2, x3, x4, x5, t), (x5, 2))/5 - (x1**2 + x2**2 + x3**2 + x4**2 + x5**2)/5*exp((x1**2 + x2**2 + x3**2 + x4**2 + x5**2)/2 + t) - Derivative(u(x1, x2, x3, x4, x5, t), t)",
+        "D(u(x1, x2, x3, x4, x5, t), (x1, 2)) + D(u(x1, x2, x3, x4, x5, t), (x2, 2)) + D(u(x1, x2, x3, x4, x5, t), (x3, 2)) + D(u(x1, x2, x3, x4, x5, t), (x4, 2)) + D(u(x1, x2, x3, x4, x5, t), (x5, 2))/5 - (x1**2 + x2**2 + x3**2 + x4**2 + x5**2)/5*exp((x1**2 + x2**2 + x3**2 + x4**2 + x5**2)/2 + t) - D(u(x1, x2, x3, x4, x5, t), t)",
         ("x1", "x2", "x3", "x4", "x5", "t"),
         INFINITE,
         [("0", "0", "0", "0", "0", "0", "1"), ("0", "0", "0", "0", "0", "0", "x1")],
@@ -5362,7 +5452,7 @@ PINNACLE = [
 PDEFIND = [
     pde(
         "PDE-FIND: KdV u_t + 6 u u_x + u_xxx = 0",
-        "Derivative(u(x, t), t) + 6*u(x, t)*Derivative(u(x, t), x) + Derivative(u(x, t), (x, 3))",
+        "D(u(x, t), t) + 6*u(x, t)*D(u(x, t), x) + D(u(x, t), (x, 3))",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("6*t", "0", "1"), ("x", "3*t", "-2*u")],
@@ -5370,7 +5460,7 @@ PDEFIND = [
     ),
     pde(
         "PDE-FIND: Burgers u_t + u u_x - u_xx = 0",
-        "Derivative(u(x, t), t) + u(x, t)*Derivative(u(x, t), x) - Derivative(u(x, t), (x, 2))",
+        "D(u(x, t), t) + u(x, t)*D(u(x, t), x) - D(u(x, t), (x, 2))",
         ("x", "t"),
         5,
         [
@@ -5384,7 +5474,7 @@ PDEFIND = [
     ),
     pde(
         "PDE-FIND: diffusion from a random walk f_t = f_xx/2",
-        "Derivative(f(x, t), t) - Derivative(f(x, t), (x, 2))/2",
+        "D(f(x, t), t) - D(f(x, t), (x, 2))/2",
         ("x", "t"),
         INFINITE,
         [
@@ -5408,7 +5498,7 @@ PDEFIND = [
 SYMMETRY_INFORMED = [
     odes(
         "Yang et al.: damped oscillator x1' = -x1/10 - x2, x2' = x1 - x2/10",
-        ["Derivative(x1(t), t) + x1(t)/10 + x2(t)", "Derivative(x2(t), t) - x1(t) + x2(t)/10"],
+        ["D(x1(t), t) + x1(t)/10 + x2(t)", "D(x2(t), t) - x1(t) + x2(t)/10"],
         ("x1", "x2"),
         INFINITE,
         [("1", "0", "0"), ("0", "x2", "-x1"), ("0", "x1", "x2")],
@@ -5417,7 +5507,7 @@ SYMMETRY_INFORMED = [
     ),
     odes(
         "Yang et al.: growth x1' = -3/10 x1 + x2**2/10, x2' = x2",
-        ["Derivative(x1(t), t) + 3*x1(t)/10 - x2(t)**2/10", "Derivative(x2(t), t) - x2(t)"],
+        ["D(x1(t), t) + 3*x1(t)/10 - x2(t)**2/10", "D(x2(t), t) - x2(t)"],
         ("x1", "x2"),
         INFINITE,
         [("1", "0", "0"), ("0", "2*x1", "x2")],
@@ -5427,7 +5517,7 @@ SYMMETRY_INFORMED = [
     odes(
         "Yang et al.: Lotka-Volterra in canonical coordinates x1' = 2/3 - 4/3 exp(x2), "
         "x2' = exp(x1) - 1",
-        ["Derivative(x1(t), t) - 2/3 + 4*exp(x2(t))/3", "Derivative(x2(t), t) - exp(x1(t)) + 1"],
+        ["D(x1(t), t) - 2/3 + 4*exp(x2(t))/3", "D(x2(t), t) - exp(x1(t)) + 1"],
         ("x1", "x2"),
         INFINITE,
         [("1", "0", "0")],
@@ -5438,8 +5528,8 @@ SYMMETRY_INFORMED = [
         "Yang et al.: glycolytic oscillator (Sel'kov) x1' = 3/4 - x1/10 - x1 x2**2, "
         "x2' = -x2 + x1/10 + x1 x2**2",
         [
-            "Derivative(x1(t), t) - 3/4 + x1(t)/10 + x1(t)*x2(t)**2",
-            "Derivative(x2(t), t) + x2(t) - x1(t)/10 - x1(t)*x2(t)**2",
+            "D(x1(t), t) - 3/4 + x1(t)/10 + x1(t)*x2(t)**2",
+            "D(x2(t), t) + x2(t) - x1(t)/10 - x1(t)*x2(t)**2",
         ],
         ("x1", "x2"),
         INFINITE,
@@ -5449,10 +5539,10 @@ SYMMETRY_INFORMED = [
     odes(
         "Yang et al.: SEIR with reinfection",
         [
-            "Derivative(S(t), t) - 3/20 + 3*S(t)*I(t)/5",
-            "Derivative(E(t), t) - 3*S(t)*I(t)/5 + E(t)",
-            "Derivative(I(t), t) - E(t) + I(t)/2",
-            "Derivative(R(t), t) + 3/20 - I(t)/2",
+            "D(S(t), t) - 3/20 + 3*S(t)*I(t)/5",
+            "D(E(t), t) - 3*S(t)*I(t)/5 + E(t)",
+            "D(I(t), t) - E(t) + I(t)/2",
+            "D(R(t), t) + 3/20 - I(t)/2",
         ],
         ("S", "E", "I", "R"),
         INFINITE,
@@ -5473,7 +5563,7 @@ SYMMETRY_INFORMED = [
 THE_WELL = [
     pde(
         "The Well, helmholtz_staircase: Helmholtz equation Laplace u + omega**2 u = 0",
-        "Derivative(u(x, y), (x, 2)) + Derivative(u(x, y), (y, 2)) + omega**2*u(x, y)",
+        "D(u(x, y), (x, 2)) + D(u(x, y), (y, 2)) + omega**2*u(x, y)",
         ("x", "y"),
         INFINITE,
         [
@@ -5489,8 +5579,7 @@ THE_WELL = [
     ),
     pde(
         "The Well, helmholtz_staircase: wave equation U_tt = U_xx + U_yy",
-        "Derivative(U(x, y, t), (t, 2)) - Derivative(U(x, y, t), (x, 2))"
-        " - Derivative(U(x, y, t), (y, 2))",
+        "D(U(x, y, t), (t, 2)) - D(U(x, y, t), (x, 2)) - D(U(x, y, t), (y, 2))",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -5517,7 +5606,7 @@ THE_WELL = [
 SYMBOLIC_POWERS = [
     pde(
         "Cherniha, King, Kovalenko 3: u_t = u_x**k u_xx + e1 exp(-u)",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), x)**k*Derivative(u(x, t), (x, 2)) - e1*exp(-u(x, t))",
+        "D(u(x, t), t) - D(u(x, t), x)**k*D(u(x, t), (x, 2)) - e1*exp(-u(x, t))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x", "(k + 2)*t", "k + 2")],
@@ -5525,7 +5614,7 @@ SYMBOLIC_POWERS = [
     ),
     pde(
         "Cherniha, King, Kovalenko 4: u_t = u_x**k u_xx + e1 u**m",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), x)**k*Derivative(u(x, t), (x, 2)) - e1*u(x, t)**m",
+        "D(u(x, t), t) - D(u(x, t), x)**k*D(u(x, t), (x, 2)) - e1*u(x, t)**m",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("(k + 1 - m)*x/(k + 2)", "(1 - m)*t", "u")],
@@ -5533,7 +5622,7 @@ SYMBOLIC_POWERS = [
     ),
     pde(
         "Cherniha, King, Kovalenko 5: u_t = u_x**k u_xx + e1 u**(k + 1) + e2 u",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), x)**k*Derivative(u(x, t), (x, 2)) - e1*u(x, t)**(k + 1) - e2*u(x, t)",
+        "D(u(x, t), t) - D(u(x, t), x)**k*D(u(x, t), (x, 2)) - e1*u(x, t)**(k + 1) - e2*u(x, t)",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "exp(-k*e2*t)", "e2*exp(-k*e2*t)*u")],
@@ -5541,7 +5630,7 @@ SYMBOLIC_POWERS = [
     ),
     pde(
         "Cherniha, King, Kovalenko 10: u_t = u_x**k u_xx + e2 u",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), x)**k*Derivative(u(x, t), (x, 2)) - e2*u(x, t)",
+        "D(u(x, t), t) - D(u(x, t), x)**k*D(u(x, t), (x, 2)) - e2*u(x, t)",
         ("x", "t"),
         5,
         [
@@ -5555,7 +5644,7 @@ SYMBOLIC_POWERS = [
     ),
     pde(
         "AIMS 2026 I-(1): u_t = (u**m u_x**n)_x + e u**r",
-        "Derivative(u(x, t), t) - Derivative(u(x, t)**m*Derivative(u(x, t), x)**n, x) - (e*u(x, t)**r)",
+        "D(u(x, t), t) - D(u(x, t)**m*D(u(x, t), x)**n, x) - (e*u(x, t)**r)",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("(m + n - r)*x", "(1 - r)*(n + 1)*t", "(n + 1)*u")],
@@ -5563,7 +5652,7 @@ SYMBOLIC_POWERS = [
     ),
     pde(
         "AIMS 2026 I-(2): u_t = (u**m u_x**n)_x + e2 u**(m + n) - e3 u/(m + n - 1)",
-        "Derivative(u(x, t), t) - Derivative(u(x, t)**m*Derivative(u(x, t), x)**n, x) - (e2*u(x, t)**(m + n) - e3*u(x, t)/(m + n - 1))",
+        "D(u(x, t), t) - D(u(x, t)**m*D(u(x, t), x)**n, x) - (e2*u(x, t)**(m + n) - e3*u(x, t)/(m + n - 1))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "exp(e3*t)", "-e3*exp(e3*t)*u/(m + n - 1)")],
@@ -5571,7 +5660,7 @@ SYMBOLIC_POWERS = [
     ),
     pde(
         "AIMS 2026 I-(3): u_t = (u**(1 - n) u_x**n)_x + e2 u log(u)",
-        "Derivative(u(x, t), t) - Derivative(u(x, t)**(1 - n)*Derivative(u(x, t), x)**n, x) - (e2*u(x, t)*log(u(x, t)))",
+        "D(u(x, t), t) - D(u(x, t)**(1 - n)*D(u(x, t), x)**n, x) - (e2*u(x, t)*log(u(x, t)))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "exp(e2*t)*u")],
@@ -5579,7 +5668,7 @@ SYMBOLIC_POWERS = [
     ),
     pde(
         "AIMS 2026 I-(4): u_t = (u**m u_x**n)_x + e2 u",
-        "Derivative(u(x, t), t) - Derivative(u(x, t)**m*Derivative(u(x, t), x)**n, x) - (e2*u(x, t))",
+        "D(u(x, t), t) - D(u(x, t)**m*D(u(x, t), x)**n, x) - (e2*u(x, t))",
         ("x", "t"),
         4,
         [
@@ -5592,7 +5681,7 @@ SYMBOLIC_POWERS = [
     ),
     pde(
         "AIMS 2026 I-(5): u_t = (u**(1 - n) u_x**n)_x + e2 u",
-        "Derivative(u(x, t), t) - Derivative(u(x, t)**(1 - n)*Derivative(u(x, t), x)**n, x) - (e2*u(x, t))",
+        "D(u(x, t), t) - D(u(x, t)**(1 - n)*D(u(x, t), x)**n, x) - (e2*u(x, t))",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "u"), ("x", "(n + 1)*t", "e2*(n + 1)*t*u")],
@@ -5600,7 +5689,7 @@ SYMBOLIC_POWERS = [
     ),
     pde(
         "AIMS 2026 II-(1): u_t = (exp(u) u_x**n)_x + e2 exp(q u)",
-        "Derivative(u(x, t), t) - Derivative(exp(u(x, t))*Derivative(u(x, t), x)**n, x) - (e2*exp(q*u(x, t)))",
+        "D(u(x, t), t) - D(exp(u(x, t))*D(u(x, t), x)**n, x) - (e2*exp(q*u(x, t)))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("(1 - q)*x/(n + 1)", "-q*t", "1")],
@@ -5608,7 +5697,7 @@ SYMBOLIC_POWERS = [
     ),
     pde(
         "AIMS 2026 II-(2): u_t = (exp(u) u_x**n)_x + e2 exp(u) - e3",
-        "Derivative(u(x, t), t) - Derivative(exp(u(x, t))*Derivative(u(x, t), x)**n, x) - (e2*exp(u(x, t)) - e3)",
+        "D(u(x, t), t) - D(exp(u(x, t))*D(u(x, t), x)**n, x) - (e2*exp(u(x, t)) - e3)",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "exp(e3*t)", "-e3*exp(e3*t)")],
@@ -5616,7 +5705,7 @@ SYMBOLIC_POWERS = [
     ),
     pde(
         "Anco et al.: u_t = -kappa p u_x**(p - 1) u_xx + c (a + u)**q",
-        "Derivative(u(x, t), t) + kappa*p*Derivative(u(x, t), x)**(p - 1)*Derivative(u(x, t), (x, 2)) - c*(a + u(x, t))**q",
+        "D(u(x, t), t) + kappa*p*D(u(x, t), x)**(p - 1)*D(u(x, t), (x, 2)) - c*(a + u(x, t))**q",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("(p - q)*x", "(p + 1)*(1 - q)*t", "(p + 1)*(a + u)")],
@@ -5624,7 +5713,7 @@ SYMBOLIC_POWERS = [
     ),
     pde(
         "Anco et al.: u_t = -kappa p u_x**(p - 1) u_xx + c exp(q u)",
-        "Derivative(u(x, t), t) + kappa*p*Derivative(u(x, t), x)**(p - 1)*Derivative(u(x, t), (x, 2)) - c*exp(q*u(x, t))",
+        "D(u(x, t), t) + kappa*p*D(u(x, t), x)**(p - 1)*D(u(x, t), (x, 2)) - c*exp(q*u(x, t))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("q*x", "(p + 1)*q*t", "-(p + 1)")],
@@ -5641,9 +5730,9 @@ SYMBOLIC_POWERS = [
 # the sigma of the realization <2x d_x - u d_u, -x**2 d_x + xu d_u, d_x>
 # (p. 47; misprinted u**-6 u_xx - 2 u**-6 u_x**2 on p. 48), _BGL_H the
 # factor of f0 in G there.
-_BGL_U1 = "Derivative(u(x, t), x)"
-_BGL_U2 = "Derivative(u(x, t), (x, 2))"
-_BGL_U3 = "Derivative(u(x, t), (x, 3))"
+_BGL_U1 = "D(u(x, t), x)"
+_BGL_U2 = "D(u(x, t), (x, 2))"
+_BGL_U3 = "D(u(x, t), (x, 3))"
 _BGL_S = f"({_BGL_U3}/{_BGL_U1}**3 - 3*{_BGL_U2}**2/(2*{_BGL_U1}**4))"
 _BGL_SIGMA = f"(u(x, t)**(-5)*{_BGL_U2} - 2*u(x, t)**(-6)*{_BGL_U1}**2)"
 _BGL_H = f"(12*u(x, t)**(-8)*{_BGL_U1}**3 - 9*u(x, t)**(-7)*{_BGL_U1}*{_BGL_U2})"
@@ -5653,7 +5742,7 @@ _BGL_SL2_XU = [("1", "0", "0"), ("2*x", "0", "-u"), ("-x**2", "0", "x*u")]
 BASARAB_HORWATH_GUNGOR_LAHNO = [
     pde(
         "BGL Schwarzian KdV: u_t = u_xxx - 3 u_xx**2/(2 u_x)",
-        f"Derivative(u(x, t), t) - {_BGL_U3} + 3*{_BGL_U2}**2/(2*{_BGL_U1})",
+        f"D(u(x, t), t) - {_BGL_U3} + 3*{_BGL_U2}**2/(2*{_BGL_U1})",
         ("x", "t"),
         6,
         [
@@ -5668,7 +5757,7 @@ BASARAB_HORWATH_GUNGOR_LAHNO = [
     ),
     pde(
         "BGL 5.3-1: u_t = f0 u_x**-2 {u; x} + g0",
-        f"Derivative(u(x, t), t) - f0*{_BGL_S} - g0",
+        f"D(u(x, t), t) - f0*{_BGL_S} - g0",
         ("x", "t"),
         6,
         [*_BGL_SL2_X, ("0", "1", "0"), ("0", "0", "1"), ("0", "3*t", "u + 2*g0*t")],
@@ -5678,7 +5767,7 @@ BASARAB_HORWATH_GUNGOR_LAHNO = [
     ),
     pde(
         "BGL 5.3-2: u_t = f0 u**2 u_x**-2 {u; x} + g0",
-        f"Derivative(u(x, t), t) - f0*u(x, t)**2*{_BGL_S} - g0",
+        f"D(u(x, t), t) - f0*u(x, t)**2*{_BGL_S} - g0",
         ("x", "t"),
         5,
         [*_BGL_SL2_X, ("0", "1", "0"), ("0", "t", "u")],
@@ -5686,7 +5775,7 @@ BASARAB_HORWATH_GUNGOR_LAHNO = [
     ),
     pde(
         "BGL 5.3-3: u_t = f0 t**2 u_x**-2 {u; x} + g0",
-        f"Derivative(u(x, t), t) - f0*t**2*{_BGL_S} - g0",
+        f"D(u(x, t), t) - f0*t**2*{_BGL_S} - g0",
         ("x", "t"),
         6,
         [*_BGL_SL2_X, ("0", "0", "1"), ("0", "t", "u"), ("0", "t**(-2)", "g0/t**2")],
@@ -5696,7 +5785,7 @@ BASARAB_HORWATH_GUNGOR_LAHNO = [
     ),
     pde(
         "BGL 5.3-4: sl(2) + <d_t, u d_u>",
-        f"Derivative(u(x, t), t) - f0*u(x, t)**(-6)*{_BGL_SIGMA}**Rational(-3, 2)*{_BGL_U3} "
+        f"D(u(x, t), t) - f0*u(x, t)**(-6)*{_BGL_SIGMA}**Rational(-3, 2)*{_BGL_U3} "
         f"- g0*u(x, t) - f0*{_BGL_H}*{_BGL_SIGMA}**Rational(-3, 2)",
         ("x", "t"),
         5,
@@ -5705,7 +5794,7 @@ BASARAB_HORWATH_GUNGOR_LAHNO = [
     ),
     pde(
         "BGL 5.3-5: sl(2) + <d_t, t d_t + c u d_u>",
-        f"Derivative(u(x, t), t) - f0*u(x, t)**(-6)*{_BGL_SIGMA}**((1 - 6*c)/(4*c))*{_BGL_U3} "
+        f"D(u(x, t), t) - f0*u(x, t)**(-6)*{_BGL_SIGMA}**((1 - 6*c)/(4*c))*{_BGL_U3} "
         f"- g0*u(x, t)*{_BGL_SIGMA}**(1/(4*c)) - f0*{_BGL_H}*{_BGL_SIGMA}**((1 - 6*c)/(4*c))",
         ("x", "t"),
         5,
@@ -5714,7 +5803,7 @@ BASARAB_HORWATH_GUNGOR_LAHNO = [
     ),
     pde(
         "BGL 5.3-6: sl(2) + <t u d_u, -t d_t>",
-        f"Derivative(u(x, t), t) - f0*u(x, t)**(-6)*{_BGL_SIGMA}**Rational(-3, 2)*{_BGL_U3}/t "
+        f"D(u(x, t), t) - f0*u(x, t)**(-6)*{_BGL_SIGMA}**Rational(-3, 2)*{_BGL_U3}/t "
         f"- (u(x, t)*(g0 - log({_BGL_SIGMA})/4) + f0*{_BGL_H}*{_BGL_SIGMA}**Rational(-3, 2))/t",
         ("x", "t"),
         5,
@@ -5725,7 +5814,7 @@ BASARAB_HORWATH_GUNGOR_LAHNO = [
     ),
     pde(
         "BGL 5.3-7: sl(2) + <t d_t, u d_u>",
-        f"Derivative(u(x, t), t) - f0*u(x, t)**(-6)*{_BGL_SIGMA}**Rational(-3, 2)*{_BGL_U3}/t "
+        f"D(u(x, t), t) - f0*u(x, t)**(-6)*{_BGL_SIGMA}**Rational(-3, 2)*{_BGL_U3}/t "
         f"- (g0*u(x, t) + f0*{_BGL_H}*{_BGL_SIGMA}**Rational(-3, 2))/t",
         ("x", "t"),
         5,
@@ -5736,7 +5825,7 @@ BASARAB_HORWATH_GUNGOR_LAHNO = [
     ),
     pde(
         "BGL A4.8: u_t = u_x**(-3q - 2) u_xxx + u u_x",
-        f"Derivative(u(x, t), t) - {_BGL_U1}**(-3*q - 2)*{_BGL_U3} - u(x, t)*{_BGL_U1}",
+        f"D(u(x, t), t) - {_BGL_U1}**(-3*q - 2)*{_BGL_U3} - u(x, t)*{_BGL_U1}",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("t", "0", "-1"), ("(1 + q)*x", "t", "q*u")],
@@ -5745,7 +5834,7 @@ BASARAB_HORWATH_GUNGOR_LAHNO = [
     ),
     pde(
         "BGL A4.8: u_t = u_x**-2 u_xxx + u u_x + kappa u_x log(u_x)",
-        f"Derivative(u(x, t), t) - {_BGL_U1}**(-2)*{_BGL_U3} - u(x, t)*{_BGL_U1} "
+        f"D(u(x, t), t) - {_BGL_U1}**(-2)*{_BGL_U3} - u(x, t)*{_BGL_U1} "
         f"- kappa*{_BGL_U1}*log({_BGL_U1})",
         ("x", "t"),
         4,
@@ -5757,7 +5846,7 @@ BASARAB_HORWATH_GUNGOR_LAHNO = [
 JADAUN_KUMAR = [
     pde(
         "(3+1)-dimensional Calogero-Bogoyavlenskii-Schiff equation, potential form",
-        "Derivative(u(x, y, z, t), x, t) + a*Derivative(u(x, y, z, t), x)*Derivative(u(x, y, z, t), x, y) + b*Derivative(u(x, y, z, t), y)*Derivative(u(x, y, z, t), x, x) + c*Derivative(u(x, y, z, t), x)*Derivative(u(x, y, z, t), x, z) + d*Derivative(u(x, y, z, t), z)*Derivative(u(x, y, z, t), x, x) + Derivative(u(x, y, z, t), x, x, x, y) + Derivative(u(x, y, z, t), x, x, x, z)",
+        "D(u(x, y, z, t), x, t) + a*D(u(x, y, z, t), x)*D(u(x, y, z, t), x, y) + b*D(u(x, y, z, t), y)*D(u(x, y, z, t), x, x) + c*D(u(x, y, z, t), x)*D(u(x, y, z, t), x, z) + d*D(u(x, y, z, t), z)*D(u(x, y, z, t), x, x) + D(u(x, y, z, t), x, x, x, y) + D(u(x, y, z, t), x, x, x, z)",
         ("x", "y", "z", "t"),
         INFINITE,
         [
@@ -5780,7 +5869,7 @@ JADAUN_KUMAR = [
 BIHLO_CARDOSO_POPOVYCH = [
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 7: u_tt = (delta exp(2 x) u_x**(2 p)) u_xx + nu exp(2 x) u_x**(2 p + 1)",
-        "Derivative(u(x, t), (t, 2)) - (delta*exp(2*x)*Derivative(u(x, t), x)**(2*p))*Derivative(u(x, t), (x, 2)) - (nu*exp(2*x)*Derivative(u(x, t), x)**(2*p + 1))",
+        "D(u(x, t), (t, 2)) - (delta*exp(2*x)*D(u(x, t), x)**(2*p))*D(u(x, t), (x, 2)) - (nu*exp(2*x)*D(u(x, t), x)**(2*p + 1))",
         ("x", "t"),
         5,
         [
@@ -5795,7 +5884,7 @@ BIHLO_CARDOSO_POPOVYCH = [
     ),
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 8: u_tt = (delta x**2 exp(2 u_x)) u_xx + nu x exp(2 u_x)",
-        "Derivative(u(x, t), (t, 2)) - (delta*x**2*exp(2*Derivative(u(x, t), x)))*Derivative(u(x, t), (x, 2)) - (nu*x*exp(2*Derivative(u(x, t), x)))",
+        "D(u(x, t), (t, 2)) - (delta*x**2*exp(2*D(u(x, t), x)))*D(u(x, t), (x, 2)) - (nu*x*exp(2*D(u(x, t), x)))",
         ("x", "t"),
         5,
         [
@@ -5810,7 +5899,7 @@ BIHLO_CARDOSO_POPOVYCH = [
     ),
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 10: u_tt = delta u_xx + exp(-u_x)",
-        "Derivative(u(x, t), (t, 2)) - (delta)*Derivative(u(x, t), (x, 2)) - (exp(-Derivative(u(x, t), x)))",
+        "D(u(x, t), (t, 2)) - (delta)*D(u(x, t), (x, 2)) - (exp(-D(u(x, t), x)))",
         ("x", "t"),
         5,
         [
@@ -5824,7 +5913,7 @@ BIHLO_CARDOSO_POPOVYCH = [
     ),
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 11: u_tt = (delta exp(2 u_x)) u_xx + 2 u_x",
-        "Derivative(u(x, t), (t, 2)) - (delta*exp(2*Derivative(u(x, t), x)))*Derivative(u(x, t), (x, 2)) - (2*Derivative(u(x, t), x))",
+        "D(u(x, t), (t, 2)) - (delta*exp(2*D(u(x, t), x)))*D(u(x, t), (x, 2)) - (2*D(u(x, t), x))",
         ("x", "t"),
         5,
         [
@@ -5838,7 +5927,7 @@ BIHLO_CARDOSO_POPOVYCH = [
     ),
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 12: u_tt = (delta exp(2 u_x)) u_xx + exp(u_x) + 2 eps2 x",
-        "Derivative(u(x, t), (t, 2)) - (delta*exp(2*Derivative(u(x, t), x)))*Derivative(u(x, t), (x, 2)) - (exp(Derivative(u(x, t), x)) + 2*eps2*x)",
+        "D(u(x, t), (t, 2)) - (delta*exp(2*D(u(x, t), x)))*D(u(x, t), (x, 2)) - (exp(D(u(x, t), x)) + 2*eps2*x)",
         ("x", "t"),
         5,
         [
@@ -5853,7 +5942,7 @@ BIHLO_CARDOSO_POPOVYCH = [
     ),
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 13: u_tt = (delta exp(2 u_x)) u_xx + exp(q u_x)",
-        "Derivative(u(x, t), (t, 2)) - (delta*exp(2*Derivative(u(x, t), x)))*Derivative(u(x, t), (x, 2)) - (exp(q*Derivative(u(x, t), x)))",
+        "D(u(x, t), (t, 2)) - (delta*exp(2*D(u(x, t), x)))*D(u(x, t), (x, 2)) - (exp(q*D(u(x, t), x)))",
         ("x", "t"),
         5,
         [
@@ -5868,7 +5957,7 @@ BIHLO_CARDOSO_POPOVYCH = [
     ),
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 14: u_tt = (delta u_x**(2 p)) u_xx + u_x**q",
-        "Derivative(u(x, t), (t, 2)) - (delta*Derivative(u(x, t), x)**(2*p))*Derivative(u(x, t), (x, 2)) - (Derivative(u(x, t), x)**q)",
+        "D(u(x, t), (t, 2)) - (delta*D(u(x, t), x)**(2*p))*D(u(x, t), (x, 2)) - (D(u(x, t), x)**q)",
         ("x", "t"),
         5,
         [
@@ -5883,7 +5972,7 @@ BIHLO_CARDOSO_POPOVYCH = [
     ),
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 15: u_tt = (delta u_x**(2 p)) u_xx + eps u_x**(p + 1/2) + 2 x",
-        "Derivative(u(x, t), (t, 2)) - (delta*Derivative(u(x, t), x)**(2*p))*Derivative(u(x, t), (x, 2)) - (eps*Derivative(u(x, t), x)**(p + Rational(1, 2)) + 2*x)",
+        "D(u(x, t), (t, 2)) - (delta*D(u(x, t), x)**(2*p))*D(u(x, t), (x, 2)) - (eps*D(u(x, t), x)**(p + Rational(1, 2)) + 2*x)",
         ("x", "t"),
         5,
         [
@@ -5898,7 +5987,7 @@ BIHLO_CARDOSO_POPOVYCH = [
     ),
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 16: u_tt = (delta u_x**(2 p)) u_xx + 2 log(u_x)",
-        "Derivative(u(x, t), (t, 2)) - (delta*Derivative(u(x, t), x)**(2*p))*Derivative(u(x, t), (x, 2)) - (2*log(Derivative(u(x, t), x)))",
+        "D(u(x, t), (t, 2)) - (delta*D(u(x, t), x)**(2*p))*D(u(x, t), (x, 2)) - (2*log(D(u(x, t), x)))",
         ("x", "t"),
         5,
         [
@@ -5912,7 +6001,7 @@ BIHLO_CARDOSO_POPOVYCH = [
     ),
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 17: u_tt = delta/u_x u_xx + 2 log(u_x) + 2 x",
-        "Derivative(u(x, t), (t, 2)) - (delta/Derivative(u(x, t), x))*Derivative(u(x, t), (x, 2)) - (2*log(Derivative(u(x, t), x)) + 2*x)",
+        "D(u(x, t), (t, 2)) - (delta/D(u(x, t), x))*D(u(x, t), (x, 2)) - (2*log(D(u(x, t), x)) + 2*x)",
         ("x", "t"),
         5,
         [
@@ -5926,7 +6015,7 @@ BIHLO_CARDOSO_POPOVYCH = [
     ),
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 18: u_tt = (delta u_x**(-4)) u_xx + u_x**(-3)",
-        "Derivative(u(x, t), (t, 2)) - (delta*Derivative(u(x, t), x)**(-4))*Derivative(u(x, t), (x, 2)) - (Derivative(u(x, t), x)**(-3))",
+        "D(u(x, t), (t, 2)) - (delta*D(u(x, t), x)**(-4))*D(u(x, t), (x, 2)) - (D(u(x, t), x)**(-3))",
         ("x", "t"),
         6,
         [
@@ -5941,7 +6030,7 @@ BIHLO_CARDOSO_POPOVYCH = [
     ),
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 19: u_tt = (delta u_x**(-4)) u_xx + nu u_x**(-3)/x",
-        "Derivative(u(x, t), (t, 2)) - (delta*Derivative(u(x, t), x)**(-4))*Derivative(u(x, t), (x, 2)) - (nu*Derivative(u(x, t), x)**(-3)/x)",
+        "D(u(x, t), (t, 2)) - (delta*D(u(x, t), x)**(-4))*D(u(x, t), (x, 2)) - (nu*D(u(x, t), x)**(-3)/x)",
         ("x", "t"),
         6,
         [
@@ -5956,7 +6045,7 @@ BIHLO_CARDOSO_POPOVYCH = [
     ),
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 20: u_tt = (delta u_x**(2 p)) u_xx",
-        "Derivative(u(x, t), (t, 2)) - (delta*Derivative(u(x, t), x)**(2*p))*Derivative(u(x, t), (x, 2)) - (0)",
+        "D(u(x, t), (t, 2)) - (delta*D(u(x, t), x)**(2*p))*D(u(x, t), (x, 2)) - (0)",
         ("x", "t"),
         6,
         [
@@ -5972,7 +6061,7 @@ BIHLO_CARDOSO_POPOVYCH = [
     ),
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 21: u_tt = (delta exp(2 u_x)) u_xx",
-        "Derivative(u(x, t), (t, 2)) - (delta*exp(2*Derivative(u(x, t), x)))*Derivative(u(x, t), (x, 2)) - (0)",
+        "D(u(x, t), (t, 2)) - (delta*exp(2*D(u(x, t), x)))*D(u(x, t), (x, 2)) - (0)",
         ("x", "t"),
         6,
         [
@@ -5987,7 +6076,7 @@ BIHLO_CARDOSO_POPOVYCH = [
     ),
     pde(
         "Bihlo, Dos Santos Cardoso-Bihlo, Popovych 22: u_tt = (delta u_x**(-4)) u_xx",
-        "Derivative(u(x, t), (t, 2)) - (delta*Derivative(u(x, t), x)**(-4))*Derivative(u(x, t), (x, 2)) - (0)",
+        "D(u(x, t), (t, 2)) - (delta*D(u(x, t), x)**(-4))*D(u(x, t), (x, 2)) - (0)",
         ("x", "t"),
         7,
         [
@@ -6006,7 +6095,7 @@ BIHLO_CARDOSO_POPOVYCH = [
 VANEEVA_BIHLO_POPOVYCH = [
     pde(
         "Vaneeva, Bihlo, Popovych 9: u_tt = (eps exp(x) u**p) u_xx + nu exp(x) u**(p + 1)",
-        "Derivative(u(x, t), (t, 2)) - (eps*exp(x)*u(x, t)**p)*Derivative(u(x, t), (x, 2)) - (nu*exp(x)*u(x, t)**(p + 1))",
+        "D(u(x, t), (t, 2)) - (eps*exp(x)*u(x, t)**p)*D(u(x, t), (x, 2)) - (nu*exp(x)*u(x, t)**(p + 1))",
         ("x", "t"),
         3,
         [
@@ -6019,7 +6108,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 10: u_tt = (eps x**2 exp(u)) u_xx + nu exp(u)",
-        "Derivative(u(x, t), (t, 2)) - (eps*x**2*exp(u(x, t)))*Derivative(u(x, t), (x, 2)) - (nu*exp(u(x, t)))",
+        "D(u(x, t), (t, 2)) - (eps*x**2*exp(u(x, t)))*D(u(x, t), (x, 2)) - (nu*exp(u(x, t)))",
         ("x", "t"),
         3,
         [
@@ -6032,7 +6121,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 12: u_tt = (eps exp(u)) u_xx + eps1 exp(q u)",
-        "Derivative(u(x, t), (t, 2)) - (eps*exp(u(x, t)))*Derivative(u(x, t), (x, 2)) - (eps1*exp(q*u(x, t)))",
+        "D(u(x, t), (t, 2)) - (eps*exp(u(x, t)))*D(u(x, t), (x, 2)) - (eps1*exp(q*u(x, t)))",
         ("x", "t"),
         3,
         [
@@ -6044,7 +6133,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 13: u_tt = (eps u**p) u_xx + eps1 u**q",
-        "Derivative(u(x, t), (t, 2)) - (eps*u(x, t)**p)*Derivative(u(x, t), (x, 2)) - (eps1*u(x, t)**q)",
+        "D(u(x, t), (t, 2)) - (eps*u(x, t)**p)*D(u(x, t), (x, 2)) - (eps1*u(x, t)**q)",
         ("x", "t"),
         3,
         [
@@ -6057,7 +6146,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 14a: u_tt = (eps u**(-4)) u_xx + eps1 u**(-3)",
-        "Derivative(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*Derivative(u(x, t), (x, 2)) - (eps1*u(x, t)**(-3))",
+        "D(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*D(u(x, t), (x, 2)) - (eps1*u(x, t)**(-3))",
         ("x", "t"),
         4,
         [
@@ -6070,7 +6159,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 14b: u_tt = (eps u**(-4)) u_xx + eps1 u**(-3) + u",
-        "Derivative(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*Derivative(u(x, t), (x, 2)) - (eps1*u(x, t)**(-3) + u(x, t))",
+        "D(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*D(u(x, t), (x, 2)) - (eps1*u(x, t)**(-3) + u(x, t))",
         ("x", "t"),
         4,
         [
@@ -6083,7 +6172,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 14c: u_tt = (eps u**(-4)) u_xx + eps1 u**(-3) - u",
-        "Derivative(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*Derivative(u(x, t), (x, 2)) - (eps1*u(x, t)**(-3) - u(x, t))",
+        "D(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*D(u(x, t), (x, 2)) - (eps1*u(x, t)**(-3) - u(x, t))",
         ("x", "t"),
         4,
         [
@@ -6096,7 +6185,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 14d: u_tt = (eps u**4) u_xx + eps1 u",
-        "Derivative(u(x, t), (t, 2)) - (eps*u(x, t)**4)*Derivative(u(x, t), (x, 2)) - (eps1*u(x, t))",
+        "D(u(x, t), (t, 2)) - (eps*u(x, t)**4)*D(u(x, t), (x, 2)) - (eps1*u(x, t))",
         ("x", "t"),
         4,
         [
@@ -6109,7 +6198,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 15a: u_tt = (eps u**(-4)) u_xx + nu u**(-3)/x**2",
-        "Derivative(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*Derivative(u(x, t), (x, 2)) - (nu*u(x, t)**(-3)/x**2)",
+        "D(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*D(u(x, t), (x, 2)) - (nu*u(x, t)**(-3)/x**2)",
         ("x", "t"),
         4,
         [
@@ -6122,7 +6211,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 15b: u_tt = (eps u**(-4)) u_xx + nu u**(-3)/x**2 + u",
-        "Derivative(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*Derivative(u(x, t), (x, 2)) - (nu*u(x, t)**(-3)/x**2 + u(x, t))",
+        "D(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*D(u(x, t), (x, 2)) - (nu*u(x, t)**(-3)/x**2 + u(x, t))",
         ("x", "t"),
         4,
         [
@@ -6135,7 +6224,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 15c: u_tt = (eps u**(-4)) u_xx + nu u**(-3)/x**2 - u",
-        "Derivative(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*Derivative(u(x, t), (x, 2)) - (nu*u(x, t)**(-3)/x**2 - u(x, t))",
+        "D(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*D(u(x, t), (x, 2)) - (nu*u(x, t)**(-3)/x**2 - u(x, t))",
         ("x", "t"),
         4,
         [
@@ -6148,7 +6237,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 16: u_tt = (eps u**p) u_xx",
-        "Derivative(u(x, t), (t, 2)) - (eps*u(x, t)**p)*Derivative(u(x, t), (x, 2)) - (0)",
+        "D(u(x, t), (t, 2)) - (eps*u(x, t)**p)*D(u(x, t), (x, 2)) - (0)",
         ("x", "t"),
         4,
         [
@@ -6162,7 +6251,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 17: u_tt = (eps exp(u)) u_xx",
-        "Derivative(u(x, t), (t, 2)) - (eps*exp(u(x, t)))*Derivative(u(x, t), (x, 2)) - (0)",
+        "D(u(x, t), (t, 2)) - (eps*exp(u(x, t)))*D(u(x, t), (x, 2)) - (0)",
         ("x", "t"),
         4,
         [
@@ -6175,7 +6264,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 18a: u_tt = eps u_xx + eps1 u**q",
-        "Derivative(u(x, t), (t, 2)) - (eps)*Derivative(u(x, t), (x, 2)) - (eps1*u(x, t)**q)",
+        "D(u(x, t), (t, 2)) - (eps)*D(u(x, t), (x, 2)) - (eps1*u(x, t)**q)",
         ("x", "t"),
         4,
         [
@@ -6189,7 +6278,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 18b: u_tt = 1 u_xx + eps1 u**q exp(-2 x)",
-        "Derivative(u(x, t), (t, 2)) - (1)*Derivative(u(x, t), (x, 2)) - (eps1*u(x, t)**q*exp(-2*x))",
+        "D(u(x, t), (t, 2)) - (1)*D(u(x, t), (x, 2)) - (eps1*u(x, t)**q*exp(-2*x))",
         ("x", "t"),
         4,
         [
@@ -6203,7 +6292,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 18c: u_tt = -1 u_xx + eps1 u**q exp(-2 x)",
-        "Derivative(u(x, t), (t, 2)) - (-1)*Derivative(u(x, t), (x, 2)) - (eps1*u(x, t)**q*exp(-2*x))",
+        "D(u(x, t), (t, 2)) - (-1)*D(u(x, t), (x, 2)) - (eps1*u(x, t)**q*exp(-2*x))",
         ("x", "t"),
         4,
         [
@@ -6217,7 +6306,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 19a: u_tt = (eps u**(-4)) u_xx",
-        "Derivative(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*Derivative(u(x, t), (x, 2)) - (0)",
+        "D(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*D(u(x, t), (x, 2)) - (0)",
         ("x", "t"),
         5,
         [
@@ -6231,7 +6320,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 19b: u_tt = (eps u**(-4)) u_xx + u",
-        "Derivative(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*Derivative(u(x, t), (x, 2)) - (u(x, t))",
+        "D(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*D(u(x, t), (x, 2)) - (u(x, t))",
         ("x", "t"),
         5,
         [
@@ -6245,7 +6334,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 19c: u_tt = (eps u**(-4)) u_xx + -u",
-        "Derivative(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*Derivative(u(x, t), (x, 2)) - (-u(x, t))",
+        "D(u(x, t), (t, 2)) - (eps*u(x, t)**(-4))*D(u(x, t), (x, 2)) - (-u(x, t))",
         ("x", "t"),
         5,
         [
@@ -6259,7 +6348,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 19d: u_tt = (eps u**4) u_xx",
-        "Derivative(u(x, t), (t, 2)) - (eps*u(x, t)**4)*Derivative(u(x, t), (x, 2)) - (0)",
+        "D(u(x, t), (t, 2)) - (eps*u(x, t)**4)*D(u(x, t), (x, 2)) - (0)",
         ("x", "t"),
         5,
         [
@@ -6273,7 +6362,7 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
     pde(
         "Vaneeva, Bihlo, Popovych 20: u_tt = eps u_xx + eps1 exp(u)",
-        "Derivative(u(x, t), (t, 2)) - (eps)*Derivative(u(x, t), (x, 2)) - (eps1*exp(u(x, t)))",
+        "D(u(x, t), (t, 2)) - (eps)*D(u(x, t), (x, 2)) - (eps1*exp(u(x, t)))",
         ("x", "t"),
         INFINITE,
         [
@@ -6288,10 +6377,933 @@ VANEEVA_BIHLO_POPOVYCH = [
     ),
 ]
 
+PI_SOURCE = (
+    "Popovych, Ivanova, New results on group classification of nonlinear diffusion-convection "
+    "equations f(x) u_t = (D(u) u_x)_x + K(u) u_x, arXiv:math-ph/0306035 (2004)"
+)
+
+POPOVYCH_IVANOVA = [
+    pde(
+        "Popovych, Ivanova 2.1: f = x**lam, D = exp(mu*u), K = exp(nu*u)",
+        "(x**lam)*D(u(x, t), t) - D((exp(mu*u(x, t)))*D(u(x, t), x), x) - (exp(nu*u(x, t)))*D(u(x, t), x)",
+        ("x", "t"),
+        2,
+        [
+            ("0", "1", "0"),
+            ("(mu - nu)*x", "(lam*mu - lam*nu + mu - 2*nu)*t", "1"),
+        ],
+        f"{PI_SOURCE}, table 2, case 1",
+        note="x > 0",
+    ),
+    pde(
+        "Popovych, Ivanova 2.2: f = 1, D = exp(mu*u), K = exp(u)",
+        "(1)*D(u(x, t), t) - D((exp(mu*u(x, t)))*D(u(x, t), x), x) - (exp(u(x, t)))*D(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("(mu - 1)*x", "(mu - 2)*t", "1"),
+        ],
+        f"{PI_SOURCE}, table 2, case 2",
+    ),
+    pde(
+        "Popovych, Ivanova 2.3: f = 1, D = exp(u), K = u",
+        "(1)*D(u(x, t), t) - D((exp(u(x, t)))*D(u(x, t), x), x) - (u(x, t))*D(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("x - t", "t", "1"),
+        ],
+        f"{PI_SOURCE}, table 2, case 3",
+    ),
+    pde(
+        "Popovych, Ivanova 2.5c: f = 1/x, D = exp(u), K = 1",
+        "(1/x)*D(u(x, t), t) - D((exp(u(x, t)))*D(u(x, t), x), x) - (1)*D(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("x", "0", "1"),
+            ("-x*exp(-t)", "exp(-t)", "0"),
+        ],
+        f"{PI_SOURCE}, table 2, case 5c",
+    ),
+    pde(
+        "Popovych, Ivanova 2.6b: f = exp(-2*x), D = exp(u), K = exp(u)",
+        "(exp(-2*x))*D(u(x, t), t) - D((exp(u(x, t)))*D(u(x, t), x), x) - (exp(u(x, t)))*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "t", "-1"),
+            ("-1", "2*t", "0"),
+            ("exp(x)", "0", "0"),
+        ],
+        f"{PI_SOURCE}, table 2, case 6b",
+    ),
+    pde(
+        "Popovych, Ivanova 2.6c: f = exp(-2*x)*(exp(-x) + g)**(-3), D = exp(u), K = exp(u)",
+        "(exp(-2*x)*(exp(-x) + g)**(-3))*D(u(x, t), t) - D((exp(u(x, t)))*D(u(x, t), x), x) - (exp(u(x, t)))*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "t", "-1"),
+            ("(exp(-x) + g)*exp(x)", "0", "1"),
+            ("-(exp(-x) + g)**2*exp(x)", "0", "(exp(-x) + g)"),
+        ],
+        f"{PI_SOURCE}, table 2, case 6c",
+        note="g != 0",
+    ),
+    pde(
+        "Popovych, Ivanova 2.6d: f = x**(-3), D = exp(u), K = 0",
+        "(x**(-3))*D(u(x, t), t) - D((exp(u(x, t)))*D(u(x, t), x), x) - (0)*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "t", "-1"),
+            ("x", "0", "-1"),
+            ("x**2", "0", "x"),
+        ],
+        f"{PI_SOURCE}, table 2, case 6d",
+    ),
+    pde(
+        "Popovych, Ivanova 3.1: f = x**lam, D = u**mu, K = u**nu",
+        "(x**lam)*D(u(x, t), t) - D((u(x, t)**mu)*D(u(x, t), x), x) - (u(x, t)**nu)*D(u(x, t), x)",
+        ("x", "t"),
+        2,
+        [
+            ("0", "1", "0"),
+            ("(mu - nu)*x", "(mu + lam*mu - 2*nu - lam*nu)*t", "u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 1",
+        note="x > 0",
+    ),
+    pde(
+        "Popovych, Ivanova 3.2: f = 1, D = u**mu, K = u**nu",
+        "(1)*D(u(x, t), t) - D((u(x, t)**mu)*D(u(x, t), x), x) - (u(x, t)**nu)*D(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("(mu - nu)*x", "(mu - 2*nu)*t", "u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 2",
+    ),
+    pde(
+        "Popovych, Ivanova 3.3: f = 1, D = u**mu, K = log(u)",
+        "(1)*D(u(x, t), t) - D((u(x, t)**mu)*D(u(x, t), x), x) - (log(u(x, t)))*D(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("mu*x - t", "mu*t", "u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 3",
+    ),
+    pde(
+        "Popovych, Ivanova 3.5c: f = 1/x, D = u**mu, K = 1",
+        "(1/x)*D(u(x, t), t) - D((u(x, t)**mu)*D(u(x, t), x), x) - (1)*D(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("-x*exp(-t)", "exp(-t)", "0"),
+            ("mu*x", "0", "u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 5c",
+        note="mu != -3/2",
+    ),
+    pde(
+        "Popovych, Ivanova 3.6a: f = 1, D = u**mu, K = 0",
+        "(1)*D(u(x, t), t) - D((u(x, t)**mu)*D(u(x, t), x), x) - (0)*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "mu*t", "-u"),
+            ("1", "0", "0"),
+            ("x", "2*t", "0"),
+        ],
+        f"{PI_SOURCE}, table 3, case 6a",
+        note="mu != 0, -4/3",
+    ),
+    pde(
+        "Popovych, Ivanova 3.6b: f = exp(-2*x), D = u**mu, K = u**mu",
+        "(exp(-2*x))*D(u(x, t), t) - D((u(x, t)**mu)*D(u(x, t), x), x) - (u(x, t)**mu)*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "mu*t", "-u"),
+            ("-1", "2*t", "0"),
+            ("exp(x)", "0", "0"),
+        ],
+        f"{PI_SOURCE}, table 3, case 6b",
+        note="mu != 0, -4/3",
+    ),
+    pde(
+        "Popovych, Ivanova 3.6c: f = exp(g*x), D = 1/u, K = 0",
+        "(exp(g*x))*D(u(x, t), t) - D((1/u(x, t))*D(u(x, t), x), x) - (0)*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "t", "u"),
+            ("1", "0", "-g*u"),
+            ("x", "2*t", "-g*x*u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 6c",
+    ),
+    pde(
+        "Popovych, Ivanova 3.6d: f = exp(-2*x + g*exp(-x)), D = 1/u, K = 1/u",
+        "(exp(-2*x + g*exp(-x)))*D(u(x, t), t) - D((1/u(x, t))*D(u(x, t), x), x) - (1/u(x, t))*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "t", "u"),
+            ("exp(x)", "0", "g*u"),
+            ("-1", "2*t", "-g*exp(-x)*u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 6d",
+    ),
+    pde(
+        "Popovych, Ivanova 3.6e: f = x**(-(4 + 3*mu)/(1 + mu)), D = u**mu, K = 0",
+        "(x**(-(4 + 3*mu)/(1 + mu)))*D(u(x, t), t) - D((u(x, t)**mu)*D(u(x, t), x), x) - (0)*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "mu*t", "-u"),
+            ("-(1 + mu)*x", "(2 + mu)*t", "0"),
+            ("(1 + mu)*x**2", "0", "x*u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 6e",
+        note="mu != 0, -1, -4/3; x > 0",
+    ),
+    pde(
+        "Popovych, Ivanova 3.6f: f = exp(-2*x)/(exp(-x) + g)**((4 + 3*mu)/(1 + mu)), D = u**mu, K = u**mu",
+        "(exp(-2*x)/(exp(-x) + g)**((4 + 3*mu)/(1 + mu)))*D(u(x, t), t) - D((u(x, t)**mu)*D(u(x, t), x), x) - (u(x, t)**mu)*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("0", "mu*t", "-u"),
+            ("(1 + mu)*(exp(-x) + g)*exp(x)", "(2 + mu)*t", "0"),
+            ("-(1 + mu)*(exp(-x) + g)**2*exp(x)", "0", "(exp(-x) + g)*u"),
+        ],
+        f"{PI_SOURCE}, table 3, case 6f",
+        note="mu != 0, -1, -4/3; g != 0",
+    ),
+    pde(
+        "Popovych, Ivanova 3.6g: f = 1/x, D = u**(-3/2), K = 1",
+        "(1/x)*D(u(x, t), t) - D((u(x, t)**(-3/2))*D(u(x, t), x), x) - (1)*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("-x*exp(-t)", "exp(-t)", "0"),
+            ("3*x", "0", "-2*u"),
+            ("x**2*exp(t)", "0", "-2*x*u*exp(t)"),
+        ],
+        f"{PI_SOURCE}, table 3, case 6g",
+    ),
+    pde(
+        "Popovych, Ivanova 3.7b: f = exp(-2*x), D = u**(-4/3), K = u**(-4/3)",
+        "(exp(-2*x))*D(u(x, t), t) - D((u(x, t)**(-4/3))*D(u(x, t), x), x) - (u(x, t)**(-4/3))*D(u(x, t), x)",
+        ("x", "t"),
+        5,
+        [
+            ("0", "1", "0"),
+            ("0", "4*t", "3*u"),
+            ("-1", "2*t", "0"),
+            ("exp(-x)", "0", "3*exp(-x)*u"),
+            ("exp(x)", "0", "0"),
+        ],
+        f"{PI_SOURCE}, table 3, case 7b",
+    ),
+    pde(
+        "Popovych, Ivanova 4.7b: f = 1, D = u**(-2), K = u**(-2)",
+        "(1)*D(u(x, t), t) - D((u(x, t)**(-2))*D(u(x, t), x), x) - (u(x, t)**(-2))*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "2*t", "u"),
+            ("exp(-x)", "0", "exp(-x)*u"),
+        ],
+        f"{PI_SOURCE}, table 4, case 7b",
+    ),
+]
+
+LZM_SOURCE = (
+    "Lahno, Zhdanov, Magda, Group classification of nonlinear wave equations, "
+    "arXiv:nlin/0405069 (2004)"
+)
+
+LAHNO_ZHDANOV_MAGDA = [
+    pde(
+        "Lahno, Zhdanov, Magda (6.10): u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = 0, D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - (0)*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        5,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("x", "t", "0"),
+            ("0", "0", "(x)*u"),
+            ("0", "0", "(1)*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13",
+        note="maximal symmetry in class (6.1)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda I.1: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = -b**2, D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - (-b**2)*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "0", "(cosh(b*x))*u"),
+            ("0", "0", "(sinh(b*x))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case I.1",
+        note="b != 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda I.2: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = b**2, D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - (b**2)*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "0", "(cos(b*x))*u"),
+            ("0", "0", "(sin(b*x))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case I.2",
+        note="b != 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda I.3: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 1, B = 0, D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (1)*D(u(x, t), x) - (0)*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "0", "(1)*u"),
+            ("0", "0", "(exp(-x))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case I.3",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda I.4: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 2, B = 1, D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (2)*D(u(x, t), x) - (1)*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "0", "(exp(-x))*u"),
+            ("0", "0", "(x*exp(-x))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case I.4",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda I.5: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 2, B = b**2 + 1, D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (2)*D(u(x, t), x) - (b**2 + 1)*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "0", "(exp(-x)*cos(b*x))*u"),
+            ("0", "0", "(exp(-x)*sin(b*x))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case I.5",
+        note="b != 0 (the paper's m = b**2 + 1)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda I.6: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 2, B = 1 - b**2, D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (2)*D(u(x, t), x) - (1 - b**2)*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "0", "(exp(-x)*cosh(b*x))*u"),
+            ("0", "0", "(exp(-x)*sinh(b*x))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case I.6",
+        note="b != 0, 1 (the paper's m = 1 - b**2)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda I.7: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = 1/(4*x**2), D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - (1/(4*x**2))*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("x", "t", "0"),
+            ("0", "0", "(sqrt(x))*u"),
+            ("0", "0", "(sqrt(x)*log(x))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case I.7",
+        note="x > 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda I.8: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = (1/4 - b**2)/x**2, D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - ((1/4 - b**2)/x**2)*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("x", "t", "0"),
+            ("0", "0", "(x**(1/2 + b))*u"),
+            ("0", "0", "(x**(1/2 - b))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case I.8",
+        note="x > 0, b != 0, 1/2 (the paper's m = 1/4 - b**2)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda I.9: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = (b**2 + 1/4)/x**2, D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - ((b**2 + 1/4)/x**2)*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("x", "t", "0"),
+            ("0", "0", "(sqrt(x)*cos(b*log(x)))*u"),
+            ("0", "0", "(sqrt(x)*sin(b*log(x)))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case I.9",
+        note="x > 0, b != 0 (the paper's m = b**2 + 1/4)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda I.10: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 1/x, B = 0, D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (1/x)*D(u(x, t), x) - (0)*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("x", "t", "0"),
+            ("0", "0", "(log(x))*u"),
+            ("0", "0", "(1)*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case I.10",
+        note="x > 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda I.11: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = 0, D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (n/x)*D(u(x, t), x) - (0)*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("x", "t", "0"),
+            ("0", "0", "(x**(1 - n))*u"),
+            ("0", "0", "(1)*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case I.11",
+        note="x > 0, n != 0, 1",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda I.12: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = (n - 1)**2/(4*x**2), D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (n/x)*D(u(x, t), x) - ((n - 1)**2/(4*x**2))*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("x", "t", "0"),
+            ("0", "0", "(x**((1 - n)/2))*u"),
+            ("0", "0", "(x**((1 - n)/2)*log(x))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case I.12",
+        note="x > 0, n != 0, 1",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda I.13: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = ((n - 1)**2 - b**2)/(4*x**2), D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (n/x)*D(u(x, t), x) - (((n - 1)**2 - b**2)/(4*x**2))*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("x", "t", "0"),
+            ("0", "0", "(x**((1 - n + b)/2))*u"),
+            ("0", "0", "(x**((1 - n - b)/2))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case I.13",
+        note="x > 0, n != 0, b != 0, b**2 != (n - 1)**2 (the paper's m = ((n - 1)**2 - b**2)/4)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda I.14: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = (b**2 + (n - 1)**2/4)/x**2, D = 0",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (n/x)*D(u(x, t), x) - ((b**2 + (n - 1)**2/4)/x**2)*u(x, t)*log(u(x, t)) - (0)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("x", "t", "0"),
+            ("0", "0", "(x**((1 - n)/2)*cos(b*log(x)))*u"),
+            ("0", "0", "(x**((1 - n)/2)*sin(b*log(x)))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case I.14",
+        note="x > 0, n != 0, b != 0 (the paper's m = b**2 + (n - 1)**2/4)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda II.1: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = 0, D = k*t/x**3",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - (0)*u(x, t)*log(u(x, t)) - (k*t/x**3)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "-k*u/(2*x)"),
+            ("x", "t", "0"),
+            ("0", "0", "(x)*u"),
+            ("0", "0", "(1)*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case II.1",
+        note="k > 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda II.2: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = 1/(4*x**2), D = k*t/x**3",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - (1/(4*x**2))*u(x, t)*log(u(x, t)) - (k*t/x**3)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "-4*k*u/(9*x)"),
+            ("x", "t", "0"),
+            ("0", "0", "(sqrt(x))*u"),
+            ("0", "0", "(sqrt(x)*log(x))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case II.2",
+        note="x, k > 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda II.3: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = (1/4 - b**2)/x**2, D = k*t/x**3",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - ((1/4 - b**2)/x**2)*u(x, t)*log(u(x, t)) - (k*t/x**3)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "-k*u/((9/4 - b**2)*x)"),
+            ("x", "t", "0"),
+            ("0", "0", "(x**(1/2 + b))*u"),
+            ("0", "0", "(x**(1/2 - b))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case II.3",
+        note="x, k > 0, b != 0, 1/2, 3/2 (the paper's m = 1/4 - b**2)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda II.4: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = -2/x**2, D = k*t/x**3",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - (-2/x**2)*u(x, t)*log(u(x, t)) - (k*t/x**3)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "k*(1 + 3*log(x))*u/(9*x)"),
+            ("x", "t", "0"),
+            ("0", "0", "(x**2)*u"),
+            ("0", "0", "(1/x)*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case II.4",
+        note="x, k > 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda II.5: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = (b**2 + 1/4)/x**2, D = k*t/x**3",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - ((b**2 + 1/4)/x**2)*u(x, t)*log(u(x, t)) - (k*t/x**3)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "-k*u/((b**2 + 9/4)*x)"),
+            ("x", "t", "0"),
+            ("0", "0", "(sqrt(x)*cos(b*log(x)))*u"),
+            ("0", "0", "(sqrt(x)*sin(b*log(x)))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case II.5",
+        note="x, k > 0, b != 0 (the paper's m = b**2 + 1/4)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda II.6: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 1/x, B = 0, D = k*t/x**3",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (1/x)*D(u(x, t), x) - (0)*u(x, t)*log(u(x, t)) - (k*t/x**3)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "-k*u/x"),
+            ("x", "t", "0"),
+            ("0", "0", "(1)*u"),
+            ("0", "0", "(log(x))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case II.6",
+        note="x, k > 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda II.7: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 2/x, B = 0, D = k*t/x**3",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (2/x)*D(u(x, t), x) - (0)*u(x, t)*log(u(x, t)) - (k*t/x**3)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "k*(1 + log(x))*u/x"),
+            ("x", "t", "0"),
+            ("0", "0", "(1)*u"),
+            ("0", "0", "(1/x)*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case II.7",
+        note="x, k > 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda II.8: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = 0, D = k*t/x**3",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (n/x)*D(u(x, t), x) - (0)*u(x, t)*log(u(x, t)) - (k*t/x**3)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "k*u/((n - 2)*x)"),
+            ("x", "t", "0"),
+            ("0", "0", "(1)*u"),
+            ("0", "0", "(x**(1 - n))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case II.8",
+        note="x, k > 0, n != 0, 1, 2",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda II.9: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 3/x, B = 1/x**2, D = k*t/x**3",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (3/x)*D(u(x, t), x) - (1/x**2)*u(x, t)*log(u(x, t)) - (k*t/x**3)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "-k*log(x)**2*u/(2*x)"),
+            ("x", "t", "0"),
+            ("0", "0", "(1/x)*u"),
+            ("0", "0", "(log(x)/x)*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case II.9",
+        note="x, k > 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda II.10: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = (n - 1)**2/(4*x**2), D = k*t/x**3",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (n/x)*D(u(x, t), x) - ((n - 1)**2/(4*x**2))*u(x, t)*log(u(x, t)) - (k*t/x**3)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "-4*k*u/((n - 3)**2*x)"),
+            ("x", "t", "0"),
+            ("0", "0", "(x**((1 - n)/2))*u"),
+            ("0", "0", "(x**((1 - n)/2)*log(x))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case II.10",
+        note="x, k > 0, n != 0, 3",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda II.11: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = ((n - 1)**2 - b**2)/(4*x**2), D = k*t/x**3",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (n/x)*D(u(x, t), x) - (((n - 1)**2 - b**2)/(4*x**2))*u(x, t)*log(u(x, t)) - (k*t/x**3)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "-k*u/((2 - n + ((n - 1)**2 - b**2)/4)*x)"),
+            ("x", "t", "0"),
+            ("0", "0", "(x**((1 - n + b)/2))*u"),
+            ("0", "0", "(x**((1 - n - b)/2))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case II.11",
+        note="x, k > 0, n != 0, 2, b != 0, (n - 3)**2 != b**2 (the paper's m = ((n - 1)**2 - b**2)/4)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda II.12: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = (n - 2)/x**2, D = k*t/x**3",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (n/x)*D(u(x, t), x) - ((n - 2)/x**2)*u(x, t)*log(u(x, t)) - (k*t/x**3)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "k*log(x)*u/((3 - n)*x)"),
+            ("x", "t", "0"),
+            ("0", "0", "(1/x)*u"),
+            ("0", "0", "(x**(2 - n))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case II.12",
+        note="x, k > 0, n != 0, 2, 3",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda II.13: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = (b**2 + (n - 1)**2/4)/x**2, D = k*t/x**3",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (n/x)*D(u(x, t), x) - ((b**2 + (n - 1)**2/4)/x**2)*u(x, t)*log(u(x, t)) - (k*t/x**3)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "-k*u/((2 - n + b**2 + (n - 1)**2/4)*x)"),
+            ("x", "t", "0"),
+            ("0", "0", "(x**((1 - n)/2)*cos(b*log(x)))*u"),
+            ("0", "0", "(x**((1 - n)/2)*sin(b*log(x)))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case II.13",
+        note="x, k > 0, n != 0, b != 0 (the paper's m = b**2 + (n - 1)**2/4)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda III.1: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = 0, D = k*t",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - (0)*u(x, t)*log(u(x, t)) - (k*t)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "-k*x**2*u/2"),
+            ("0", "0", "(x)*u"),
+            ("0", "0", "(1)*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case III.1",
+        note="k > 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda III.2: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 1, B = 0, D = k*t",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (1)*D(u(x, t), x) - (0)*u(x, t)*log(u(x, t)) - (k*t)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "-k*x*u"),
+            ("0", "0", "(exp(-x))*u"),
+            ("0", "0", "(1)*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case III.2",
+        note="k > 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda III.3: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = b**2, D = k*t",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - (b**2)*u(x, t)*log(u(x, t)) - (k*t)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "-k*u/b**2"),
+            ("0", "0", "(cos(b*x))*u"),
+            ("0", "0", "(sin(b*x))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case III.3",
+        note="k > 0, b != 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda III.4: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = -b**2, D = k*t",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - (-b**2)*u(x, t)*log(u(x, t)) - (k*t)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "k*u/b**2"),
+            ("0", "0", "(cosh(b*x))*u"),
+            ("0", "0", "(sinh(b*x))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case III.4",
+        note="k > 0, b != 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda III.5: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 1, B = 1/4, D = k*t",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (1)*D(u(x, t), x) - (1/4)*u(x, t)*log(u(x, t)) - (k*t)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "-4*k*u"),
+            ("0", "0", "(exp(-x/2))*u"),
+            ("0", "0", "(x*exp(-x/2))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case III.5",
+        note="k > 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda III.6: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 1, B = (1 - b**2)/4, D = k*t",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (1)*D(u(x, t), x) - ((1 - b**2)/4)*u(x, t)*log(u(x, t)) - (k*t)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "-4*k*u/(1 - b**2)"),
+            ("0", "0", "(exp(-(1 - b)*x/2))*u"),
+            ("0", "0", "(exp(-(1 + b)*x/2))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case III.6",
+        note="k > 0, b != 0, 1 (the paper's m = (1 - b**2)/4)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda III.7: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 1, B = b**2 + 1/4, D = k*t",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (1)*D(u(x, t), x) - (b**2 + 1/4)*u(x, t)*log(u(x, t)) - (k*t)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "-k*u/(b**2 + 1/4)"),
+            ("0", "0", "(exp(-x/2)*cos(b*x))*u"),
+            ("0", "0", "(exp(-x/2)*sin(b*x))*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case III.7",
+        note="k > 0, b != 0 (the paper's m = b**2 + 1/4)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda IV: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = 0, D = k/t**2",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - (0)*u(x, t)*log(u(x, t)) - (k/t**2)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("1", "0", "0"),
+            ("x", "t", "0"),
+            ("0", "0", "(x)*u"),
+            ("0", "0", "(1)*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case IV",
+        note="k != 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda V: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = 0, D = c/(x - k*t)**2",
+        "D(u(x, t), (t, 2)) - D(u(x, t), (x, 2)) + D(u(x, t), x)**2/u(x, t) - (0)*D(u(x, t), x) - (0)*u(x, t)*log(u(x, t)) - (c/(x - k*t)**2)*u(x, t)",
+        ("x", "t"),
+        4,
+        [
+            ("k", "1", "0"),
+            ("x", "t", "0"),
+            ("0", "0", "(x)*u"),
+            ("0", "0", "(1)*u"),
+        ],
+        f"{LZM_SOURCE}, Theorem 13, case V",
+        note="k > 0, c != 0 (the paper's m)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda (5.9): u_tx = lam*exp(-m*t)*u**(m + 1)",
+        "D(u(t, x), t, x) - (lam*exp(-m*t)*u(t, x)**(m + 1))",
+        ("t", "x"),
+        4,
+        [
+            ("1", "0", "u"),
+            ("exp(m*t)", "0", "0"),
+            ("0", "1", "0"),
+            ("0", "x", "-u/m"),
+        ],
+        f"{LZM_SOURCE}, (5.9)",
+        note="lam != 0, m != 0, -1; u > 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda (5.10): u_tx = lam*exp(t)*exp(u*exp(-t))",
+        "D(u(t, x), t, x) - (lam*exp(t)*exp(u(t, x)*exp(-t)))",
+        ("t", "x"),
+        3,
+        [
+            ("1", "0", "u"),
+            ("0", "1", "0"),
+            ("0", "x", "-exp(t)"),
+        ],
+        f"{LZM_SOURCE}, (5.10)",
+        note="lam != 0",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda (5.12): u_tx = exp(u/x)",
+        "D(u(t, x), t, x) - (exp(u(t, x)/x))",
+        ("t", "x"),
+        3,
+        [
+            ("-t", "0", "x"),
+            ("1", "0", "0"),
+            ("0", "x", "u"),
+        ],
+        f"{LZM_SOURCE}, (5.12)",
+    ),
+    pde(
+        "Lahno, Zhdanov, Magda Table I, 7: u_tx = lam*x**(-m - 2)*u**(m + 1)",
+        "D(u(t, x), t, x) - (lam*x**(-m - 2)*u(t, x)**(m + 1))",
+        ("t", "x"),
+        4,
+        [
+            ("1", "0", "0"),
+            ("t", "0", "-u/m"),
+            ("0", "x", "(m + 1)*u/m"),
+            ("0", "x**(m + 2)", "0"),
+        ],
+        f"{LZM_SOURCE}, Table I, 7",
+        note="lam != 0, m != 0, -1, -2; x, u > 0. The paper gives the first three generators (dimension 3); x**(m + 2) d/dx is a fourth: x -> x**(-m - 1)/(-m - 1) maps the equation to (5.8), u_tx = lam u**(m + 1), dimension 4",
+    ),
+]
+
+BBB_SOURCE = (
+    "Bollati, Borrego Rodriguez, Briozzo, Lie symmetry method for a nonlinear heat-diffusion "
+    "equation C(u) u_t = (K(u) u_x)_x, arXiv:2603.06519 (2026)"
+)
+
+BOLLATI_BORREGO_BRIOZZO = [
+    pde(
+        "Bollati, Borrego Rodriguez, Briozzo 4.1: (1/u**2) u_t = ((k) u_x)_x",
+        "(1/u(x, t)**2)*D(u(x, t), t) - D((k)*D(u(x, t), x), x)",
+        ("x", "t"),
+        4,
+        [
+            ("x/2", "t", "0"),
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("x", "0", "u"),
+        ],
+        f"{BBB_SOURCE}, Section 4.1, (123)",
+        note="k != 0",
+    ),
+    pde(
+        "Bollati, Borrego Rodriguez, Briozzo 4.2: (c0*exp(a*u)) u_t = ((k0*exp(-a*u)) u_x)_x",
+        "(c0*exp(a*u(x, t)))*D(u(x, t), t) - D((k0*exp(-a*u(x, t)))*D(u(x, t), x), x)",
+        ("x", "t"),
+        4,
+        [
+            ("x/2", "t", "0"),
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("x", "0", "-1/a"),
+        ],
+        f"{BBB_SOURCE}, Section 4.2, (132)",
+        note="a, c0, k0 != 0",
+    ),
+    pde(
+        "Bollati, Borrego Rodriguez, Briozzo 1.3: (u**(-4)) u_t = ((1) u_x)_x",
+        "(u(x, t)**(-4))*D(u(x, t), t) - D((1)*D(u(x, t), x), x)",
+        ("x", "t"),
+        5,
+        [
+            ("x/2", "t", "0"),
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("x", "0", "u/2"),
+            ("x**2", "0", "x*u"),
+        ],
+        f"{BBB_SOURCE}, Case 1.3, (44) with K = 1, M = 0, N = 1",
+    ),
+    pde(
+        "Bollati, Borrego Rodriguez, Briozzo 4.3: (alpha*(1 + bet*u**p)) u_t = ((1 + bet*u**p) u_x)_x",
+        "(alpha*(1 + bet*u(x, t)**p))*D(u(x, t), t) - D((1 + bet*u(x, t)**p)*D(u(x, t), x), x)",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("x/2", "t", "0"),
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("0", "0", "1/(1 + bet*u**p)"),
+        ],
+        f"{BBB_SOURCE}, Section 4.3, case 2",
+        note="alpha, bet != 0; v = integral of K du solves alpha v_t = v_xx, so the algebra is infinite (the paper lists six generators, without the superposition f(x, t)/K(u) d/du, f a solution of alpha f_t = f_xx)",
+    ),
+    pde(
+        "Bollati, Borrego Rodriguez, Briozzo 4.3, p = 1: (alpha*(1 + bet*u)) u_t = ((1 + bet*u) u_x)_x",
+        "(alpha*(1 + bet*u(x, t)))*D(u(x, t), t) - D((1 + bet*u(x, t))*D(u(x, t), x), x)",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("x/2", "t", "0"),
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("0", "0", "1/(1 + bet*u)"),
+        ],
+        f"{BBB_SOURCE}, Section 4.3, case 2 with p = 1",
+        note="alpha, bet != 0; v = integral of K du solves alpha v_t = v_xx, so the algebra is infinite (the paper lists six generators, without the superposition f(x, t)/K(u) d/du, f a solution of alpha f_t = f_xx)",
+    ),
+]
+
 ZHDANOV_2005 = [
     pde(
         "Zhdanov 2005, dimension 5: u_t = u**(-4) u_xx - 2 u**(-5) u_x**2",
-        "Derivative(u(x, t), t) - u(x, t)**(-4)*Derivative(u(x, t), (x, 2)) + 2*u(x, t)**(-5)*Derivative(u(x, t), x)**2",
+        "D(u(x, t), t) - u(x, t)**(-4)*D(u(x, t), (x, 2)) + 2*u(x, t)**(-5)*D(u(x, t), x)**2",
         ("x", "t"),
         5,
         [
@@ -6306,7 +7318,7 @@ ZHDANOV_2005 = [
     ),
     pde(
         "Zhdanov 2005, dimension 5: u_t = u_xx + u u_x/x - u**2/x**2 - 2 u/x**2",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2)) - u(x, t)*Derivative(u(x, t), x)/x + u(x, t)**2/x**2 + 2*u(x, t)/x**2",
+        "D(u(x, t), t) - D(u(x, t), (x, 2)) - u(x, t)*D(u(x, t), x)/x + u(x, t)**2/x**2 + 2*u(x, t)/x**2",
         ("x", "t"),
         5,
         [
@@ -6321,7 +7333,7 @@ ZHDANOV_2005 = [
     ),
     pde(
         "Zhdanov 2005: u_t = u_x**(-2) u_xx + 1/u_x",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), x)**(-2)*Derivative(u(x, t), (x, 2)) - 1/Derivative(u(x, t), x)",
+        "D(u(x, t), t) - D(u(x, t), x)**(-2)*D(u(x, t), (x, 2)) - 1/D(u(x, t), x)",
         ("x", "t"),
         INFINITE,
         [
@@ -6342,7 +7354,7 @@ ZHDANOV_2005 = [
 GUNGOR_LAHNO_ZHDANOV = [
     pde(
         "Gungor, Lahno, Zhdanov (4.11): u_t = u_xxx - 3/2 u_xx**2/u_x + lam u_x/x**2",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 3)) + Rational(3, 2)*Derivative(u(x, t), (x, 2))**2/Derivative(u(x, t), x) - lam*Derivative(u(x, t), x)/x**2",
+        "D(u(x, t), t) - D(u(x, t), (x, 3)) + Rational(3, 2)*D(u(x, t), (x, 2))**2/D(u(x, t), x) - lam*D(u(x, t), x)/x**2",
         ("x", "t"),
         5,
         [
@@ -6359,7 +7371,7 @@ GUNGOR_LAHNO_ZHDANOV = [
 NADJAFIKHAH = [
     pde(
         "Nadjafikhah et al.: u_tt = exp(u) (u_xx + u_yy)",
-        "Derivative(u(x, y, t), (t, 2)) - exp(u(x, y, t))*(Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))",
+        "D(u(x, y, t), (t, 2)) - exp(u(x, y, t))*(D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -6376,7 +7388,7 @@ NADJAFIKHAH = [
     ),
     pde(
         "Nadjafikhah et al.: u_tt = u**k (u_xx + u_yy)",
-        "Derivative(u(x, y, t), (t, 2)) - u(x, y, t)**k*(Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))",
+        "D(u(x, y, t), (t, 2)) - u(x, y, t)**k*(D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))",
         ("x", "y", "t"),
         6,
         [
@@ -6392,7 +7404,7 @@ NADJAFIKHAH = [
     ),
     pde(
         "Nadjafikhah et al.: u_tt = u**(-4) (u_xx + u_yy)",
-        "Derivative(u(x, y, t), (t, 2)) - u(x, y, t)**(-4)*(Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))",
+        "D(u(x, y, t), (t, 2)) - u(x, y, t)**(-4)*(D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))",
         ("x", "y", "t"),
         7,
         [
@@ -6409,7 +7421,7 @@ NADJAFIKHAH = [
     ),
     pde(
         "Nadjafikhah et al.: u_tt = u**4 (u_xx + u_yy)",
-        "Derivative(u(x, y, t), (t, 2)) - u(x, y, t)**4*(Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))",
+        "D(u(x, y, t), (t, 2)) - u(x, y, t)**4*(D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))",
         ("x", "y", "t"),
         6,
         [
@@ -6428,7 +7440,7 @@ NADJAFIKHAH = [
 HASHEMI_BALEANU = [
     pde(
         "Fornberg-Whitham equation: u_t - u_xxt + u_x + u u_x = u u_xxx + 3 u_x u_xx",
-        "Derivative(u(x, t), t) - Derivative(u(x, t), (x, 2), t) + Derivative(u(x, t), x) + u(x, t)*Derivative(u(x, t), x) - 3*Derivative(u(x, t), x)*Derivative(u(x, t), (x, 2)) - u(x, t)*Derivative(u(x, t), (x, 3))",
+        "D(u(x, t), t) - D(u(x, t), (x, 2), t) + D(u(x, t), x) + u(x, t)*D(u(x, t), x) - 3*D(u(x, t), x)*D(u(x, t), (x, 2)) - u(x, t)*D(u(x, t), (x, 3))",
         ("x", "t"),
         3,
         [("0", "1", "0"), ("1", "0", "0"), ("t", "0", "1")],
@@ -6436,7 +7448,7 @@ HASHEMI_BALEANU = [
     ),
     pde(
         "mGVE (D = d/dt + u d/dx): (D**2 u + p u**2/2 + be u)_x + q D u = 0",
-        "be*Derivative(u(x, t), x) + p*u(x, t)*Derivative(u(x, t), x) + q*u(x, t)*Derivative(u(x, t), x) + q*Derivative(u(x, t), t) + u(x, t)**2*Derivative(u(x, t), (x, 3)) + 4*u(x, t)*Derivative(u(x, t), x)*Derivative(u(x, t), (x, 2)) + 2*u(x, t)*Derivative(u(x, t), t, (x, 2)) + Derivative(u(x, t), t)*Derivative(u(x, t), (x, 2)) + Derivative(u(x, t), x)**3 + 3*Derivative(u(x, t), x)*Derivative(u(x, t), t, x) + Derivative(u(x, t), (t, 2), x)",
+        "be*D(u(x, t), x) + p*u(x, t)*D(u(x, t), x) + q*u(x, t)*D(u(x, t), x) + q*D(u(x, t), t) + u(x, t)**2*D(u(x, t), (x, 3)) + 4*u(x, t)*D(u(x, t), x)*D(u(x, t), (x, 2)) + 2*u(x, t)*D(u(x, t), t, (x, 2)) + D(u(x, t), t)*D(u(x, t), (x, 2)) + D(u(x, t), x)**3 + 3*D(u(x, t), x)*D(u(x, t), t, x) + D(u(x, t), (t, 2), x)",
         ("x", "t"),
         3,
         [("0", "1", "0"), ("1", "0", "0"), ("be*t + p*x/2", "-p*t/2", "be + p*u")],
@@ -6445,7 +7457,7 @@ HASHEMI_BALEANU = [
     ),
     pde(
         "mGVE, p = be = 0: (D**2 u)_x + q D u = 0",
-        "q*u(x, t)*Derivative(u(x, t), x) + q*Derivative(u(x, t), t) + u(x, t)**2*Derivative(u(x, t), (x, 3)) + 4*u(x, t)*Derivative(u(x, t), x)*Derivative(u(x, t), (x, 2)) + 2*u(x, t)*Derivative(u(x, t), t, (x, 2)) + Derivative(u(x, t), t)*Derivative(u(x, t), (x, 2)) + Derivative(u(x, t), x)**3 + 3*Derivative(u(x, t), x)*Derivative(u(x, t), t, x) + Derivative(u(x, t), (t, 2), x)",
+        "q*u(x, t)*D(u(x, t), x) + q*D(u(x, t), t) + u(x, t)**2*D(u(x, t), (x, 3)) + 4*u(x, t)*D(u(x, t), x)*D(u(x, t), (x, 2)) + 2*u(x, t)*D(u(x, t), t, (x, 2)) + D(u(x, t), t)*D(u(x, t), (x, 2)) + D(u(x, t), x)**3 + 3*D(u(x, t), x)*D(u(x, t), t, x) + D(u(x, t), (t, 2), x)",
         ("x", "t"),
         4,
         [("0", "1", "0"), ("1", "0", "0"), ("t", "0", "1"), ("x", "-t", "2*u")],
@@ -6454,7 +7466,7 @@ HASHEMI_BALEANU = [
     ),
     pde(
         "mGVE, p = q = 0: (D**2 u + be u)_x = 0",
-        "be*Derivative(u(x, t), x) + u(x, t)**2*Derivative(u(x, t), (x, 3)) + 4*u(x, t)*Derivative(u(x, t), x)*Derivative(u(x, t), (x, 2)) + 2*u(x, t)*Derivative(u(x, t), t, (x, 2)) + Derivative(u(x, t), t)*Derivative(u(x, t), (x, 2)) + Derivative(u(x, t), x)**3 + 3*Derivative(u(x, t), x)*Derivative(u(x, t), t, x) + Derivative(u(x, t), (t, 2), x)",
+        "be*D(u(x, t), x) + u(x, t)**2*D(u(x, t), (x, 3)) + 4*u(x, t)*D(u(x, t), x)*D(u(x, t), (x, 2)) + 2*u(x, t)*D(u(x, t), t, (x, 2)) + D(u(x, t), t)*D(u(x, t), (x, 2)) + D(u(x, t), x)**3 + 3*D(u(x, t), x)*D(u(x, t), t, x) + D(u(x, t), (t, 2), x)",
         ("x", "t"),
         INFINITE,
         [
@@ -6470,7 +7482,7 @@ HASHEMI_BALEANU = [
     ),
     pde(
         "mGVE, p = q = be = 0: (D**2 u)_x = 0",
-        "u(x, t)**2*Derivative(u(x, t), (x, 3)) + 4*u(x, t)*Derivative(u(x, t), x)*Derivative(u(x, t), (x, 2)) + 2*u(x, t)*Derivative(u(x, t), t, (x, 2)) + Derivative(u(x, t), t)*Derivative(u(x, t), (x, 2)) + Derivative(u(x, t), x)**3 + 3*Derivative(u(x, t), x)*Derivative(u(x, t), t, x) + Derivative(u(x, t), (t, 2), x)",
+        "u(x, t)**2*D(u(x, t), (x, 3)) + 4*u(x, t)*D(u(x, t), x)*D(u(x, t), (x, 2)) + 2*u(x, t)*D(u(x, t), t, (x, 2)) + D(u(x, t), t)*D(u(x, t), (x, 2)) + D(u(x, t), x)**3 + 3*D(u(x, t), x)*D(u(x, t), t, x) + D(u(x, t), (t, 2), x)",
         ("x", "t"),
         INFINITE,
         [
@@ -6488,7 +7500,7 @@ HASHEMI_BALEANU = [
     ),
     pde(
         "MEE circular rod: u_tt - c**2 u_xx - c**2/2 u_xx**2 - n u_xxtt = 0",
-        "Derivative(u(x, t), (t, 2)) - c**2*Derivative(u(x, t), (x, 2)) - c**2*Derivative(u(x, t), (x, 2))**2/2 - n*Derivative(u(x, t), (t, 2), (x, 2))",
+        "D(u(x, t), (t, 2)) - c**2*D(u(x, t), (x, 2)) - c**2*D(u(x, t), (x, 2))**2/2 - n*D(u(x, t), (t, 2), (x, 2))",
         ("x", "t"),
         7,
         [
@@ -6505,7 +7517,7 @@ HASHEMI_BALEANU = [
     ),
     pde(
         "Hashemi, Baleanu 1.1.4: u_t + a1 u u_x - a2 u_xx + a3 u_xxx + a4 u_xxxx = 0",
-        "Derivative(u(x, t), t) + a1*u(x, t)*Derivative(u(x, t), x) - a2*Derivative(u(x, t), (x, 2)) + a3*Derivative(u(x, t), (x, 3)) + a4*Derivative(u(x, t), (x, 4))",
+        "D(u(x, t), t) + a1*u(x, t)*D(u(x, t), x) - a2*D(u(x, t), (x, 2)) + a3*D(u(x, t), (x, 3)) + a4*D(u(x, t), (x, 4))",
         ("x", "t"),
         3,
         [("0", "1", "0"), ("1", "0", "0"), ("a1*t", "0", "1")],
@@ -6538,163 +7550,163 @@ def kamke1(number, equation, dimension, generators):
 KAMKE_FIRST_ORDER = [
     kamke1(
         "1.518",
-        "-(-a + y(x))**2*(-b + y(x))**2 + Derivative(y(x), x)**3",
+        "-(-a + y(x))**2*(-b + y(x))**2 + D(y(x), x)**3",
         3,
         [("1", "0")],
     ),
     kamke1(
         "1.520",
-        "-y(x) + Derivative(y(x), x)**3 + Derivative(y(x), x)",
+        "-y(x) + D(y(x), x)**3 + D(y(x), x)",
         1,
         [("1", "0")],
     ),
     kamke1(
         "1.521",
-        "x*Derivative(y(x), x) - y(x) + Derivative(y(x), x)**3",
+        "x*D(y(x), x) - y(x) + D(y(x), x)**3",
         3,
         [("2*x", "3*y")],
     ),
     kamke1(
         "1.522",
-        "(-x - 5)*Derivative(y(x), x) + y(x) + Derivative(y(x), x)**3",
+        "(-x - 5)*D(y(x), x) + y(x) + D(y(x), x)**3",
         3,
         [],
     ),
     kamke1(
         "1.523",
-        "-a*x*Derivative(y(x), x) + x**3 + Derivative(y(x), x)**3",
+        "-a*x*D(y(x), x) + x**3 + D(y(x), x)**3",
         1,
         [("0", "1")],
     ),
     kamke1(
         "1.524",
-        "y(x)**2 - 2*y(x)*Derivative(y(x), x) + Derivative(y(x), x)**3",
+        "y(x)**2 - 2*y(x)*D(y(x), x) + D(y(x), x)**3",
         1,
         [("1", "0")],
     ),
     kamke1(
         "1.526",
-        "-x**3*y(x)**3 - (x**2 + x*y(x) + y(x)**2)*Derivative(y(x), x)**2 + (x**3*y(x) + x**2*y(x)**2 + x*y(x)**3)*Derivative(y(x), x) + Derivative(y(x), x)**3",
+        "-x**3*y(x)**3 - (x**2 + x*y(x) + y(x)**2)*D(y(x), x)**2 + (x**3*y(x) + x**2*y(x)**2 + x*y(x)**3)*D(y(x), x) + D(y(x), x)**3",
         0,
         [],
     ),
     kamke1(
         "1.527",
-        "-x*y(x)**4*Derivative(y(x), x) - y(x)**5 + Derivative(y(x), x)**3",
+        "-x*y(x)**4*D(y(x), x) - y(x)**5 + D(y(x), x)**3",
         3,
         [("2*x", "-3*y")],
     ),
     kamke1(
         "1.528",
-        "a*b*x + a*Derivative(y(x), x)**2 + b*y(x) + Derivative(y(x), x)**3",
+        "a*b*x + a*D(y(x), x)**2 + b*y(x) + D(y(x), x)**3",
         1,
         [],
     ),
     kamke1(
         "1.529",
-        "x*Derivative(y(x), x)**2 - y(x) + Derivative(y(x), x)**3",
+        "x*D(y(x), x)**2 - y(x) + D(y(x), x)**3",
         0,
         [],
     ),
     kamke1(
         "1.530",
-        "y(x)**2 - y(x)*Derivative(y(x), x)**2 + Derivative(y(x), x)**3",
+        "y(x)**2 - y(x)*D(y(x), x)**2 + D(y(x), x)**3",
         1,
         [("1", "0")],
     ),
     kamke1(
         "1.532",
-        "a*Derivative(y(x), x)**3 + b*Derivative(y(x), x)**2 + c*Derivative(y(x), x) - d - y(x)",
+        "a*D(y(x), x)**3 + b*D(y(x), x)**2 + c*D(y(x), x) - d - y(x)",
         1,
         [("1", "0")],
     ),
     kamke1(
         "1.533",
-        "a + x*Derivative(y(x), x)**3 - y(x)*Derivative(y(x), x)**2",
+        "a + x*D(y(x), x)**3 - y(x)*D(y(x), x)**2",
         3,
         [("3*x", "2*y")],
     ),
     kamke1(
         "1.534",
-        "4*x*Derivative(y(x), x)**3 - x - 6*y(x)*Derivative(y(x), x)**2 + 3*y(x)",
+        "4*x*D(y(x), x)**3 - x - 6*y(x)*D(y(x), x)**2 + 3*y(x)",
         1,
         [("x", "y")],
     ),
     kamke1(
         "1.536",
-        "b*x*(-a**2 + x**2)*Derivative(y(x), x)**2 + b*x + (-a**2 + x**2)*Derivative(y(x), x)**3 + Derivative(y(x), x)",
+        "b*x*(-a**2 + x**2)*D(y(x), x)**2 + b*x + (-a**2 + x**2)*D(y(x), x)**3 + D(y(x), x)",
         1,
         [("0", "1")],
     ),
     kamke1(
         "1.537",
-        "-2*x**5*y(x) + x**3*Derivative(y(x), x)**3 - 3*x**2*y(x)*Derivative(y(x), x)**2 + (x**6 + 3*x*y(x)**2)*Derivative(y(x), x) - y(x)**3",
+        "-2*x**5*y(x) + x**3*D(y(x), x)**3 - 3*x**2*y(x)*D(y(x), x)**2 + (x**6 + 3*x*y(x)**2)*D(y(x), x) - y(x)**3",
         3,
         [("2*x", "5*y")],
     ),
     kamke1(
         "1.538",
-        "2*(x*Derivative(y(x), x) + y(x))**3 - y(x)*Derivative(y(x), x)",
+        "2*(x*D(y(x), x) + y(x))**3 - y(x)*D(y(x), x)",
         1,
         [("x", "-y")],
     ),
     kamke1(
         "1.540",
-        "2*x*Derivative(y(x), x) - x + 2*y(x)*Derivative(y(x), x)**3 - y(x)*Derivative(y(x), x)**2",
+        "2*x*D(y(x), x) - x + 2*y(x)*D(y(x), x)**3 - y(x)*D(y(x), x)**2",
         1,
         [("x", "y")],
     ),
     kamke1(
         "1.541",
-        "2*x*Derivative(y(x), x) + y(x)**2*Derivative(y(x), x)**3 - y(x)",
+        "2*x*D(y(x), x) + y(x)**2*D(y(x), x)**3 - y(x)",
         3,
         [("4*x", "3*y")],
     ),
     kamke1(
         "1.542",
-        "2*x*Derivative(y(x), x) + 16*y(x)**2*Derivative(y(x), x)**3 - y(x)",
+        "2*x*D(y(x), x) + 16*y(x)**2*D(y(x), x)**3 - y(x)",
         3,
         [("4*x", "3*y")],
     ),
     kamke1(
         "1.543",
-        "-x**2*y(x) + x*(x**2 + 1)*Derivative(y(x), x) + x*y(x)**2*Derivative(y(x), x)**3 - y(x)**3*Derivative(y(x), x)**2",
+        "-x**2*y(x) + x*(x**2 + 1)*D(y(x), x) + x*y(x)**2*D(y(x), x)**3 - y(x)**3*D(y(x), x)**2",
         3,
         [],
     ),
     kamke1(
         "1.544",
-        "x**7*y(x)**2*Derivative(y(x), x)**3 + 3*x**5*y(x)**4*Derivative(y(x), x) - x**4*y(x)**5 - (3*x**6*y(x)**3 - 1)*Derivative(y(x), x)**2",
+        "x**7*y(x)**2*D(y(x), x)**3 + 3*x**5*y(x)**4*D(y(x), x) - x**4*y(x)**5 - (3*x**6*y(x)**3 - 1)*D(y(x), x)**2",
         3,
         [("x", "-2*y")],
     ),
     kamke1(
         "1.545",
-        "-(-a + y(x))**3*(-b + y(x))**2 + Derivative(y(x), x)**4",
+        "-(-a + y(x))**3*(-b + y(x))**2 + D(y(x), x)**4",
         3,
         [("1", "0")],
     ),
     kamke1(
         "1.546",
-        "3*x + (3*x - 3)*Derivative(y(x), x)**2 - (6*y(x) - 3)*Derivative(y(x), x) + Derivative(y(x), x)**4",
+        "3*x + (3*x - 3)*D(y(x), x)**2 - (6*y(x) - 3)*D(y(x), x) + D(y(x), x)**4",
         0,
         [],
     ),
     kamke1(
         "1.547",
-        "-4*(x*Derivative(y(x), x) - 2*y(x))**2*y(x) + Derivative(y(x), x)**4",
+        "-4*(x*D(y(x), x) - 2*y(x))**2*y(x) + D(y(x), x)**4",
         1,
         [("x", "4*y")],
     ),
     kamke1(
         "1.548",
-        "-(-a + y(x))**4*(-b + y(x))**3 + Derivative(y(x), x)**6",
+        "-(-a + y(x))**4*(-b + y(x))**3 + D(y(x), x)**6",
         3,
         [("1", "0")],
     ),
     kamke1(
         "1.549",
-        "-a**2 + x**2*(Derivative(y(x), x)**2 + 1)**3",
+        "-a**2 + x**2*(D(y(x), x)**2 + 1)**3",
         1,
         [("0", "1")],
     ),
@@ -6702,93 +7714,91 @@ KAMKE_FIRST_ORDER = [
 
 KAMKE = [
     # BEGIN KAMKE
-    kamke("3.1", "-lambda_*y(x) + Derivative(y(x), (x, 3))", dimension=5),
-    kamke("3.2", "a*x**3*y(x) - b*x + Derivative(y(x), (x, 3))", dimension=4),
-    kamke("3.4", "-4*y(x) + 3*Derivative(y(x), x) + Derivative(y(x), (x, 3))", dimension=5),
-    kamke("3.6", "2*a*x*Derivative(y(x), x) + a*y(x) + Derivative(y(x), (x, 3))", dimension=7),
+    kamke("3.1", "-lambda_*y(x) + D(y(x), (x, 3))", dimension=5),
+    kamke("3.2", "a*x**3*y(x) - b*x + D(y(x), (x, 3))", dimension=4),
+    kamke("3.4", "-4*y(x) + 3*D(y(x), x) + D(y(x), (x, 3))", dimension=5),
+    kamke("3.6", "2*a*x*D(y(x), x) + a*y(x) + D(y(x), (x, 3))", dimension=7),
     kamke(
         "3.7",
-        "-a*b*y(x) - x**2*Derivative(y(x), (x, 2)) + x*(a + b - 1)*Derivative(y(x), x) + Derivative(y(x), (x, 3))",
+        "-a*b*y(x) - x**2*D(y(x), (x, 2)) + x*(a + b - 1)*D(y(x), x) + D(y(x), (x, 3))",
         dimension=4,
     ),
     kamke(
         "3.16",
-        "10*y(x) - 3*Derivative(y(x), x) - 2*Derivative(y(x), (x, 2)) + Derivative(y(x), (x, 3))",
+        "10*y(x) - 3*D(y(x), x) - 2*D(y(x), (x, 2)) + D(y(x), (x, 3))",
         dimension=5,
     ),
     kamke(
         "3.21",
-        "a**3*x**3*y(x) + 3*a**2*x**2*Derivative(y(x), x) + 3*a*x*Derivative(y(x), (x, 2)) + Derivative(y(x), (x, 3))",
+        "a**3*x**3*y(x) + 3*a**2*x**2*D(y(x), x) + 3*a*x*D(y(x), (x, 2)) + D(y(x), (x, 3))",
         dimension=7,
     ),
     kamke(
         "3.27",
-        "-3*y(x) + 18*exp(x) - 11*Derivative(y(x), x) - 8*Derivative(y(x), (x, 2)) + 4*Derivative(y(x), (x, 3))",
+        "-3*y(x) + 18*exp(x) - 11*D(y(x), x) - 8*D(y(x), (x, 2)) + 4*D(y(x), (x, 3))",
         dimension=5,
     ),
-    kamke("3.29", "x*y(x) + x*Derivative(y(x), (x, 3)) + 3*Derivative(y(x), (x, 2))", dimension=5),
+    kamke("3.29", "x*y(x) + x*D(y(x), (x, 3)) + 3*D(y(x), (x, 2))", dimension=5),
     kamke(
         "3.30",
-        "-a*x**2*y(x) + x*Derivative(y(x), (x, 3)) + 3*Derivative(y(x), (x, 2))",
+        "-a*x**2*y(x) + x*D(y(x), (x, 3)) + 3*D(y(x), (x, 2))",
         dimension=4,
     ),
     kamke(
         "3.31",
-        "-a*y(x) - x*Derivative(y(x), x) + x*Derivative(y(x), (x, 3)) + (a + b)*Derivative(y(x), (x, 2))",
+        "-a*y(x) - x*D(y(x), x) + x*D(y(x), (x, 3)) + (a + b)*D(y(x), (x, 2))",
         dimension=4,
     ),
     kamke(
         "3.32",
-        "x*Derivative(y(x), (x, 3)) - (2*v + x)*Derivative(y(x), (x, 2)) + (x - 1)*y(x) - (-2*v + x - 1)*Derivative(y(x), x)",
+        "x*D(y(x), (x, 3)) - (2*v + x)*D(y(x), (x, 2)) + (x - 1)*y(x) - (-2*v + x - 1)*D(y(x), x)",
         dimension=4,
     ),
     kamke(
         "3.33",
-        "4*x*Derivative(y(x), x) + x*Derivative(y(x), (x, 3)) + (x**2 - 3)*Derivative(y(x), (x, 2)) + 2*y(x)",
+        "4*x*D(y(x), x) + x*D(y(x), (x, 3)) + (x**2 - 3)*D(y(x), (x, 2)) + 2*y(x)",
         dimension=4,
         note="inhomogeneous term f(x) set to 0, as in Schwarz",
     ),
     kamke(
         "3.34",
-        "a*x*y(x) - b + 2*x*Derivative(y(x), (x, 3)) + 3*Derivative(y(x), (x, 2))",
+        "a*x*y(x) - b + 2*x*D(y(x), (x, 3)) + 3*D(y(x), (x, 2))",
         dimension=4,
     ),
     kamke(
         "3.35",
-        "2*x*Derivative(y(x), (x, 3)) + (1 - 2*nu)*y(x) - (4*nu + 4*x - 4)*Derivative(y(x), (x, 2)) + (6*nu + 2*x - 5)*Derivative(y(x), x)",
+        "2*x*D(y(x), (x, 3)) + (1 - 2*nu)*y(x) - (4*nu + 4*x - 4)*D(y(x), (x, 2)) + (6*nu + 2*x - 5)*D(y(x), x)",
         dimension=4,
     ),
     kamke(
         "3.37",
-        "-x*(x - 2)*Derivative(y(x), (x, 2)) + x*(x - 2)*Derivative(y(x), (x, 3)) + 2*y(x) - 2*Derivative(y(x), x)",
+        "-x*(x - 2)*D(y(x), (x, 2)) + x*(x - 2)*D(y(x), (x, 3)) + 2*y(x) - 2*D(y(x), x)",
         dimension=4,
     ),
     kamke(
         "3.38",
-        "-8*x*Derivative(y(x), x) + (2*x - 1)*Derivative(y(x), (x, 3)) + 8*y(x)",
+        "-8*x*D(y(x), x) + (2*x - 1)*D(y(x), (x, 3)) + 8*y(x)",
         dimension=4,
     ),
     kamke(
         "3.39",
-        "(x + 4)*Derivative(y(x), (x, 2)) + (2*x - 1)*Derivative(y(x), (x, 3)) + 2*Derivative(y(x), x)",
+        "(x + 4)*D(y(x), (x, 2)) + (2*x - 1)*D(y(x), (x, 3)) + 2*D(y(x), x)",
         dimension=4,
     ),
-    kamke(
-        "3.40", "a*x**2*y(x) + x**2*Derivative(y(x), (x, 3)) - 6*Derivative(y(x), x)", dimension=4
-    ),
+    kamke("3.40", "a*x**2*y(x) + x**2*D(y(x), (x, 3)) - 6*D(y(x), x)", dimension=4),
     kamke(
         "3.41",
-        "x**2*Derivative(y(x), (x, 3)) + (x + 1)*Derivative(y(x), (x, 2)) - y(x)",
+        "x**2*D(y(x), (x, 3)) + (x + 1)*D(y(x), (x, 2)) - y(x)",
         dimension=4,
     ),
     kamke(
         "3.42",
-        "x**2*Derivative(y(x), (x, 3)) - x*Derivative(y(x), (x, 2)) + (x**2 + 1)*Derivative(y(x), x)",
+        "x**2*D(y(x), (x, 3)) - x*D(y(x), (x, 2)) + (x**2 + 1)*D(y(x), x)",
         dimension=4,
     ),
     kamke(
         "3.45",
-        "x**2*Derivative(y(x), (x, 3)) + 3*x*y(x) + 4*x*Derivative(y(x), (x, 2)) + (x**2 + 2)*Derivative(y(x), x)",
+        "x**2*D(y(x), (x, 3)) + 3*x*y(x) + 4*x*D(y(x), (x, 2)) + (x**2 + 2)*D(y(x), x)",
         dimension=4,
         note="inhomogeneous term f(x) set to 0, as in Schwarz; Schwarz contradicts himself: "
         "S^3_7 in the table (p. 412), S^3_{4,5} in the listing (p. 414); 4 is right: the "
@@ -6797,12 +7807,12 @@ KAMKE = [
     ),
     kamke(
         "3.47",
-        "x**2*Derivative(y(x), (x, 3)) + 6*x*Derivative(y(x), (x, 2)) + 6*Derivative(y(x), x)",
+        "x**2*D(y(x), (x, 3)) + 6*x*D(y(x), (x, 2)) + 6*D(y(x), x)",
         dimension=7,
     ),
     kamke(
         "3.48",
-        "a*x**2*y(x) + x**2*Derivative(y(x), (x, 3)) + 6*x*Derivative(y(x), (x, 2)) + 6*Derivative(y(x), x)",
+        "a*x**2*y(x) + x**2*D(y(x), (x, 3)) + 6*x*D(y(x), (x, 2)) + 6*D(y(x), x)",
         dimension=5,
         note="Schwarz (pp. 412, 414): S^3_7, right only for a = 0 (that is Kamke 3.47): the "
         "equation is (x^2 y)''' + a x^2 y = 0, i.e. w''' + a w = 0 for w = x^2 y, constant "
@@ -6810,128 +7820,128 @@ KAMKE = [
     ),
     kamke(
         "3.49",
-        "3*p*(3*q + 1)*Derivative(y(x), x) - x**2*y(x) + x**2*Derivative(y(x), (x, 3)) - x*(3*p + 3*q)*Derivative(y(x), (x, 2))",
+        "3*p*(3*q + 1)*D(y(x), x) - x**2*y(x) + x**2*D(y(x), (x, 3)) - x*(3*p + 3*q)*D(y(x), (x, 2))",
         dimension=4,
     ),
     kamke(
         "3.50",
-        "-2*a*x*y(x) + x**2*Derivative(y(x), (x, 3)) - x*(2*n + 2)*Derivative(y(x), (x, 2)) + (a*x**2 + 6*n)*Derivative(y(x), x)",
+        "-2*a*x*y(x) + x**2*D(y(x), (x, 3)) - x*(2*n + 2)*D(y(x), (x, 2)) + (a*x**2 + 6*n)*D(y(x), x)",
         dimension=4,
     ),
     kamke(
         "3.51",
-        "x**2*Derivative(y(x), (x, 3)) - (x**2 - 2*x)*Derivative(y(x), (x, 2)) - (nu**2 + x**2 - 0.25)*Derivative(y(x), x) + (nu**2 + x**2 - 2*x - 0.25)*y(x)",
+        "x**2*D(y(x), (x, 3)) - (x**2 - 2*x)*D(y(x), (x, 2)) - (nu**2 + x**2 - 0.25)*D(y(x), x) + (nu**2 + x**2 - 2*x - 0.25)*y(x)",
         dimension=4,
     ),
     kamke(
         "3.53",
-        "x**2*Derivative(y(x), (x, 3)) + (nu**2 - 0.25)*y(x) - (2*x**2 - 2*x)*Derivative(y(x), (x, 2)) + (-nu**2 + x**2 - 2*x + 0.25)*Derivative(y(x), x)",
+        "x**2*D(y(x), (x, 3)) + (nu**2 - 0.25)*y(x) - (2*x**2 - 2*x)*D(y(x), (x, 2)) + (-nu**2 + x**2 - 2*x + 0.25)*D(y(x), x)",
         dimension=4,
     ),
     kamke(
         "3.54",
-        "2*x**2*y(x) + x**2*Derivative(y(x), (x, 3)) - (2*x**3 - 6)*Derivative(y(x), x) - (x**4 - 6*x)*Derivative(y(x), (x, 2))",
+        "2*x**2*y(x) + x**2*D(y(x), (x, 3)) - (2*x**3 - 6)*D(y(x), x) - (x**4 - 6*x)*D(y(x), (x, 2))",
         dimension=4,
     ),
     kamke(
         "3.56",
-        "-2*x*y(x) - 2*x*Derivative(y(x), (x, 2)) + (x**2 + 2)*Derivative(y(x), x) + (x**2 + 2)*Derivative(y(x), (x, 3))",
+        "-2*x*y(x) - 2*x*D(y(x), (x, 2)) + (x**2 + 2)*D(y(x), x) + (x**2 + 2)*D(y(x), (x, 3))",
         dimension=4,
     ),
     kamke(
         "3.57",
-        "a*y(x) + 2*x*(x - 1)*Derivative(y(x), (x, 3)) + (6*x - 3)*Derivative(y(x), (x, 2)) + (2*a*x + b)*Derivative(y(x), x)",
+        "a*y(x) + 2*x*(x - 1)*D(y(x), (x, 3)) + (6*x - 3)*D(y(x), (x, 2)) + (2*a*x + b)*D(y(x), x)",
         dimension=7,
     ),
     kamke(
         "3.58",
-        "4*x**2*Derivative(y(x), (x, 3)) + (4*x + 4)*Derivative(y(x), x) + (x**2 + 14*x - 1)*Derivative(y(x), (x, 2)) + 2*y(x)",
+        "4*x**2*D(y(x), (x, 3)) + (4*x + 4)*D(y(x), x) + (x**2 + 14*x - 1)*D(y(x), (x, 2)) + 2*y(x)",
         dimension=4,
     ),
     kamke(
         "3.60",
-        "x**3*Derivative(y(x), (x, 3)) + x*(1 - nu**2)*Derivative(y(x), x) + (a*x**3 + nu**2 - 1)*y(x)",
+        "x**3*D(y(x), (x, 3)) + x*(1 - nu**2)*D(y(x), x) + (a*x**3 + nu**2 - 1)*y(x)",
         dimension=4,
     ),
     kamke(
         "3.61",
-        "x**3*Derivative(y(x), (x, 3)) + (4*nu**2 - 1)*y(x) + (4*x**3 + x*(1 - 4*nu**2))*Derivative(y(x), x)",
+        "x**3*D(y(x), (x, 3)) + (4*nu**2 - 1)*y(x) + (4*x**3 + x*(1 - 4*nu**2))*D(y(x), x)",
         dimension=7,
     ),
     kamke(
         "3.63",
-        "-6*x**3*(x - 1)*log(x) + x**3*(x + 8) + x**3*Derivative(y(x), (x, 3)) + 3*x**2*Derivative(y(x), (x, 2)) - 2*x*Derivative(y(x), x) + 2*y(x)",
+        "-6*x**3*(x - 1)*log(x) + x**3*(x + 8) + x**3*D(y(x), (x, 3)) + 3*x**2*D(y(x), (x, 2)) - 2*x*D(y(x), x) + 2*y(x)",
         dimension=5,
     ),
     kamke(
         "3.64",
-        "x**3*Derivative(y(x), (x, 3)) + 3*x**2*Derivative(y(x), (x, 2)) + x*(1 - a**2)*Derivative(y(x), x)",
+        "x**3*D(y(x), (x, 3)) + 3*x**2*D(y(x), (x, 2)) + x*(1 - a**2)*D(y(x), x)",
         dimension=7,
     ),
     kamke(
         "3.65",
-        "x**3*Derivative(y(x), (x, 3)) - 4*x**2*Derivative(y(x), (x, 2)) + x*(x**2 + 8)*Derivative(y(x), x) - (2*x**2 + 8)*y(x)",
+        "x**3*D(y(x), (x, 3)) - 4*x**2*D(y(x), (x, 2)) + x*(x**2 + 8)*D(y(x), x) - (2*x**2 + 8)*y(x)",
         dimension=4,
     ),
     kamke(
         "3.66",
-        "x**3*Derivative(y(x), (x, 3)) + 6*x**2*Derivative(y(x), (x, 2)) + (a*x**3 - 12)*y(x)",
+        "x**3*D(y(x), (x, 3)) + 6*x**2*D(y(x), (x, 2)) + (a*x**3 - 12)*y(x)",
         dimension=4,
     ),
     kamke(
         "3.68",
-        "x**3*Derivative(y(x), (x, 3)) + x**2*(x + 3)*Derivative(y(x), (x, 2)) + x*(5*x - 30)*Derivative(y(x), x) + (4*x + 30)*y(x)",
+        "x**3*D(y(x), (x, 3)) + x**2*(x + 3)*D(y(x), (x, 2)) + x*(5*x - 30)*D(y(x), x) + (4*x + 30)*y(x)",
         dimension=4,
     ),
     kamke(
         "3.70",
-        "x*(x**2 + 1)*Derivative(y(x), (x, 3)) + (6*x**2 + 3)*Derivative(y(x), (x, 2)) - 12*y(x)",
+        "x*(x**2 + 1)*D(y(x), (x, 3)) + (6*x**2 + 3)*D(y(x), (x, 2)) - 12*y(x)",
         dimension=4,
     ),
     kamke(
         "3.71",
-        "x**2*(x + 3)*Derivative(y(x), (x, 3)) - x*(3*x + 6)*Derivative(y(x), (x, 2)) + (6*x + 6)*Derivative(y(x), x) - 6*y(x)",
+        "x**2*(x + 3)*D(y(x), (x, 3)) - x*(3*x + 6)*D(y(x), (x, 2)) + (6*x + 6)*D(y(x), x) - 6*y(x)",
         dimension=5,
     ),
     kamke(
         "3.73",
-        "x**3*(x + 1)*Derivative(y(x), (x, 3)) - x**2*(4*x + 2)*Derivative(y(x), (x, 2)) + x*(10*x + 4)*Derivative(y(x), x) - (12*x + 4)*y(x)",
+        "x**3*(x + 1)*D(y(x), (x, 3)) - x**2*(4*x + 2)*D(y(x), (x, 2)) + x*(10*x + 4)*D(y(x), x) - (12*x + 4)*y(x)",
         dimension=4,
     ),
     kamke(
         "3.74",
-        "4*x**4*Derivative(y(x), (x, 3)) - 4*x**3*Derivative(y(x), (x, 2)) + 4*x**2*Derivative(y(x), x) - 1",
+        "4*x**4*D(y(x), (x, 3)) - 4*x**3*D(y(x), (x, 2)) + 4*x**2*D(y(x), x) - 1",
         dimension=5,
     ),
     kamke(
         "3.75",
-        "x**3*(x**2 + 1)*Derivative(y(x), (x, 3)) - x**2*(4*x**2 + 2)*Derivative(y(x), (x, 2)) + x*(10*x**2 + 4)*Derivative(y(x), x) - (12*x**2 + 4)*y(x)",
+        "x**3*(x**2 + 1)*D(y(x), (x, 3)) - x**2*(4*x**2 + 2)*D(y(x), (x, 2)) + x*(10*x**2 + 4)*D(y(x), x) - (12*x**2 + 4)*y(x)",
         dimension=4,
     ),
     kamke(
         "3.76",
-        "x**6*Derivative(y(x), (x, 3)) + x**2*Derivative(y(x), (x, 2)) - 2*y(x)",
+        "x**6*D(y(x), (x, 3)) + x**2*D(y(x), (x, 2)) - 2*y(x)",
         dimension=4,
     ),
     kamke(
         "3.77",
-        "a*y(x) + x**6*Derivative(y(x), (x, 3)) + 6*x**5*Derivative(y(x), (x, 2))",
+        "a*y(x) + x**6*D(y(x), (x, 3)) + 6*x**5*D(y(x), (x, 2))",
         dimension=4,
     ),
-    kamke("6.1", "-y(x)**2 + Derivative(y(x), (x, 2))", dimension=2),
-    kamke("6.2", "-6*y(x)**2 + Derivative(y(x), (x, 2))", dimension=2),
-    kamke("6.3", "-x - 6*y(x)**2 + Derivative(y(x), (x, 2))", dimension=0),
-    kamke("6.4", "-6*y(x)**2 + 4*y(x) + Derivative(y(x), (x, 2))", dimension=1),
-    kamke("6.5", "a*y(x)**2 + b*x + c + Derivative(y(x), (x, 2))", dimension=0),
-    kamke("6.6", "a - x*y(x) - 2*y(x)**3 + Derivative(y(x), (x, 2))", dimension=0),
-    kamke("6.7", "-a*y(x)**3 + Derivative(y(x), (x, 2))", dimension=2),
-    kamke("6.8", "-2*a**2*y(x)**3 + 2*a*b*x*y(x) - b + Derivative(y(x), (x, 2))", dimension=0),
-    kamke("6.9", "a*y(x)**3 + b*x*y(x) + c*y(x) + d + Derivative(y(x), (x, 2))", dimension=0),
-    kamke("6.10", "a*y(x)**3 + b*y(x)**2 + c*y(x) + d + Derivative(y(x), (x, 2))", dimension=1),
-    kamke("6.11", "a*x**r*y(x)**n + Derivative(y(x), (x, 2))", dimension=1),
+    kamke("6.1", "-y(x)**2 + D(y(x), (x, 2))", dimension=2),
+    kamke("6.2", "-6*y(x)**2 + D(y(x), (x, 2))", dimension=2),
+    kamke("6.3", "-x - 6*y(x)**2 + D(y(x), (x, 2))", dimension=0),
+    kamke("6.4", "-6*y(x)**2 + 4*y(x) + D(y(x), (x, 2))", dimension=1),
+    kamke("6.5", "a*y(x)**2 + b*x + c + D(y(x), (x, 2))", dimension=0),
+    kamke("6.6", "a - x*y(x) - 2*y(x)**3 + D(y(x), (x, 2))", dimension=0),
+    kamke("6.7", "-a*y(x)**3 + D(y(x), (x, 2))", dimension=2),
+    kamke("6.8", "-2*a**2*y(x)**3 + 2*a*b*x*y(x) - b + D(y(x), (x, 2))", dimension=0),
+    kamke("6.9", "a*y(x)**3 + b*x*y(x) + c*y(x) + d + D(y(x), (x, 2))", dimension=0),
+    kamke("6.10", "a*y(x)**3 + b*y(x)**2 + c*y(x) + d + D(y(x), (x, 2))", dimension=1),
+    kamke("6.11", "a*x**r*y(x)**n + D(y(x), (x, 2))", dimension=1),
     kamke(
         "6.12",
-        "a**(2*n)*(n + 1)*y(x)**(2*n + 1) + Derivative(y(x), (x, 2))",
+        "a**(2*n)*(n + 1)*y(x)**(2*n + 1) + D(y(x), (x, 2))",
         dimension=2,
         generators=[("1", "0"), ("x", "-y/n")],
         note="equation as printed by Schwarz (p. 404), who gives the dimension and generators; "
@@ -6940,44 +7950,42 @@ KAMKE = [
         "belongs to y'' = (n + 1) a^(2n) y^(2n+1) - y, i.e. to an equation with a linear "
         "term: the printed equation has probably lost it; Kamke's original not checked",
     ),
-    kamke(
-        "6.21", "-y(x)**2 - 2*y(x) - 3*Derivative(y(x), x) + Derivative(y(x), (x, 2))", dimension=1
-    ),
+    kamke("6.21", "-y(x)**2 - 2*y(x) - 3*D(y(x), x) + D(y(x), (x, 2))", dimension=1),
     kamke(
         "6.26",
-        "a*Derivative(y(x), x) + b*y(x)**n + (a**2/4 - 0.25)*y(x) + Derivative(y(x), (x, 2))",
+        "a*D(y(x), x) + b*y(x)**n + (a**2/4 - 0.25)*y(x) + D(y(x), (x, 2))",
         dimension=1,
     ),
-    kamke("6.27", "a*Derivative(y(x), x) + b*x**r*y(x)**n + Derivative(y(x), (x, 2))", dimension=0),
-    kamke("6.30", "-y(x)**3 + y(x)*Derivative(y(x), x) + Derivative(y(x), (x, 2))", dimension=2),
+    kamke("6.27", "a*D(y(x), x) + b*x**r*y(x)**n + D(y(x), (x, 2))", dimension=0),
+    kamke("6.30", "-y(x)**3 + y(x)*D(y(x), x) + D(y(x), (x, 2))", dimension=2),
     kamke(
         "6.31",
-        "a*y(x) - y(x)**3 + y(x)*Derivative(y(x), x) + Derivative(y(x), (x, 2))",
+        "a*y(x) - y(x)**3 + y(x)*D(y(x), x) + D(y(x), (x, 2))",
         dimension=1,
     ),
     kamke(
         "6.32",
-        "2*a**2*y(x) + a*y(x)**2 + (3*a + y(x))*Derivative(y(x), x) - y(x)**3 + Derivative(y(x), (x, 2))",
+        "2*a**2*y(x) + a*y(x)**2 + (3*a + y(x))*D(y(x), x) - y(x)**3 + D(y(x), (x, 2))",
         dimension=2,
     ),
     kamke(
         "6.40",
-        "-4*a**2*y(x) - 3*a*y(x)**2 - b - 3*y(x)*Derivative(y(x), x) + Derivative(y(x), (x, 2))",
+        "-4*a**2*y(x) - 3*a*y(x)**2 - b - 3*y(x)*D(y(x), x) + D(y(x), (x, 2))",
         dimension=1,
     ),
-    kamke("6.42", "-2*a*y(x)*Derivative(y(x), x) + Derivative(y(x), (x, 2))", dimension=2),
-    kamke("6.43", "a*y(x)*Derivative(y(x), x) + b*y(x)**3 + Derivative(y(x), (x, 2))", dimension=2),
-    kamke("6.45", "a*Derivative(y(x), x)**2 + b*y(x) + Derivative(y(x), (x, 2))", dimension=1),
+    kamke("6.42", "-2*a*y(x)*D(y(x), x) + D(y(x), (x, 2))", dimension=2),
+    kamke("6.43", "a*y(x)*D(y(x), x) + b*y(x)**3 + D(y(x), (x, 2))", dimension=2),
+    kamke("6.45", "a*D(y(x), x)**2 + b*y(x) + D(y(x), (x, 2))", dimension=1),
     kamke(
         "6.47",
-        "a*Derivative(y(x), x)**2 + b*Derivative(y(x), x) + c*y(x) + Derivative(y(x), (x, 2))",
+        "a*D(y(x), x)**2 + b*D(y(x), x) + c*y(x) + D(y(x), (x, 2))",
         dimension=1,
     ),
-    kamke("6.50", "a*y(x)*Derivative(y(x), x)**2 + b*y(x) + Derivative(y(x), (x, 2))", dimension=1),
-    kamke("6.56", "a*(Derivative(y(x), x)**2 + 1)**2*y(x) + Derivative(y(x), (x, 2))", dimension=1),
+    kamke("6.50", "a*y(x)*D(y(x), x)**2 + b*y(x) + D(y(x), (x, 2))", dimension=1),
+    kamke("6.56", "a*(D(y(x), x)**2 + 1)**2*y(x) + D(y(x), (x, 2))", dimension=1),
     kamke(
         "6.57",
-        "-a*(x*Derivative(y(x), x) - y(x))**r + Derivative(y(x), (x, 2))",
+        "-a*(x*D(y(x), x) - y(x))**r + D(y(x), (x, 2))",
         dimension=2,
         generators=[("0", "x"), ("(1 - r)*x", "2*y")],
         note="Schwarz lists it in classes of dimension [2, 3]: 2 for generic r,"
@@ -6985,231 +7993,219 @@ KAMKE = [
     ),
     kamke(
         "6.57, r = 3",
-        "-a*(x*Derivative(y(x), x) - y(x))**3 + Derivative(y(x), (x, 2))",
+        "-a*(x*D(y(x), x) - y(x))**3 + D(y(x), (x, 2))",
         dimension=3,
         generators=[("0", "x"), ("y", "0"), ("x", "-y")],
         note="the special exponent of Kamke 6.57: sl(2), the linear maps of the plane"
         " with determinant 1, which leave x*y' - y invariant",
     ),
-    kamke("6.71", "9*Derivative(y(x), x)**4 + 8*Derivative(y(x), (x, 2))", dimension=3),
-    kamke("6.73", "-x*y(x)**n + x*Derivative(y(x), (x, 2)) + 2*Derivative(y(x), x)", dimension=1),
-    kamke(
-        "6.74", "a*x**m*y(x)**n + x*Derivative(y(x), (x, 2)) + 2*Derivative(y(x), x)", dimension=1
-    ),
-    kamke("6.78", "x*Derivative(y(x), (x, 2)) - (1 - y(x))*Derivative(y(x), x)", dimension=2),
+    kamke("6.71", "9*D(y(x), x)**4 + 8*D(y(x), (x, 2))", dimension=3),
+    kamke("6.73", "-x*y(x)**n + x*D(y(x), (x, 2)) + 2*D(y(x), x)", dimension=1),
+    kamke("6.74", "a*x**m*y(x)**n + x*D(y(x), (x, 2)) + 2*D(y(x), x)", dimension=1),
+    kamke("6.78", "x*D(y(x), (x, 2)) - (1 - y(x))*D(y(x), x)", dimension=2),
     kamke(
         "6.79",
-        "-x**2*Derivative(y(x), x)**2 + x*Derivative(y(x), (x, 2)) + y(x)**2 + 2*Derivative(y(x), x)",
+        "-x**2*D(y(x), x)**2 + x*D(y(x), (x, 2)) + y(x)**2 + 2*D(y(x), x)",
         dimension=1,
     ),
-    kamke(
-        "6.80", "a*(x*Derivative(y(x), x) - y(x))**2 - b + x*Derivative(y(x), (x, 2))", dimension=1
-    ),
+    kamke("6.80", "a*(x*D(y(x), x) - y(x))**2 - b + x*D(y(x), (x, 2))", dimension=1),
     kamke(
         "6.81",
-        "2*x*Derivative(y(x), (x, 2)) + Derivative(y(x), x)**3 + Derivative(y(x), x)",
+        "2*x*D(y(x), (x, 2)) + D(y(x), x)**3 + D(y(x), x)",
         dimension=3,
     ),
-    kamke("6.82", "-a*(-y(x) + y(x)**n) + x**2*Derivative(y(x), (x, 2))", dimension=1),
+    kamke("6.82", "-a*(-y(x) + y(x)**n) + x**2*D(y(x), (x, 2))", dimension=1),
     kamke(
         "6.86",
-        "a*(x*Derivative(y(x), x) - y(x))**2 - b*x**2 + x**2*Derivative(y(x), (x, 2))",
+        "a*(x*D(y(x), x) - y(x))**2 - b*x**2 + x**2*D(y(x), (x, 2))",
         dimension=1,
     ),
-    kamke(
-        "6.87", "a*y(x)*Derivative(y(x), x)**2 + b*x + x**2*Derivative(y(x), (x, 2))", dimension=1
-    ),
-    kamke("6.89", "(x**2 + 1)*Derivative(y(x), (x, 2)) + Derivative(y(x), x)**2 + 1", dimension=1),
+    kamke("6.87", "a*y(x)*D(y(x), x)**2 + b*x + x**2*D(y(x), (x, 2))", dimension=1),
+    kamke("6.89", "(x**2 + 1)*D(y(x), (x, 2)) + D(y(x), x)**2 + 1", dimension=1),
     kamke(
         "6.90",
-        "-x**4*Derivative(y(x), x)**2 + 4*x**2*Derivative(y(x), (x, 2)) + 4*y(x)",
+        "-x**4*D(y(x), x)**2 + 4*x**2*D(y(x), (x, 2)) + 4*y(x)",
         dimension=1,
     ),
     kamke(
         "6.92",
-        "x**3*(-y(x)**3 + y(x)*Derivative(y(x), x) + Derivative(y(x), (x, 2))) + 12*x*y(x) + 24",
+        "x**3*(-y(x)**3 + y(x)*D(y(x), x) + D(y(x), (x, 2))) + 12*x*y(x) + 24",
         dimension=1,
     ),
-    kamke(
-        "6.93", "-a*(x*Derivative(y(x), x) - y(x))**2 + x**3*Derivative(y(x), (x, 2))", dimension=8
-    ),
+    kamke("6.93", "-a*(x*D(y(x), x) - y(x))**2 + x**3*D(y(x), (x, 2))", dimension=8),
     kamke(
         "6.94",
-        "b + 2*x**3*Derivative(y(x), (x, 2)) + x**2*(2*x*y(x) + 9)*Derivative(y(x), x) + x*(a - 2*x**2*y(x)**2 + 3*x*y(x))*y(x)",
+        "b + 2*x**3*D(y(x), (x, 2)) + x**2*(2*x*y(x) + 9)*D(y(x), x) + x*(a - 2*x**2*y(x)**2 + 3*x*y(x))*y(x)",
         dimension=1,
     ),
-    kamke("6.96", "a**2*y(x)**n + x**4*Derivative(y(x), (x, 2))", dimension=1),
+    kamke("6.96", "a**2*y(x)**n + x**4*D(y(x), (x, 2))", dimension=1),
     kamke(
         "6.97",
-        "x**4*Derivative(y(x), (x, 2)) - x*(x**2 + 2*y(x))*Derivative(y(x), x) + 4*y(x)**2",
+        "x**4*D(y(x), (x, 2)) - x*(x**2 + 2*y(x))*D(y(x), x) + 4*y(x)**2",
         dimension=2,
     ),
     kamke(
         "6.98",
-        "x**4*Derivative(y(x), (x, 2)) - x**2*(x + Derivative(y(x), x))*Derivative(y(x), x) + 4*y(x)**2",
+        "x**4*D(y(x), (x, 2)) - x**2*(x + D(y(x), x))*D(y(x), x) + 4*y(x)**2",
         dimension=1,
     ),
-    kamke("6.99", "x**4*Derivative(y(x), (x, 2)) + (x*Derivative(y(x), x) - y(x))**3", dimension=8),
-    kamke("6.104", "-a + y(x)*Derivative(y(x), (x, 2))", dimension=2),
-    kamke("6.105", "-a*x + y(x)*Derivative(y(x), (x, 2))", dimension=1),
-    kamke("6.106", "-a*x**2 + y(x)*Derivative(y(x), (x, 2))", dimension=1),
-    kamke("6.107", "-a + y(x)*Derivative(y(x), (x, 2)) + Derivative(y(x), x)**2", dimension=8),
-    kamke("6.108", "-a*x - b + y(x)**2 + y(x)*Derivative(y(x), (x, 2))", dimension=0),
+    kamke("6.99", "x**4*D(y(x), (x, 2)) + (x*D(y(x), x) - y(x))**3", dimension=8),
+    kamke("6.104", "-a + y(x)*D(y(x), (x, 2))", dimension=2),
+    kamke("6.105", "-a*x + y(x)*D(y(x), (x, 2))", dimension=1),
+    kamke("6.106", "-a*x**2 + y(x)*D(y(x), (x, 2))", dimension=1),
+    kamke("6.107", "-a + y(x)*D(y(x), (x, 2)) + D(y(x), x)**2", dimension=8),
+    kamke("6.108", "-a*x - b + y(x)**2 + y(x)*D(y(x), (x, 2))", dimension=0),
     kamke(
         "6.109",
-        "y(x)*Derivative(y(x), (x, 2)) + Derivative(y(x), x)**2 - Derivative(y(x), x)",
+        "y(x)*D(y(x), (x, 2)) + D(y(x), x)**2 - D(y(x), x)",
         dimension=2,
     ),
-    kamke("6.110", "y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2 + 1", dimension=2),
-    kamke("6.111", "y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2 - 1", dimension=2),
+    kamke("6.110", "y(x)*D(y(x), (x, 2)) - D(y(x), x)**2 + 1", dimension=2),
+    kamke("6.111", "y(x)*D(y(x), (x, 2)) - D(y(x), x)**2 - 1", dimension=2),
     kamke(
         "6.117",
-        "a*y(x)*Derivative(y(x), x) + b*y(x)**2 + y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2",
+        "a*y(x)*D(y(x), x) + b*y(x)**2 + y(x)*D(y(x), (x, 2)) - D(y(x), x)**2",
         dimension=8,
     ),
     kamke(
         "6.118",
-        "-2*a*y(x)**2 + a*y(x)*Derivative(y(x), x) + b*y(x)**3 + y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2",
+        "-2*a*y(x)**2 + a*y(x)*D(y(x), x) + b*y(x)**3 + y(x)*D(y(x), (x, 2)) - D(y(x), x)**2",
         dimension=1,
     ),
     kamke(
         "6.119",
-        "2*a**2*y(x)**2 + a*y(x) - 2*b**2*y(x)**3 - (a*y(x) - 1)*Derivative(y(x), x) + y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2",
+        "2*a**2*y(x)**2 + a*y(x) - 2*b**2*y(x)**3 - (a*y(x) - 1)*D(y(x), x) + y(x)*D(y(x), (x, 2)) - D(y(x), x)**2",
         dimension=1,
     ),
     kamke(
         "6.120",
-        "(a**2 - b**2*y(x)**2)*(y(x) + 1)*y(x) + (a*y(x) - 1)*Derivative(y(x), x) + y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2",
+        "(a**2 - b**2*y(x)**2)*(y(x) + 1)*y(x) + (a*y(x) - 1)*D(y(x), x) + y(x)*D(y(x), (x, 2)) - D(y(x), x)**2",
         dimension=1,
     ),
     kamke(
         "6.124",
-        "-y(x)**2 + 3*y(x)*Derivative(y(x), x) + y(x)*Derivative(y(x), (x, 2)) - 3*Derivative(y(x), x)**2",
+        "-y(x)**2 + 3*y(x)*D(y(x), x) + y(x)*D(y(x), (x, 2)) - 3*D(y(x), x)**2",
         dimension=8,
     ),
-    kamke("6.125", "-a*Derivative(y(x), x)**2 + y(x)*Derivative(y(x), (x, 2))", dimension=8),
+    kamke("6.125", "-a*D(y(x), x)**2 + y(x)*D(y(x), (x, 2))", dimension=8),
     kamke(
         "6.126",
-        "a*(Derivative(y(x), x)**2 + 1) + y(x)*Derivative(y(x), (x, 2))",
+        "a*(D(y(x), x)**2 + 1) + y(x)*D(y(x), (x, 2))",
         dimension=2,
         generators=[("1", "0"), ("x", "y")],
         note="Schwarz contradicts himself: class 8 in the table, but only the two generators "
         "d/dx, x d/dx + y d/dy in the listing. 2 is right for generic a: u = y**(a + 1) gives "
         "u'' = -a*(a + 1)*u**((a - 1)/(a + 1)), which has only these two symmetries",
     ),
-    kamke(
-        "6.127", "a*Derivative(y(x), x)**2 + b*y(x)**3 + y(x)*Derivative(y(x), (x, 2))", dimension=2
-    ),
+    kamke("6.127", "a*D(y(x), x)**2 + b*y(x)**3 + y(x)*D(y(x), (x, 2))", dimension=2),
     kamke(
         "6.128",
-        "a*Derivative(y(x), x)**2 + b*y(x)*Derivative(y(x), x) + c*y(x)**2 + d*y(x)**(1 - a) + y(x)*Derivative(y(x), (x, 2))",
+        "a*D(y(x), x)**2 + b*y(x)*D(y(x), x) + c*y(x)**2 + d*y(x)**(1 - a) + y(x)*D(y(x), (x, 2))",
         dimension=8,
     ),
     kamke(
         "6.130",
-        "a*Derivative(y(x), x)**2 + b*y(x)**2*Derivative(y(x), x) + c*y(x)**4 + y(x)*Derivative(y(x), (x, 2))",
+        "a*D(y(x), x)**2 + b*y(x)**2*D(y(x), x) + c*y(x)**4 + y(x)*D(y(x), (x, 2))",
         dimension=2,
     ),
     kamke(
         "6.133",
-        "(x + y(x))*Derivative(y(x), (x, 2)) + Derivative(y(x), x)**2 - Derivative(y(x), x)",
+        "(x + y(x))*D(y(x), (x, 2)) + D(y(x), x)**2 - D(y(x), x)",
         dimension=3,
     ),
     kamke(
         "6.134",
-        "(x - y(x))*Derivative(y(x), (x, 2)) + (2*Derivative(y(x), x) + 2)*Derivative(y(x), x)",
+        "(x - y(x))*D(y(x), (x, 2)) + (2*D(y(x), x) + 2)*D(y(x), x)",
         dimension=8,
     ),
     kamke(
         "6.135",
-        "(x - y(x))*Derivative(y(x), (x, 2)) - (Derivative(y(x), x) + 1)*(Derivative(y(x), x)**2 + 1)",
+        "(x - y(x))*D(y(x), (x, 2)) - (D(y(x), x) + 1)*(D(y(x), x)**2 + 1)",
         dimension=8,
     ),
-    kamke("6.137", "2*y(x)*Derivative(y(x), (x, 2)) + Derivative(y(x), x)**2 + 1", dimension=2),
-    kamke("6.138", "a + 2*y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2", dimension=3),
+    kamke("6.137", "2*y(x)*D(y(x), (x, 2)) + D(y(x), x)**2 + 1", dimension=2),
+    kamke("6.138", "a + 2*y(x)*D(y(x), (x, 2)) - D(y(x), x)**2", dimension=3),
     kamke(
         "6.140",
-        "-8*y(x)**3 + 2*y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2",
+        "-8*y(x)**3 + 2*y(x)*D(y(x), (x, 2)) - D(y(x), x)**2",
         dimension=2,
     ),
     kamke(
         "6.141",
-        "-8*y(x)**3 - 4*y(x)**2 + 2*y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2",
+        "-8*y(x)**3 - 4*y(x)**2 + 2*y(x)*D(y(x), (x, 2)) - D(y(x), x)**2",
         dimension=1,
     ),
     kamke(
         "6.142",
-        "(-4*x - 8*y(x))*y(x)**2 + 2*y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2",
+        "(-4*x - 8*y(x))*y(x)**2 + 2*y(x)*D(y(x), (x, 2)) - D(y(x), x)**2",
         dimension=0,
     ),
     kamke(
         "6.143",
-        "(a*y(x) + b)*y(x)**2 + 2*y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2",
+        "(a*y(x) + b)*y(x)**2 + 2*y(x)*D(y(x), (x, 2)) - D(y(x), x)**2",
         dimension=1,
     ),
     kamke(
         "6.144",
-        "a*y(x)**3 + 2*x*y(x)**2 + 2*y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2 + 1",
+        "a*y(x)**3 + 2*x*y(x)**2 + 2*y(x)*D(y(x), (x, 2)) - D(y(x), x)**2 + 1",
         dimension=0,
     ),
     kamke(
         "6.145",
-        "(a*y(x) + b*x)*y(x)**2 + 2*y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2",
+        "(a*y(x) + b*x)*y(x)**2 + 2*y(x)*D(y(x), (x, 2)) - D(y(x), x)**2",
         dimension=0,
     ),
     kamke(
         "6.146",
-        "-3*y(x)**4 + 2*y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2",
+        "-3*y(x)**4 + 2*y(x)*D(y(x), (x, 2)) - D(y(x), x)**2",
         dimension=2,
     ),
     kamke(
         "6.147",
-        "b - 8*x*y(x)**3 - (4*a + 4*x**2)*y(x)**2 - 3*y(x)**4 + 2*y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2",
+        "b - 8*x*y(x)**3 - (4*a + 4*x**2)*y(x)**2 - 3*y(x)**4 + 2*y(x)*D(y(x), (x, 2)) - D(y(x), x)**2",
         dimension=0,
     ),
-    kamke("6.150", "2*y(x)*Derivative(y(x), (x, 2)) - 3*Derivative(y(x), x)**2", dimension=8),
+    kamke("6.150", "2*y(x)*D(y(x), (x, 2)) - 3*D(y(x), x)**2", dimension=8),
     kamke(
         "6.151",
-        "-4*y(x)**2 + 2*y(x)*Derivative(y(x), (x, 2)) - 3*Derivative(y(x), x)**2",
+        "-4*y(x)**2 + 2*y(x)*D(y(x), (x, 2)) - 3*D(y(x), x)**2",
         dimension=8,
     ),
     kamke(
         "6.153",
-        "(a*y(x)**3 + 1)*y(x)**2 + 2*y(x)*Derivative(y(x), (x, 2)) - 6*Derivative(y(x), x)**2",
+        "(a*y(x)**3 + 1)*y(x)**2 + 2*y(x)*D(y(x), (x, 2)) - 6*D(y(x), x)**2",
         dimension=1,
     ),
     kamke(
         "6.154",
-        "(-Derivative(y(x), x)**2 - 1)*Derivative(y(x), x)**2 + 2*y(x)*Derivative(y(x), (x, 2))",
+        "(-D(y(x), x)**2 - 1)*D(y(x), x)**2 + 2*y(x)*D(y(x), (x, 2))",
         dimension=2,
     ),
     kamke(
         "6.155",
-        "(-2*a + 2*y(x))*Derivative(y(x), (x, 2)) + Derivative(y(x), x)**2 + 1",
+        "(-2*a + 2*y(x))*D(y(x), (x, 2)) + D(y(x), x)**2 + 1",
         dimension=2,
     ),
     kamke(
         "6.156",
-        "-a*x**2 - b*x - c + 3*y(x)*Derivative(y(x), (x, 2)) - 2*Derivative(y(x), x)**2",
+        "-a*x**2 - b*x - c + 3*y(x)*D(y(x), (x, 2)) - 2*D(y(x), x)**2",
         dimension=1,
     ),
-    kamke("6.157", "3*y(x)*Derivative(y(x), (x, 2)) - 5*Derivative(y(x), x)**2", dimension=8),
-    kamke(
-        "6.158", "4*y(x)*Derivative(y(x), (x, 2)) + 4*y(x) - 3*Derivative(y(x), x)**2", dimension=3
-    ),
+    kamke("6.157", "3*y(x)*D(y(x), (x, 2)) - 5*D(y(x), x)**2", dimension=8),
+    kamke("6.158", "4*y(x)*D(y(x), (x, 2)) + 4*y(x) - 3*D(y(x), x)**2", dimension=3),
     kamke(
         "6.159",
-        "-12*y(x)**3 + 4*y(x)*Derivative(y(x), (x, 2)) - 3*Derivative(y(x), x)**2",
+        "-12*y(x)**3 + 4*y(x)*D(y(x), (x, 2)) - 3*D(y(x), x)**2",
         dimension=2,
     ),
     kamke(
         "6.160",
-        "a*y(x)**3 + b*y(x)**2 + c*y(x) + 4*y(x)*Derivative(y(x), (x, 2)) - 3*Derivative(y(x), x)**2",
+        "a*y(x)**3 + b*y(x)**2 + c*y(x) + 4*y(x)*D(y(x), (x, 2)) - 3*D(y(x), x)**2",
         dimension=1,
     ),
     kamke(
         "6.162",
-        "a*y(x)**3 + 4*y(x)*Derivative(y(x), (x, 2)) - 5*Derivative(y(x), x)**2",
+        "a*y(x)**3 + 4*y(x)*D(y(x), (x, 2)) - 5*D(y(x), x)**2",
         dimension=3,
         generators=[("1", "0"), ("x", "-2*y"), ("x**2", "-4*x*y")],
         note="equation as printed by Schwarz (p. 408), consistent with his generators, his "
@@ -7219,20 +8215,19 @@ KAMKE = [
     ),
     kamke(
         "6.163",
-        "8*y(x)**3 + 12*y(x)*Derivative(y(x), (x, 2)) - 15*Derivative(y(x), x)**2",
+        "8*y(x)**3 + 12*y(x)*D(y(x), (x, 2)) - 15*D(y(x), x)**2",
         dimension=3,
     ),
-    kamke("6.164", "n*y(x)*Derivative(y(x), (x, 2)) - (n - 1)*Derivative(y(x), x)**2", dimension=8),
-    kamke("6.168", "c*Derivative(y(x), x)**2 + (a*y(x) + b)*Derivative(y(x), (x, 2))", dimension=8),
+    kamke("6.164", "n*y(x)*D(y(x), (x, 2)) - (n - 1)*D(y(x), x)**2", dimension=8),
+    kamke("6.168", "c*D(y(x), x)**2 + (a*y(x) + b)*D(y(x), (x, 2))", dimension=8),
     kamke(
         "6.169",
-        "x*y(x)*Derivative(y(x), (x, 2)) + x*Derivative(y(x), x)**2 - y(x)*Derivative(y(x), x)",
+        "x*y(x)*D(y(x), (x, 2)) + x*D(y(x), x)**2 - y(x)*D(y(x), x)",
         dimension=8,
     ),
     ode(
         "Kamke 6.170",
-        "x*y(x)*Derivative(y(x), (x, 2)) + x*Derivative(y(x), x)**2"
-        " + a*y(x)*Derivative(y(x), x) + f(x)",
+        "x*y(x)*D(y(x), (x, 2)) + x*D(y(x), x)**2 + a*y(x)*D(y(x), x) + f(x)",
         8,
         [("0", "1/y"), ("0", "x**(1 - a)/y")],
         "Kamke, Differentialgleichungen, 6.170; not in Schwarz's Appendix E",
@@ -7242,148 +8237,144 @@ KAMKE = [
     ),
     kamke(
         "6.171",
-        "x*(a*y(x)**4 + d) + x*y(x)*Derivative(y(x), (x, 2)) - x*Derivative(y(x), x)**2 + (b*y(x)**2 + c)*y(x) + y(x)*Derivative(y(x), x)",
+        "x*(a*y(x)**4 + d) + x*y(x)*D(y(x), (x, 2)) - x*D(y(x), x)**2 + (b*y(x)**2 + c)*y(x) + y(x)*D(y(x), x)",
         dimension=0,
         note="equation of the SymPy Kamke suite (d*x); Schwarz (p. 409) prints + d instead. "
         "Both have no symmetry (symbolic Janet bases, 0.3 s each; before 2.6.1 over 20 min, #19)",
     ),
     kamke(
         "6.172",
-        "a*y(x)*Derivative(y(x), x) + b*x*y(x)**3 + x*y(x)*Derivative(y(x), (x, 2)) - x*Derivative(y(x), x)**2",
+        "a*y(x)*D(y(x), x) + b*x*y(x)**3 + x*y(x)*D(y(x), (x, 2)) - x*D(y(x), x)**2",
         dimension=1,
     ),
     kamke(
         "6.173",
-        "a*y(x)*Derivative(y(x), x) + x*y(x)*Derivative(y(x), (x, 2)) + 2*x*Derivative(y(x), x)**2",
+        "a*y(x)*D(y(x), x) + x*y(x)*D(y(x), (x, 2)) + 2*x*D(y(x), x)**2",
         dimension=8,
     ),
     kamke(
         "6.174",
-        "x*y(x)*Derivative(y(x), (x, 2)) - 2*x*Derivative(y(x), x)**2 + (y(x) + 1)*Derivative(y(x), x)",
+        "x*y(x)*D(y(x), (x, 2)) - 2*x*D(y(x), x)**2 + (y(x) + 1)*D(y(x), x)",
         dimension=2,
     ),
     kamke(
         "6.175",
-        "a*y(x)*Derivative(y(x), x) + x*y(x)*Derivative(y(x), (x, 2)) - 2*x*Derivative(y(x), x)**2",
+        "a*y(x)*D(y(x), x) + x*y(x)*D(y(x), (x, 2)) - 2*x*D(y(x), x)**2",
         dimension=8,
     ),
     kamke(
         "6.176",
-        "x*y(x)*Derivative(y(x), (x, 2)) - 4*x*Derivative(y(x), x)**2 + 4*y(x)*Derivative(y(x), x)",
+        "x*y(x)*D(y(x), (x, 2)) - 4*x*D(y(x), x)**2 + 4*y(x)*D(y(x), x)",
         dimension=8,
     ),
     kamke(
         "6.178",
-        "x*(x + y(x))*Derivative(y(x), (x, 2)) + x*Derivative(y(x), x)**2 + (x - y(x))*Derivative(y(x), x) - y(x)",
+        "x*(x + y(x))*D(y(x), (x, 2)) + x*D(y(x), x)**2 + (x - y(x))*D(y(x), x) - y(x)",
         dimension=8,
     ),
     kamke(
         "6.179",
-        "2*x*y(x)*Derivative(y(x), (x, 2)) - x*Derivative(y(x), x)**2 + y(x)*Derivative(y(x), x)",
+        "2*x*y(x)*D(y(x), (x, 2)) - x*D(y(x), x)**2 + y(x)*D(y(x), x)",
         dimension=8,
     ),
     kamke(
         "6.180",
-        "x**2*(y(x) - 1)*Derivative(y(x), (x, 2)) - 2*x**2*Derivative(y(x), x)**2 - 2*x*(y(x) - 1)*Derivative(y(x), x) - 2*(y(x) - 1)**2*y(x)",
+        "x**2*(y(x) - 1)*D(y(x), (x, 2)) - 2*x**2*D(y(x), x)**2 - 2*x*(y(x) - 1)*D(y(x), x) - 2*(y(x) - 1)**2*y(x)",
         dimension=8,
     ),
     kamke(
         "6.181",
-        "x**2*(x + y(x))*Derivative(y(x), (x, 2)) - (x*Derivative(y(x), x) - y(x))**2",
+        "x**2*(x + y(x))*D(y(x), (x, 2)) - (x*D(y(x), x) - y(x))**2",
         dimension=8,
     ),
     kamke(
         "6.182",
-        "a*(x*Derivative(y(x), x) - y(x))**2 + x**2*(x - y(x))*Derivative(y(x), (x, 2))",
+        "a*(x*D(y(x), x) - y(x))**2 + x**2*(x - y(x))*D(y(x), (x, 2))",
         dimension=8,
     ),
     kamke(
         "6.183",
-        "-x**2*(Derivative(y(x), x)**2 + 1) + 2*x**2*y(x)*Derivative(y(x), (x, 2)) + y(x)**2",
+        "-x**2*(D(y(x), x)**2 + 1) + 2*x**2*y(x)*D(y(x), (x, 2)) + y(x)**2",
         dimension=3,
     ),
     kamke(
         "6.184",
-        "a*x**2*y(x)*Derivative(y(x), (x, 2)) + b*x**2*Derivative(y(x), x)**2 + c*x*y(x)*Derivative(y(x), x) + d*y(x)**2",
+        "a*x**2*y(x)*D(y(x), (x, 2)) + b*x**2*D(y(x), x)**2 + c*x*y(x)*D(y(x), x) + d*y(x)**2",
         dimension=8,
     ),
     kamke(
         "6.185",
-        "-a*(x + 2)*y(x)**2 + x*(x + 1)**2*y(x)*Derivative(y(x), (x, 2)) - x*(x + 1)**2*Derivative(y(x), x)**2 + 2*(x + 1)**2*y(x)*Derivative(y(x), x)",
+        "-a*(x + 2)*y(x)**2 + x*(x + 1)**2*y(x)*D(y(x), (x, 2)) - x*(x + 1)**2*D(y(x), x)**2 + 2*(x + 1)**2*y(x)*D(y(x), x)",
         dimension=8,
     ),
     kamke(
         "6.186",
-        "-12*x**2*y(x)*Derivative(y(x), x) + 3*x*y(x)**2 - (4 - 4*x**3)*Derivative(y(x), x)**2 + (8 - 8*x**3)*y(x)*Derivative(y(x), (x, 2))",
+        "-12*x**2*y(x)*D(y(x), x) + 3*x*y(x)**2 - (4 - 4*x**3)*D(y(x), x)**2 + (8 - 8*x**3)*y(x)*D(y(x), (x, 2))",
         dimension=8,
     ),
-    kamke("6.188", "-a + y(x)**2*Derivative(y(x), (x, 2))", dimension=2),
-    kamke(
-        "6.189", "a*x + y(x)**2*Derivative(y(x), (x, 2)) + y(x)*Derivative(y(x), x)**2", dimension=1
-    ),
+    kamke("6.188", "-a + y(x)**2*D(y(x), (x, 2))", dimension=2),
+    kamke("6.189", "a*x + y(x)**2*D(y(x), (x, 2)) + y(x)*D(y(x), x)**2", dimension=1),
     kamke(
         "6.190",
-        "-a*x - b + y(x)**2*Derivative(y(x), (x, 2)) + y(x)*Derivative(y(x), x)**2",
+        "-a*x - b + y(x)**2*D(y(x), (x, 2)) + y(x)*D(y(x), x)**2",
         dimension=1,
     ),
     kamke(
         "6.191",
-        "(1 - 2*y(x))*Derivative(y(x), x)**2 + (y(x)**2 + 1)*Derivative(y(x), (x, 2))",
+        "(1 - 2*y(x))*D(y(x), x)**2 + (y(x)**2 + 1)*D(y(x), (x, 2))",
         dimension=8,
     ),
     kamke(
         "6.192",
-        "(y(x)**2 + 1)*Derivative(y(x), (x, 2)) - 3*y(x)*Derivative(y(x), x)**2",
+        "(y(x)**2 + 1)*D(y(x), (x, 2)) - 3*y(x)*D(y(x), x)**2",
         dimension=8,
     ),
     kamke(
         "6.193",
-        "(x + y(x)**2)*Derivative(y(x), (x, 2)) - (2*x - 2*y(x)**2)*Derivative(y(x), x)**3 + (4*y(x)*Derivative(y(x), x) + 1)*Derivative(y(x), x)",
+        "(x + y(x)**2)*D(y(x), (x, 2)) - (2*x - 2*y(x)**2)*D(y(x), x)**3 + (4*y(x)*D(y(x), x) + 1)*D(y(x), x)",
         dimension=8,
     ),
     kamke(
         "6.194",
-        "(x**2 + y(x)**2)*Derivative(y(x), (x, 2)) - (x*Derivative(y(x), x) - y(x))*(Derivative(y(x), x)**2 + 1)",
+        "(x**2 + y(x)**2)*D(y(x), (x, 2)) - (x*D(y(x), x) - y(x))*(D(y(x), x)**2 + 1)",
         dimension=8,
     ),
     kamke(
         "6.195",
-        "(x**2 + y(x)**2)*Derivative(y(x), (x, 2)) - (x*Derivative(y(x), x) - y(x))*(2*Derivative(y(x), x)**2 + 2)",
+        "(x**2 + y(x)**2)*D(y(x), (x, 2)) - (x*D(y(x), x) - y(x))*(2*D(y(x), x)**2 + 2)",
         dimension=8,
     ),
-    kamke("6.205", "-a + x*y(x)**2*Derivative(y(x), (x, 2))", dimension=2),
+    kamke("6.205", "-a + x*y(x)**2*D(y(x), (x, 2))", dimension=2),
     kamke(
         "6.206",
-        "-x*(a**2 - y(x)**2)*Derivative(y(x), x) + (a**2 - x**2)*(a**2 - y(x)**2)*Derivative(y(x), (x, 2)) + (a**2 - x**2)*y(x)*Derivative(y(x), x)**2",
+        "-x*(a**2 - y(x)**2)*D(y(x), x) + (a**2 - x**2)*(a**2 - y(x)**2)*D(y(x), (x, 2)) + (a**2 - x**2)*y(x)*D(y(x), x)**2",
         dimension=8,
     ),
     kamke(
         "6.208",
-        "x**3*y(x)**2*Derivative(y(x), (x, 2)) + (x + y(x))*(x*Derivative(y(x), x) - y(x))**3",
+        "x**3*y(x)**2*D(y(x), (x, 2)) + (x + y(x))*(x*D(y(x), x) - y(x))**3",
         dimension=8,
     ),
-    kamke("6.209", "-a + y(x)**3*Derivative(y(x), (x, 2))", dimension=3),
+    kamke("6.209", "-a + y(x)**3*D(y(x), (x, 2))", dimension=3),
     kamke(
         "6.210",
-        "(1 - 3*y(x)**2)*Derivative(y(x), x)**2 + (y(x)**2 + 1)*y(x)*Derivative(y(x), (x, 2))",
+        "(1 - 3*y(x)**2)*D(y(x), x)**2 + (y(x)**2 + 1)*y(x)*D(y(x), (x, 2))",
         dimension=8,
     ),
-    kamke(
-        "6.211", "-a**2*x*y(x)**2 + y(x)**4 + 2*y(x)**3*Derivative(y(x), (x, 2)) - 1", dimension=0
-    ),
+    kamke("6.211", "-a**2*x*y(x)**2 + y(x)**4 + 2*y(x)**3*D(y(x), (x, 2)) - 1", dimension=0),
     kamke(
         "6.212",
-        "-a*x**2 - b*x - c + 2*y(x)**3*Derivative(y(x), (x, 2)) + y(x)**2*Derivative(y(x), x)**2",
+        "-a*x**2 - b*x - c + 2*y(x)**3*D(y(x), (x, 2)) + y(x)**2*D(y(x), x)**2",
         dimension=0,
     ),
     kamke(
         "6.214",
-        "(a/2 - 6*y(x)**2)*Derivative(y(x), x)**2 + (-a*y(x) - b + 4*y(x)**3)*Derivative(y(x), (x, 2))",
+        "(a/2 - 6*y(x)**2)*D(y(x), x)**2 + (-a*y(x) - b + 4*y(x)**3)*D(y(x), (x, 2))",
         dimension=8,
     ),
     kamke(
         "6.219",
-        "d*y(x) + (a*x**2 + 2*b*x + c + y(x)**2)**2*Derivative(y(x), (x, 2))",
+        "d*y(x) + (a*x**2 + 2*b*x + c + y(x)**2)**2*D(y(x), (x, 2))",
         dimension=1,
         generators=[("a*x**2 + 2*b*x + c", "(a*x + b)*y")],
         note="equation of the SymPy Kamke suite; Schwarz (p. 410) prints (y**2 + a*x**2 + 2*b*x + "
@@ -7393,48 +8384,48 @@ KAMKE = [
     ),
     kamke(
         "6.226",
-        "-x**2*y(x)*Derivative(y(x), x) - x*y(x)**2 + Derivative(y(x), x)*Derivative(y(x), (x, 2))",
+        "-x**2*y(x)*D(y(x), x) - x*y(x)**2 + D(y(x), x)*D(y(x), (x, 2))",
         dimension=1,
     ),
     kamke(
         "6.227",
-        "(x*Derivative(y(x), x) - y(x))*Derivative(y(x), (x, 2)) + 4*Derivative(y(x), x)**2",
+        "(x*D(y(x), x) - y(x))*D(y(x), (x, 2)) + 4*D(y(x), x)**2",
         dimension=2,
     ),
     kamke(
         "6.228",
-        "(x*Derivative(y(x), x) - y(x))*Derivative(y(x), (x, 2)) - (Derivative(y(x), x)**2 + 1)**2",
+        "(x*D(y(x), x) - y(x))*D(y(x), (x, 2)) - (D(y(x), x)**2 + 1)**2",
         dimension=2,
     ),
-    kamke("6.229", "a*x**3*Derivative(y(x), x)*Derivative(y(x), (x, 2)) + b*y(x)**2", dimension=2),
+    kamke("6.229", "a*x**3*D(y(x), x)*D(y(x), (x, 2)) + b*y(x)**2", dimension=2),
     kamke(
         "6.232",
-        "(y(x)**2 + Derivative(y(x), x)**2)*Derivative(y(x), (x, 2)) + y(x)**3",
+        "(y(x)**2 + D(y(x), x)**2)*D(y(x), (x, 2)) + y(x)**3",
         dimension=2,
     ),
     kamke(
         "6.233",
-        "-b + (a*(x*Derivative(y(x), x) - y(x)) + Derivative(y(x), x)**2)*Derivative(y(x), (x, 2))",
+        "-b + (a*(x*D(y(x), x) - y(x)) + D(y(x), x)**2)*D(y(x), (x, 2))",
         dimension=1,
     ),
     kamke(
         "6.237",
-        "a**2*Derivative(y(x), (x, 2))**2 - 2*a*x*Derivative(y(x), (x, 2)) + Derivative(y(x), x)",
+        "a**2*D(y(x), (x, 2))**2 - 2*a*x*D(y(x), (x, 2)) + D(y(x), x)",
         dimension=2,
     ),
     kamke(
         "6.239",
-        "3*x**2*Derivative(y(x), (x, 2))**2 - (6*x*Derivative(y(x), x) + 2*y(x))*Derivative(y(x), (x, 2)) + 4*Derivative(y(x), x)**2",
+        "3*x**2*D(y(x), (x, 2))**2 - (6*x*D(y(x), x) + 2*y(x))*D(y(x), (x, 2)) + 4*D(y(x), x)**2",
         dimension=2,
     ),
     kamke(
         "6.240",
-        "x**2*(2 - 9*x)*Derivative(y(x), (x, 2))**2 - 6*x*(1 - 6*x)*Derivative(y(x), x)*Derivative(y(x), (x, 2)) - 36*x*Derivative(y(x), x)**2 + 6*y(x)*Derivative(y(x), (x, 2))",
+        "x**2*(2 - 9*x)*D(y(x), (x, 2))**2 - 6*x*(1 - 6*x)*D(y(x), x)*D(y(x), (x, 2)) - 36*x*D(y(x), x)**2 + 6*y(x)*D(y(x), (x, 2))",
         dimension=1,
     ),
     kamke(
         "6.243",
-        "-2*a**2*y(x)*Derivative(y(x), x)**2*Derivative(y(x), (x, 2)) + (a**2*y(x)**2 - b**2)*Derivative(y(x), (x, 2))**2 + (a**2*Derivative(y(x), x)**2 - 1)*Derivative(y(x), x)**2",
+        "-2*a**2*y(x)*D(y(x), x)**2*D(y(x), (x, 2)) + (a**2*y(x)**2 - b**2)*D(y(x), (x, 2))**2 + (a**2*D(y(x), x)**2 - 1)*D(y(x), x)**2",
         dimension=1,
         generators=[("1", "0")],
         note="Schwarz (p. 411): class S^2_{2,1} but only the generator d/dx; the class is right "
@@ -7444,61 +8435,61 @@ KAMKE = [
     ),
     kamke(
         "6.244",
-        "-4*x*(x*Derivative(y(x), x) - y(x))**3*y(x) + (x**2*y(x)*Derivative(y(x), (x, 2)) - x**2*Derivative(y(x), x)**2 + y(x)**2)**2",
+        "-4*x*(x*D(y(x), x) - y(x))**3*y(x) + (x**2*y(x)*D(y(x), (x, 2)) - x**2*D(y(x), x)**2 + y(x)**2)**2",
         dimension=3,
         note="Schwarz (p. 411): S^2_{3,2}, but the algebra of y d/dy, d/dx + y/x d/dy, "
         "-x d/dx + y log(y/x) d/dy is solvable, l3,2 with c = -1: S^2_{3,3}",
     ),
     kamke(
         "6.245",
-        "32*(x*Derivative(y(x), (x, 2)) - Derivative(y(x), x))**3*Derivative(y(x), (x, 2)) + (2*y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2)**3",
+        "32*(x*D(y(x), (x, 2)) - D(y(x), x))**3*D(y(x), (x, 2)) + (2*y(x)*D(y(x), (x, 2)) - D(y(x), x)**2)**3",
         dimension=1,
     ),
     kamke(
         "7.1",
-        "-a**2*(Derivative(y(x), x)**5 + 2*Derivative(y(x), x)**3 + Derivative(y(x), x)) + Derivative(y(x), (x, 3))",
+        "-a**2*(D(y(x), x)**5 + 2*D(y(x), x)**3 + D(y(x), x)) + D(y(x), (x, 3))",
         dimension=2,
     ),
     kamke(
         "7.2",
-        "y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2 + Derivative(y(x), (x, 3)) + 1",
+        "y(x)*D(y(x), (x, 2)) - D(y(x), x)**2 + D(y(x), (x, 3)) + 1",
         dimension=1,
     ),
     kamke(
         "7.3",
-        "-y(x)*Derivative(y(x), (x, 2)) + Derivative(y(x), x)**2 + Derivative(y(x), (x, 3))",
+        "-y(x)*D(y(x), (x, 2)) + D(y(x), x)**2 + D(y(x), (x, 3))",
         dimension=2,
     ),
-    kamke("7.4", "a*y(x)*Derivative(y(x), (x, 2)) + Derivative(y(x), (x, 3))", dimension=2),
+    kamke("7.4", "a*y(x)*D(y(x), (x, 2)) + D(y(x), (x, 3))", dimension=2),
     kamke(
         "7.5",
-        "x**2*Derivative(y(x), (x, 3)) + x*Derivative(y(x), (x, 2)) + (2*x*y(x) - 1)*Derivative(y(x), x) + y(x)**2",
+        "x**2*D(y(x), (x, 3)) + x*D(y(x), (x, 2)) + (2*x*y(x) - 1)*D(y(x), x) + y(x)**2",
         dimension=1,
         note="inhomogeneous term f(x) set to 0, as in Schwarz",
     ),
     kamke(
         "7.6",
-        "x**2*Derivative(y(x), (x, 3)) + x*(y(x) - 1)*Derivative(y(x), (x, 2)) + x*Derivative(y(x), x)**2 + (1 - y(x))*Derivative(y(x), x)",
+        "x**2*D(y(x), (x, 3)) + x*(y(x) - 1)*D(y(x), (x, 2)) + x*D(y(x), x)**2 + (1 - y(x))*D(y(x), x)",
         dimension=1,
     ),
     kamke(
         "7.7",
-        "y(x)**3*Derivative(y(x), x) + y(x)*Derivative(y(x), (x, 3)) - Derivative(y(x), x)*Derivative(y(x), (x, 2))",
+        "y(x)**3*D(y(x), x) + y(x)*D(y(x), (x, 3)) - D(y(x), x)*D(y(x), (x, 2))",
         dimension=2,
     ),
     kamke(
         "7.8",
-        "4*y(x)**2*Derivative(y(x), (x, 3)) - 18*y(x)*Derivative(y(x), x)*Derivative(y(x), (x, 2)) + 15*Derivative(y(x), x)**3",
+        "4*y(x)**2*D(y(x), (x, 3)) - 18*y(x)*D(y(x), x)*D(y(x), (x, 2)) + 15*D(y(x), x)**3",
         dimension=7,
     ),
     kamke(
         "7.9",
-        "9*y(x)**2*Derivative(y(x), (x, 3)) - 45*y(x)*Derivative(y(x), x)*Derivative(y(x), (x, 2)) + 40*Derivative(y(x), x)**3",
+        "9*y(x)**2*D(y(x), (x, 3)) - 45*y(x)*D(y(x), x)*D(y(x), (x, 2)) + 40*D(y(x), x)**3",
         dimension=7,
     ),
     kamke(
         "7.10",
-        "-3*Derivative(y(x), (x, 2))**2 + 2*Derivative(y(x), x)*Derivative(y(x), (x, 3))",
+        "-3*D(y(x), (x, 2))**2 + 2*D(y(x), x)*D(y(x), (x, 3))",
         dimension=6,
         generators=[("1", "0"), ("0", "1"), ("x", "0"), ("0", "y"), ("x**2", "0"), ("0", "y**2")],
         note="equation as printed by Schwarz (p. 412): the Schwarzian derivative of y vanishes, "
@@ -7508,12 +8499,12 @@ KAMKE = [
     ),
     kamke(
         "7.11",
-        "(Derivative(y(x), x)**2 + 1)*Derivative(y(x), (x, 3)) - 3*Derivative(y(x), x)*Derivative(y(x), (x, 2))**2",
+        "(D(y(x), x)**2 + 1)*D(y(x), (x, 3)) - 3*D(y(x), x)*D(y(x), (x, 2))**2",
         dimension=6,
     ),
     kamke(
         "7.12",
-        "(-a - 3*Derivative(y(x), x))*Derivative(y(x), (x, 2))**2 + (Derivative(y(x), x)**2 + 1)*Derivative(y(x), (x, 3))",
+        "(-a - 3*D(y(x), x))*D(y(x), (x, 2))**2 + (D(y(x), x)**2 + 1)*D(y(x), (x, 3))",
         dimension=4,
         note="Schwarz (p. 412): S^3_{4,4}, but his generators d/dx, d/dy, x d/dx + y d/dy, "
         "y d/dx - x d/dy span sim(2), over C aff(1) + aff(1) (l4,10): S^3_{4,1}",
@@ -7541,7 +8532,7 @@ LINEARIZABLE_0347 = (
 EQWORLD_ODES = [
     ode(
         "EqWorld ODE 3.1: y'' = f(y)",
-        "-f(y(x)) + Derivative(y(x), (x, 2))",
+        "-f(y(x)) + D(y(x), (x, 2))",
         1,
         [("1", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0301.pdf",
@@ -7549,7 +8540,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.2: y'' = A x**n y**m",
-        "-A*x**n*y(x)**m + Derivative(y(x), (x, 2))",
+        "-A*x**n*y(x)**m + D(y(x), (x, 2))",
         1,
         [("x*(1 - m)/(n + 2)", "y")],
         f"{EQWORLD_ODE_SOURCE}/ode0302.pdf",
@@ -7557,7 +8548,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.3: y'' = a/y**3 - f(x) y",
-        "-a/y(x)**3 + f(x)*y(x) + Derivative(y(x), (x, 2))",
+        "-a/y(x)**3 + f(x)*y(x) + D(y(x), (x, 2))",
         3,
         (),
         f"{EQWORLD_ODE_SOURCE}/ode0303.pdf",
@@ -7565,7 +8556,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.4: y'' = f(a y + b x + c)",
-        "-f(a*y(x) + b*x + c) + Derivative(y(x), (x, 2))",
+        "-f(a*y(x) + b*x + c) + D(y(x), (x, 2))",
         1,
         [("-a/b", "1")],
         f"{EQWORLD_ODE_SOURCE}/ode0304.pdf",
@@ -7573,7 +8564,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.5: y'' = f(a x**2 + b x + c + y)",
-        "-f(a*x**2 + b*x + c + y(x)) + Derivative(y(x), (x, 2))",
+        "-f(a*x**2 + b*x + c + y(x)) + D(y(x), (x, 2))",
         1,
         [("-1", "2*a*x + b")],
         f"{EQWORLD_ODE_SOURCE}/ode0305.pdf",
@@ -7581,7 +8572,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.6: y'' = f(y/x)/x",
-        "Derivative(y(x), (x, 2)) - f(y(x)/x)/x",
+        "D(y(x), (x, 2)) - f(y(x)/x)/x",
         1,
         [("x", "y")],
         f"{EQWORLD_ODE_SOURCE}/ode0306.pdf",
@@ -7589,7 +8580,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.7: y'' = f(y/x)/x**3",
-        "Derivative(y(x), (x, 2)) - f(y(x)/x)/x**3",
+        "D(y(x), (x, 2)) - f(y(x)/x)/x**3",
         1,
         [("x**2", "x*y")],
         f"{EQWORLD_ODE_SOURCE}/ode0307.pdf",
@@ -7597,7 +8588,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.8: y'' = f(y/sqrt(x))/x**(3/2)",
-        "Derivative(y(x), (x, 2)) - f(y(x)/sqrt(x))/x**(3/2)",
+        "D(y(x), (x, 2)) - f(y(x)/sqrt(x))/x**(3/2)",
         1,
         [("2*x", "y")],
         f"{EQWORLD_ODE_SOURCE}/ode0308.pdf",
@@ -7605,7 +8596,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.9: y'' = x**(k - 2) f(y/x**k)",
-        "-x**(k - 2)*f(y(x)/x**k) + Derivative(y(x), (x, 2))",
+        "-x**(k - 2)*f(y(x)/x**k) + D(y(x), (x, 2))",
         1,
         [("x/k", "y")],
         f"{EQWORLD_ODE_SOURCE}/ode0309.pdf",
@@ -7613,7 +8604,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.10: y'' = f(x**n y**m) y/x**2",
-        "Derivative(y(x), (x, 2)) - f(x**n*y(x)**m)*y(x)/x**2",
+        "D(y(x), (x, 2)) - f(x**n*y(x)**m)*y(x)/x**2",
         1,
         [("-m*x/n", "y")],
         f"{EQWORLD_ODE_SOURCE}/ode0310.pdf",
@@ -7621,7 +8612,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.12: y'' = f(y exp(a x)) exp(-a x)",
-        "-f(y(x)*exp(a*x))*exp(-a*x) + Derivative(y(x), (x, 2))",
+        "-f(y(x)*exp(a*x))*exp(-a*x) + D(y(x), (x, 2))",
         1,
         [("-1/a", "y")],
         f"{EQWORLD_ODE_SOURCE}/ode0312.pdf",
@@ -7629,7 +8620,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.13: y'' = f(y**m exp(a x)) y",
-        "-f(y(x)**m*exp(a*x))*y(x) + Derivative(y(x), (x, 2))",
+        "-f(y(x)**m*exp(a*x))*y(x) + D(y(x), (x, 2))",
         1,
         [("-m/a", "y")],
         f"{EQWORLD_ODE_SOURCE}/ode0313.pdf",
@@ -7637,7 +8628,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.14: y'' = f(x**n exp(a y))/x**2",
-        "Derivative(y(x), (x, 2)) - f(x**n*exp(a*y(x)))/x**2",
+        "D(y(x), (x, 2)) - f(x**n*exp(a*y(x)))/x**2",
         1,
         [("-a*x/n", "1")],
         f"{EQWORLD_ODE_SOURCE}/ode0314.pdf",
@@ -7645,15 +8636,15 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.15: y'' = (f(y/psi(x))/psi(x)**2 + y psi''(x))/psi(x)",
-        "-f(y(x)/psi(x))/psi(x)**3 + Derivative(y(x), (x, 2)) - y(x)*Derivative(psi(x), (x, 2))/psi(x)",
+        "-f(y(x)/psi(x))/psi(x)**3 + D(y(x), (x, 2)) - y(x)*D(psi(x), (x, 2))/psi(x)",
         1,
-        [("psi(x)**2", "y*psi(x)*Derivative(psi(x), x)")],
+        [("psi(x)**2", "y*psi(x)*D(psi(x), x)")],
         f"{EQWORLD_ODE_SOURCE}/ode0315.pdf",
         LIEPDE_NOT_COMPARABLE,
     ),
     ode(
         "EqWorld ODE 3.16: y'' = f(y) + y'",
-        "-f(y(x)) - Derivative(y(x), x) + Derivative(y(x), (x, 2))",
+        "-f(y(x)) - D(y(x), x) + D(y(x), (x, 2))",
         1,
         [("1", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0316.pdf",
@@ -7661,7 +8652,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.17: y'' = -f(y) y' - g(y)",
-        "f(y(x))*Derivative(y(x), x) + g(y(x)) + Derivative(y(x), (x, 2))",
+        "f(y(x))*D(y(x), x) + g(y(x)) + D(y(x), (x, 2))",
         1,
         [("1", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0317.pdf",
@@ -7669,7 +8660,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.18: y'' = -(a y + f(x)) y' - y f'(x)",
-        "(a*y(x) + f(x))*Derivative(y(x), x) + y(x)*Derivative(f(x), x) + Derivative(y(x), (x, 2))",
+        "(a*y(x) + f(x))*D(y(x), x) + y(x)*D(f(x), x) + D(y(x), (x, 2))",
         0,
         (),
         f"{EQWORLD_ODE_SOURCE}/ode0318.pdf",
@@ -7677,7 +8668,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.19: y'' = -a f(x) y**2 - (2 a y + f(x)) y' + g(x)",
-        "a*f(x)*y(x)**2 + (2*a*y(x) + f(x))*Derivative(y(x), x) - g(x) + Derivative(y(x), (x, 2))",
+        "a*f(x)*y(x)**2 + (2*a*y(x) + f(x))*D(y(x), x) - g(x) + D(y(x), (x, 2))",
         0,
         (),
         f"{EQWORLD_ODE_SOURCE}/ode0319.pdf",
@@ -7685,7 +8676,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.20: y'' = a y' + f(y) exp(2 a x)",
-        "-a*Derivative(y(x), x) - f(y(x))*exp(2*a*x) + Derivative(y(x), (x, 2))",
+        "-a*D(y(x), x) - f(y(x))*exp(2*a*x) + D(y(x), (x, 2))",
         1,
         [("exp(-a*x)", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0320.pdf",
@@ -7693,7 +8684,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.21: y'' = f(y) y'",
-        "-f(y(x))*Derivative(y(x), x) + Derivative(y(x), (x, 2))",
+        "-f(y(x))*D(y(x), x) + D(y(x), (x, 2))",
         1,
         [("1", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0321.pdf",
@@ -7701,7 +8692,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.22: y'' = (al + f(y) exp(al x)) y'",
-        "-(al + f(y(x))*exp(al*x))*Derivative(y(x), x) + Derivative(y(x), (x, 2))",
+        "-(al + f(y(x))*exp(al*x))*D(y(x), x) + D(y(x), (x, 2))",
         1,
         [("exp(-al*x)", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0322.pdf",
@@ -7709,7 +8700,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.23: x y'' = n y' + x**(2 n + 1) f(y)",
-        "-n*Derivative(y(x), x) + x*Derivative(y(x), (x, 2)) - x**(2*n + 1)*f(y(x))",
+        "-n*D(y(x), x) + x*D(y(x), (x, 2)) - x**(2*n + 1)*f(y(x))",
         1,
         [("x**(-n)", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0323.pdf",
@@ -7717,7 +8708,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.24: x y'' = f(y) y'",
-        "x*Derivative(y(x), (x, 2)) - f(y(x))*Derivative(y(x), x)",
+        "x*D(y(x), (x, 2)) - f(y(x))*D(y(x), x)",
         1,
         [("x", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0324.pdf",
@@ -7725,7 +8716,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.25: x y'' = (k + x**k f(y) - 1) y'",
-        "x*Derivative(y(x), (x, 2)) - (k + x**k*f(y(x)) - 1)*Derivative(y(x), x)",
+        "x*D(y(x), (x, 2)) - (k + x**k*f(y(x)) - 1)*D(y(x), x)",
         1,
         [("x/x**k", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0325.pdf",
@@ -7733,7 +8724,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.26: x**2 y'' = -x y' + f(y)",
-        "x**2*Derivative(y(x), (x, 2)) + x*Derivative(y(x), x) - f(y(x))",
+        "x**2*D(y(x), (x, 2)) + x*D(y(x), x) - f(y(x))",
         1,
         [("x", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0326.pdf",
@@ -7741,7 +8732,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.27: (a x**2 + b) y'' = -a x y' - f(y)",
-        "a*x*Derivative(y(x), x) + (a*x**2 + b)*Derivative(y(x), (x, 2)) + f(y(x))",
+        "a*x*D(y(x), x) + (a*x**2 + b)*D(y(x), (x, 2)) + f(y(x))",
         1,
         [("sqrt(a*x**2 + b)", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0327.pdf",
@@ -7749,7 +8740,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.28: y'' = f(y) y' + g(x)",
-        "-f(y(x))*Derivative(y(x), x) - g(x) + Derivative(y(x), (x, 2))",
+        "-f(y(x))*D(y(x), x) - g(x) + D(y(x), (x, 2))",
         0,
         (),
         f"{EQWORLD_ODE_SOURCE}/ode0328.pdf",
@@ -7757,7 +8748,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.29: x y'' = x**(n - 1) f(x**n y) - (n + 1) y'",
-        "x*Derivative(y(x), (x, 2)) - x**(n - 1)*f(x**n*y(x)) + (n + 1)*Derivative(y(x), x)",
+        "x*D(y(x), (x, 2)) - x**(n - 1)*f(x**n*y(x)) + (n + 1)*D(y(x), x)",
         1,
         [("-x/(n*x**n)", "y/x**n")],
         f"{EQWORLD_ODE_SOURCE}/ode0329.pdf",
@@ -7765,7 +8756,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.30: g(x) y'' = f(y) - g'(x) y'/2",
-        "-f(y(x)) + g(x)*Derivative(y(x), (x, 2)) + Derivative(g(x), x)*Derivative(y(x), x)/2",
+        "-f(y(x)) + g(x)*D(y(x), (x, 2)) + D(g(x), x)*D(y(x), x)/2",
         1,
         [("sqrt(g(x))", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0330.pdf",
@@ -7773,7 +8764,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.31: y'' = -a y' + f(y exp(a x)) exp(a x)",
-        "a*Derivative(y(x), x) - f(y(x)*exp(a*x))*exp(a*x) + Derivative(y(x), (x, 2))",
+        "a*D(y(x), x) - f(y(x)*exp(a*x))*exp(a*x) + D(y(x), (x, 2))",
         1,
         [("-exp(-a*x)/a", "y*exp(-a*x)")],
         f"{EQWORLD_ODE_SOURCE}/ode0331.pdf",
@@ -7781,7 +8772,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.32: x y'' = f(x**n exp(a y)) y'",
-        "x*Derivative(y(x), (x, 2)) - f(x**n*exp(a*y(x)))*Derivative(y(x), x)",
+        "x*D(y(x), (x, 2)) - f(x**n*exp(a*y(x)))*D(y(x), x)",
         1,
         [("-a*x/n", "1")],
         f"{EQWORLD_ODE_SOURCE}/ode0332.pdf",
@@ -7789,7 +8780,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.33: x**2 y'' = -x y' + f(x**n exp(a y))",
-        "x**2*Derivative(y(x), (x, 2)) + x*Derivative(y(x), x) - f(x**n*exp(a*y(x)))",
+        "x**2*D(y(x), (x, 2)) + x*D(y(x), x) - f(x**n*exp(a*y(x)))",
         1,
         [("-a*x/n", "1")],
         f"{EQWORLD_ODE_SOURCE}/ode0333.pdf",
@@ -7797,7 +8788,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.34: y y'' = -f(x) y y' - g(x) - y'**2",
-        "f(x)*y(x)*Derivative(y(x), x) + g(x) + y(x)*Derivative(y(x), (x, 2)) + Derivative(y(x), x)**2",
+        "f(x)*y(x)*D(y(x), x) + g(x) + y(x)*D(y(x), (x, 2)) + D(y(x), x)**2",
         8,
         [("0", "1/y")],
         f"{EQWORLD_ODE_SOURCE}/ode0334.pdf",
@@ -7805,7 +8796,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.35: y y'' = -f(x) y y' - g(x) y**2 + y'**2",
-        "f(x)*y(x)*Derivative(y(x), x) + g(x)*y(x)**2 + y(x)*Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2",
+        "f(x)*y(x)*D(y(x), x) + g(x)*y(x)**2 + y(x)*D(y(x), (x, 2)) - D(y(x), x)**2",
         8,
         [("0", "y")],
         f"{EQWORLD_ODE_SOURCE}/ode0335.pdf",
@@ -7813,7 +8804,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.36: y y'' = n y'**2 - (a y**(4 n - 2) + f(x) y**2)",
-        "a*y(x)**(4*n - 2) - n*Derivative(y(x), x)**2 + f(x)*y(x)**2 + y(x)*Derivative(y(x), (x, 2))",
+        "a*y(x)**(4*n - 2) - n*D(y(x), x)**2 + f(x)*y(x)**2 + y(x)*D(y(x), (x, 2))",
         3,
         (),
         f"{EQWORLD_ODE_SOURCE}/ode0336.pdf",
@@ -7821,7 +8812,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.37: y y'' = n y'**2 - (f(x) y**2 + g(x) y**(n + 1))",
-        "-n*Derivative(y(x), x)**2 + f(x)*y(x)**2 + g(x)*y(x)**(n + 1) + y(x)*Derivative(y(x), (x, 2))",
+        "-n*D(y(x), x)**2 + f(x)*y(x)**2 + g(x)*y(x)**(n + 1) + y(x)*D(y(x), (x, 2))",
         8,
         (),
         f"{EQWORLD_ODE_SOURCE}/ode0337.pdf",
@@ -7829,7 +8820,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.38: y y'' = -a y'**2 - f(x) y y' - g(x) y**2",
-        "a*Derivative(y(x), x)**2 + f(x)*y(x)*Derivative(y(x), x) + g(x)*y(x)**2 + y(x)*Derivative(y(x), (x, 2))",
+        "a*D(y(x), x)**2 + f(x)*y(x)*D(y(x), x) + g(x)*y(x)**2 + y(x)*D(y(x), (x, 2))",
         8,
         [("0", "y")],
         f"{EQWORLD_ODE_SOURCE}/ode0338.pdf",
@@ -7837,7 +8828,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.39: y y'' = f(x) y'**2",
-        "-f(x)*Derivative(y(x), x)**2 + y(x)*Derivative(y(x), (x, 2))",
+        "-f(x)*D(y(x), x)**2 + y(x)*D(y(x), (x, 2))",
         1,
         [("0", "y")],
         f"{EQWORLD_ODE_SOURCE}/ode0339.pdf",
@@ -7845,7 +8836,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.40: y'' = a y'**2 - (f(x) exp(a y) + g(x))",
-        "-a*Derivative(y(x), x)**2 + f(x)*exp(a*y(x)) + g(x) + Derivative(y(x), (x, 2))",
+        "-a*D(y(x), x)**2 + f(x)*exp(a*y(x)) + g(x) + D(y(x), (x, 2))",
         8,
         (),
         f"{EQWORLD_ODE_SOURCE}/ode0340.pdf",
@@ -7853,7 +8844,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.41: y'' = a y'**2 - (b exp(4 a y) + f(x))",
-        "-a*Derivative(y(x), x)**2 + b*exp(4*a*y(x)) + f(x) + Derivative(y(x), (x, 2))",
+        "-a*D(y(x), x)**2 + b*exp(4*a*y(x)) + f(x) + D(y(x), (x, 2))",
         3,
         (),
         f"{EQWORLD_ODE_SOURCE}/ode0341.pdf",
@@ -7861,7 +8852,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.42: y'' = -a y'**2 + f(y) exp(x) + y'/2",
-        "a*Derivative(y(x), x)**2 - f(y(x))*exp(x) - Derivative(y(x), x)/2 + Derivative(y(x), (x, 2))",
+        "a*D(y(x), x)**2 - f(y(x))*exp(x) - D(y(x), x)/2 + D(y(x), (x, 2))",
         1,
         [("exp(-x/2)", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0342.pdf",
@@ -7869,7 +8860,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.43: y'' = -al y'**2 + (be + f(y) exp(be x)) y'",
-        "al*Derivative(y(x), x)**2 - (be + f(y(x))*exp(be*x))*Derivative(y(x), x) + Derivative(y(x), (x, 2))",
+        "al*D(y(x), x)**2 - (be + f(y(x))*exp(be*x))*D(y(x), x) + D(y(x), (x, 2))",
         1,
         [("exp(-be*x)", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0343.pdf",
@@ -7877,7 +8868,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.44: y'' = -f(y) y'**2 - g(y)",
-        "f(y(x))*Derivative(y(x), x)**2 + g(y(x)) + Derivative(y(x), (x, 2))",
+        "f(y(x))*D(y(x), x)**2 + g(y(x)) + D(y(x), (x, 2))",
         1,
         [("1", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0344.pdf",
@@ -7885,7 +8876,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.45: y'' = -f(y) y'**2 + g(y) exp(x) + y'/2",
-        "f(y(x))*Derivative(y(x), x)**2 - g(y(x))*exp(x) - Derivative(y(x), x)/2 + Derivative(y(x), (x, 2))",
+        "f(y(x))*D(y(x), x)**2 - g(y(x))*exp(x) - D(y(x), x)/2 + D(y(x), (x, 2))",
         1,
         [("exp(-x/2)", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0345.pdf",
@@ -7893,7 +8884,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.46: y'' = x f(y) y'**3",
-        "-x*f(y(x))*Derivative(y(x), x)**3 + Derivative(y(x), (x, 2))",
+        "-x*f(y(x))*D(y(x), x)**3 + D(y(x), (x, 2))",
         8,
         [("x", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0346.pdf",
@@ -7901,7 +8892,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.47: y'' = f(y) y'**2 + g(x) y'",
-        "-f(y(x))*Derivative(y(x), x)**2 - g(x)*Derivative(y(x), x) + Derivative(y(x), (x, 2))",
+        "-f(y(x))*D(y(x), x)**2 - g(x)*D(y(x), x) + D(y(x), (x, 2))",
         8,
         (),
         f"{EQWORLD_ODE_SOURCE}/ode0347.pdf",
@@ -7909,7 +8900,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.48: y'' = f(x) g(x y' - y)",
-        "-f(x)*g(x*Derivative(y(x), x) - y(x)) + Derivative(y(x), (x, 2))",
+        "-f(x)*g(x*D(y(x), x) - y(x)) + D(y(x), (x, 2))",
         1,
         [("0", "x")],
         f"{EQWORLD_ODE_SOURCE}/ode0348.pdf",
@@ -7917,7 +8908,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.49: y'' = f(x y'/y) y/x**2",
-        "Derivative(y(x), (x, 2)) - f(x*Derivative(y(x), x)/y(x))*y(x)/x**2",
+        "D(y(x), (x, 2)) - f(x*D(y(x), x)/y(x))*y(x)/x**2",
         2,
         [("0", "y"), ("x", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0349.pdf",
@@ -7925,7 +8916,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.50: g(x) y'' = f(y) h(sqrt(g(x)) y') - g'(x) y'/2",
-        "-f(y(x))*h(sqrt(g(x))*Derivative(y(x), x)) + g(x)*Derivative(y(x), (x, 2)) + Derivative(g(x), x)*Derivative(y(x), x)/2",
+        "-f(y(x))*h(sqrt(g(x))*D(y(x), x)) + g(x)*D(y(x), (x, 2)) + D(g(x), x)*D(y(x), x)/2",
         1,
         [("sqrt(g(x))", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0350.pdf",
@@ -7933,7 +8924,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 3.51: y'' = f(a y + y'**2)",
-        "-f(a*y(x) + Derivative(y(x), x)**2) + Derivative(y(x), (x, 2))",
+        "-f(a*y(x) + D(y(x), x)**2) + D(y(x), (x, 2))",
         1,
         [("1", "0")],
         f"{EQWORLD_ODE_SOURCE}/ode0351.pdf",
@@ -7941,7 +8932,7 @@ EQWORLD_ODES = [
     ),
     ode(
         "EqWorld ODE 5.1: y''' = A x**al y**be",
-        "-A*x**al*y(x)**be + Derivative(y(x), (x, 3))",
+        "-A*x**al*y(x)**be + D(y(x), (x, 3))",
         1,
         [("x*(1 - be)/(al + 3)", "y")],
         f"{EQWORLD_ODE_SOURCE}/ode0501.pdf",
@@ -7951,7 +8942,7 @@ EQWORLD_ODES = [
 PAINLEVE = [
     ode(
         "Painlevé I: y'' = x + 6 y**2",
-        "-x - 6*y(x)**2 + Derivative(y(x), (x, 2))",
+        "-x - 6*y(x)**2 + D(y(x), (x, 2))",
         0,
         (),
         PAINLEVE_SOURCE,
@@ -7959,7 +8950,7 @@ PAINLEVE = [
     ),
     ode(
         "Painlevé II: y'' = a + x y + 2 y**3",
-        "-a - x*y(x) - 2*y(x)**3 + Derivative(y(x), (x, 2))",
+        "-a - x*y(x) - 2*y(x)**3 + D(y(x), (x, 2))",
         0,
         (),
         PAINLEVE_SOURCE,
@@ -7967,7 +8958,7 @@ PAINLEVE = [
     ),
     ode(
         "Painlevé III: y'' = a y**2/x + b/x + c y**3 + d/y + y'**2/y - y'/x",
-        "-c*y(x)**3 - d/y(x) + Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2/y(x) - (a*y(x)**2 + b)/x + Derivative(y(x), x)/x",
+        "-c*y(x)**3 - d/y(x) + D(y(x), (x, 2)) - D(y(x), x)**2/y(x) - (a*y(x)**2 + b)/x + D(y(x), x)/x",
         0,
         (),
         PAINLEVE_SOURCE,
@@ -7975,7 +8966,7 @@ PAINLEVE = [
     ),
     ode(
         "Painlevé IV: y'' = -2 a y + b/y + 2 x**2 y + 4 x y**2 + 3 y**3/2 + y'**2/(2 y)",
-        "-b/y(x) - 4*x*y(x)**2 - (-2*a + 2*x**2)*y(x) - 3*y(x)**3/2 + Derivative(y(x), (x, 2)) - Derivative(y(x), x)**2/(2*y(x))",
+        "-b/y(x) - 4*x*y(x)**2 - (-2*a + 2*x**2)*y(x) - 3*y(x)**3/2 + D(y(x), (x, 2)) - D(y(x), x)**2/(2*y(x))",
         0,
         (),
         PAINLEVE_SOURCE,
@@ -7984,7 +8975,7 @@ PAINLEVE = [
     ode(
         "Painlevé V: y'' = (1/(2 y) + 1/(y - 1)) y'**2 - y'/x + (y - 1)**2 (a y + b/y)/x**2"
         " + c y/x + d y (y + 1)/(y - 1)",
-        "-c*y(x)/x - d*(y(x) + 1)*y(x)/(y(x) - 1) - (1/(2*y(x)) + 1/(y(x) - 1))*Derivative(y(x), x)**2 + Derivative(y(x), (x, 2)) + Derivative(y(x), x)/x - (a*y(x) + b/y(x))*(y(x) - 1)**2/x**2",
+        "-c*y(x)/x - d*(y(x) + 1)*y(x)/(y(x) - 1) - (1/(2*y(x)) + 1/(y(x) - 1))*D(y(x), x)**2 + D(y(x), (x, 2)) + D(y(x), x)/x - (a*y(x) + b/y(x))*(y(x) - 1)**2/x**2",
         0,
         (),
         PAINLEVE_SOURCE,
@@ -8008,7 +8999,7 @@ PAINLEVE = [
 CRC_VOL2 = [
     pde(
         "CRC 2, 7.4: transfer equation u_t/v + (3 u_x + 4 u_y)/5 + c u = 0",
-        "Derivative(u(x, y, t), t)/v + 3*Derivative(u(x, y, t), x)/5 + 4*Derivative(u(x, y, t), y)/5 + c*u(x, y, t)",
+        "D(u(x, y, t), t)/v + 3*D(u(x, y, t), x)/5 + 4*D(u(x, y, t), y)/5 + c*u(x, y, t)",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -8024,7 +9015,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 7.6: wave equation in a Riemannian space u_tt - u_xx - (1 + (x - t)**2) u_yy - (1 + (x - t)**4) u_zz = 0",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative(u(t, x, y, z), (x, 2)) - (1 + (x - t)**2)*Derivative(u(t, x, y, z), (y, 2)) - (1 + (x - t)**4)*Derivative(u(t, x, y, z), (z, 2))",
+        "D(u(t, x, y, z), (t, 2)) - D(u(t, x, y, z), (x, 2)) - (1 + (x - t)**2)*D(u(t, x, y, z), (y, 2)) - (1 + (x - t)**4)*D(u(t, x, y, z), (z, 2))",
         ("t", "x", "y", "z"),
         INFINITE,
         [
@@ -8040,7 +9031,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 7.7: special Euler-Poisson-Darboux equation u_tt - u_xx - u_yy - p (p + 1) u/t**2 = 0",
-        "Derivative(u(x, y, t), (t, 2)) - Derivative(u(x, y, t), (x, 2)) - Derivative(u(x, y, t), (y, 2)) - p*(p + 1)*u(x, y, t)/t**2",
+        "D(u(x, y, t), (t, 2)) - D(u(x, y, t), (x, 2)) - D(u(x, y, t), (y, 2)) - p*(p + 1)*u(x, y, t)/t**2",
         ("x", "y", "t"),
         INFINITE,
         [
@@ -8056,7 +9047,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 7.8: Klein-Gordon equation u_tt - u_xx - u_yy - u_zz + m**2 u = 0",
-        "Derivative(u(x, y, z, t), (t, 2)) - Derivative(u(x, y, z, t), (x, 2)) - Derivative(u(x, y, z, t), (y, 2)) - Derivative(u(x, y, z, t), (z, 2)) + m**2*u(x, y, z, t)",
+        "D(u(x, y, z, t), (t, 2)) - D(u(x, y, z, t), (x, 2)) - D(u(x, y, z, t), (y, 2)) - D(u(x, y, z, t), (z, 2)) + m**2*u(x, y, z, t)",
         ("x", "y", "z", "t"),
         INFINITE,
         [
@@ -8076,7 +9067,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 7.11: generalized axisymmetric Laplace equation u_rr + lam u_r/r + u_xx + u_yy = 0",
-        "Derivative(u(r, x, y), (r, 2)) + lam*Derivative(u(r, x, y), r)/r + Derivative(u(r, x, y), (x, 2)) + Derivative(u(r, x, y), (y, 2))",
+        "D(u(r, x, y), (r, 2)) + lam*D(u(r, x, y), r)/r + D(u(r, x, y), (x, 2)) + D(u(r, x, y), (y, 2))",
         ("r", "x", "y"),
         INFINITE,
         [
@@ -8092,7 +9083,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.11.3: nonlinear wave equation u_tt - u_xx - u_yy = b u**p",
-        "Derivative(u(t, x, y), (t, 2)) - Derivative(u(t, x, y), (x, 2)) - Derivative(u(t, x, y), (y, 2)) - b*u(t, x, y)**p",
+        "D(u(t, x, y), (t, 2)) - D(u(t, x, y), (x, 2)) - D(u(t, x, y), (y, 2)) - b*u(t, x, y)**p",
         ("t", "x", "y"),
         7,
         [
@@ -8109,7 +9100,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.11.3: conformally invariant wave equation u_tt - u_xx - u_yy = b u**5",
-        "Derivative(u(t, x, y), (t, 2)) - Derivative(u(t, x, y), (x, 2)) - Derivative(u(t, x, y), (y, 2)) - b*u(t, x, y)**5",
+        "D(u(t, x, y), (t, 2)) - D(u(t, x, y), (x, 2)) - D(u(t, x, y), (y, 2)) - b*u(t, x, y)**5",
         ("t", "x", "y"),
         10,
         [
@@ -8129,7 +9120,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.11.3: nonlinear wave equation u_tt - u_xx - u_yy = b/u",
-        "Derivative(u(t, x, y), (t, 2)) - Derivative(u(t, x, y), (x, 2)) - Derivative(u(t, x, y), (y, 2)) - b/u(t, x, y)",
+        "D(u(t, x, y), (t, 2)) - D(u(t, x, y), (x, 2)) - D(u(t, x, y), (y, 2)) - b/u(t, x, y)",
         ("t", "x", "y"),
         7,
         [
@@ -8146,7 +9137,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.11.3: Liouville type wave equation u_tt - u_xx - u_yy = exp(u)",
-        "Derivative(u(t, x, y), (t, 2)) - Derivative(u(t, x, y), (x, 2)) - Derivative(u(t, x, y), (y, 2)) - exp(u(t, x, y))",
+        "D(u(t, x, y), (t, 2)) - D(u(t, x, y), (x, 2)) - D(u(t, x, y), (y, 2)) - exp(u(t, x, y))",
         ("t", "x", "y"),
         7,
         [
@@ -8162,7 +9153,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.11.3: conformally invariant wave equation u_tt - u_xx - u_yy - u_zz = b u**3",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative(u(t, x, y, z), (x, 2)) - Derivative(u(t, x, y, z), (y, 2)) - Derivative(u(t, x, y, z), (z, 2)) - b*u(t, x, y, z)**3",
+        "D(u(t, x, y, z), (t, 2)) - D(u(t, x, y, z), (x, 2)) - D(u(t, x, y, z), (y, 2)) - D(u(t, x, y, z), (z, 2)) - b*u(t, x, y, z)**3",
         ("t", "x", "y", "z"),
         15,
         [
@@ -8187,7 +9178,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.16.1 (8.384): (s a(u) eta + du du) d2u = 0",
-        "((Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2)*a(u(t, x, y)))*(Derivative(u(t, x, y), t, t) - Derivative(u(t, x, y), x, x) - Derivative(u(t, x, y), y, y)) + (1)*(Derivative(u(t, x, y), t)**2*Derivative(u(t, x, y), t, t) + Derivative(u(t, x, y), x)**2*Derivative(u(t, x, y), x, x) + Derivative(u(t, x, y), y)**2*Derivative(u(t, x, y), y, y) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), t, x) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), t, y) + 2*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), x, y)) - (0)",
+        "((D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2)*a(u(t, x, y)))*(D(u(t, x, y), t, t) - D(u(t, x, y), x, x) - D(u(t, x, y), y, y)) + (1)*(D(u(t, x, y), t)**2*D(u(t, x, y), t, t) + D(u(t, x, y), x)**2*D(u(t, x, y), x, x) + D(u(t, x, y), y)**2*D(u(t, x, y), y, y) - 2*D(u(t, x, y), t)*D(u(t, x, y), x)*D(u(t, x, y), t, x) - 2*D(u(t, x, y), t)*D(u(t, x, y), y)*D(u(t, x, y), t, y) + 2*D(u(t, x, y), x)*D(u(t, x, y), y)*D(u(t, x, y), x, y)) - (0)",
         ("t", "x", "y"),
         7,
         [
@@ -8204,7 +9195,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.16.1 (8.385): (a(s) eta + b du du) d2u = f(s)/u",
-        "(a((Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2)))*(Derivative(u(t, x, y), t, t) - Derivative(u(t, x, y), x, x) - Derivative(u(t, x, y), y, y)) + (b)*(Derivative(u(t, x, y), t)**2*Derivative(u(t, x, y), t, t) + Derivative(u(t, x, y), x)**2*Derivative(u(t, x, y), x, x) + Derivative(u(t, x, y), y)**2*Derivative(u(t, x, y), y, y) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), t, x) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), t, y) + 2*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), x, y)) - (f((Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2))/u(t, x, y))",
+        "(a((D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2)))*(D(u(t, x, y), t, t) - D(u(t, x, y), x, x) - D(u(t, x, y), y, y)) + (b)*(D(u(t, x, y), t)**2*D(u(t, x, y), t, t) + D(u(t, x, y), x)**2*D(u(t, x, y), x, x) + D(u(t, x, y), y)**2*D(u(t, x, y), y, y) - 2*D(u(t, x, y), t)*D(u(t, x, y), x)*D(u(t, x, y), t, x) - 2*D(u(t, x, y), t)*D(u(t, x, y), y)*D(u(t, x, y), t, y) + 2*D(u(t, x, y), x)*D(u(t, x, y), y)*D(u(t, x, y), x, y)) - (f((D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2))/u(t, x, y))",
         ("t", "x", "y"),
         7,
         [
@@ -8221,7 +9212,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.16.1 (8.386): (a(s) eta + b du du) d2u = f(s)",
-        "(a((Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2)))*(Derivative(u(t, x, y), t, t) - Derivative(u(t, x, y), x, x) - Derivative(u(t, x, y), y, y)) + (b)*(Derivative(u(t, x, y), t)**2*Derivative(u(t, x, y), t, t) + Derivative(u(t, x, y), x)**2*Derivative(u(t, x, y), x, x) + Derivative(u(t, x, y), y)**2*Derivative(u(t, x, y), y, y) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), t, x) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), t, y) + 2*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), x, y)) - (f((Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2)))",
+        "(a((D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2)))*(D(u(t, x, y), t, t) - D(u(t, x, y), x, x) - D(u(t, x, y), y, y)) + (b)*(D(u(t, x, y), t)**2*D(u(t, x, y), t, t) + D(u(t, x, y), x)**2*D(u(t, x, y), x, x) + D(u(t, x, y), y)**2*D(u(t, x, y), y, y) - 2*D(u(t, x, y), t)*D(u(t, x, y), x)*D(u(t, x, y), t, x) - 2*D(u(t, x, y), t)*D(u(t, x, y), y)*D(u(t, x, y), t, y) + 2*D(u(t, x, y), x)*D(u(t, x, y), y)*D(u(t, x, y), x, y)) - (f((D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2)))",
         ("t", "x", "y"),
         7,
         [
@@ -8238,7 +9229,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.16.1 (8.387): (a s eta + b du du) d2u = c s**(k + 2)",
-        "(a*(Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2))*(Derivative(u(t, x, y), t, t) - Derivative(u(t, x, y), x, x) - Derivative(u(t, x, y), y, y)) + (b)*(Derivative(u(t, x, y), t)**2*Derivative(u(t, x, y), t, t) + Derivative(u(t, x, y), x)**2*Derivative(u(t, x, y), x, x) + Derivative(u(t, x, y), y)**2*Derivative(u(t, x, y), y, y) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), t, x) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), t, y) + 2*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), x, y)) - (c*(Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2)**(k + 2))",
+        "(a*(D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2))*(D(u(t, x, y), t, t) - D(u(t, x, y), x, x) - D(u(t, x, y), y, y)) + (b)*(D(u(t, x, y), t)**2*D(u(t, x, y), t, t) + D(u(t, x, y), x)**2*D(u(t, x, y), x, x) + D(u(t, x, y), y)**2*D(u(t, x, y), y, y) - 2*D(u(t, x, y), t)*D(u(t, x, y), x)*D(u(t, x, y), t, x) - 2*D(u(t, x, y), t)*D(u(t, x, y), y)*D(u(t, x, y), t, y) + 2*D(u(t, x, y), x)*D(u(t, x, y), y)*D(u(t, x, y), x, y)) - (c*(D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2)**(k + 2))",
         ("t", "x", "y"),
         8,
         [
@@ -8256,7 +9247,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.16.1 (8.389): (s eta - du du) d2u = c s**(3/2)",
-        "((Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2))*(Derivative(u(t, x, y), t, t) - Derivative(u(t, x, y), x, x) - Derivative(u(t, x, y), y, y)) + (-1)*(Derivative(u(t, x, y), t)**2*Derivative(u(t, x, y), t, t) + Derivative(u(t, x, y), x)**2*Derivative(u(t, x, y), x, x) + Derivative(u(t, x, y), y)**2*Derivative(u(t, x, y), y, y) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), t, x) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), t, y) + 2*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), x, y)) - (c*(Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2)**Rational(3, 2))",
+        "((D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2))*(D(u(t, x, y), t, t) - D(u(t, x, y), x, x) - D(u(t, x, y), y, y)) + (-1)*(D(u(t, x, y), t)**2*D(u(t, x, y), t, t) + D(u(t, x, y), x)**2*D(u(t, x, y), x, x) + D(u(t, x, y), y)**2*D(u(t, x, y), y, y) - 2*D(u(t, x, y), t)*D(u(t, x, y), x)*D(u(t, x, y), t, x) - 2*D(u(t, x, y), t)*D(u(t, x, y), y)*D(u(t, x, y), t, y) + 2*D(u(t, x, y), x)*D(u(t, x, y), y)*D(u(t, x, y), x, y)) - (c*(D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2)**Rational(3, 2))",
         ("t", "x", "y"),
         INFINITE,
         [
@@ -8277,7 +9268,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.16.1 (8.390): (a(s) eta + du du) d2u = 0",
-        "(a((Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2)))*(Derivative(u(t, x, y), t, t) - Derivative(u(t, x, y), x, x) - Derivative(u(t, x, y), y, y)) + (1)*(Derivative(u(t, x, y), t)**2*Derivative(u(t, x, y), t, t) + Derivative(u(t, x, y), x)**2*Derivative(u(t, x, y), x, x) + Derivative(u(t, x, y), y)**2*Derivative(u(t, x, y), y, y) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), t, x) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), t, y) + 2*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), x, y)) - (0)",
+        "(a((D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2)))*(D(u(t, x, y), t, t) - D(u(t, x, y), x, x) - D(u(t, x, y), y, y)) + (1)*(D(u(t, x, y), t)**2*D(u(t, x, y), t, t) + D(u(t, x, y), x)**2*D(u(t, x, y), x, x) + D(u(t, x, y), y)**2*D(u(t, x, y), y, y) - 2*D(u(t, x, y), t)*D(u(t, x, y), x)*D(u(t, x, y), t, x) - 2*D(u(t, x, y), t)*D(u(t, x, y), y)*D(u(t, x, y), t, y) + 2*D(u(t, x, y), x)*D(u(t, x, y), y)*D(u(t, x, y), x, y)) - (0)",
         ("t", "x", "y"),
         8,
         [
@@ -8295,7 +9286,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.16.1 (8.391): (s eta + du du) d2u = 0",
-        "((Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2))*(Derivative(u(t, x, y), t, t) - Derivative(u(t, x, y), x, x) - Derivative(u(t, x, y), y, y)) + (1)*(Derivative(u(t, x, y), t)**2*Derivative(u(t, x, y), t, t) + Derivative(u(t, x, y), x)**2*Derivative(u(t, x, y), x, x) + Derivative(u(t, x, y), y)**2*Derivative(u(t, x, y), y, y) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), t, x) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), t, y) + 2*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), x, y)) - (0)",
+        "((D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2))*(D(u(t, x, y), t, t) - D(u(t, x, y), x, x) - D(u(t, x, y), y, y)) + (1)*(D(u(t, x, y), t)**2*D(u(t, x, y), t, t) + D(u(t, x, y), x)**2*D(u(t, x, y), x, x) + D(u(t, x, y), y)**2*D(u(t, x, y), y, y) - 2*D(u(t, x, y), t)*D(u(t, x, y), x)*D(u(t, x, y), t, x) - 2*D(u(t, x, y), t)*D(u(t, x, y), y)*D(u(t, x, y), t, y) + 2*D(u(t, x, y), x)*D(u(t, x, y), y)*D(u(t, x, y), x, y)) - (0)",
         ("t", "x", "y"),
         12,
         [
@@ -8317,7 +9308,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.16.1 (8.392): (eta - du du/(s + 1)) d2u = -3 (1 + k sqrt(s + 1))/u",
-        "((Derivative(u(t, x, y), t, t) - Derivative(u(t, x, y), x, x) - Derivative(u(t, x, y), y, y)) - (Derivative(u(t, x, y), t)**2*Derivative(u(t, x, y), t, t) + Derivative(u(t, x, y), x)**2*Derivative(u(t, x, y), x, x) + Derivative(u(t, x, y), y)**2*Derivative(u(t, x, y), y, y) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), t, x) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), t, y) + 2*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), x, y))/((Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2) + 1)) - (-3*(1 + k*sqrt((Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2) + 1))/u(t, x, y))",
+        "((D(u(t, x, y), t, t) - D(u(t, x, y), x, x) - D(u(t, x, y), y, y)) - (D(u(t, x, y), t)**2*D(u(t, x, y), t, t) + D(u(t, x, y), x)**2*D(u(t, x, y), x, x) + D(u(t, x, y), y)**2*D(u(t, x, y), y, y) - 2*D(u(t, x, y), t)*D(u(t, x, y), x)*D(u(t, x, y), t, x) - 2*D(u(t, x, y), t)*D(u(t, x, y), y)*D(u(t, x, y), t, y) + 2*D(u(t, x, y), x)*D(u(t, x, y), y)*D(u(t, x, y), x, y))/((D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2) + 1)) - (-3*(1 + k*sqrt((D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2) + 1))/u(t, x, y))",
         ("t", "x", "y"),
         10,
         [
@@ -8337,7 +9328,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.16.1 (8.393): (eta - du du/(s + 1)) d2u = c sqrt(s + 1)",
-        "((Derivative(u(t, x, y), t, t) - Derivative(u(t, x, y), x, x) - Derivative(u(t, x, y), y, y)) - (Derivative(u(t, x, y), t)**2*Derivative(u(t, x, y), t, t) + Derivative(u(t, x, y), x)**2*Derivative(u(t, x, y), x, x) + Derivative(u(t, x, y), y)**2*Derivative(u(t, x, y), y, y) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), t, x) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), t, y) + 2*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), x, y))/((Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2) + 1)) - (c*sqrt((Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2) + 1))",
+        "((D(u(t, x, y), t, t) - D(u(t, x, y), x, x) - D(u(t, x, y), y, y)) - (D(u(t, x, y), t)**2*D(u(t, x, y), t, t) + D(u(t, x, y), x)**2*D(u(t, x, y), x, x) + D(u(t, x, y), y)**2*D(u(t, x, y), y, y) - 2*D(u(t, x, y), t)*D(u(t, x, y), x)*D(u(t, x, y), t, x) - 2*D(u(t, x, y), t)*D(u(t, x, y), y)*D(u(t, x, y), t, y) + 2*D(u(t, x, y), x)*D(u(t, x, y), y)*D(u(t, x, y), x, y))/((D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2) + 1)) - (c*sqrt((D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2) + 1))",
         ("t", "x", "y"),
         10,
         [
@@ -8357,7 +9348,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 8.16.1 (8.393, c = 0): (eta - du du/(s + 1)) d2u = 0",
-        "((Derivative(u(t, x, y), t, t) - Derivative(u(t, x, y), x, x) - Derivative(u(t, x, y), y, y)) - (Derivative(u(t, x, y), t)**2*Derivative(u(t, x, y), t, t) + Derivative(u(t, x, y), x)**2*Derivative(u(t, x, y), x, x) + Derivative(u(t, x, y), y)**2*Derivative(u(t, x, y), y, y) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), t, x) - 2*Derivative(u(t, x, y), t)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), t, y) + 2*Derivative(u(t, x, y), x)*Derivative(u(t, x, y), y)*Derivative(u(t, x, y), x, y))/((Derivative(u(t, x, y), t)**2 - Derivative(u(t, x, y), x)**2 - Derivative(u(t, x, y), y)**2) + 1)) - (0)",
+        "((D(u(t, x, y), t, t) - D(u(t, x, y), x, x) - D(u(t, x, y), y, y)) - (D(u(t, x, y), t)**2*D(u(t, x, y), t, t) + D(u(t, x, y), x)**2*D(u(t, x, y), x, x) + D(u(t, x, y), y)**2*D(u(t, x, y), y, y) - 2*D(u(t, x, y), t)*D(u(t, x, y), x)*D(u(t, x, y), t, x) - 2*D(u(t, x, y), t)*D(u(t, x, y), y)*D(u(t, x, y), t, y) + 2*D(u(t, x, y), x)*D(u(t, x, y), y)*D(u(t, x, y), x, y))/((D(u(t, x, y), t)**2 - D(u(t, x, y), x)**2 - D(u(t, x, y), y)**2) + 1)) - (0)",
         ("t", "x", "y"),
         11,
         [
@@ -8378,7 +9369,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.3.1, glacier case 1: H_t = (H**2 Phi(sigma))_x + F, z0 = A x + B",
-        "Derivative(H(x, t), t) - Derivative(H(x, t)**2*(Phi((H(x, t)*(Derivative(H(x, t), x) + Derivative(A*x + B, x))))) + H(x, t)*(0), x) - (F(H(x, t)))",
+        "D(H(x, t), t) - D(H(x, t)**2*(Phi((H(x, t)*(D(H(x, t), x) + D(A*x + B, x))))) + H(x, t)*(0), x) - (F(H(x, t)))",
         ("x", "t"),
         2,
         [("0", "1", "0"), ("1", "0", "0")],
@@ -8388,7 +9379,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.3.1, glacier case 2: H_t = (H**2 Phi(sigma))_x + F, F = C, z0 = A sqrt(x)",
-        "Derivative(H(x, t), t) - Derivative(H(x, t)**2*(Phi((H(x, t)*(Derivative(H(x, t), x) + Derivative(A*sqrt(x), x))))) + H(x, t)*(0), x) - (C)",
+        "D(H(x, t), t) - D(H(x, t)**2*(Phi((H(x, t)*(D(H(x, t), x) + D(A*sqrt(x), x))))) + H(x, t)*(0), x) - (C)",
         ("x", "t"),
         2,
         [("0", "1", "0"), ("2*x", "t", "H")],
@@ -8398,7 +9389,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.3.1, glacier case 2, A = 0: H_t = (H**2 Phi(sigma))_x + F, F = C, z0 = 0",
-        "Derivative(H(x, t), t) - Derivative(H(x, t)**2*(Phi((H(x, t)*(Derivative(H(x, t), x) + Derivative(0, x))))) + H(x, t)*(0), x) - (C)",
+        "D(H(x, t), t) - D(H(x, t)**2*(Phi((H(x, t)*(D(H(x, t), x) + D(0, x))))) + H(x, t)*(0), x) - (C)",
         ("x", "t"),
         3,
         [("0", "1", "0"), ("2*x", "t", "H"), ("1", "0", "0")],
@@ -8408,7 +9399,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.3.1, glacier case 3: H_t = (H**2 Phi(sigma))_x + F, Phi = sigma**alpha, F = 0, z0 = A log(x)",
-        "Derivative(H(x, t), t) - Derivative(H(x, t)**2*((H(x, t)*(Derivative(H(x, t), x) + Derivative(A*log(x), x)))**alpha) + H(x, t)*(0), x) - (0)",
+        "D(H(x, t), t) - D(H(x, t)**2*((H(x, t)*(D(H(x, t), x) + D(A*log(x), x)))**alpha) + H(x, t)*(0), x) - (0)",
         ("x", "t"),
         2,
         [("0", "1", "0"), ("x", "(alpha + 1)*t", "0")],
@@ -8418,7 +9409,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.3.1, glacier case 4: H_t = (H**2 Phi(sigma))_x + F, Phi = sigma**alpha, F = C H**(-lam (alpha + 1)), z0 = A x**(1/(lam + 2))",
-        "Derivative(H(x, t), t) - Derivative(H(x, t)**2*((H(x, t)*(Derivative(H(x, t), x) + Derivative(A*x**(1/(lam + 2)), x)))**alpha) + H(x, t)*(0), x) - (C*H(x, t)**(-lam*(alpha + 1)))",
+        "D(H(x, t), t) - D(H(x, t)**2*((H(x, t)*(D(H(x, t), x) + D(A*x**(1/(lam + 2)), x)))**alpha) + H(x, t)*(0), x) - (C*H(x, t)**(-lam*(alpha + 1)))",
         ("x", "t"),
         2,
         [("0", "1", "0"), ("(2 + lam)*x", "(1 + lam*(alpha + 1))*t", "H")],
@@ -8428,7 +9419,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.3.1, glacier case 5: H_t = (H**2 Phi(sigma))_x + F, Phi = sigma**alpha, F = C H**(2 (alpha + 1)), z0 = A exp(x/B)",
-        "Derivative(H(x, t), t) - Derivative(H(x, t)**2*((H(x, t)*(Derivative(H(x, t), x) + Derivative(A*exp(x/B), x)))**alpha) + H(x, t)*(0), x) - (C*H(x, t)**(2*(alpha + 1)))",
+        "D(H(x, t), t) - D(H(x, t)**2*((H(x, t)*(D(H(x, t), x) + D(A*exp(x/B), x)))**alpha) + H(x, t)*(0), x) - (C*H(x, t)**(2*(alpha + 1)))",
         ("x", "t"),
         2,
         [("0", "1", "0"), ("B", "-(2*alpha + 1)*t", "H")],
@@ -8437,24 +9428,24 @@ CRC_VOL2 = [
         u="H",
     ),
     pde(
-        "CRC 2, 9.3.1, glacier case 6: H_t = (H**2 Phi(sigma))_x + F, Phi = sigma**alpha, F = C H**(2 (alpha + 1)) + D H/(2 alpha + 1), z0 = 0",
-        "Derivative(H(x, t), t) - Derivative(H(x, t)**2*((H(x, t)*(Derivative(H(x, t), x) + Derivative(0, x)))**alpha) + H(x, t)*(0), x) - (C*H(x, t)**(2*(alpha + 1)) + D*H(x, t)/(2*alpha + 1))",
+        "CRC 2, 9.3.1, glacier case 6: H_t = (H**2 Phi(sigma))_x + F, Phi = sigma**alpha, F = C H**(2 (alpha + 1)) + d H/(2 alpha + 1), z0 = 0",
+        "D(H(x, t), t) - D(H(x, t)**2*((H(x, t)*(D(H(x, t), x) + D(0, x)))**alpha) + H(x, t)*(0), x) - (C*H(x, t)**(2*(alpha + 1)) + d*H(x, t)/(2*alpha + 1))",
         ("x", "t"),
         3,
-        [("0", "1", "0"), ("1", "0", "0"), ("0", "exp(-D*t)/D", "exp(-D*t)*H/(2*alpha + 1)")],
+        [("0", "1", "0"), ("1", "0", "0"), ("0", "exp(-d*t)/d", "exp(-d*t)*H/(2*alpha + 1)")],
         f"{CRC2}, section 9.3.1, p. 211",
         note="the book's generators act on sigma = H (H_x + z0'(x)) as well; here on (x, t, H) only",
         u="H",
     ),
     pde(
-        "CRC 2, 9.3.1, glacier case 6, C = 0: H_t = (H**2 Phi(sigma))_x + F, Phi = sigma**alpha, F = D H/(2 alpha + 1), z0 = 0",
-        "Derivative(H(x, t), t) - Derivative(H(x, t)**2*((H(x, t)*(Derivative(H(x, t), x) + Derivative(0, x)))**alpha) + H(x, t)*(0), x) - (D*H(x, t)/(2*alpha + 1))",
+        "CRC 2, 9.3.1, glacier case 6, C = 0: H_t = (H**2 Phi(sigma))_x + F, Phi = sigma**alpha, F = d H/(2 alpha + 1), z0 = 0",
+        "D(H(x, t), t) - D(H(x, t)**2*((H(x, t)*(D(H(x, t), x) + D(0, x)))**alpha) + H(x, t)*(0), x) - (d*H(x, t)/(2*alpha + 1))",
         ("x", "t"),
         4,
         [
             ("0", "1", "0"),
             ("1", "0", "0"),
-            ("0", "exp(-D*t)/D", "exp(-D*t)*H/(2*alpha + 1)"),
+            ("0", "exp(-d*t)/d", "exp(-d*t)*H/(2*alpha + 1)"),
             ("(2*alpha + 1)*x", "0", "(alpha + 1)*H"),
         ],
         f"{CRC2}, section 9.3.1, p. 211",
@@ -8463,7 +9454,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.3.1, glacier case 7: H_t = (H**2 Phi(sigma))_x + F, Phi = sigma**alpha, F = 0, z0 = 0",
-        "Derivative(H(x, t), t) - Derivative(H(x, t)**2*((H(x, t)*(Derivative(H(x, t), x) + Derivative(0, x)))**alpha) + H(x, t)*(0), x) - (0)",
+        "D(H(x, t), t) - D(H(x, t)**2*((H(x, t)*(D(H(x, t), x) + D(0, x)))**alpha) + H(x, t)*(0), x) - (0)",
         ("x", "t"),
         4,
         [("0", "1", "0"), ("1", "0", "0"), ("2*x", "t", "H"), ("x", "(alpha + 1)*t", "0")],
@@ -8473,7 +9464,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.3.1, glacier with slipping, case 1: H_t = (H**2 Phi(sigma) + H u0(sigma))_x + F, F = 0, z0 = A x",
-        "Derivative(H(x, t), t) - Derivative(H(x, t)**2*(Phi((H(x, t)*(Derivative(H(x, t), x) + Derivative(A*x, x))))) + H(x, t)*(u0((H(x, t)*(Derivative(H(x, t), x) + Derivative(A*x, x))))), x) - (0)",
+        "D(H(x, t), t) - D(H(x, t)**2*(Phi((H(x, t)*(D(H(x, t), x) + D(A*x, x))))) + H(x, t)*(u0((H(x, t)*(D(H(x, t), x) + D(A*x, x))))), x) - (0)",
         ("x", "t"),
         2,
         [("0", "1", "0"), ("1", "0", "0")],
@@ -8483,7 +9474,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.3.1, glacier with slipping, case 2(i): H_t = (H**2 Phi(sigma) + H u0(sigma))_x + F, Phi = sigma**alpha, u0 = k sigma**(alpha + 1), F = 0, z0 = A x",
-        "Derivative(H(x, t), t) - Derivative(H(x, t)**2*((H(x, t)*(Derivative(H(x, t), x) + Derivative(A*x, x)))**alpha) + H(x, t)*(k*(H(x, t)*(Derivative(H(x, t), x) + Derivative(A*x, x)))**(alpha + 1)), x) - (0)",
+        "D(H(x, t), t) - D(H(x, t)**2*((H(x, t)*(D(H(x, t), x) + D(A*x, x)))**alpha) + H(x, t)*(k*(H(x, t)*(D(H(x, t), x) + D(A*x, x)))**(alpha + 1)), x) - (0)",
         ("x", "t"),
         3,
         [("0", "1", "0"), ("1", "0", "0"), ("x", "-alpha*t", "H")],
@@ -8493,7 +9484,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.3.1, glacier with slipping, case 2(ii): H_t = (H**2 Phi(sigma) + H u0(sigma))_x + F, Phi = sigma**alpha, u0 = k sigma**b, F = 0, z0 = 0",
-        "Derivative(H(x, t), t) - Derivative(H(x, t)**2*((H(x, t)*(Derivative(H(x, t), x) + Derivative(0, x)))**alpha) + H(x, t)*(k*(H(x, t)*(Derivative(H(x, t), x) + Derivative(0, x)))**b), x) - (0)",
+        "D(H(x, t), t) - D(H(x, t)**2*((H(x, t)*(D(H(x, t), x) + D(0, x)))**alpha) + H(x, t)*(k*(H(x, t)*(D(H(x, t), x) + D(0, x)))**b), x) - (0)",
         ("x", "t"),
         3,
         [
@@ -8507,7 +9498,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water II.1, C != 0: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = exp(u), l = A exp(u), p = Bc exp(u) + C",
-        "Derivative(u(t, x, z), t) - Derivative((exp(u(t, x, z)))*Derivative(u(t, x, z), x), x) - Derivative((exp(u(t, x, z)))*Derivative(u(t, x, z), z), z) - (A*exp(u(t, x, z)))*Derivative(u(t, x, z), z) - (Bc*exp(u(t, x, z)) + C)",
+        "D(u(t, x, z), t) - D((exp(u(t, x, z)))*D(u(t, x, z), x), x) - D((exp(u(t, x, z)))*D(u(t, x, z), z), z) - (A*exp(u(t, x, z)))*D(u(t, x, z), z) - (Bc*exp(u(t, x, z)) + C)",
         ("t", "x", "z"),
         4,
         [
@@ -8521,7 +9512,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water II.1, C = 0: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = exp(u), l = A exp(u), p = Bc exp(u)",
-        "Derivative(u(t, x, z), t) - Derivative((exp(u(t, x, z)))*Derivative(u(t, x, z), x), x) - Derivative((exp(u(t, x, z)))*Derivative(u(t, x, z), z), z) - (A*exp(u(t, x, z)))*Derivative(u(t, x, z), z) - (Bc*exp(u(t, x, z)))",
+        "D(u(t, x, z), t) - D((exp(u(t, x, z)))*D(u(t, x, z), x), x) - D((exp(u(t, x, z)))*D(u(t, x, z), z), z) - (A*exp(u(t, x, z)))*D(u(t, x, z), z) - (Bc*exp(u(t, x, z)))",
         ("t", "x", "z"),
         4,
         [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("0", "0", "1", "0"), ("t", "0", "0", "-1")],
@@ -8530,7 +9521,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water II.1, C = 0, B = A**2/4: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = exp(u), l = A exp(u), p = A**2 exp(u)/4",
-        "Derivative(u(t, x, z), t) - Derivative((exp(u(t, x, z)))*Derivative(u(t, x, z), x), x) - Derivative((exp(u(t, x, z)))*Derivative(u(t, x, z), z), z) - (A*exp(u(t, x, z)))*Derivative(u(t, x, z), z) - (A**2*exp(u(t, x, z))/4)",
+        "D(u(t, x, z), t) - D((exp(u(t, x, z)))*D(u(t, x, z), x), x) - D((exp(u(t, x, z)))*D(u(t, x, z), z), z) - (A*exp(u(t, x, z)))*D(u(t, x, z), z) - (A**2*exp(u(t, x, z))/4)",
         ("t", "x", "z"),
         6,
         [
@@ -8555,7 +9546,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water II.2: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = exp(u), l = A exp(s u), p = Bc exp((2 s - 1) u)",
-        "Derivative(u(t, x, z), t) - Derivative((exp(u(t, x, z)))*Derivative(u(t, x, z), x), x) - Derivative((exp(u(t, x, z)))*Derivative(u(t, x, z), z), z) - (A*exp(s*u(t, x, z)))*Derivative(u(t, x, z), z) - (Bc*exp((2*s - 1)*u(t, x, z)))",
+        "D(u(t, x, z), t) - D((exp(u(t, x, z)))*D(u(t, x, z), x), x) - D((exp(u(t, x, z)))*D(u(t, x, z), z), z) - (A*exp(s*u(t, x, z)))*D(u(t, x, z), z) - (Bc*exp((2*s - 1)*u(t, x, z)))",
         ("t", "x", "z"),
         4,
         [
@@ -8569,7 +9560,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water II.3: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = exp(u), l = A u, p = Bc exp(-u)",
-        "Derivative(u(t, x, z), t) - Derivative((exp(u(t, x, z)))*Derivative(u(t, x, z), x), x) - Derivative((exp(u(t, x, z)))*Derivative(u(t, x, z), z), z) - (A*u(t, x, z))*Derivative(u(t, x, z), z) - (Bc*exp(-u(t, x, z)))",
+        "D(u(t, x, z), t) - D((exp(u(t, x, z)))*D(u(t, x, z), x), x) - D((exp(u(t, x, z)))*D(u(t, x, z), z), z) - (A*u(t, x, z))*D(u(t, x, z), z) - (Bc*exp(-u(t, x, z)))",
         ("t", "x", "z"),
         4,
         [
@@ -8582,7 +9573,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water III.1, C != 0: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = u**s, l = A u**s, p = Bc u**(s + 1) - C u/s",
-        "Derivative(u(t, x, z), t) - Derivative((u(t, x, z)**s)*Derivative(u(t, x, z), x), x) - Derivative((u(t, x, z)**s)*Derivative(u(t, x, z), z), z) - (A*u(t, x, z)**s)*Derivative(u(t, x, z), z) - (Bc*u(t, x, z)**(s + 1) - C*u(t, x, z)/s)",
+        "D(u(t, x, z), t) - D((u(t, x, z)**s)*D(u(t, x, z), x), x) - D((u(t, x, z)**s)*D(u(t, x, z), z), z) - (A*u(t, x, z)**s)*D(u(t, x, z), z) - (Bc*u(t, x, z)**(s + 1) - C*u(t, x, z)/s)",
         ("t", "x", "z"),
         4,
         [
@@ -8596,7 +9587,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water III.1, C = 0: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = u**s, l = A u**s, p = Bc u**(s + 1)",
-        "Derivative(u(t, x, z), t) - Derivative((u(t, x, z)**s)*Derivative(u(t, x, z), x), x) - Derivative((u(t, x, z)**s)*Derivative(u(t, x, z), z), z) - (A*u(t, x, z)**s)*Derivative(u(t, x, z), z) - (Bc*u(t, x, z)**(s + 1))",
+        "D(u(t, x, z), t) - D((u(t, x, z)**s)*D(u(t, x, z), x), x) - D((u(t, x, z)**s)*D(u(t, x, z), z), z) - (A*u(t, x, z)**s)*D(u(t, x, z), z) - (Bc*u(t, x, z)**(s + 1))",
         ("t", "x", "z"),
         4,
         [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("0", "0", "1", "0"), ("t", "0", "0", "-u/s")],
@@ -8604,7 +9595,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water III.2: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = u**s, l = C u**mu, p = A u**(1 + 2 mu - s)",
-        "Derivative(u(t, x, z), t) - Derivative((u(t, x, z)**s)*Derivative(u(t, x, z), x), x) - Derivative((u(t, x, z)**s)*Derivative(u(t, x, z), z), z) - (C*u(t, x, z)**mu)*Derivative(u(t, x, z), z) - (A*u(t, x, z)**(1 + 2*mu - s))",
+        "D(u(t, x, z), t) - D((u(t, x, z)**s)*D(u(t, x, z), x), x) - D((u(t, x, z)**s)*D(u(t, x, z), z), z) - (C*u(t, x, z)**mu)*D(u(t, x, z), z) - (A*u(t, x, z)**(1 + 2*mu - s))",
         ("t", "x", "z"),
         4,
         [
@@ -8618,7 +9609,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water V.1: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = 1, l = A u**s, p = Bc u**(2 s + 1)",
-        "Derivative(u(t, x, z), t) - Derivative((1)*Derivative(u(t, x, z), x), x) - Derivative((1)*Derivative(u(t, x, z), z), z) - (A*u(t, x, z)**s)*Derivative(u(t, x, z), z) - (Bc*u(t, x, z)**(2*s + 1))",
+        "D(u(t, x, z), t) - D((1)*D(u(t, x, z), x), x) - D((1)*D(u(t, x, z), z), z) - (A*u(t, x, z)**s)*D(u(t, x, z), z) - (Bc*u(t, x, z)**(2*s + 1))",
         ("t", "x", "z"),
         4,
         [
@@ -8631,7 +9622,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water V.2: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = 1, l = A exp(s u), p = Bc exp(2 s u)",
-        "Derivative(u(t, x, z), t) - Derivative((1)*Derivative(u(t, x, z), x), x) - Derivative((1)*Derivative(u(t, x, z), z), z) - (A*exp(s*u(t, x, z)))*Derivative(u(t, x, z), z) - (Bc*exp(2*s*u(t, x, z)))",
+        "D(u(t, x, z), t) - D((1)*D(u(t, x, z), x), x) - D((1)*D(u(t, x, z), z), z) - (A*exp(s*u(t, x, z)))*D(u(t, x, z), z) - (Bc*exp(2*s*u(t, x, z)))",
         ("t", "x", "z"),
         4,
         [
@@ -8644,7 +9635,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water V.3: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = 1, l = A log(u), p = u (Bc log(u) + C)",
-        "Derivative(u(t, x, z), t) - Derivative((1)*Derivative(u(t, x, z), x), x) - Derivative((1)*Derivative(u(t, x, z), z), z) - (A*log(u(t, x, z)))*Derivative(u(t, x, z), z) - (u(t, x, z)*(Bc*log(u(t, x, z)) + C))",
+        "D(u(t, x, z), t) - D((1)*D(u(t, x, z), x), x) - D((1)*D(u(t, x, z), z), z) - (A*log(u(t, x, z)))*D(u(t, x, z), z) - (u(t, x, z)*(Bc*log(u(t, x, z)) + C))",
         ("t", "x", "z"),
         4,
         [
@@ -8658,7 +9649,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water V.4: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = 1, l = A log(u), p = Bc u + A**2 u log(u)**2/4 - A**2 u log(u)/4 + C u log(u)",
-        "Derivative(u(t, x, z), t) - Derivative((1)*Derivative(u(t, x, z), x), x) - Derivative((1)*Derivative(u(t, x, z), z), z) - (A*log(u(t, x, z)))*Derivative(u(t, x, z), z) - (Bc*u(t, x, z) + A**2*u(t, x, z)*log(u(t, x, z))**2/4 - A**2*u(t, x, z)*log(u(t, x, z))/4 + C*u(t, x, z)*log(u(t, x, z)))",
+        "D(u(t, x, z), t) - D((1)*D(u(t, x, z), x), x) - D((1)*D(u(t, x, z), z), z) - (A*log(u(t, x, z)))*D(u(t, x, z), z) - (Bc*u(t, x, z) + A**2*u(t, x, z)*log(u(t, x, z))**2/4 - A**2*u(t, x, z)*log(u(t, x, z))/4 + C*u(t, x, z)*log(u(t, x, z)))",
         ("t", "x", "z"),
         4,
         [
@@ -8671,7 +9662,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water V.5: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = 1, l = A u, p = (Bc u + C)**3",
-        "Derivative(u(t, x, z), t) - Derivative((1)*Derivative(u(t, x, z), x), x) - Derivative((1)*Derivative(u(t, x, z), z), z) - (A*u(t, x, z))*Derivative(u(t, x, z), z) - ((Bc*u(t, x, z) + C)**3)",
+        "D(u(t, x, z), t) - D((1)*D(u(t, x, z), x), x) - D((1)*D(u(t, x, z), z), z) - (A*u(t, x, z))*D(u(t, x, z), z) - ((Bc*u(t, x, z) + C)**3)",
         ("t", "x", "z"),
         4,
         [
@@ -8684,7 +9675,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water V.6: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = 1, l = A u, p = Bc u + C",
-        "Derivative(u(t, x, z), t) - Derivative((1)*Derivative(u(t, x, z), x), x) - Derivative((1)*Derivative(u(t, x, z), z), z) - (A*u(t, x, z))*Derivative(u(t, x, z), z) - (Bc*u(t, x, z) + C)",
+        "D(u(t, x, z), t) - D((1)*D(u(t, x, z), x), x) - D((1)*D(u(t, x, z), z), z) - (A*u(t, x, z))*D(u(t, x, z), z) - (Bc*u(t, x, z) + C)",
         ("t", "x", "z"),
         4,
         [
@@ -8698,7 +9689,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.8, soil water V.7: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = 1, l = A u, p = L",
-        "Derivative(u(t, x, z), t) - Derivative((1)*Derivative(u(t, x, z), x), x) - Derivative((1)*Derivative(u(t, x, z), z), z) - (A*u(t, x, z))*Derivative(u(t, x, z), z) - (L)",
+        "D(u(t, x, z), t) - D((1)*D(u(t, x, z), x), x) - D((1)*D(u(t, x, z), z), z) - (A*u(t, x, z))*D(u(t, x, z), z) - (L)",
         ("t", "x", "z"),
         5,
         [
@@ -8712,7 +9703,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 17.11.1: Khokhlov-Zabolotskaya equation u_tau x - u_tau**2 - u u_tau tau - u_yy = 0",
-        "Derivative(u(tau, x, y), tau, x) - Derivative(u(tau, x, y), tau)**2 - u(tau, x, y)*Derivative(u(tau, x, y), (tau, 2)) - Derivative(u(tau, x, y), (y, 2))",
+        "D(u(tau, x, y), tau, x) - D(u(tau, x, y), tau)**2 - u(tau, x, y)*D(u(tau, x, y), (tau, 2)) - D(u(tau, x, y), (y, 2))",
         ("tau", "x", "y"),
         INFINITE,
         [
@@ -8743,7 +9734,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 17.11.2: three-dimensional Khokhlov-Zabolotskaya equation u_tau x - u_tau**2 - u u_tau tau - u_yy - u_zz = 0",
-        "Derivative(u(tau, x, y, z), tau, x) - Derivative(u(tau, x, y, z), tau)**2 - u(tau, x, y, z)*Derivative(u(tau, x, y, z), (tau, 2)) - Derivative(u(tau, x, y, z), (y, 2)) - Derivative(u(tau, x, y, z), (z, 2))",
+        "D(u(tau, x, y, z), tau, x) - D(u(tau, x, y, z), tau)**2 - u(tau, x, y, z)*D(u(tau, x, y, z), (tau, 2)) - D(u(tau, x, y, z), (y, 2)) - D(u(tau, x, y, z), (z, 2))",
         ("tau", "x", "y", "z"),
         INFINITE,
         [
@@ -8767,7 +9758,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.6: geopotential forecast (Delta H)_t = J(Delta H, H) - beta0 H_x",
-        "Derivative(Derivative(H(t, x, y), (x, 2)) + Derivative(H(t, x, y), (y, 2)), t) - (Derivative(Derivative(H(t, x, y), (x, 2)) + Derivative(H(t, x, y), (y, 2)), x)*Derivative(H(t, x, y), y) - Derivative(Derivative(H(t, x, y), (x, 2)) + Derivative(H(t, x, y), (y, 2)), y)*Derivative(H(t, x, y), x)) + beta0*Derivative(H(t, x, y), x)",
+        "D(D(H(t, x, y), (x, 2)) + D(H(t, x, y), (y, 2)), t) - (D(D(H(t, x, y), (x, 2)) + D(H(t, x, y), (y, 2)), x)*D(H(t, x, y), y) - D(D(H(t, x, y), (x, 2)) + D(H(t, x, y), (y, 2)), y)*D(H(t, x, y), x)) + beta0*D(H(t, x, y), x)",
         ("t", "x", "y"),
         INFINITE,
         [
@@ -8786,7 +9777,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 9.7: melt migration phi_t + (phi**n (1 - (phi**(-m) phi_t)_z))_z = 0",
-        "Derivative(phi(z, t), t) + Derivative(phi(z, t)**n*(1 - Derivative(Derivative(phi(z, t), t)/phi(z, t)**m, z)), z)",
+        "D(phi(z, t), t) + D(phi(z, t)**n*(1 - D(D(phi(z, t), t)/phi(z, t)**m, z)), z)",
         ("z", "t"),
         3,
         [("0", "1", "0"), ("1", "0", "0"), ("(n - m)*z", "(2 - n - m)*t", "2*phi")],
@@ -8796,7 +9787,7 @@ CRC_VOL2 = [
     ),
     pde(
         "CRC 2, 13.2: visco-plastic shear flow v_t = exp(v_x) v_xx",
-        "Derivative(v(x, t), t) - exp(Derivative(v(x, t), x))*Derivative(v(x, t), (x, 2))",
+        "D(v(x, t), t) - exp(D(v(x, t), x))*D(v(x, t), (x, 2))",
         ("x", "t"),
         5,
         [("0", "1", "0"), ("1", "0", "0"), ("x", "2*t", "v"), ("0", "0", "1"), ("0", "t", "-x")],
@@ -8819,7 +9810,7 @@ CRC_VOL2 = [
 CRC_VOL3 = [
     ode(
         "CRC 3, 8.1.7: linear equation of order 3 with n + 4 = 7 symmetries",
-        "Derivative(y(x), (x, 3)) + a(x)*Derivative(y(x), x) + Derivative(a(x), x)*y(x)/2",
+        "D(y(x), (x, 3)) + a(x)*D(y(x), x) + D(a(x), x)*y(x)/2",
         7,
         [("0", "y")],
         f"{CRC3}, section 8.1.7, pp. 195-196",
@@ -8827,7 +9818,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.1.7: linear equation of order 4 with n + 4 = 8 symmetries",
-        "Derivative(y(x), (x, 4)) + a(x)*Derivative(y(x), (x, 2)) + Derivative(a(x), x)*Derivative(y(x), x) + (3*Derivative(a(x), (x, 2))/10 + 9*a(x)**2/100)*y(x)",
+        "D(y(x), (x, 4)) + a(x)*D(y(x), (x, 2)) + D(a(x), x)*D(y(x), x) + (3*D(a(x), (x, 2))/10 + 9*a(x)**2/100)*y(x)",
         8,
         [("0", "y")],
         f"{CRC3}, section 8.1.7, pp. 195-196",
@@ -8835,7 +9826,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.1.7: linear equation of order 5 with n + 4 = 9 symmetries",
-        "Derivative(y(x), (x, 5)) + a(x)*Derivative(y(x), (x, 3)) + 3*Derivative(a(x), x)*Derivative(y(x), (x, 2))/2 + (9*Derivative(a(x), (x, 2))/10 + 16*a(x)**2/100)*Derivative(y(x), x) + (Derivative(a(x), (x, 3))/5 + 16*a(x)*Derivative(a(x), x)/100)*y(x)",
+        "D(y(x), (x, 5)) + a(x)*D(y(x), (x, 3)) + 3*D(a(x), x)*D(y(x), (x, 2))/2 + (9*D(a(x), (x, 2))/10 + 16*a(x)**2/100)*D(y(x), x) + (D(a(x), (x, 3))/5 + 16*a(x)*D(a(x), x)/100)*y(x)",
         9,
         [("0", "y")],
         f"{CRC3}, section 8.1.7, pp. 195-196",
@@ -8843,7 +9834,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.1.7: linear equation of order 6 with n + 4 = 10 symmetries",
-        "Derivative(y(x), (x, 6)) + a(x)*Derivative(y(x), (x, 4)) + 2*Derivative(a(x), x)*Derivative(y(x), (x, 3)) + (63*Derivative(a(x), (x, 2))/35 + 259*a(x)**2/1225)*Derivative(y(x), (x, 2)) + (28*Derivative(a(x), (x, 3))/35 + 518*a(x)*Derivative(a(x), x)/1225)*Derivative(y(x), x) + (5*Derivative(a(x), (x, 4))/35 + 130*Derivative(a(x), x)**2/1225 + 155*a(x)*Derivative(a(x), (x, 2))/1225 + 225*a(x)**3/42875)*y(x)",
+        "D(y(x), (x, 6)) + a(x)*D(y(x), (x, 4)) + 2*D(a(x), x)*D(y(x), (x, 3)) + (63*D(a(x), (x, 2))/35 + 259*a(x)**2/1225)*D(y(x), (x, 2)) + (28*D(a(x), (x, 3))/35 + 518*a(x)*D(a(x), x)/1225)*D(y(x), x) + (5*D(a(x), (x, 4))/35 + 130*D(a(x), x)**2/1225 + 155*a(x)*D(a(x), (x, 2))/1225 + 225*a(x)**3/42875)*y(x)",
         10,
         [("0", "y")],
         f"{CRC3}, section 8.1.7, pp. 195-196",
@@ -8851,7 +9842,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.1.7: linear equation of order 7 with n + 4 = 11 symmetries",
-        "Derivative(y(x), (x, 7)) + a(x)*Derivative(y(x), (x, 5)) + 5*Derivative(a(x), x)*Derivative(y(x), (x, 4))/2 + (3*Derivative(a(x), (x, 2)) + a(x)**2/4)*Derivative(y(x), (x, 3)) + (2*Derivative(a(x), (x, 3)) + 3*Derivative(a(x), x)*a(x)/4)*Derivative(y(x), (x, 2)) + (5*Derivative(a(x), (x, 4))/7 + 295*Derivative(a(x), x)**2/784 + 88*Derivative(a(x), (x, 2))*a(x)/196 + 36*a(x)**3/2744)*Derivative(y(x), x) + (3*Derivative(a(x), (x, 5))/28 + 177*Derivative(a(x), x)*Derivative(a(x), (x, 2))/784 + 39*a(x)*Derivative(a(x), (x, 3))/392 + 54*a(x)**2*Derivative(a(x), x)/2744)*y(x)",
+        "D(y(x), (x, 7)) + a(x)*D(y(x), (x, 5)) + 5*D(a(x), x)*D(y(x), (x, 4))/2 + (3*D(a(x), (x, 2)) + a(x)**2/4)*D(y(x), (x, 3)) + (2*D(a(x), (x, 3)) + 3*D(a(x), x)*a(x)/4)*D(y(x), (x, 2)) + (5*D(a(x), (x, 4))/7 + 295*D(a(x), x)**2/784 + 88*D(a(x), (x, 2))*a(x)/196 + 36*a(x)**3/2744)*D(y(x), x) + (3*D(a(x), (x, 5))/28 + 177*D(a(x), x)*D(a(x), (x, 2))/784 + 39*a(x)*D(a(x), (x, 3))/392 + 54*a(x)**2*D(a(x), x)/2744)*y(x)",
         11,
         [("0", "y")],
         f"{CRC3}, section 8.1.7, pp. 195-196",
@@ -8859,7 +9850,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.1.7: linear equation of order 8 with n + 4 = 12 symmetries",
-        "Derivative(y(x), (x, 8)) + a(x)*Derivative(y(x), (x, 6)) + 3*Derivative(a(x), x)*Derivative(y(x), (x, 5)) + (9*Derivative(a(x), (x, 2))/2 + 47*a(x)**2/168)*Derivative(y(x), (x, 4)) + (4*Derivative(a(x), (x, 3)) + 47*a(x)*Derivative(a(x), x)/42)*Derivative(y(x), (x, 3)) + (15*Derivative(a(x), (x, 4))/7 + 1773*Derivative(a(x), (x, 2))*a(x)/1764 + 1485*Derivative(a(x), x)**2/1764 + 3229*a(x)**3/148176)*Derivative(y(x), (x, 2)) + (9*Derivative(a(x), (x, 5))/14 + 393*a(x)*Derivative(a(x), (x, 3))/882 + 891*Derivative(a(x), x)*Derivative(a(x), (x, 2))/882 + 9687*a(x)**2*Derivative(a(x), x)/148176)*Derivative(y(x), x) + (Derivative(a(x), (x, 6))/12 + 5*Derivative(a(x), (x, 4))*a(x)/63 + 17*Derivative(a(x), (x, 2))**2/112 + 113*Derivative(a(x), x)*Derivative(a(x), (x, 3))/504 + 25*a(x)**4/112896 + 827*Derivative(a(x), (x, 2))*a(x)**2/42336 + 347*a(x)*Derivative(a(x), x)**2/10584)*y(x)",
+        "D(y(x), (x, 8)) + a(x)*D(y(x), (x, 6)) + 3*D(a(x), x)*D(y(x), (x, 5)) + (9*D(a(x), (x, 2))/2 + 47*a(x)**2/168)*D(y(x), (x, 4)) + (4*D(a(x), (x, 3)) + 47*a(x)*D(a(x), x)/42)*D(y(x), (x, 3)) + (15*D(a(x), (x, 4))/7 + 1773*D(a(x), (x, 2))*a(x)/1764 + 1485*D(a(x), x)**2/1764 + 3229*a(x)**3/148176)*D(y(x), (x, 2)) + (9*D(a(x), (x, 5))/14 + 393*a(x)*D(a(x), (x, 3))/882 + 891*D(a(x), x)*D(a(x), (x, 2))/882 + 9687*a(x)**2*D(a(x), x)/148176)*D(y(x), x) + (D(a(x), (x, 6))/12 + 5*D(a(x), (x, 4))*a(x)/63 + 17*D(a(x), (x, 2))**2/112 + 113*D(a(x), x)*D(a(x), (x, 3))/504 + 25*a(x)**4/112896 + 827*D(a(x), (x, 2))*a(x)**2/42336 + 347*a(x)*D(a(x), x)**2/10584)*y(x)",
         12,
         [("0", "y")],
         f"{CRC3}, section 8.1.7, pp. 195-196",
@@ -8867,7 +9858,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.1.9: y''' + A1 y' + A0 y = 0",
-        "Derivative(y(x), (x, 3)) + A1*Derivative(y(x), x) + A0*y(x)",
+        "D(y(x), (x, 3)) + A1*D(y(x), x) + A0*y(x)",
         5,
         [("0", "y"), ("1", "0")],
         f"{CRC3}, section 8.1.9, p. 197",
@@ -8875,7 +9866,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.1.9: y'''' + A2 y'' + A1 y' + A0 y = 0",
-        "Derivative(y(x), (x, 4)) + A2*Derivative(y(x), (x, 2)) + A1*Derivative(y(x), x) + A0*y(x)",
+        "D(y(x), (x, 4)) + A2*D(y(x), (x, 2)) + A1*D(y(x), x) + A0*y(x)",
         6,
         [("0", "y"), ("1", "0")],
         f"{CRC3}, section 8.1.9, p. 197",
@@ -8883,7 +9874,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.2.2, L1: y'' = f(y, y')",
-        "Derivative(y(x), (x, 2)) - f(y(x), Derivative(y(x), x))",
+        "D(y(x), (x, 2)) - f(y(x), D(y(x), x))",
         1,
         [("1", "0")],
         f"{CRC3}, section 8.2.2, Table 3, p. 201",
@@ -8891,7 +9882,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.2.2, L2;1: y'' = f(y')",
-        "Derivative(y(x), (x, 2)) - f(Derivative(y(x), x))",
+        "D(y(x), (x, 2)) - f(D(y(x), x))",
         2,
         [("1", "0"), ("0", "1")],
         f"{CRC3}, section 8.2.2, Table 3, p. 201",
@@ -8899,7 +9890,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.2.2, L2;2: x y'' = f(y')",
-        "x*Derivative(y(x), (x, 2)) - f(Derivative(y(x), x))",
+        "x*D(y(x), (x, 2)) - f(D(y(x), x))",
         2,
         [("0", "1"), ("x", "y")],
         f"{CRC3}, section 8.2.2, Table 3, p. 201",
@@ -8907,14 +9898,14 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.2.2, L3;3: y'' = C exp(-y')",
-        "Derivative(y(x), (x, 2)) - C*exp(-Derivative(y(x), x))",
+        "D(y(x), (x, 2)) - C*exp(-D(y(x), x))",
         3,
         [("1", "0"), ("0", "1"), ("x", "x + y")],
         f"{CRC3}, section 8.2.2, Table 3, p. 201",
     ),
     ode(
         "CRC 3, 8.2.2, L3;6: y'' = C y'**((a - 2)/(a - 1))",
-        "Derivative(y(x), (x, 2)) - C*Derivative(y(x), x)**((a - 2)/(a - 1))",
+        "D(y(x), (x, 2)) - C*D(y(x), x)**((a - 2)/(a - 1))",
         3,
         [("1", "0"), ("0", "1"), ("x", "a*y")],
         f"{CRC3}, section 8.2.2, Table 3, p. 201",
@@ -8922,42 +9913,42 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.2.2, L3;7: y'' = C (1 + y'**2)**(3/2) exp(b atan(y'))",
-        "Derivative(y(x), (x, 2)) - C*(1 + Derivative(y(x), x)**2)**Rational(3, 2)*exp(b*atan(Derivative(y(x), x)))",
+        "D(y(x), (x, 2)) - C*(1 + D(y(x), x)**2)**Rational(3, 2)*exp(b*atan(D(y(x), x)))",
         3,
         [("1", "0"), ("0", "1"), ("b*x + y", "b*y - x")],
         f"{CRC3}, section 8.2.2, Table 3, p. 201",
     ),
     ode(
         "CRC 3, 8.2.2, L3;8 I: x y'' = C y'**3 - y'/2",
-        "x*Derivative(y(x), (x, 2)) - C*Derivative(y(x), x)**3 + Derivative(y(x), x)/2",
+        "x*D(y(x), (x, 2)) - C*D(y(x), x)**3 + D(y(x), x)/2",
         3,
         [("0", "1"), ("x", "y"), ("2*x*y", "y**2")],
         f"{CRC3}, section 8.2.2, Table 3, p. 201",
     ),
     ode(
         "CRC 3, 8.2.2, L3;8 II: x y'' = y' + y'**3 + C (1 + y'**2)**(3/2)",
-        "x*Derivative(y(x), (x, 2)) - Derivative(y(x), x) - Derivative(y(x), x)**3 - C*(1 + Derivative(y(x), x)**2)**Rational(3, 2)",
+        "x*D(y(x), (x, 2)) - D(y(x), x) - D(y(x), x)**3 - C*(1 + D(y(x), x)**2)**Rational(3, 2)",
         3,
         [("0", "1"), ("x", "y"), ("2*x*y", "y**2 - x**2")],
         f"{CRC3}, section 8.2.2, Table 3, p. 201",
     ),
     ode(
         "CRC 3, 8.2.2, L3;8 III: x y'' = y' - y'**3 + C (1 - y'**2)**(3/2)",
-        "x*Derivative(y(x), (x, 2)) - Derivative(y(x), x) + Derivative(y(x), x)**3 - C*(1 - Derivative(y(x), x)**2)**Rational(3, 2)",
+        "x*D(y(x), (x, 2)) - D(y(x), x) + D(y(x), x)**3 - C*(1 - D(y(x), x)**2)**Rational(3, 2)",
         3,
         [("0", "1"), ("x", "y"), ("2*x*y", "y**2 + x**2")],
         f"{CRC3}, section 8.2.2, Table 3, p. 201",
     ),
     ode(
         "CRC 3, 8.2.2, L3;9: y'' = C ((1 + y'**2 + (y - x y')**2)/(1 + x**2 + y**2))**(3/2)",
-        "Derivative(y(x), (x, 2)) - C*((1 + Derivative(y(x), x)**2 + (y(x) - x*Derivative(y(x), x))**2)/(1 + x**2 + y(x)**2))**Rational(3, 2)",
+        "D(y(x), (x, 2)) - C*((1 + D(y(x), x)**2 + (y(x) - x*D(y(x), x))**2)/(1 + x**2 + y(x)**2))**Rational(3, 2)",
         3,
         [("1 + x**2", "x*y"), ("x*y", "1 + y**2"), ("y", "-x")],
         f"{CRC3}, section 8.2.2, Table 3, p. 201",
     ),
     ode(
         "CRC 3, 8.2.2, L3;8 III (Lie): y'' + 2 (y' + C y'**(3/2) + y'**2)/(x - y) = 0",
-        "Derivative(y(x), (x, 2)) + 2*(Derivative(y(x), x) + C*Derivative(y(x), x)**Rational(3, 2) + Derivative(y(x), x)**2)/(x - y(x))",
+        "D(y(x), (x, 2)) + 2*(D(y(x), x) + C*D(y(x), x)**Rational(3, 2) + D(y(x), x)**2)/(x - y(x))",
         3,
         [("1", "1"), ("x", "y"), ("x**2", "y**2")],
         f"{CRC3}, section 8.2.2, p. 202",
@@ -8965,7 +9956,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.2.2, L3;3 (Mahomed): x y'' = -1 + C exp(-y')",
-        "x*Derivative(y(x), (x, 2)) + 1 - C*exp(-Derivative(y(x), x))",
+        "x*D(y(x), (x, 2)) + 1 - C*exp(-D(y(x), x))",
         3,
         [("0", "1"), ("1", "-log(x)"), ("x", "y")],
         f"{CRC3}, section 8.2.2, p. 202",
@@ -8973,7 +9964,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.2.2, L3;6 (Mahomed): x y'' = (a - 1) y' + C y'**((2 a - 1)/(a - 1))",
-        "x*Derivative(y(x), (x, 2)) - (a - 1)*Derivative(y(x), x) - C*Derivative(y(x), x)**((2*a - 1)/(a - 1))",
+        "x*D(y(x), (x, 2)) - (a - 1)*D(y(x), x) - C*D(y(x), x)**((2*a - 1)/(a - 1))",
         3,
         [("0", "1"), ("x**(1 - a)", "0"), ("x", "y")],
         f"{CRC3}, section 8.2.2, p. 202",
@@ -8981,7 +9972,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.2.3: x y'' = a y'**3 + b y'**2 + (1 + b**2/(3 a)) y' + b/(3 a) + b**3/(27 a**2)",
-        "x*Derivative(y(x), (x, 2)) - (a*Derivative(y(x), x)**3 + b*Derivative(y(x), x)**2 + (1 + b**2/(3*a))*Derivative(y(x), x) + b/(3*a) + b**3/(27*a**2))",
+        "x*D(y(x), (x, 2)) - (a*D(y(x), x)**3 + b*D(y(x), x)**2 + (1 + b**2/(3*a))*D(y(x), x) + b/(3*a) + b**3/(27*a**2))",
         8,
         [("0", "1"), ("x", "y")],
         f"{CRC3}, section 8.2.3, p. 204",
@@ -8989,7 +9980,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.2.3: x y'' = -y'**3 + 6 y'**2 - 11 y' + 6",
-        "x*Derivative(y(x), (x, 2)) + Derivative(y(x), x)**3 - 6*Derivative(y(x), x)**2 + 11*Derivative(y(x), x) - 6",
+        "x*D(y(x), (x, 2)) + D(y(x), x)**3 - 6*D(y(x), x)**2 + 11*D(y(x), x) - 6",
         8,
         [("0", "1"), ("x", "y")],
         f"{CRC3}, section 8.2.3, p. 205",
@@ -8997,7 +9988,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.2.4: Ermakov equation y'' + b(x) y = k/y**3",
-        "Derivative(y(x), (x, 2)) + b(x)*y(x) - k/y(x)**3",
+        "D(y(x), (x, 2)) + b(x)*y(x) - k/y(x)**3",
         3,
         [],
         f"{CRC3}, section 8.2.4, pp. 205-206",
@@ -9005,7 +9996,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.2.4: y'' + a(x) y' + b(x) y = k exp(-2 A(x))/y**3, A' = a",
-        "Derivative(y(x), (x, 2)) + Derivative(A(x), x)*Derivative(y(x), x) + b(x)*y(x) - k*exp(-2*A(x))/y(x)**3",
+        "D(y(x), (x, 2)) + D(A(x), x)*D(y(x), x) + b(x)*y(x) - k*exp(-2*A(x))/y(x)**3",
         3,
         [],
         f"{CRC3}, section 8.2.4, p. 206-207",
@@ -9013,7 +10004,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.2.4: y'' + a(x) y' + b(x) y = c(x)/y**3",
-        "Derivative(y(x), (x, 2)) + a(x)*Derivative(y(x), x) + b(x)*y(x) - c(x)/y(x)**3",
+        "D(y(x), (x, 2)) + a(x)*D(y(x), x) + b(x)*y(x) - c(x)/y(x)**3",
         0,
         [],
         f"{CRC3}, section 8.2.4, p. 206",
@@ -9021,7 +10012,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L1: y''' = f(y, y', y'')",
-        "Derivative(y(x), (x, 3)) - (f(y(x), Derivative(y(x), x), Derivative(y(x), (x, 2))))",
+        "D(y(x), (x, 3)) - (f(y(x), D(y(x), x), D(y(x), (x, 2))))",
         1,
         [("1", "0")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9029,7 +10020,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L2;1 I: y''' = f(y', y'')",
-        "Derivative(y(x), (x, 3)) - (f(Derivative(y(x), x), Derivative(y(x), (x, 2))))",
+        "D(y(x), (x, 3)) - (f(D(y(x), x), D(y(x), (x, 2))))",
         2,
         [("1", "0"), ("0", "1")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9037,7 +10028,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L2;1 II: y''' = f(x, y'')",
-        "Derivative(y(x), (x, 3)) - (f(x, Derivative(y(x), (x, 2))))",
+        "D(y(x), (x, 3)) - (f(x, D(y(x), (x, 2))))",
         2,
         [("0", "1"), ("0", "x")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9045,7 +10036,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L2;2 I: y''' = y''**2 f(y', x y'')",
-        "Derivative(y(x), (x, 3)) - (Derivative(y(x), (x, 2))**2*f(Derivative(y(x), x), x*Derivative(y(x), (x, 2))))",
+        "D(y(x), (x, 3)) - (D(y(x), (x, 2))**2*f(D(y(x), x), x*D(y(x), (x, 2))))",
         2,
         [("0", "1"), ("x", "y")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9053,7 +10044,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L2;2 II: y''' = y' f(x, y''/y')",
-        "Derivative(y(x), (x, 3)) - (Derivative(y(x), x)*f(x, Derivative(y(x), (x, 2))/Derivative(y(x), x)))",
+        "D(y(x), (x, 3)) - (D(y(x), x)*f(x, D(y(x), (x, 2))/D(y(x), x)))",
         2,
         [("0", "1"), ("0", "y")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9061,7 +10052,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L3;2: y''' = f(y'')",
-        "Derivative(y(x), (x, 3)) - (f(Derivative(y(x), (x, 2))))",
+        "D(y(x), (x, 3)) - (f(D(y(x), (x, 2))))",
         3,
         [("0", "1"), ("1", "0"), ("0", "x")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9069,7 +10060,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L3;3 I: y''' = y''**2 f(y'' exp(y'))",
-        "Derivative(y(x), (x, 3)) - (Derivative(y(x), (x, 2))**2*f(Derivative(y(x), (x, 2))*exp(Derivative(y(x), x))))",
+        "D(y(x), (x, 3)) - (D(y(x), (x, 2))**2*f(D(y(x), (x, 2))*exp(D(y(x), x))))",
         3,
         [("0", "1"), ("1", "0"), ("x", "x + y")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9077,7 +10068,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L3;3 II: y''' = y'' f(exp(x)/y'')",
-        "Derivative(y(x), (x, 3)) - (Derivative(y(x), (x, 2))*f(exp(x)/Derivative(y(x), (x, 2))))",
+        "D(y(x), (x, 3)) - (D(y(x), (x, 2))*f(exp(x)/D(y(x), (x, 2))))",
         3,
         [("0", "1"), ("0", "x"), ("1", "y")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9085,7 +10076,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L3;4 I: y''' = y''**(3/2) f(y''/y'**2)",
-        "Derivative(y(x), (x, 3)) - (Derivative(y(x), (x, 2))**Rational(3, 2)*f(Derivative(y(x), (x, 2))/Derivative(y(x), x)**2))",
+        "D(y(x), (x, 3)) - (D(y(x), (x, 2))**Rational(3, 2)*f(D(y(x), (x, 2))/D(y(x), x)**2))",
         3,
         [("1", "0"), ("0", "1"), ("x", "0")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9093,7 +10084,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L3;4 II: y''' = y''**2 f(x y'')",
-        "Derivative(y(x), (x, 3)) - (Derivative(y(x), (x, 2))**2*f(x*Derivative(y(x), (x, 2))))",
+        "D(y(x), (x, 3)) - (D(y(x), (x, 2))**2*f(x*D(y(x), (x, 2))))",
         3,
         [("0", "1"), ("0", "x"), ("x", "y")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9101,7 +10092,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L3;5 I: y''' = y''**2 f(y')",
-        "Derivative(y(x), (x, 3)) - (Derivative(y(x), (x, 2))**2*f(Derivative(y(x), x)))",
+        "D(y(x), (x, 3)) - (D(y(x), (x, 2))**2*f(D(y(x), x)))",
         3,
         [("1", "0"), ("0", "1"), ("x", "y")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9109,7 +10100,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L3;6 I: y''' = y''**((a - 3)/(a - 2)) f(y''**(1 - a) y'**(a - 2))",
-        "Derivative(y(x), (x, 3)) - (Derivative(y(x), (x, 2))**((a - 3)/(a - 2))*f(Derivative(y(x), (x, 2))**(1 - a)*Derivative(y(x), x)**(a - 2)))",
+        "D(y(x), (x, 3)) - (D(y(x), (x, 2))**((a - 3)/(a - 2))*f(D(y(x), (x, 2))**(1 - a)*D(y(x), x)**(a - 2)))",
         3,
         [("1", "0"), ("0", "1"), ("x", "a*y")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9117,7 +10108,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L3;6 II: y''' = y''**((2 - 3 a)/(1 - 2 a)) f(x**(1 - 2 a) y''**(1 - a))",
-        "Derivative(y(x), (x, 3)) - (Derivative(y(x), (x, 2))**((2 - 3*a)/(1 - 2*a))*f(x**(1 - 2*a)*Derivative(y(x), (x, 2))**(1 - a)))",
+        "D(y(x), (x, 3)) - (D(y(x), (x, 2))**((2 - 3*a)/(1 - 2*a))*f(x**(1 - 2*a)*D(y(x), (x, 2))**(1 - a)))",
         3,
         [("0", "1"), ("0", "x"), ("(1 - a)*x", "y")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9125,7 +10116,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L3;7 I: y''' = y''**2/(1 + y'**2) (3 y' + f(y'' (1 + y'**2)**(-3/2) exp(-b atan(y'))))",
-        "Derivative(y(x), (x, 3)) - (Derivative(y(x), (x, 2))**2/(1 + Derivative(y(x), x)**2)*(3*Derivative(y(x), x) + f(Derivative(y(x), (x, 2))*(1 + Derivative(y(x), x)**2)**Rational(-3, 2)*exp(-b*atan(Derivative(y(x), x))))))",
+        "D(y(x), (x, 3)) - (D(y(x), (x, 2))**2/(1 + D(y(x), x)**2)*(3*D(y(x), x) + f(D(y(x), (x, 2))*(1 + D(y(x), x)**2)**Rational(-3, 2)*exp(-b*atan(D(y(x), x))))))",
         3,
         [("1", "0"), ("0", "1"), ("b*x + y", "b*y - x")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9133,7 +10124,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L3;7 II: y''' = y''/(1 + x**2) (-3 x + f(y'' (1 + x**2)**(3/2) exp(-b atan(x))))",
-        "Derivative(y(x), (x, 3)) - (Derivative(y(x), (x, 2))/(1 + x**2)*(-3*x + f(Derivative(y(x), (x, 2))*(1 + x**2)**Rational(3, 2)*exp(-b*atan(x)))))",
+        "D(y(x), (x, 3)) - (D(y(x), (x, 2))/(1 + x**2)*(-3*x + f(D(y(x), (x, 2))*(1 + x**2)**Rational(3, 2)*exp(-b*atan(x)))))",
         3,
         [("0", "x"), ("0", "1"), ("1 + x**2", "(x + b)*y")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9141,7 +10132,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L3;8 I: y''' = 3 y''**2/y' + y'**4/x**2 f((2 x y'' + y')/y'**3)",
-        "Derivative(y(x), (x, 3)) - (3*Derivative(y(x), (x, 2))**2/Derivative(y(x), x) + Derivative(y(x), x)**4/x**2*f((2*x*Derivative(y(x), (x, 2)) + Derivative(y(x), x))/Derivative(y(x), x)**3))",
+        "D(y(x), (x, 3)) - (3*D(y(x), (x, 2))**2/D(y(x), x) + D(y(x), x)**4/x**2*f((2*x*D(y(x), (x, 2)) + D(y(x), x))/D(y(x), x)**3))",
         3,
         [("0", "1"), ("x", "y"), ("2*x*y", "y**2")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9149,7 +10140,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L3;8 II: y''' = 3 y' y''**2/(1 + y'**2) + (1 + y'**2)**2/x**2 f((x y'' - y' - y'**3)/(1 + y'**2)**(3/2))",
-        "Derivative(y(x), (x, 3)) - (3*Derivative(y(x), x)*Derivative(y(x), (x, 2))**2/(1 + Derivative(y(x), x)**2) + (1 + Derivative(y(x), x)**2)**2/x**2*f((x*Derivative(y(x), (x, 2)) - Derivative(y(x), x) - Derivative(y(x), x)**3)/(1 + Derivative(y(x), x)**2)**Rational(3, 2)))",
+        "D(y(x), (x, 3)) - (3*D(y(x), x)*D(y(x), (x, 2))**2/(1 + D(y(x), x)**2) + (1 + D(y(x), x)**2)**2/x**2*f((x*D(y(x), (x, 2)) - D(y(x), x) - D(y(x), x)**3)/(1 + D(y(x), x)**2)**Rational(3, 2)))",
         3,
         [("0", "1"), ("x", "y"), ("2*x*y", "y**2 - x**2")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9157,7 +10148,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L3;8 III: y''' = 3 y' y''**2/(y'**2 - 1) + (y'**2 - 1)**2/x**2 f((x y'' - y' + y'**3)/(1 - y'**2)**(3/2))",
-        "Derivative(y(x), (x, 3)) - (3*Derivative(y(x), x)*Derivative(y(x), (x, 2))**2/(Derivative(y(x), x)**2 - 1) + (Derivative(y(x), x)**2 - 1)**2/x**2*f((x*Derivative(y(x), (x, 2)) - Derivative(y(x), x) + Derivative(y(x), x)**3)/(1 - Derivative(y(x), x)**2)**Rational(3, 2)))",
+        "D(y(x), (x, 3)) - (3*D(y(x), x)*D(y(x), (x, 2))**2/(D(y(x), x)**2 - 1) + (D(y(x), x)**2 - 1)**2/x**2*f((x*D(y(x), (x, 2)) - D(y(x), x) + D(y(x), x)**3)/(1 - D(y(x), x)**2)**Rational(3, 2)))",
         3,
         [("0", "1"), ("x", "y"), ("2*x*y", "y**2 + x**2")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9165,7 +10156,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L3;8 IV: y''' = 3 y''**2/(2 y') + y' f(x)",
-        "Derivative(y(x), (x, 3)) - (3*Derivative(y(x), (x, 2))**2/(2*Derivative(y(x), x)) + Derivative(y(x), x)*f(x))",
+        "D(y(x), (x, 3)) - (3*D(y(x), (x, 2))**2/(2*D(y(x), x)) + D(y(x), x)*f(x))",
         6,
         [("0", "1"), ("0", "y"), ("0", "y**2")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9173,7 +10164,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L4;1: y''' = h'''(x)/h''(x) y''",
-        "Derivative(y(x), (x, 3)) - (Derivative(h(x), (x, 3))/Derivative(h(x), (x, 2))*Derivative(y(x), (x, 2)))",
+        "D(y(x), (x, 3)) - (D(h(x), (x, 3))/D(h(x), (x, 2))*D(y(x), (x, 2)))",
         4,
         [("0", "1"), ("0", "x"), ("0", "h(x)"), ("0", "y")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9181,7 +10172,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L4;2: y''' = C y''**2/y'",
-        "Derivative(y(x), (x, 3)) - (C*Derivative(y(x), (x, 2))**2/Derivative(y(x), x))",
+        "D(y(x), (x, 3)) - (C*D(y(x), (x, 2))**2/D(y(x), x))",
         4,
         [("1", "0"), ("0", "1"), ("0", "y"), ("x", "0")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9189,7 +10180,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L4;3: y''' = C y''**((b - 2)/(b - 1))",
-        "Derivative(y(x), (x, 3)) - (C*Derivative(y(x), (x, 2))**((b - 2)/(b - 1)))",
+        "D(y(x), (x, 3)) - (C*D(y(x), (x, 2))**((b - 2)/(b - 1)))",
         4,
         [("0", "1"), ("1", "0"), ("0", "x"), ("x", "(1 + b)*y")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9197,7 +10188,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L4;4: y''' = 3 y' y''**2/(1 + y'**2) + C y''**2/(1 + y'**2)",
-        "Derivative(y(x), (x, 3)) - (3*Derivative(y(x), x)*Derivative(y(x), (x, 2))**2/(1 + Derivative(y(x), x)**2) + C*Derivative(y(x), (x, 2))**2/(1 + Derivative(y(x), x)**2))",
+        "D(y(x), (x, 3)) - (3*D(y(x), x)*D(y(x), (x, 2))**2/(1 + D(y(x), x)**2) + C*D(y(x), (x, 2))**2/(1 + D(y(x), x)**2))",
         4,
         [("0", "1"), ("1", "0"), ("x", "y"), ("y", "-x")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9205,7 +10196,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L4;5 I: y''' = 3 y''**2/(2 y') - 2 w**2 y'",
-        "Derivative(y(x), (x, 3)) - (3*Derivative(y(x), (x, 2))**2/(2*Derivative(y(x), x)) - 2*w**2*Derivative(y(x), x))",
+        "D(y(x), (x, 3)) - (3*D(y(x), (x, 2))**2/(2*D(y(x), x)) - 2*w**2*D(y(x), x))",
         6,
         [
             ("1", "0"),
@@ -9220,7 +10211,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L4;5 II: y''' = 3 y''**2/y' + C (2 x y'' + y')**(3/2)/(x**2 sqrt(y'))",
-        "Derivative(y(x), (x, 3)) - (3*Derivative(y(x), (x, 2))**2/Derivative(y(x), x) + C*(2*x*Derivative(y(x), (x, 2)) + Derivative(y(x), x))**Rational(3, 2)/(x**2*sqrt(Derivative(y(x), x))))",
+        "D(y(x), (x, 3)) - (3*D(y(x), (x, 2))**2/D(y(x), x) + C*(2*x*D(y(x), (x, 2)) + D(y(x), x))**Rational(3, 2)/(x**2*sqrt(D(y(x), x))))",
         4,
         [("0", "1"), ("x", "y"), ("2*x*y", "y**2"), ("x", "0")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9228,7 +10219,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L4;6: y''' = C exp(-y'')",
-        "Derivative(y(x), (x, 3)) - (C*exp(-Derivative(y(x), (x, 2))))",
+        "D(y(x), (x, 3)) - (C*exp(-D(y(x), (x, 2))))",
         4,
         [("0", "1"), ("0", "x"), ("1", "0"), ("x", "2*y + x**2/2")],
         f"{CRC3}, section 8.3.3, Table 5, pp. 210-211",
@@ -9236,7 +10227,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L6;1: y''' = 3 y''**2/(2 y')",
-        "Derivative(y(x), (x, 3)) - (3*Derivative(y(x), (x, 2))**2/(2*Derivative(y(x), x)))",
+        "D(y(x), (x, 3)) - (3*D(y(x), (x, 2))**2/(2*D(y(x), x)))",
         6,
         [("1", "0"), ("x", "0"), ("x**2", "0"), ("0", "1"), ("0", "y"), ("0", "y**2")],
         f"{CRC3}, section 8.3.3, pp. 211-212",
@@ -9244,7 +10235,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 8.3.3, L6;2: y''' = 3 y' y''**2/(1 + y'**2)",
-        "Derivative(y(x), (x, 3)) - (3*Derivative(y(x), x)*Derivative(y(x), (x, 2))**2/(1 + Derivative(y(x), x)**2))",
+        "D(y(x), (x, 3)) - (3*D(y(x), x)*D(y(x), (x, 2))**2/(1 + D(y(x), x)**2))",
         6,
         [
             ("1", "0"),
@@ -9258,7 +10249,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 9.1.1.2: u'' = A exp(u)",
-        "Derivative(u(theta), (theta, 2)) - A*exp(u(theta))",
+        "D(u(theta), (theta, 2)) - A*exp(u(theta))",
         2,
         [("1", "0"), ("theta", "-2")],
         f"{CRC3}, section 9.1.1.2, p. 219",
@@ -9268,7 +10259,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 9.1.1.2: u'' = A u**alpha",
-        "Derivative(u(theta), (theta, 2)) - A*u(theta)**alpha",
+        "D(u(theta), (theta, 2)) - A*u(theta)**alpha",
         2,
         [("1", "0"), ("(1 - alpha)*theta", "2*u")],
         f"{CRC3}, section 9.1.1.2, p. 219",
@@ -9278,7 +10269,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 9.1.1.2: u'' - w**2 u = A/u**3",
-        "Derivative(u(theta), (theta, 2)) - w**2*u(theta) - A/u(theta)**3",
+        "D(u(theta), (theta, 2)) - w**2*u(theta) - A/u(theta)**3",
         3,
         [
             ("1", "0"),
@@ -9292,7 +10283,7 @@ CRC_VOL3 = [
     ),
     ode(
         "CRC 3, 9.1.1.2: u'' = A/u**3",
-        "Derivative(u(theta), (theta, 2)) - A/u(theta)**3",
+        "D(u(theta), (theta, 2)) - A/u(theta)**3",
         3,
         [("1", "0"), ("theta**2", "theta*u"), ("2*theta", "u")],
         f"{CRC3}, section 9.1.1.2, p. 219",
@@ -9302,7 +10293,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.1.3.2: w_tt + eps w_t = F(w_xx)",
-        "Derivative(w(x, t), (t, 2)) + eps*Derivative(w(x, t), t) - (F(Derivative(w(x, t), (x, 2))))",
+        "D(w(x, t), (t, 2)) + eps*D(w(x, t), t) - (F(D(w(x, t), (x, 2))))",
         ("x", "t"),
         6,
         [
@@ -9319,7 +10310,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.1.3.2: w_tt + eps w_t = exp(w_xx)",
-        "Derivative(w(x, t), (t, 2)) + eps*Derivative(w(x, t), t) - (exp(Derivative(w(x, t), (x, 2))))",
+        "D(w(x, t), (t, 2)) + eps*D(w(x, t), t) - (exp(D(w(x, t), (x, 2))))",
         ("x", "t"),
         7,
         [
@@ -9336,7 +10327,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.1.3.2: w_tt + eps w_t = w_xx**(sigma + 1)",
-        "Derivative(w(x, t), (t, 2)) + eps*Derivative(w(x, t), t) - (Derivative(w(x, t), (x, 2))**(sigma + 1))",
+        "D(w(x, t), (t, 2)) + eps*D(w(x, t), t) - (D(w(x, t), (x, 2))**(sigma + 1))",
         ("x", "t"),
         7,
         [
@@ -9354,7 +10345,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.1.3.2: w_tt + eps w_t = 1/w_xx",
-        "Derivative(w(x, t), (t, 2)) + eps*Derivative(w(x, t), t) - (1/Derivative(w(x, t), (x, 2)))",
+        "D(w(x, t), (t, 2)) + eps*D(w(x, t), t) - (1/D(w(x, t), (x, 2)))",
         ("x", "t"),
         8,
         [
@@ -9372,7 +10363,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.1.3.2: w_tt + eps w_t = w_xx**(-1/3)",
-        "Derivative(w(x, t), (t, 2)) + eps*Derivative(w(x, t), t) - (Derivative(w(x, t), (x, 2))**(-Rational(1, 3)))",
+        "D(w(x, t), (t, 2)) + eps*D(w(x, t), t) - (D(w(x, t), (x, 2))**(-Rational(1, 3)))",
         ("x", "t"),
         8,
         [
@@ -9390,7 +10381,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.1.3.2: w_tt + eps w_t = log(w_xx)",
-        "Derivative(w(x, t), (t, 2)) + eps*Derivative(w(x, t), t) - (log(Derivative(w(x, t), (x, 2))))",
+        "D(w(x, t), (t, 2)) + eps*D(w(x, t), t) - (log(D(w(x, t), (x, 2))))",
         ("x", "t"),
         7,
         [
@@ -9407,7 +10398,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.1.4.1: u_tt + eps phi(u) u_t = (f(u) u_x)_x",
-        "Derivative(u(x, t), (t, 2)) + eps*(phi(u(x, t)))*Derivative(u(x, t), t) - Derivative((f(u(x, t)))*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) + eps*(phi(u(x, t)))*D(u(x, t), t) - D((f(u(x, t)))*D(u(x, t), x), x)",
         ("x", "t"),
         2,
         [("0", "1", "0"), ("1", "0", "0")],
@@ -9416,7 +10407,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.1.4.1: u_tt + eps exp(nu u) u_t = (exp(u) u_x)_x",
-        "Derivative(u(x, t), (t, 2)) + eps*(exp(nu*u(x, t)))*Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) + eps*(exp(nu*u(x, t)))*D(u(x, t), t) - D((exp(u(x, t)))*D(u(x, t), x), x)",
         ("x", "t"),
         3,
         [("0", "1", "0"), ("1", "0", "0"), ("(1 - 1/(2*nu))*x", "t", "-1/nu")],
@@ -9425,7 +10416,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.1.4.1: u_tt + eps u**nu u_t = (u**sigma u_x)_x",
-        "Derivative(u(x, t), (t, 2)) + eps*(u(x, t)**nu)*Derivative(u(x, t), t) - Derivative((u(x, t)**sigma)*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) + eps*(u(x, t)**nu)*D(u(x, t), t) - D((u(x, t)**sigma)*D(u(x, t), x), x)",
         ("x", "t"),
         3,
         [("0", "1", "0"), ("1", "0", "0"), ("(1 - sigma/(2*nu))*x", "t", "-u/nu")],
@@ -9434,7 +10425,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.1.4.1: u_tt + eps exp(u) u_t = u_xx",
-        "Derivative(u(x, t), (t, 2)) + eps*(exp(u(x, t)))*Derivative(u(x, t), t) - Derivative((1)*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) + eps*(exp(u(x, t)))*D(u(x, t), t) - D((1)*D(u(x, t), x), x)",
         ("x", "t"),
         3,
         [("0", "1", "0"), ("1", "0", "0"), ("x", "t", "-1")],
@@ -9443,7 +10434,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.1.4.1: u_tt + eps u**sigma u_t = u_xx",
-        "Derivative(u(x, t), (t, 2)) + eps*(u(x, t)**sigma)*Derivative(u(x, t), t) - Derivative((1)*Derivative(u(x, t), x), x)",
+        "D(u(x, t), (t, 2)) + eps*(u(x, t)**sigma)*D(u(x, t), t) - D((1)*D(u(x, t), x), x)",
         ("x", "t"),
         3,
         [("0", "1", "0"), ("1", "0", "0"), ("x", "t", "-u/sigma")],
@@ -9452,7 +10443,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.1.2: u_tt + eps u_t = (f(u) u_x)_x + (f(u) u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) + eps*Derivative(u(t, x, y), t) - Derivative((f(u(t, x, y)))*Derivative(u(t, x, y), x), x) - Derivative((f(u(t, x, y)))*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) + eps*D(u(t, x, y), t) - D((f(u(t, x, y)))*D(u(t, x, y), x), x) - D((f(u(t, x, y)))*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         4,
         [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("0", "0", "1", "0"), ("0", "y", "-x", "0")],
@@ -9461,7 +10452,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.1.2: u_tt + eps u_t = (exp(u) u_x)_x + (exp(u) u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) + eps*Derivative(u(t, x, y), t) - Derivative((exp(u(t, x, y)))*Derivative(u(t, x, y), x), x) - Derivative((exp(u(t, x, y)))*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) + eps*D(u(t, x, y), t) - D((exp(u(t, x, y)))*D(u(t, x, y), x), x) - D((exp(u(t, x, y)))*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         5,
         [
@@ -9475,7 +10466,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.1.2: u_tt + eps u_t = (u**sigma u_x)_x + (u**sigma u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) + eps*Derivative(u(t, x, y), t) - Derivative((u(t, x, y)**sigma)*Derivative(u(t, x, y), x), x) - Derivative((u(t, x, y)**sigma)*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) + eps*D(u(t, x, y), t) - D((u(t, x, y)**sigma)*D(u(t, x, y), x), x) - D((u(t, x, y)**sigma)*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         5,
         [
@@ -9490,7 +10481,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.1.2: u_tt + eps u_t = (u**(-2) u_x)_x + (u**(-2) u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) + eps*Derivative(u(t, x, y), t) - Derivative((u(t, x, y)**(-2))*Derivative(u(t, x, y), x), x) - Derivative((u(t, x, y)**(-2))*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) + eps*D(u(t, x, y), t) - D((u(t, x, y)**(-2))*D(u(t, x, y), x), x) - D((u(t, x, y)**(-2))*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         6,
         [
@@ -9505,7 +10496,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.1.2: u_tt + eps u_t = (u_x/u)_x + (u_y/u)_y",
-        "Derivative(u(t, x, y), (t, 2)) + eps*Derivative(u(t, x, y), t) - Derivative((1/u(t, x, y))*Derivative(u(t, x, y), x), x) - Derivative((1/u(t, x, y))*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) + eps*D(u(t, x, y), t) - D((1/u(t, x, y))*D(u(t, x, y), x), x) - D((1/u(t, x, y))*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         INFINITE,
         [
@@ -9521,7 +10512,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.1.2: u_tt + eps u_t = u_xx + u_yy",
-        "Derivative(u(t, x, y), (t, 2)) + eps*Derivative(u(t, x, y), t) - Derivative((1)*Derivative(u(t, x, y), x), x) - Derivative((1)*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) + eps*D(u(t, x, y), t) - D((1)*D(u(t, x, y), x), x) - D((1)*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         INFINITE,
         [
@@ -9538,7 +10529,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.2.1: u_tt = (f(u) u_x)_x + (g(u) u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) - Derivative((f(u(t, x, y)))*Derivative(u(t, x, y), x), x) - Derivative((g(u(t, x, y)))*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) - D((f(u(t, x, y)))*D(u(t, x, y), x), x) - D((g(u(t, x, y)))*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         4,
         [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("0", "0", "1", "0"), ("t", "x", "y", "0")],
@@ -9547,7 +10538,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.2.1: u_tt = u_xx + (g(u) u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) - Derivative((1)*Derivative(u(t, x, y), x), x) - Derivative((g(u(t, x, y)))*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) - D((1)*D(u(t, x, y), x), x) - D((g(u(t, x, y)))*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         5,
         [
@@ -9562,7 +10553,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.2.1: u_tt = u_xx + (exp(u) u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) - Derivative((1)*Derivative(u(t, x, y), x), x) - Derivative((exp(u(t, x, y)))*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) - D((1)*D(u(t, x, y), x), x) - D((exp(u(t, x, y)))*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         INFINITE,
         [
@@ -9579,7 +10570,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.2.1: u_tt = u_xx + (u**m u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) - Derivative((1)*Derivative(u(t, x, y), x), x) - Derivative((u(t, x, y)**m)*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) - D((1)*D(u(t, x, y), x), x) - D((u(t, x, y)**m)*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         6,
         [
@@ -9595,7 +10586,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.2.1: u_tt = u_xx + (u**(-4/3) u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) - Derivative((1)*Derivative(u(t, x, y), x), x) - Derivative((u(t, x, y)**(-Rational(4, 3)))*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) - D((1)*D(u(t, x, y), x), x) - D((u(t, x, y)**(-Rational(4, 3)))*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         7,
         [
@@ -9612,7 +10603,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.2.1: u_tt = (exp(u) u_x)_x + (exp(k u) u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) - Derivative((exp(u(t, x, y)))*Derivative(u(t, x, y), x), x) - Derivative((exp(k*u(t, x, y)))*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) - D((exp(u(t, x, y)))*D(u(t, x, y), x), x) - D((exp(k*u(t, x, y)))*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         5,
         [
@@ -9627,7 +10618,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.2.1: u_tt = (u**sigma u_x)_x + (u**m u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) - Derivative((u(t, x, y)**sigma)*Derivative(u(t, x, y), x), x) - Derivative((u(t, x, y)**m)*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) - D((u(t, x, y)**sigma)*D(u(t, x, y), x), x) - D((u(t, x, y)**m)*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         5,
         [
@@ -9642,7 +10633,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.2.2: u_tt + eps u_t = (f(u) u_x)_x + (g(u) u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) + eps*Derivative(u(t, x, y), t) - Derivative((f(u(t, x, y)))*Derivative(u(t, x, y), x), x) - Derivative((g(u(t, x, y)))*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) + eps*D(u(t, x, y), t) - D((f(u(t, x, y)))*D(u(t, x, y), x), x) - D((g(u(t, x, y)))*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         3,
         [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("0", "0", "1", "0")],
@@ -9651,7 +10642,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.2.2: u_tt + eps u_t = u_xx + (g(u) u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) + eps*Derivative(u(t, x, y), t) - Derivative((1)*Derivative(u(t, x, y), x), x) - Derivative((g(u(t, x, y)))*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) + eps*D(u(t, x, y), t) - D((1)*D(u(t, x, y), x), x) - D((g(u(t, x, y)))*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         3,
         [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("0", "0", "1", "0")],
@@ -9660,7 +10651,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.2.2: u_tt + eps u_t = u_xx + (exp(u) u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) + eps*Derivative(u(t, x, y), t) - Derivative((1)*Derivative(u(t, x, y), x), x) - Derivative((exp(u(t, x, y)))*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) + eps*D(u(t, x, y), t) - D((1)*D(u(t, x, y), x), x) - D((exp(u(t, x, y)))*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         4,
         [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("0", "0", "1", "0"), ("0", "0", "y", "2")],
@@ -9669,7 +10660,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.2.2: u_tt + eps u_t = u_xx + (u**m u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) + eps*Derivative(u(t, x, y), t) - Derivative((1)*Derivative(u(t, x, y), x), x) - Derivative((u(t, x, y)**m)*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) + eps*D(u(t, x, y), t) - D((1)*D(u(t, x, y), x), x) - D((u(t, x, y)**m)*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         4,
         [
@@ -9683,7 +10674,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.2.2: u_tt + eps u_t = u_xx + (u**(-4/3) u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) + eps*Derivative(u(t, x, y), t) - Derivative((1)*Derivative(u(t, x, y), x), x) - Derivative((u(t, x, y)**(-Rational(4, 3)))*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) + eps*D(u(t, x, y), t) - D((1)*D(u(t, x, y), x), x) - D((u(t, x, y)**(-Rational(4, 3)))*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         5,
         [
@@ -9698,7 +10689,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.2.2: u_tt + eps u_t = (exp(u) u_x)_x + (exp(k u) u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) + eps*Derivative(u(t, x, y), t) - Derivative((exp(u(t, x, y)))*Derivative(u(t, x, y), x), x) - Derivative((exp(k*u(t, x, y)))*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) + eps*D(u(t, x, y), t) - D((exp(u(t, x, y)))*D(u(t, x, y), x), x) - D((exp(k*u(t, x, y)))*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         4,
         [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("0", "0", "1", "0"), ("0", "x", "k*y", "2")],
@@ -9707,7 +10698,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.2.2.2: u_tt + eps u_t = (u**sigma u_x)_x + (u**m u_y)_y",
-        "Derivative(u(t, x, y), (t, 2)) + eps*Derivative(u(t, x, y), t) - Derivative((u(t, x, y)**sigma)*Derivative(u(t, x, y), x), x) - Derivative((u(t, x, y)**m)*Derivative(u(t, x, y), y), y)",
+        "D(u(t, x, y), (t, 2)) + eps*D(u(t, x, y), t) - D((u(t, x, y)**sigma)*D(u(t, x, y), x), x) - D((u(t, x, y)**m)*D(u(t, x, y), y), y)",
         ("t", "x", "y"),
         4,
         [
@@ -9721,7 +10712,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.1.1: u_tt = div(f(u) grad u)",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((f(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((f(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((f(u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((f(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((f(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((f(u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         8,
         [
@@ -9739,7 +10730,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.1.1: u_tt = div(exp(u) grad u)",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         9,
         [
@@ -9757,7 +10748,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.1.1: u_tt = div(u**sigma grad u)",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((u(t, x, y, z)**sigma)*Derivative(u(t, x, y, z), x), x) - Derivative((u(t, x, y, z)**sigma)*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**sigma)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((u(t, x, y, z)**sigma)*D(u(t, x, y, z), x), x) - D((u(t, x, y, z)**sigma)*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**sigma)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         9,
         [
@@ -9776,7 +10767,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.1.1: u_tt = div(u**(-4) grad u)",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((u(t, x, y, z)**(-4))*Derivative(u(t, x, y, z), x), x) - Derivative((u(t, x, y, z)**(-4))*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**(-4))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((u(t, x, y, z)**(-4))*D(u(t, x, y, z), x), x) - D((u(t, x, y, z)**(-4))*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**(-4))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         10,
         [
@@ -9795,7 +10786,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.1.1: u_tt = div(u**(-4/5) grad u)",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((u(t, x, y, z)**(-Rational(4, 5)))*Derivative(u(t, x, y, z), x), x) - Derivative((u(t, x, y, z)**(-Rational(4, 5)))*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**(-Rational(4, 5)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((u(t, x, y, z)**(-Rational(4, 5)))*D(u(t, x, y, z), x), x) - D((u(t, x, y, z)**(-Rational(4, 5)))*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**(-Rational(4, 5)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         12,
         [
@@ -9817,7 +10808,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.1.1: u_tt = u_xx + u_yy + u_zz",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((1)*Derivative(u(t, x, y, z), y), y) - Derivative((1)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((1)*D(u(t, x, y, z), x), x) - D((1)*D(u(t, x, y, z), y), y) - D((1)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         INFINITE,
         [
@@ -9843,7 +10834,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.1.2: u_tt + eps u_t = div(f(u) grad u)",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((f(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((f(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((f(u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((f(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((f(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((f(u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         7,
         [
@@ -9860,7 +10851,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.1.2: u_tt + eps u_t = div(exp(u) grad u)",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         8,
         [
@@ -9877,7 +10868,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.1.2: u_tt + eps u_t = div(u**sigma grad u)",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((u(t, x, y, z)**sigma)*Derivative(u(t, x, y, z), x), x) - Derivative((u(t, x, y, z)**sigma)*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**sigma)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((u(t, x, y, z)**sigma)*D(u(t, x, y, z), x), x) - D((u(t, x, y, z)**sigma)*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**sigma)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         8,
         [
@@ -9895,7 +10886,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.1.2: u_tt + eps u_t = div(u**(-2) grad u)",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((u(t, x, y, z)**(-2))*Derivative(u(t, x, y, z), x), x) - Derivative((u(t, x, y, z)**(-2))*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**(-2))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((u(t, x, y, z)**(-2))*D(u(t, x, y, z), x), x) - D((u(t, x, y, z)**(-2))*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**(-2))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         9,
         [
@@ -9913,7 +10904,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.1.2: u_tt + eps u_t = div(u**(-4/5) grad u)",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((u(t, x, y, z)**(-Rational(4, 5)))*Derivative(u(t, x, y, z), x), x) - Derivative((u(t, x, y, z)**(-Rational(4, 5)))*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**(-Rational(4, 5)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((u(t, x, y, z)**(-Rational(4, 5)))*D(u(t, x, y, z), x), x) - D((u(t, x, y, z)**(-Rational(4, 5)))*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**(-Rational(4, 5)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         11,
         [
@@ -9934,7 +10925,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.1.2: u_tt + eps u_t = u_xx + u_yy + u_zz",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((1)*Derivative(u(t, x, y, z), y), y) - Derivative((1)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((1)*D(u(t, x, y, z), x), x) - D((1)*D(u(t, x, y, z), y), y) - D((1)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         INFINITE,
         [
@@ -9955,7 +10946,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.1: u_tt = (f(u) u_x)_x + (f(u) u_y)_y + (h(u) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((f(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((f(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((h(u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((f(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((f(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((h(u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         6,
         [
@@ -9971,7 +10962,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.1: u_tt = (exp(u) u_x)_x + (exp(u) u_y)_y + (exp(k u) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((exp(k*u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((exp(k*u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         7,
         [
@@ -9988,7 +10979,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.1: u_tt = (u**nu u_x)_x + (u**nu u_y)_y + (u**m u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((u(t, x, y, z)**nu)*Derivative(u(t, x, y, z), x), x) - Derivative((u(t, x, y, z)**nu)*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**m)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((u(t, x, y, z)**nu)*D(u(t, x, y, z), x), x) - D((u(t, x, y, z)**nu)*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**m)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         7,
         [
@@ -10005,7 +10996,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.1: u_tt = (f(u) u_x)_x + (f(u) u_y)_y + u_zz",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((f(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((f(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((1)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((f(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((f(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((1)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         7,
         [
@@ -10022,7 +11013,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.1: u_tt = (u**nu u_x)_x + (u**nu u_y)_y + u_zz",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((u(t, x, y, z)**nu)*Derivative(u(t, x, y, z), x), x) - Derivative((u(t, x, y, z)**nu)*Derivative(u(t, x, y, z), y), y) - Derivative((1)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((u(t, x, y, z)**nu)*D(u(t, x, y, z), x), x) - D((u(t, x, y, z)**nu)*D(u(t, x, y, z), y), y) - D((1)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         8,
         [
@@ -10040,7 +11031,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.1: u_tt = (u_x/u)_x + (u_y/u)_y + u_zz",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((1/u(t, x, y, z))*Derivative(u(t, x, y, z), x), x) - Derivative((1/u(t, x, y, z))*Derivative(u(t, x, y, z), y), y) - Derivative((1)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((1/u(t, x, y, z))*D(u(t, x, y, z), x), x) - D((1/u(t, x, y, z))*D(u(t, x, y, z), y), y) - D((1)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         INFINITE,
         [
@@ -10059,7 +11050,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.1: u_tt = (exp(u) u_x)_x + (exp(u) u_y)_y + u_zz",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((1)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((1)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         INFINITE,
         [
@@ -10078,7 +11069,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.1: u_tt = u_xx + u_yy + (h(u) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((1)*Derivative(u(t, x, y, z), y), y) - Derivative((h(u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((1)*D(u(t, x, y, z), x), x) - D((1)*D(u(t, x, y, z), y), y) - D((h(u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         8,
         [
@@ -10096,7 +11087,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.1: u_tt = u_xx + u_yy + (u**m u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((1)*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**m)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((1)*D(u(t, x, y, z), x), x) - D((1)*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**m)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         9,
         [
@@ -10115,7 +11106,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.1: u_tt = u_xx + u_yy + (u**4 u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((1)*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**4)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((1)*D(u(t, x, y, z), x), x) - D((1)*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**4)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         12,
         [
@@ -10137,7 +11128,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.1: u_tt = u_xx + u_yy + (u**(-4/3) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((1)*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**(-Rational(4, 3)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((1)*D(u(t, x, y, z), x), x) - D((1)*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**(-Rational(4, 3)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         10,
         [
@@ -10157,7 +11148,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.1: u_tt = u_xx + u_yy + (exp(u) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((1)*Derivative(u(t, x, y, z), y), y) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((1)*D(u(t, x, y, z), x), x) - D((1)*D(u(t, x, y, z), y), y) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         9,
         [
@@ -10176,7 +11167,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.2: u_tt + eps u_t = (f(u) u_x)_x + (f(u) u_y)_y + (h(u) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((f(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((f(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((h(u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((f(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((f(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((h(u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         5,
         [
@@ -10191,7 +11182,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.2: u_tt + eps u_t = (exp(u) u_x)_x + (exp(u) u_y)_y + (exp(k u) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((exp(k*u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((exp(k*u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         6,
         [
@@ -10207,7 +11198,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.2: u_tt + eps u_t = (u**nu u_x)_x + (u**nu u_y)_y + (u**m u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((u(t, x, y, z)**nu)*Derivative(u(t, x, y, z), x), x) - Derivative((u(t, x, y, z)**nu)*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**m)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((u(t, x, y, z)**nu)*D(u(t, x, y, z), x), x) - D((u(t, x, y, z)**nu)*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**m)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         6,
         [
@@ -10223,7 +11214,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.2: u_tt + eps u_t = (u**nu u_x)_x + (u**nu u_y)_y + u_zz",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((u(t, x, y, z)**nu)*Derivative(u(t, x, y, z), x), x) - Derivative((u(t, x, y, z)**nu)*Derivative(u(t, x, y, z), y), y) - Derivative((1)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((u(t, x, y, z)**nu)*D(u(t, x, y, z), x), x) - D((u(t, x, y, z)**nu)*D(u(t, x, y, z), y), y) - D((1)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         6,
         [
@@ -10239,7 +11230,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.2: u_tt + eps u_t = (u_x/u)_x + (u_y/u)_y + u_zz",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((1/u(t, x, y, z))*Derivative(u(t, x, y, z), x), x) - Derivative((1/u(t, x, y, z))*Derivative(u(t, x, y, z), y), y) - Derivative((1)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((1/u(t, x, y, z))*D(u(t, x, y, z), x), x) - D((1/u(t, x, y, z))*D(u(t, x, y, z), y), y) - D((1)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         INFINITE,
         [
@@ -10256,7 +11247,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.2: u_tt + eps u_t = (exp(u) u_x)_x + (exp(u) u_y)_y + u_zz",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((1)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((1)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         6,
         [
@@ -10272,7 +11263,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.2: u_tt + eps u_t = u_xx + u_yy + (u**m u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((1)*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**m)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((1)*D(u(t, x, y, z), x), x) - D((1)*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**m)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         6,
         [
@@ -10288,7 +11279,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.2: u_tt + eps u_t = u_xx + u_yy + (u**(-4/3) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((1)*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**(-Rational(4, 3)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((1)*D(u(t, x, y, z), x), x) - D((1)*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**(-Rational(4, 3)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         7,
         [
@@ -10305,7 +11296,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.2.2: u_tt + eps u_t = u_xx + u_yy + (exp(u) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((1)*Derivative(u(t, x, y, z), y), y) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((1)*D(u(t, x, y, z), x), x) - D((1)*D(u(t, x, y, z), y), y) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         6,
         [
@@ -10321,7 +11312,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.3.1: u_tt = (f(u) u_x)_x + (g(u) u_y)_y + (h(u) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((f(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((g(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((h(u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((f(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((g(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((h(u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         5,
         [
@@ -10336,7 +11327,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.3.1: u_tt = u_xx + (g(u) u_y)_y + (h(u) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((g(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((h(u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((1)*D(u(t, x, y, z), x), x) - D((g(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((h(u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         6,
         [
@@ -10352,7 +11343,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.3.1: u_tt = u_xx + (exp(u) u_y)_y + (exp(k u) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((exp(k*u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((1)*D(u(t, x, y, z), x), x) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((exp(k*u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         7,
         [
@@ -10369,7 +11360,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.3.1: u_tt = u_xx + (u**nu u_y)_y + (u**m u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((u(t, x, y, z)**nu)*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**m)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((1)*D(u(t, x, y, z), x), x) - D((u(t, x, y, z)**nu)*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**m)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         7,
         [
@@ -10386,7 +11377,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.3.1: u_tt = (exp(u) u_x)_x + (exp(k1 u) u_y)_y + (exp(k2 u) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((exp(k1*u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((exp(k2*u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((exp(k1*u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((exp(k2*u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         6,
         [
@@ -10402,7 +11393,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.3.1: u_tt = (u**sigma u_x)_x + (u**nu u_y)_y + (u**m u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) - Derivative((u(t, x, y, z)**sigma)*Derivative(u(t, x, y, z), x), x) - Derivative((u(t, x, y, z)**nu)*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**m)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) - D((u(t, x, y, z)**sigma)*D(u(t, x, y, z), x), x) - D((u(t, x, y, z)**nu)*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**m)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         6,
         [
@@ -10418,7 +11409,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.3.2: u_tt + eps u_t = (f(u) u_x)_x + (g(u) u_y)_y + (h(u) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((f(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((g(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((h(u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((f(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((g(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((h(u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         4,
         [
@@ -10432,7 +11423,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.3.2: u_tt + eps u_t = u_xx + (exp(u) u_y)_y + (exp(k u) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((exp(k*u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((1)*D(u(t, x, y, z), x), x) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((exp(k*u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         5,
         [
@@ -10447,7 +11438,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.3.2: u_tt + eps u_t = u_xx + (u**nu u_y)_y + (u**m u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((1)*Derivative(u(t, x, y, z), x), x) - Derivative((u(t, x, y, z)**nu)*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**m)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((1)*D(u(t, x, y, z), x), x) - D((u(t, x, y, z)**nu)*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**m)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         5,
         [
@@ -10462,7 +11453,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.3.2: u_tt + eps u_t = (exp(u) u_x)_x + (exp(k1 u) u_y)_y + (exp(k2 u) u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((exp(u(t, x, y, z)))*Derivative(u(t, x, y, z), x), x) - Derivative((exp(k1*u(t, x, y, z)))*Derivative(u(t, x, y, z), y), y) - Derivative((exp(k2*u(t, x, y, z)))*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((exp(u(t, x, y, z)))*D(u(t, x, y, z), x), x) - D((exp(k1*u(t, x, y, z)))*D(u(t, x, y, z), y), y) - D((exp(k2*u(t, x, y, z)))*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         5,
         [
@@ -10477,7 +11468,7 @@ CRC_VOL3 = [
     ),
     pde(
         "CRC 3, 9.2.3.3.2: u_tt + eps u_t = (u**sigma u_x)_x + (u**nu u_y)_y + (u**m u_z)_z",
-        "Derivative(u(t, x, y, z), (t, 2)) + eps*Derivative(u(t, x, y, z), t) - Derivative((u(t, x, y, z)**sigma)*Derivative(u(t, x, y, z), x), x) - Derivative((u(t, x, y, z)**nu)*Derivative(u(t, x, y, z), y), y) - Derivative((u(t, x, y, z)**m)*Derivative(u(t, x, y, z), z), z)",
+        "D(u(t, x, y, z), (t, 2)) + eps*D(u(t, x, y, z), t) - D((u(t, x, y, z)**sigma)*D(u(t, x, y, z), x), x) - D((u(t, x, y, z)**nu)*D(u(t, x, y, z), y), y) - D((u(t, x, y, z)**m)*D(u(t, x, y, z), z), z)",
         ("t", "x", "y", "z"),
         5,
         [
@@ -10498,14 +11489,12 @@ CRC_VOL3 = [
 # the issue are left out, only their governing equations are here; the PDE
 # systems (Didovych's Keller-Segel, Torrisi-Tracina) are in PDE_SYSTEMS.
 _NUCCI = (
-    "Derivative(u(t), (t, 2)) - (2*a - h)*Derivative(u(t), t)**2/(a*u(t)) "
-    "+ (a + c - 2*h)*Derivative(u(t), t) + a*c*u(t)**2/K - a*(c - h)*u(t)"
+    "D(u(t), (t, 2)) - (2*a - h)*D(u(t), t)**2/(a*u(t)) "
+    "+ (a + c - 2*h)*D(u(t), t) + a*c*u(t)**2/K - a*(c - h)*u(t)"
 )
-_GBURGERS = "Derivative(u(x, t), t) + alpha*Derivative(u(x, t)**n, x) - b*{g}*Derivative(u(x, t)**n, (x, 2))"
-_GBKDV = "Derivative(u(x, t), t) + alpha*Derivative(u(x, t)**{n}, x) + Derivative(u(x, t), (x, 2)) - b*{g}*Derivative(u(x, t), (x, 3))"
-_GKDV = (
-    "Derivative(u(x, t), t) + u(x, t)**n*Derivative(u(x, t), x) + {g}*Derivative(u(x, t), (x, 3))"
-)
+_GBURGERS = "D(u(x, t), t) + alpha*D(u(x, t)**n, x) - b*{g}*D(u(x, t)**n, (x, 2))"
+_GBKDV = "D(u(x, t), t) + alpha*D(u(x, t)**{n}, x) + D(u(x, t), (x, 2)) - b*{g}*D(u(x, t), (x, 3))"
+_GKDV = "D(u(x, t), t) + u(x, t)**n*D(u(x, t), x) + {g}*D(u(x, t), (x, 3))"
 _NUCCI_ARTICLE = f"{CHERNIHA_SOURCE}: Nucci, Sanchini, Easter Island population model"
 _AMIN_ARTICLE = (
     f"{CHERNIHA_SOURCE}: Abd-el-Malek, Amin, generalized Burgers', Burgers'-KdV and KdV "
@@ -10533,8 +11522,8 @@ CHERNIHA = [
     ),
     ode(
         "Nucci, Sanchini (24), case B: a = 2 c",
-        "Derivative(u(t), (t, 2)) - (4*c - h)*Derivative(u(t), t)**2/(2*c*u(t)) "
-        "+ (3*c - 2*h)*Derivative(u(t), t) + 2*c**2*u(t)**2/K - 2*c*(c - h)*u(t)",
+        "D(u(t), (t, 2)) - (4*c - h)*D(u(t), t)**2/(2*c*u(t)) "
+        "+ (3*c - 2*h)*D(u(t), t) + 2*c**2*u(t)**2/K - 2*c*(c - h)*u(t)",
         2,
         [("1", "0"), ("exp(-c*t)", "2*c*exp(-c*t)*u")],
         f"{_NUCCI_ARTICLE}, (36)-(37)",
@@ -10543,7 +11532,7 @@ CHERNIHA = [
     ),
     ode(
         "Nucci, Sanchini (42): a = 2 c, h = 3 c/2",
-        "Derivative(u(t), (t, 2)) - 5*Derivative(u(t), t)**2/(4*u(t)) + 2*c**2*u(t)**2/K + c**2*u(t)",
+        "D(u(t), (t, 2)) - 5*D(u(t), t)**2/(4*u(t)) + 2*c**2*u(t)**2/K + c**2*u(t)",
         3,
         [("1", "0"), ("exp(-c*t)", "2*c*exp(-c*t)*u"), ("exp(c*t)", "-2*c*exp(c*t)*u")],
         f"{_NUCCI_ARTICLE}, (41)-(43)",
@@ -10553,7 +11542,7 @@ CHERNIHA = [
     ),
     ode(
         "Nucci, Sanchini (45): linearizable third order equation",
-        "Derivative(u(t), (t, 3)) - c**2*Derivative(u(t), t) - 9*Derivative(u(t), t)*Derivative(u(t), (t, 2))/(2*u(t)) + 15*Derivative(u(t), t)**3/(4*u(t)**2)",
+        "D(u(t), (t, 3)) - c**2*D(u(t), t) - 9*D(u(t), t)*D(u(t), (t, 2))/(2*u(t)) + 15*D(u(t), t)**3/(4*u(t)**2)",
         7,
         [
             ("exp(c*t)", "-2*c*exp(c*t)*u"),
@@ -10694,8 +11683,8 @@ CHERNIHA = [
     ),
     pde(
         "Abd-el-Malek, Amin (46): u_t + u**n u_x + delta u/t + t**(lam (1 - delta n) - delta n) u_xxx = 0",
-        "Derivative(u(x, t), t) + u(x, t)**n*Derivative(u(x, t), x) + delta*u(x, t)/t "
-        "+ t**(lam*(1 - delta*n) - delta*n)*Derivative(u(x, t), (x, 3))",
+        "D(u(x, t), t) + u(x, t)**n*D(u(x, t), x) + delta*u(x, t)/t "
+        "+ t**(lam*(1 - delta*n) - delta*n)*D(u(x, t), (x, 3))",
         ("x", "t"),
         2,
         [
@@ -10706,8 +11695,8 @@ CHERNIHA = [
     ),
     pde(
         "Broadbridge (6): psi_t = Laplace psi + c psi log psi in 3-D",
-        "Derivative(u(x, y, z, t), t) - Derivative(u(x, y, z, t), (x, 2)) - Derivative(u(x, y, z, t), (y, 2)) "
-        "- Derivative(u(x, y, z, t), (z, 2)) - c*u(x, y, z, t)*log(u(x, y, z, t))",
+        "D(u(x, y, z, t), t) - D(u(x, y, z, t), (x, 2)) - D(u(x, y, z, t), (y, 2)) "
+        "- D(u(x, y, z, t), (z, 2)) - c*u(x, y, z, t)*log(u(x, y, z, t))",
         ("x", "y", "z", "t"),
         11,
         [
@@ -10875,23 +11864,20 @@ _FISHER_CYL = (
 
 def _beam(K, D, F):
     U = "u(t, x)"
-    return (
-        f"Derivative({U}, (t, 2)) + Derivative(({K})*Derivative({U}, (x, 3)), x) "
-        f"- Derivative(({D})*Derivative({U}, x), x) - ({F})"
-    )
+    return f"D({U}, (t, 2)) + D(({K})*D({U}, (x, 3)), x) - D(({D})*D({U}, x), x) - ({F})"
 
 
 def _rdc(rhs):
-    return f"Derivative(u(t, x), t) - ({rhs})"
+    return f"D(u(t, x), t) - ({rhs})"
 
 
 def _ma(h):
-    return f"Derivative({_W}, (x, 2))*Derivative({_W}, (y, 2)) - Derivative({_W}, x, y)**2 + {h}"
+    return f"D({_W}, (x, 2))*D({_W}, (y, 2)) - D({_W}, x, y)**2 + {h}"
 
 
 def _fin(h, hp):
     """(k(y) y')' = h(y) with k = h'/m**2: Orhan's (10) under the admissibility condition (15)."""
-    return f"Derivative(({hp})/m**2*Derivative(y(x), x), x) - ({h})"
+    return f"D(({hp})/m**2*D(y(x), x), x) - ({h})"
 
 
 def _fin_generators(h, hp):
@@ -10909,34 +11895,28 @@ def _fin_generators(h, hp):
 
 
 def _kv(f, C, B):
-    return (
-        f"Derivative({_U}, (t, 2)) - Derivative(({C})*Derivative({f}, x), x) "
-        f"- Derivative(({B})*Derivative({_U}, t, x), x)"
-    )
+    return f"D({_U}, (t, 2)) - D(({C})*D({f}, x), x) - D(({B})*D({_U}, t, x), x)"
 
 
 def _zk(f, g, h):
-    return f"Derivative({_U3}, t) + Derivative({f}, x) + Derivative({g}, (x, 3)) + Derivative({h}, x, (y, 2))"
+    return f"D({_U3}, t) + D({f}, x) + D({g}, (x, 3)) + D({h}, x, (y, 2))"
 
 
 def _ch(phi, b="0"):
-    return f"nu*Derivative({_U}, t) - Derivative({phi} - Derivative({_U}, (x, 2)) + {b}*Derivative({_U}, t), (x, 2))"
+    return f"nu*D({_U}, t) - D({phi} - D({_U}, (x, 2)) + {b}*D({_U}, t), (x, 2))"
 
 
 def _jm(rest):
     return (
-        f"Derivative({_J}, (x, 3), y) + 3*Derivative({_J}, y)*Derivative({_J}, (x, 2)) "
-        f"+ 3*Derivative({_J}, x)*Derivative({_J}, x, y) + {rest}"
+        f"D({_J}, (x, 3), y) + 3*D({_J}, y)*D({_J}, (x, 2)) + 3*D({_J}, x)*D({_J}, x, y) + {rest}"
     )
 
 
 def _fisher_cyl(f, g):
-    return f"Derivative({_U}, t) - ({f}) - Derivative(x*({g})*Derivative({_U}, x), x)/x"
+    return f"D({_U}, t) - ({f}) - D(x*({g})*D({_U}, x), x)/x"
 
 
-_POLY_F = (
-    f"(Derivative({_P}, (x, 2))**2 + 2*Derivative({_P}, x, y)**2 + Derivative({_P}, (y, 2))**2)"
-)
+_POLY_F = f"(D({_P}, (x, 2))**2 + 2*D({_P}, x, y)**2 + D({_P}, (y, 2))**2)"
 _T5 = [
     ("1", "0", "0", "0", "0"),
     ("0", "1", "0", "0", "0"),
@@ -10947,7 +11927,7 @@ _T5 = [
 MDPI_SYMMETRY = [
     pde(
         "Badgaish (2): Jordan-Moore-Gibson-Thompson equation",
-        "tau0*Derivative(p(t, x), (t, 3)) + (1 - 2*k*Derivative(p(t, x), t))*Derivative(p(t, x), (t, 2)) - c**2*Derivative(p(t, x), (x, 2)) - b*Derivative(p(t, x), t, (x, 2))",
+        "tau0*D(p(t, x), (t, 3)) + (1 - 2*k*D(p(t, x), t))*D(p(t, x), (t, 2)) - c**2*D(p(t, x), (x, 2)) - b*D(p(t, x), t, (x, 2))",
         ("t", "x"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1"), ("0", "0", "x")],
@@ -10957,7 +11937,7 @@ MDPI_SYMMETRY = [
     ),
     pde(
         "Aliyu et al. (1): Estevez-Mansfield-Clarkson equation",
-        f"Derivative({_U}, (x, 3), t) + b*(Derivative({_U}, x)*Derivative({_U}, x, t) + Derivative({_U}, (x, 2))*Derivative({_U}, t)) + Derivative({_U}, (x, 2))",
+        f"D({_U}, (x, 3), t) + b*(D({_U}, x)*D({_U}, x, t) + D({_U}, (x, 2))*D({_U}, t)) + D({_U}, (x, 2))",
         ("x", "t"),
         INFINITE,
         [
@@ -10972,7 +11952,7 @@ MDPI_SYMMETRY = [
     ),
     pde(
         "Qin et al. (5): (2+1)-dimensional seventh-order Caudrey-Dodd-Gibbon-KP equation",
-        "Derivative(Derivative(u(x, y, t), t) + 420*u(x, y, t)**3*Derivative(u(x, y, t), x) + 210*u(x, y, t)**2*Derivative(u(x, y, t), (x, 3)) + 420*u(x, y, t)*Derivative(u(x, y, t), x)*Derivative(u(x, y, t), (x, 2)) + 28*u(x, y, t)*Derivative(u(x, y, t), (x, 5)) + 28*Derivative(u(x, y, t), x)*Derivative(u(x, y, t), (x, 4)) + 70*Derivative(u(x, y, t), (x, 2))*Derivative(u(x, y, t), (x, 3)) + Derivative(u(x, y, t), (x, 7)), x) + alpha*Derivative(u(x, y, t), (y, 2))",
+        "D(D(u(x, y, t), t) + 420*u(x, y, t)**3*D(u(x, y, t), x) + 210*u(x, y, t)**2*D(u(x, y, t), (x, 3)) + 420*u(x, y, t)*D(u(x, y, t), x)*D(u(x, y, t), (x, 2)) + 28*u(x, y, t)*D(u(x, y, t), (x, 5)) + 28*D(u(x, y, t), x)*D(u(x, y, t), (x, 4)) + 70*D(u(x, y, t), (x, 2))*D(u(x, y, t), (x, 3)) + D(u(x, y, t), (x, 7)), x) + alpha*D(u(x, y, t), (y, 2))",
         ("x", "y", "t"),
         5,
         [
@@ -10987,7 +11967,7 @@ MDPI_SYMMETRY = [
     ),
     pde(
         "Hussain et al. (2): integral Jimbo-Miwa equation",
-        f"Derivative({_J}, (x, 3), y) + 3*Derivative(Derivative({_J}, x)*Derivative({_J}, y), x) + 2*(Derivative({_J}, x, t) + Derivative({_J}, y, t) + Derivative({_J}, z, t)) - 3*Derivative({_J}, x, z)",
+        f"D({_J}, (x, 3), y) + 3*D(D({_J}, x)*D({_J}, y), x) + 2*(D({_J}, x, t) + D({_J}, y, t) + D({_J}, z, t)) - 3*D({_J}, x, z)",
         ("x", "y", "z", "t"),
         INFINITE,
         [
@@ -11006,7 +11986,7 @@ MDPI_SYMMETRY = [
     ),
     pde(
         "Halder et al. (1.1): Jimbo-Miwa equation",
-        _jm(f"2*Derivative({_J}, t, y) - 3*Derivative({_J}, x, z)"),
+        _jm(f"2*D({_J}, t, y) - 3*D({_J}, x, z)"),
         ("x", "y", "z", "t"),
         INFINITE,
         [
@@ -11029,9 +12009,7 @@ MDPI_SYMMETRY = [
     ),
     pde(
         "Halder et al. (1.2): extended Jimbo-Miwa equation",
-        _jm(
-            f"2*Derivative({_J}, t, y) - 3*(Derivative({_J}, x, z) + Derivative({_J}, y, z) + Derivative({_J}, (z, 2)))"
-        ),
+        _jm(f"2*D({_J}, t, y) - 3*(D({_J}, x, z) + D({_J}, y, z) + D({_J}, (z, 2)))"),
         ("x", "y", "z", "t"),
         INFINITE,
         [
@@ -11051,7 +12029,7 @@ MDPI_SYMMETRY = [
     ),
     pde(
         "Lu, Zhang (1): Gibbons-Tsarev equation u_tt = u_x u_tx - u_t u_xx + 1",
-        f"Derivative({_U}, (t, 2)) - Derivative({_U}, x)*Derivative({_U}, t, x) + Derivative({_U}, t)*Derivative({_U}, (x, 2)) - 1",
+        f"D({_U}, (t, 2)) - D({_U}, x)*D({_U}, t, x) + D({_U}, t)*D({_U}, (x, 2)) - 1",
         ("x", "t"),
         5,
         [
@@ -11065,7 +12043,7 @@ MDPI_SYMMETRY = [
     ),
     pde(
         "Aliyu et al. (1): sixth-order Ramani equation",
-        f"-5*Derivative({_U}, (t, 2)) + 45*Derivative({_U}, x)**2*Derivative({_U}, (x, 2)) + 15*Derivative({_U}, (x, 2))*Derivative({_U}, (x, 3)) - 5*(3*Derivative({_U}, x)*Derivative({_U}, x, t) + 3*Derivative({_U}, t)*Derivative({_U}, (x, 2)) + Derivative({_U}, (x, 3), t)) + 15*Derivative({_U}, x)*Derivative({_U}, (x, 4)) + Derivative({_U}, (x, 6))",
+        f"-5*D({_U}, (t, 2)) + 45*D({_U}, x)**2*D({_U}, (x, 2)) + 15*D({_U}, (x, 2))*D({_U}, (x, 3)) - 5*(3*D({_U}, x)*D({_U}, x, t) + 3*D({_U}, t)*D({_U}, (x, 2)) + D({_U}, (x, 3), t)) + 15*D({_U}, x)*D({_U}, (x, 4)) + D({_U}, (x, 6))",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "0", "1"), ("0", "1", "0"), ("x", "3*t", "-u")],
@@ -11073,7 +12051,7 @@ MDPI_SYMMETRY = [
     ),
     pde(
         "Abd-el-Malek, Amin, Mahmoud (5): linearized 2-D Bratu equation",
-        f"Derivative({_P}, (x, 2)) + Derivative({_P}, (y, 2)) + l*(1 + {_P})",
+        f"D({_P}, (x, 2)) + D({_P}, (y, 2)) + l*(1 + {_P})",
         ("x", "y"),
         INFINITE,
         [("1", "0", "0"), ("0", "1", "0"), ("-y", "x", "0"), ("0", "0", "1 + u")],
@@ -11082,7 +12060,7 @@ MDPI_SYMMETRY = [
     ),
     pde(
         "Abd-el-Malek, Amin, Mahmoud (6): 2-D Bratu equation, exp(u) to fourth order",
-        f"Derivative({_P}, (x, 2)) + Derivative({_P}, (y, 2)) + l*(1 + {_P} + {_P}**2/2 + {_P}**3/6 + {_P}**4/24)",
+        f"D({_P}, (x, 2)) + D({_P}, (y, 2)) + l*(1 + {_P} + {_P}**2/2 + {_P}**3/6 + {_P}**4/24)",
         ("x", "y"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("-y", "x", "0")],
@@ -11091,7 +12069,7 @@ MDPI_SYMMETRY = [
     ),
     pde(
         "Plaatjie (2): 2D nonlinear wave equation",
-        f"Derivative({_U3}, t, y) + a*Derivative({_U3}, (x, 3), y) + g*Derivative({_U3}, y)*Derivative({_U3}, (x, 2)) + b*Derivative({_U3}, x)*Derivative({_U3}, x, y) + s*Derivative({_U3}, (x, 2)) + l*Derivative({_U3}, (y, 2))",
+        f"D({_U3}, t, y) + a*D({_U3}, (x, 3), y) + g*D({_U3}, y)*D({_U3}, (x, 2)) + b*D({_U3}, x)*D({_U3}, x, y) + s*D({_U3}, (x, 2)) + l*D({_U3}, (y, 2))",
         ("t", "x", "y"),
         INFINITE,
         [
@@ -11109,7 +12087,7 @@ MDPI_SYMMETRY = [
     ),
     pde(
         "Huo, Li (7): extended (3+1)-dimensional shallow water wave equation",
-        f"Derivative(Derivative({_J}, y) + Derivative({_J}, x) + Derivative({_J}, z), t) + Derivative({_J}, (x, 3), y) + 3*g1*Derivative(Derivative({_J}, y)*Derivative({_J}, x), x) + g2*Derivative({_J}, (x, 2)) + g3*Derivative({_J}, (y, 2)) + g4*Derivative({_J}, x, y) + g5*Derivative({_J}, z, y)",
+        f"D(D({_J}, y) + D({_J}, x) + D({_J}, z), t) + D({_J}, (x, 3), y) + 3*g1*D(D({_J}, y)*D({_J}, x), x) + g2*D({_J}, (x, 2)) + g3*D({_J}, (y, 2)) + g4*D({_J}, x, y) + g5*D({_J}, z, y)",
         ("x", "y", "z", "t"),
         INFINITE,
         [
@@ -11136,7 +12114,7 @@ MDPI_SYMMETRY = [
     ),
     pde(
         "Yu et al. (1): Sharma-Tasso-Olver-Burgers equation",
-        f"Derivative({_U}, t) - a*(2*{_U}*Derivative({_U}, x) + Derivative({_U}, (x, 2))) - b*(3*{_U}**2*Derivative({_U}, x) + 3*Derivative({_U}, x)**2 + 3*{_U}*Derivative({_U}, (x, 2)) + Derivative({_U}, (x, 3)))",
+        f"D({_U}, t) - a*(2*{_U}*D({_U}, x) + D({_U}, (x, 2))) - b*(3*{_U}**2*D({_U}, x) + 3*D({_U}, x)**2 + 3*{_U}*D({_U}, (x, 2)) + D({_U}, (x, 3)))",
         ("x", "t"),
         3,
         [("1", "0", "0"), ("0", "1", "0"), ("x/3 + 2*a**2*t/(9*b)", "t", "-u/3 - a/(9*b)")],
@@ -11145,7 +12123,7 @@ MDPI_SYMMETRY = [
     ),
     pde(
         "Hussain et al. (2): two-dimensional Burgers-Huxley (Burgers-FitzHugh-Nagumo) equation",
-        f"Derivative({_U3}, t) - Derivative({_U3}, (x, 2)) - Derivative({_U3}, (y, 2)) - {_U3}*Derivative({_U3}, x) - {_U3}*Derivative({_U3}, y) - {_U3}*({_U3} - d)*(1 - {_U3})",
+        f"D({_U3}, t) - D({_U3}, (x, 2)) - D({_U3}, (y, 2)) - {_U3}*D({_U3}, x) - {_U3}*D({_U3}, y) - {_U3}*({_U3} - d)*(1 - {_U3})",
         ("t", "x", "y"),
         3,
         [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("0", "0", "1", "0")],
@@ -11306,37 +12284,37 @@ MDPI_SYMMETRY += [
 _CSP_CASES = [
     (
         "1",
-        "Derivative(exp(u(t, x))*Derivative(u(t, x), x), x)",
+        "D(exp(u(t, x))*D(u(t, x), x), x)",
         4,
         [("2*t", "x", "0"), ("0", "x", "2")],
     ),
     (
         "2",
-        "Derivative(exp(u(t, x))*Derivative(u(t, x), x), x) + p",
+        "D(exp(u(t, x))*D(u(t, x), x), x) + p",
         4,
         [("exp(-p*t)", "0", "p*exp(-p*t)"), ("0", "x", "2")],
     ),
     (
         "3",
-        "Derivative(exp(u(t, x))*Derivative(u(t, x), x), x) + exp(u(t, x))*Derivative(u(t, x), x) + 2*exp(u(t, x))/9",
+        "D(exp(u(t, x))*D(u(t, x), x), x) + exp(u(t, x))*D(u(t, x), x) + 2*exp(u(t, x))/9",
         4,
         [("t", "0", "-1"), ("0", "exp(-x/3)", "-2*exp(-x/3)/3")],
     ),
     (
         "4",
-        "Derivative(exp(u(t, x))*Derivative(u(t, x), x), x) + exp(u(t, x))*Derivative(u(t, x), x) + 2*exp(u(t, x))/9 + p",
+        "D(exp(u(t, x))*D(u(t, x), x), x) + exp(u(t, x))*D(u(t, x), x) + 2*exp(u(t, x))/9 + p",
         4,
         [("exp(-p*t)", "0", "p*exp(-p*t)"), ("0", "exp(-x/3)", "-2*exp(-x/3)/3")],
     ),
     (
         "5",
-        "Derivative(exp(u(t, x))*Derivative(u(t, x), x), x) + l3*exp(u(t, x))*Derivative(u(t, x), x) + l6*exp(u(t, x)) + p",
+        "D(exp(u(t, x))*D(u(t, x), x), x) + l3*exp(u(t, x))*D(u(t, x), x) + l6*exp(u(t, x)) + p",
         3,
         [("exp(-p*t)", "0", "p*exp(-p*t)")],
     ),
     (
         "6",
-        "Derivative(exp(n*u(t, x))*Derivative(u(t, x), x), x) + l2*exp(m*u(t, x))*Derivative(u(t, x), x) + l3*exp((2*m - n)*u(t, x))",
+        "D(exp(n*u(t, x))*D(u(t, x), x), x) + l2*exp(m*u(t, x))*D(u(t, x), x) + l3*exp((2*m - n)*u(t, x))",
         3,
         [("2*(n - 2*m)*t", "2*(n - m)*x", "2")],
     ),
@@ -11356,7 +12334,7 @@ MDPI_SYMMETRY += [
 MDPI_SYMMETRY += [
     pde(
         "Papamikos, Pryer (1.6): two-dimensional infinity-Polylaplacian",
-        f"Derivative({_POLY_F}, x)**2*Derivative({_P}, (x, 2)) + 2*Derivative({_POLY_F}, x)*Derivative({_POLY_F}, y)*Derivative({_P}, x, y) + Derivative({_POLY_F}, y)**2*Derivative({_P}, (y, 2))",
+        f"D({_POLY_F}, x)**2*D({_P}, (x, 2)) + 2*D({_POLY_F}, x)*D({_POLY_F}, y)*D({_P}, x, y) + D({_POLY_F}, y)**2*D({_P}, (y, 2))",
         ("x", "y"),
         8,
         [
@@ -11503,7 +12481,7 @@ MDPI_SYMMETRY += [
     ),
     pde(
         "Motsepa, Khalique, Gandarias (1): (2+1)-dimensional Zoomeron equation",
-        f"Derivative(Derivative({_U3}, x, y)/{_U3}, (t, 2)) - Derivative(Derivative({_U3}, x, y)/{_U3}, (x, 2)) + 2*Derivative({_U3}**2, t, x)",
+        f"D(D({_U3}, x, y)/{_U3}, (t, 2)) - D(D({_U3}, x, y)/{_U3}, (x, 2)) + 2*D({_U3}**2, t, x)",
         ("t", "x", "y"),
         5,
         [
@@ -11517,7 +12495,7 @@ MDPI_SYMMETRY += [
     ),
     pde(
         "Nadjafikhah, Shirvani-Sh (1): Hirota-Ramani equation",
-        f"Derivative({_U}, t) - Derivative({_U}, (x, 2), t) + a*Derivative({_U}, x)*(1 - Derivative({_U}, t))",
+        f"D({_U}, t) - D({_U}, (x, 2), t) + a*D({_U}, x)*(1 - D({_U}, t))",
         ("x", "t"),
         4,
         [("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1/a"), ("-x", "3*t", "2*t + u - 2*x/a")],
@@ -11560,7 +12538,7 @@ _SINKALA_NOTE = "generators inherited from the differentiated equation (#158), c
 SINKALA = [
     ode(
         "Sinkala 1: y' = x - y",
-        "Derivative(y(x), x) - x + y(x)",
+        "D(y(x), x) - x + y(x)",
         INFINITE,
         [("1", "1"), ("0", "y - x + 1"), ("0", "exp(-x)"), ("exp(-x)", "(x - y)*exp(-x)")],
         f"{SINKALA_SOURCE}, Example 1",
@@ -11568,7 +12546,7 @@ SINKALA = [
     ),
     ode(
         "Sinkala 2: x**4 y y' + 2 x**3 y**2 + x = 0",
-        "x**4*y(x)*Derivative(y(x), x) + 2*x**3*y(x)**2 + x",
+        "x**4*y(x)*D(y(x), x) + 2*x**3*y(x)**2 + x",
         INFINITE,
         [("x", "-y"), ("0", "y + 1/(x**2*y)")],
         f"{SINKALA_SOURCE}, Example 2",
@@ -11576,14 +12554,14 @@ SINKALA = [
     ),
     ode(
         "Sinkala 3: y' = (y - x log x)**2/x**2 + log x",
-        "Derivative(y(x), x) - (y(x) - x*log(x))**2/x**2 - log(x)",
+        "D(y(x), x) - (y(x) - x*log(x))**2/x**2 - log(x)",
         INFINITE,
         [("x", "x + y")],
         f"{SINKALA_SOURCE}, Example 3",
     ),
     ode(
         "Sinkala 5: y' = -(y + 2 x)/x",
-        "Derivative(y(x), x) + (y(x) + 2*x)/x",
+        "D(y(x), x) + (y(x) + 2*x)/x",
         INFINITE,
         [("0", "x + y"), ("x", "-x"), ("0", "1/x"), ("1/(y + 2*x)", "0")],
         f"{SINKALA_SOURCE}, Example 5 and Remark 1",
@@ -11591,7 +12569,7 @@ SINKALA = [
     ),
     ode(
         "Sinkala 6: y**2 y' = x sin(x)**2",
-        "y(x)**2*Derivative(y(x), x) - x*sin(x)**2",
+        "y(x)**2*D(y(x), x) - x*sin(x)**2",
         INFINITE,
         [("0", "1/y**2"), ("1", "x*sin(x)**2/y**2")],
         f"{SINKALA_SOURCE}, Example 6",
@@ -11599,7 +12577,7 @@ SINKALA = [
     ),
     ode(
         "Sinkala 7: Bernoulli y' = y + exp(x)/y",
-        "Derivative(y(x), x) - y(x) - exp(x)/y(x)",
+        "D(y(x), x) - y(x) - exp(x)/y(x)",
         INFINITE,
         [("2", "y"), ("exp(x)", "y*exp(x)")],
         f"{SINKALA_SOURCE}, Example 7, (46)",
@@ -11607,8 +12585,8 @@ SINKALA = [
     odes(
         "Sinkala 8: Nucci-Leach u' + u**2 - u v = 0, v' + a u v + v**2 = 0",
         [
-            "Derivative(u(t), t) + u(t)**2 - u(t)*v(t)",
-            "Derivative(v(t), t) + a*u(t)*v(t) + v(t)**2",
+            "D(u(t), t) + u(t)**2 - u(t)*v(t)",
+            "D(v(t), t) + a*u(t)*v(t) + v(t)**2",
         ],
         ("u", "v"),
         INFINITE,
@@ -11617,7 +12595,7 @@ SINKALA = [
     ),
     odes(
         "Sinkala 9: competing species u' = 3 u + v, v' = v - u",
-        ["Derivative(u(t), t) - 3*u(t) - v(t)", "Derivative(v(t), t) - v(t) + u(t)"],
+        ["D(u(t), t) - 3*u(t) - v(t)", "D(v(t), t) - v(t) + u(t)"],
         ("u", "v"),
         INFINITE,
         [
@@ -11637,10 +12615,10 @@ PDE_SYSTEMS = [
     pdes(
         "Baumann 5.6.4: complex KdV",
         [
-            "Derivative(u(x, t), t) + a*Derivative(u(x, t)**3, x) + b*Derivative(u(x, t), (x, 3))"
-            " + Derivative(a*u(x, t)*v(x, t)**2, x)",
-            "Derivative(v(x, t), t) + a*Derivative(v(x, t)**3, x) + b*Derivative(v(x, t), (x, 3))"
-            " + Derivative(a*v(x, t)*u(x, t)**2, x)",
+            "D(u(x, t), t) + a*D(u(x, t)**3, x) + b*D(u(x, t), (x, 3))"
+            " + D(a*u(x, t)*v(x, t)**2, x)",
+            "D(v(x, t), t) + a*D(v(x, t)**3, x) + b*D(v(x, t), (x, 3))"
+            " + D(a*v(x, t)*u(x, t)**2, x)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -11657,8 +12635,8 @@ PDE_SYSTEMS = [
     pdes(
         "wave equation as a first order system: u_t = v_x, v_t = u_x",
         [
-            "Derivative(u(x, t), t) - Derivative(v(x, t), x)",
-            "Derivative(v(x, t), t) - Derivative(u(x, t), x)",
+            "D(u(x, t), t) - D(v(x, t), x)",
+            "D(v(x, t), t) - D(u(x, t), x)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -11677,8 +12655,8 @@ PDE_SYSTEMS = [
     pdes(
         "potential Burgers system: v_x = u, v_t = u_x - u**2/2",
         [
-            "Derivative(v(x, t), x) - u(x, t)",
-            "Derivative(v(x, t), t) - Derivative(u(x, t), x) + u(x, t)**2/2",
+            "D(v(x, t), x) - u(x, t)",
+            "D(v(x, t), t) - D(u(x, t), x) + u(x, t)**2/2",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -11690,9 +12668,8 @@ PDE_SYSTEMS = [
     pdes(
         "Baumann 5.6.7: plane jet",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y)"
-            " - eta*Derivative(u(x, y), (y, 2))",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) - eta*D(u(x, y), (y, 2))",
+            "D(u(x, y), x) + D(v(x, y), y)",
         ],
         ("x", "y"),
         ("u", "v"),
@@ -11710,9 +12687,9 @@ PDE_SYSTEMS = [
     pdes(
         "PDEBench 2D_ReacDiff: FitzHugh-Nagumo",
         [
-            "Derivative(u(x, y, t), t) - D_u*(Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))"
+            "D(u(x, y, t), t) - D_u*(D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))"
             " - u(x, y, t) + u(x, y, t)**3 + k + v(x, y, t)",
-            "Derivative(v(x, y, t), t) - D_v*(Derivative(v(x, y, t), (x, 2)) + Derivative(v(x, y, t), (y, 2)))"
+            "D(v(x, y, t), t) - D_v*(D(v(x, y, t), (x, 2)) + D(v(x, y, t), (y, 2)))"
             " - u(x, y, t) + v(x, y, t)",
         ],
         ("x", "y", "t"),
@@ -11730,9 +12707,9 @@ PDE_SYSTEMS = [
     pdes(
         "The Well, gray_scott_reaction_diffusion: Gray-Scott",
         [
-            "Derivative(A(x, y, t), t) - d_A*(Derivative(A(x, y, t), (x, 2)) + Derivative(A(x, y, t), (y, 2)))"
+            "D(A(x, y, t), t) - d_A*(D(A(x, y, t), (x, 2)) + D(A(x, y, t), (y, 2)))"
             " + A(x, y, t)*B(x, y, t)**2 - f*(1 - A(x, y, t))",
-            "Derivative(B(x, y, t), t) - d_B*(Derivative(B(x, y, t), (x, 2)) + Derivative(B(x, y, t), (y, 2)))"
+            "D(B(x, y, t), t) - d_B*(D(B(x, y, t), (x, 2)) + D(B(x, y, t), (y, 2)))"
             " - A(x, y, t)*B(x, y, t)**2 + (f + k)*B(x, y, t)",
         ],
         ("x", "y", "t"),
@@ -11751,9 +12728,9 @@ PDE_SYSTEMS = [
     pdes(
         "The Well, acoustic_scattering: acoustics with constant coefficients",
         [
-            "Derivative(p(x, y, t), t) + K*(Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y))",
-            "Derivative(u(x, y, t), t) + Derivative(p(x, y, t), x)/rho",
-            "Derivative(v(x, y, t), t) + Derivative(p(x, y, t), y)/rho",
+            "D(p(x, y, t), t) + K*(D(u(x, y, t), x) + D(v(x, y, t), y))",
+            "D(u(x, y, t), t) + D(p(x, y, t), x)/rho",
+            "D(v(x, y, t), t) + D(p(x, y, t), y)/rho",
         ],
         ("x", "y", "t"),
         ("p", "u", "v"),
@@ -11772,12 +12749,11 @@ PDE_SYSTEMS = [
     pdes(
         "PDEBench SWE: shallow water, flat bottom",
         [
-            "Derivative(h(x, y, t), t) + Derivative(h(x, y, t)*u(x, y, t), x)"
-            " + Derivative(h(x, y, t)*v(x, y, t), y)",
-            "Derivative(h(x, y, t)*u(x, y, t), t) + Derivative(u(x, y, t)**2*h(x, y, t)"
-            " + g*h(x, y, t)**2/2, x) + Derivative(u(x, y, t)*v(x, y, t)*h(x, y, t), y)",
-            "Derivative(h(x, y, t)*v(x, y, t), t) + Derivative(v(x, y, t)**2*h(x, y, t)"
-            " + g*h(x, y, t)**2/2, y) + Derivative(u(x, y, t)*v(x, y, t)*h(x, y, t), x)",
+            "D(h(x, y, t), t) + D(h(x, y, t)*u(x, y, t), x) + D(h(x, y, t)*v(x, y, t), y)",
+            "D(h(x, y, t)*u(x, y, t), t) + D(u(x, y, t)**2*h(x, y, t)"
+            " + g*h(x, y, t)**2/2, x) + D(u(x, y, t)*v(x, y, t)*h(x, y, t), y)",
+            "D(h(x, y, t)*v(x, y, t), t) + D(v(x, y, t)**2*h(x, y, t)"
+            " + g*h(x, y, t)**2/2, y) + D(u(x, y, t)*v(x, y, t)*h(x, y, t), x)",
         ],
         ("x", "y", "t"),
         ("h", "u", "v"),
@@ -11802,8 +12778,8 @@ PDE_SYSTEMS = [
     pdes(
         "Arrigo 3.19: v_x = u, v_t = u_x/(1 + u**2)",
         [
-            "Derivative(v(x, t), x) - u(x, t)",
-            "Derivative(v(x, t), t) - Derivative(u(x, t), x)/(1 + u(x, t)**2)",
+            "D(v(x, t), x) - u(x, t)",
+            "D(v(x, t), t) - D(u(x, t), x)/(1 + u(x, t)**2)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -11821,8 +12797,8 @@ PDE_SYSTEMS = [
     pdes(
         "Arrigo 3.20: steady boundary layer u_x + v_y = 0, u u_x + v u_y = u_yy",
         [
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) - Derivative(u(x, y), (y, 2))",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) - D(u(x, y), (y, 2))",
         ],
         ("x", "y"),
         ("u", "v"),
@@ -11840,8 +12816,8 @@ PDE_SYSTEMS = [
     pdes(
         "Bluman-Kumei 4.118: v_t = u_x, u_t = x**4 v_x",
         [
-            "Derivative(v(x, t), t) - Derivative(u(x, t), x)",
-            "Derivative(u(x, t), t) - x**4*Derivative(v(x, t), x)",
+            "D(v(x, t), t) - D(u(x, t), x)",
+            "D(u(x, t), t) - x**4*D(v(x, t), x)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -11858,8 +12834,8 @@ PDE_SYSTEMS = [
     pdes(
         "Bluman-Kumei 4.148, c = x**C: v_t = u_x, u_t = x**(2 C) v_x",
         [
-            "Derivative(v(x, t), t) - Derivative(u(x, t), x)",
-            "Derivative(u(x, t), t) - x**(2*C)*Derivative(v(x, t), x)",
+            "D(v(x, t), t) - D(u(x, t), x)",
+            "D(u(x, t), t) - x**(2*C)*D(v(x, t), x)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -11882,8 +12858,8 @@ PDE_SYSTEMS = [
     pdes(
         "Bluman-Kumei 4.148, c = x: v_t = u_x, u_t = x**2 v_x",
         [
-            "Derivative(v(x, t), t) - Derivative(u(x, t), x)",
-            "Derivative(u(x, t), t) - x**2*Derivative(v(x, t), x)",
+            "D(v(x, t), t) - D(u(x, t), x)",
+            "D(u(x, t), t) - x**2*D(v(x, t), x)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -11900,8 +12876,8 @@ PDE_SYSTEMS = [
     pdes(
         "Bluman-Kumei 4.148, c = exp(x): v_t = u_x, u_t = exp(2 x) v_x",
         [
-            "Derivative(v(x, t), t) - Derivative(u(x, t), x)",
-            "Derivative(u(x, t), t) - exp(2*x)*Derivative(v(x, t), x)",
+            "D(v(x, t), t) - D(u(x, t), x)",
+            "D(u(x, t), t) - exp(2*x)*D(v(x, t), x)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -11918,8 +12894,8 @@ PDE_SYSTEMS = [
     pdes(
         "Bluman-Kumei 4.138: v_x = u, v_t = K(u) u_x",
         [
-            "Derivative(v(x, t), x) - u(x, t)",
-            "Derivative(v(x, t), t) - K(u(x, t))*Derivative(u(x, t), x)",
+            "D(v(x, t), x) - u(x, t)",
+            "D(v(x, t), t) - K(u(x, t))*D(u(x, t), x)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -11936,8 +12912,8 @@ PDE_SYSTEMS = [
     pdes(
         "Bluman-Kumei 4.138, K = lam (u + kap)**nu",
         [
-            "Derivative(v(x, t), x) - u(x, t)",
-            "Derivative(v(x, t), t) - lam*(u(x, t) + kap)**nu*Derivative(u(x, t), x)",
+            "D(v(x, t), x) - u(x, t)",
+            "D(v(x, t), t) - lam*(u(x, t) + kap)**nu*D(u(x, t), x)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -11954,8 +12930,8 @@ PDE_SYSTEMS = [
     pdes(
         "Bluman-Kumei 4.138, K = lam (u + kap)**(-2)",
         [
-            "Derivative(v(x, t), x) - u(x, t)",
-            "Derivative(v(x, t), t) - lam*(u(x, t) + kap)**(-2)*Derivative(u(x, t), x)",
+            "D(v(x, t), x) - u(x, t)",
+            "D(v(x, t), t) - lam*(u(x, t) + kap)**(-2)*D(u(x, t), x)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -11987,8 +12963,8 @@ PDE_SYSTEMS = [
     pdes(
         "Bluman-Kumei 4.138, K = exp(r atan(u))/(u**2 + 1)",
         [
-            "Derivative(v(x, t), x) - u(x, t)",
-            "Derivative(v(x, t), t) - exp(r*atan(u(x, t)))/(u(x, t)**2 + 1)*Derivative(u(x, t), x)",
+            "D(v(x, t), x) - u(x, t)",
+            "D(v(x, t), t) - exp(r*atan(u(x, t)))/(u(x, t)**2 + 1)*D(u(x, t), x)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12006,11 +12982,11 @@ PDE_SYSTEMS = [
     pdes(
         "Bluman-Kumei Exercise 4.3-7: nonstationary boundary layer",
         [
-            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x)"
-            " + v(x, y, t)*Derivative(u(x, y, t), y) + Derivative(p(x, y, t), x)"
-            " - Derivative(u(x, y, t), (y, 2))",
-            "Derivative(p(x, y, t), y)",
-            "Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y)",
+            "D(u(x, y, t), t) + u(x, y, t)*D(u(x, y, t), x)"
+            " + v(x, y, t)*D(u(x, y, t), y) + D(p(x, y, t), x)"
+            " - D(u(x, y, t), (y, 2))",
+            "D(p(x, y, t), y)",
+            "D(u(x, y, t), x) + D(v(x, y, t), y)",
         ],
         ("x", "y", "t"),
         ("u", "v", "p"),
@@ -12030,10 +13006,9 @@ PDE_SYSTEMS = [
     pdes(
         "Bluman-Kumei Exercise 4.3-8: steady boundary layer with pressure",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y)"
-            " + Derivative(p(x, y), x) - Derivative(u(x, y), (y, 2))",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x) - D(u(x, y), (y, 2))",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
         ],
         ("x", "y"),
         ("u", "v", "p"),
@@ -12052,14 +13027,14 @@ PDE_SYSTEMS = [
     pdes(
         "Bluman-Kumei Exercise 4.3-9: incompressible Navier-Stokes in 3D",
         [
-            "Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z)",
+            "D(u(x, y, z, t), x) + D(v(x, y, z, t), y) + D(w(x, y, z, t), z)",
         ]
         + [
-            f"Derivative({f}(x, y, z, t), t) + u(x, y, z, t)*Derivative({f}(x, y, z, t), x)"
-            f" + v(x, y, z, t)*Derivative({f}(x, y, z, t), y)"
-            f" + w(x, y, z, t)*Derivative({f}(x, y, z, t), z) + Derivative(p(x, y, z, t), {c})"
-            f" - Derivative({f}(x, y, z, t), (x, 2)) - Derivative({f}(x, y, z, t), (y, 2))"
-            f" - Derivative({f}(x, y, z, t), (z, 2))"
+            f"D({f}(x, y, z, t), t) + u(x, y, z, t)*D({f}(x, y, z, t), x)"
+            f" + v(x, y, z, t)*D({f}(x, y, z, t), y)"
+            f" + w(x, y, z, t)*D({f}(x, y, z, t), z) + D(p(x, y, z, t), {c})"
+            f" - D({f}(x, y, z, t), (x, 2)) - D({f}(x, y, z, t), (y, 2))"
+            f" - D({f}(x, y, z, t), (z, 2))"
             for f, c in (("u", "x"), ("v", "y"), ("w", "z"))
         ],
         ("x", "y", "z", "t"),
@@ -12082,9 +13057,9 @@ PDE_SYSTEMS = [
     pdes(
         "Bluman-Kumei Exercise 4.3-10: Madelung fluid, V(x) = -x",
         [
-            "Derivative(u(x, t), t) + Derivative(u(x, t), x)**2/2 + 2*v(x, t) - 2*x"
-            " - 2*v(x, t)**(-Rational(1, 2))*Derivative(sqrt(v(x, t)), (x, 2))",
-            "Derivative(v(x, t), t) + Derivative(v(x, t)*Derivative(u(x, t), x), x)",
+            "D(u(x, t), t) + D(u(x, t), x)**2/2 + 2*v(x, t) - 2*x"
+            " - 2*v(x, t)**(-Rational(1, 2))*D(sqrt(v(x, t)), (x, 2))",
+            "D(v(x, t), t) + D(v(x, t)*D(u(x, t), x), x)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12103,12 +13078,12 @@ PDE_SYSTEMS = [
     pdes(
         "Bluman-Anco Exercise 4.3-11: coupled 2D Schroedinger system, u = a + i b",
         [
-            "-Derivative(b(x, y, t), t) - Derivative(a(x, y, t), (x, 2)) + Derivative(a(x, y, t), (y, 2))"
+            "-D(b(x, y, t), t) - D(a(x, y, t), (x, 2)) + D(a(x, y, t), (y, 2))"
             " + (a(x, y, t)**2 + b(x, y, t)**2)*a(x, y, t) - 2*a(x, y, t)*v(x, y, t)",
-            "Derivative(a(x, y, t), t) - Derivative(b(x, y, t), (x, 2)) + Derivative(b(x, y, t), (y, 2))"
+            "D(a(x, y, t), t) - D(b(x, y, t), (x, 2)) + D(b(x, y, t), (y, 2))"
             " + (a(x, y, t)**2 + b(x, y, t)**2)*b(x, y, t) - 2*b(x, y, t)*v(x, y, t)",
-            "Derivative(v(x, y, t), (x, 2)) + Derivative(v(x, y, t), (y, 2))"
-            " - Derivative(a(x, y, t)**2 + b(x, y, t)**2, (x, 2))",
+            "D(v(x, y, t), (x, 2)) + D(v(x, y, t), (y, 2))"
+            " - D(a(x, y, t)**2 + b(x, y, t)**2, (x, 2))",
         ],
         ("x", "y", "t"),
         ("a", "b", "v"),
@@ -12140,13 +13115,13 @@ PDE_SYSTEMS = [
     pdes(
         "Olver 2.45: Euler equations of an incompressible ideal fluid in 3D",
         [
-            f"Derivative({f}(x, y, z, t), t) + u(x, y, z, t)*Derivative({f}(x, y, z, t), x)"
-            f" + v(x, y, z, t)*Derivative({f}(x, y, z, t), y)"
-            f" + w(x, y, z, t)*Derivative({f}(x, y, z, t), z) + Derivative(p(x, y, z, t), {c})"
+            f"D({f}(x, y, z, t), t) + u(x, y, z, t)*D({f}(x, y, z, t), x)"
+            f" + v(x, y, z, t)*D({f}(x, y, z, t), y)"
+            f" + w(x, y, z, t)*D({f}(x, y, z, t), z) + D(p(x, y, z, t), {c})"
             for f, c in (("u", "x"), ("v", "y"), ("w", "z"))
         ]
         + [
-            "Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z)",
+            "D(u(x, y, z, t), x) + D(v(x, y, z, t), y) + D(w(x, y, z, t), z)",
         ],
         ("x", "y", "z", "t"),
         ("u", "v", "w", "p"),
@@ -12171,9 +13146,9 @@ PDE_SYSTEMS = [
     pdes(
         "Baumann 5.6.6: Prandtl boundary layer with mainstream velocity W(x)",
         [
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y)"
-            " - W(x)*Derivative(W(x), x) - nu*Derivative(u(x, y), (y, 2))",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y)"
+            " - W(x)*D(W(x), x) - nu*D(u(x, y), (y, 2))",
         ],
         ("x", "y"),
         ("u", "v"),
@@ -12186,9 +13161,9 @@ PDE_SYSTEMS = [
     pdes(
         "Baumann 5.6.6.2: Falkner-Skan boundary layer, W = k x**m",
         [
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y)"
-            " - k**2*m*x**(2*m - 1) - nu*Derivative(u(x, y), (y, 2))",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y)"
+            " - k**2*m*x**(2*m - 1) - nu*D(u(x, y), (y, 2))",
         ],
         ("x", "y"),
         ("u", "v"),
@@ -12204,9 +13179,9 @@ PDE_SYSTEMS = [
     pdes(
         "Baumann 5.6.6.3: boundary layer, exponential mainstream W = k exp(a x)",
         [
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y)"
-            " - a*k**2*exp(2*a*x) - nu*Derivative(u(x, y), (y, 2))",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y)"
+            " - a*k**2*exp(2*a*x) - nu*D(u(x, y), (y, 2))",
         ],
         ("x", "y"),
         ("u", "v"),
@@ -12222,11 +13197,11 @@ PDE_SYSTEMS = [
     pdes(
         "Baumann 5.6.8: Eggers' slender jet model (drop formation)",
         [
-            "Derivative(v(z, t), t) + v(z, t)*Derivative(v(z, t), z)"
-            " + Derivative(gam*(1/(h(z, t)*sqrt(1 + Derivative(h(z, t), z)**2))"
-            " - Derivative(h(z, t), (z, 2))/(1 + Derivative(h(z, t), z)**2)**Rational(3, 2)), z)/rho"
-            " - 3*eta*Derivative(h(z, t)**2*Derivative(v(z, t), z), z)/h(z, t)**2 + psi",
-            "Derivative(h(z, t), t) + v(z, t)*Derivative(h(z, t), z) + h(z, t)*Derivative(v(z, t), z)/2",
+            "D(v(z, t), t) + v(z, t)*D(v(z, t), z)"
+            " + D(gam*(1/(h(z, t)*sqrt(1 + D(h(z, t), z)**2))"
+            " - D(h(z, t), (z, 2))/(1 + D(h(z, t), z)**2)**Rational(3, 2)), z)/rho"
+            " - 3*eta*D(h(z, t)**2*D(v(z, t), z), z)/h(z, t)**2 + psi",
+            "D(h(z, t), t) + v(z, t)*D(h(z, t), z) + h(z, t)*D(v(z, t), z)/2",
         ],
         ("z", "t"),
         ("v", "h"),
@@ -12239,10 +13214,10 @@ PDE_SYSTEMS = [
     pdes(
         "Baumann 5.6.8: Eggers' jet model, capillary pressure gam/h",
         [
-            "Derivative(v(z, t), t) + v(z, t)*Derivative(v(z, t), z)"
-            " + Derivative(gam/h(z, t), z)/rho"
-            " - 3*eta*Derivative(h(z, t)**2*Derivative(v(z, t), z), z)/h(z, t)**2 + psi",
-            "Derivative(h(z, t), t) + v(z, t)*Derivative(h(z, t), z) + h(z, t)*Derivative(v(z, t), z)/2",
+            "D(v(z, t), t) + v(z, t)*D(v(z, t), z)"
+            " + D(gam/h(z, t), z)/rho"
+            " - 3*eta*D(h(z, t)**2*D(v(z, t), z), z)/h(z, t)**2 + psi",
+            "D(h(z, t), t) + v(z, t)*D(h(z, t), z) + h(z, t)*D(v(z, t), z)/2",
         ],
         ("z", "t"),
         ("v", "h"),
@@ -12260,10 +13235,9 @@ PDE_SYSTEMS = [
     pdes(
         "Baumann 5.6.11: Taylor's spherical blast wave",
         [
-            "Derivative(rho(r, t), t) + u(r, t)*Derivative(rho(r, t), r)"
-            " + rho(r, t)*(Derivative(u(r, t), r) + 2*u(r, t)/r)",
-            "Derivative(u(r, t), t) + u(r, t)*Derivative(u(r, t), r) + p0*Derivative(p(r, t), r)/rho(r, t)",
-            "Derivative(p(r, t)*rho(r, t)**(-g), t) + u(r, t)*Derivative(p(r, t)*rho(r, t)**(-g), r)",
+            "D(rho(r, t), t) + u(r, t)*D(rho(r, t), r) + rho(r, t)*(D(u(r, t), r) + 2*u(r, t)/r)",
+            "D(u(r, t), t) + u(r, t)*D(u(r, t), r) + p0*D(p(r, t), r)/rho(r, t)",
+            "D(p(r, t)*rho(r, t)**(-g), t) + u(r, t)*D(p(r, t)*rho(r, t)**(-g), r)",
         ],
         ("r", "t"),
         ("rho", "u", "p"),
@@ -12283,8 +13257,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cantwell 10.6: natural convection boundary layer (stream function, temperature)",
         [
-            "Derivative(psi(x, y), (y, 3)) + b*(T(x, y) - Tinf) + (Derivative(psi(x, y), x)*Derivative(psi(x, y), (y, 2)) - Derivative(psi(x, y), y)*Derivative(psi(x, y), x, y))/nu",
-            "Derivative(T(x, y), (y, 2)) - (Derivative(psi(x, y), y)*Derivative(T(x, y), x) - Derivative(psi(x, y), x)*Derivative(T(x, y), y))/alpha",
+            "D(psi(x, y), (y, 3)) + b*(T(x, y) - Tinf) + (D(psi(x, y), x)*D(psi(x, y), (y, 2)) - D(psi(x, y), y)*D(psi(x, y), x, y))/nu",
+            "D(T(x, y), (y, 2)) - (D(psi(x, y), y)*D(T(x, y), x) - D(psi(x, y), x)*D(T(x, y), y))/alpha",
         ],
         ("x", "y"),
         ("psi", "T"),
@@ -12303,8 +13277,8 @@ PDE_SYSTEMS = [
     pdes(
         "Didovych: (1+2)-dimensional simplified Keller-Segel system",
         [
-            "Derivative(rho(x, y, t), t) - Derivative(rho(x, y, t), (x, 2)) - Derivative(rho(x, y, t), (y, 2)) + Derivative(rho(x, y, t)*Derivative(c(x, y, t), x), x) + Derivative(rho(x, y, t)*Derivative(c(x, y, t), y), y)",
-            "Derivative(c(x, y, t), (x, 2)) + Derivative(c(x, y, t), (y, 2)) + rho(x, y, t) - 0*c(x, y, t)",
+            "D(rho(x, y, t), t) - D(rho(x, y, t), (x, 2)) - D(rho(x, y, t), (y, 2)) + D(rho(x, y, t)*D(c(x, y, t), x), x) + D(rho(x, y, t)*D(c(x, y, t), y), y)",
+            "D(c(x, y, t), (x, 2)) + D(c(x, y, t), (y, 2)) + rho(x, y, t) - 0*c(x, y, t)",
         ],
         ("x", "y", "t"),
         ("rho", "c"),
@@ -12326,8 +13300,8 @@ PDE_SYSTEMS = [
     pdes(
         "Didovych: simplified Keller-Segel system with bet c",
         [
-            "Derivative(rho(x, y, t), t) - Derivative(rho(x, y, t), (x, 2)) - Derivative(rho(x, y, t), (y, 2)) + Derivative(rho(x, y, t)*Derivative(c(x, y, t), x), x) + Derivative(rho(x, y, t)*Derivative(c(x, y, t), y), y)",
-            "Derivative(c(x, y, t), (x, 2)) + Derivative(c(x, y, t), (y, 2)) + rho(x, y, t) - bet*c(x, y, t)",
+            "D(rho(x, y, t), t) - D(rho(x, y, t), (x, 2)) - D(rho(x, y, t), (y, 2)) + D(rho(x, y, t)*D(c(x, y, t), x), x) + D(rho(x, y, t)*D(c(x, y, t), y), y)",
+            "D(c(x, y, t), (x, 2)) + D(c(x, y, t), (y, 2)) + rho(x, y, t) - bet*c(x, y, t)",
         ],
         ("x", "y", "t"),
         ("rho", "c"),
@@ -12344,8 +13318,8 @@ PDE_SYSTEMS = [
     pdes(
         "Torrisi, Tracina (98): advection reaction diffusion system",
         [
-            "Derivative(u(x, t), t) - f0*Derivative(u(x, t), x)**2 - f0*u(x, t)*Derivative(u(x, t), (x, 2)) - u(x, t)*Derivative(u(x, t), x) - g1*u(x, t)**2 + g0*u(x, t) - g2*v(x, t) - g3",
-            "Derivative(v(x, t), t) - (g2*v(x, t) + g3)*(u(x, t) - 2*g0)/g2",
+            "D(u(x, t), t) - f0*D(u(x, t), x)**2 - f0*u(x, t)*D(u(x, t), (x, 2)) - u(x, t)*D(u(x, t), x) - g1*u(x, t)**2 + g0*u(x, t) - g2*v(x, t) - g3",
+            "D(v(x, t), t) - (g2*v(x, t) + g3)*(u(x, t) - 2*g0)/g2",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12361,10 +13335,10 @@ PDE_SYSTEMS = [
     pdes(
         "Al-Shomrani: generalized Ito system",
         [
-            "Derivative(u(x, t), t) - Derivative(v(x, t), x)",
-            "Derivative(v(x, t), t) + 2*Derivative(v(x, t), (x, 3)) + 6*Derivative(u(x, t)*v(x, t), x) + 6*Derivative(w(x, t)*p(x, t), x)",
-            "Derivative(w(x, t), t) - Derivative(w(x, t), (x, 3)) - 3*u(x, t)*Derivative(w(x, t), x)",
-            "Derivative(p(x, t), t) - Derivative(p(x, t), (x, 3)) - 3*u(x, t)*Derivative(p(x, t), x)",
+            "D(u(x, t), t) - D(v(x, t), x)",
+            "D(v(x, t), t) + 2*D(v(x, t), (x, 3)) + 6*D(u(x, t)*v(x, t), x) + 6*D(w(x, t)*p(x, t), x)",
+            "D(w(x, t), t) - D(w(x, t), (x, 3)) - 3*u(x, t)*D(w(x, t), x)",
+            "D(p(x, t), t) - D(p(x, t), (x, 3)) - 3*u(x, t)*D(p(x, t), x)",
         ],
         ("x", "t"),
         ("u", "v", "w", "p"),
@@ -12381,8 +13355,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 1, case 1",
         [
-            "Derivative(u(x, t), t) - Derivative((D1(u(x, t)))*Derivative(u(x, t), x), x) - (exp(v(x, t))*F(u(x, t)))",
-            "Derivative(v(x, t), (x, 2)) + exp(v(x, t))*G(u(x, t))",
+            "D(u(x, t), t) - D((D1(u(x, t)))*D(u(x, t), x), x) - (exp(v(x, t))*F(u(x, t)))",
+            "D(v(x, t), (x, 2)) + exp(v(x, t))*G(u(x, t))",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12397,8 +13371,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 1, case 2",
         [
-            "Derivative(u(x, t), t) - Derivative((D1(u(x, t)))*Derivative(u(x, t), x), x) - (v(x, t)**b*F(u(x, t)))",
-            "Derivative(v(x, t), (x, 2)) + v(x, t)**(b + 1)*G(u(x, t))",
+            "D(u(x, t), t) - D((D1(u(x, t)))*D(u(x, t), x), x) - (v(x, t)**b*F(u(x, t)))",
+            "D(v(x, t), (x, 2)) + v(x, t)**(b + 1)*G(u(x, t))",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12413,8 +13387,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 1, case 3",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (u(x, t)**(c + 1)*F(exp(v(x, t))*u(x, t)**a))",
-            "Derivative(v(x, t), (x, 2)) + u(x, t)**(c - k)*G(exp(v(x, t))*u(x, t)**a)",
+            "D(u(x, t), t) - D((u(x, t)**k)*D(u(x, t), x), x) - (u(x, t)**(c + 1)*F(exp(v(x, t))*u(x, t)**a))",
+            "D(v(x, t), (x, 2)) + u(x, t)**(c - k)*G(exp(v(x, t))*u(x, t)**a)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12429,8 +13403,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 1, case 4",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (u(x, t)**(c + 1)*F(v(x, t)*u(x, t)**b))",
-            "Derivative(v(x, t), (x, 2)) + v(x, t)*u(x, t)**(c - k)*G(v(x, t)*u(x, t)**b)",
+            "D(u(x, t), t) - D((u(x, t)**k)*D(u(x, t), x), x) - (u(x, t)**(c + 1)*F(v(x, t)*u(x, t)**b))",
+            "D(v(x, t), (x, 2)) + v(x, t)*u(x, t)**(c - k)*G(v(x, t)*u(x, t)**b)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12445,8 +13419,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 1, case 5",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a1*exp(v(x, t))*u(x, t)**(c + 1))",
-            "Derivative(v(x, t), (x, 2)) + a2*exp(v(x, t))*u(x, t)**(c - k)",
+            "D(u(x, t), t) - D((u(x, t)**k)*D(u(x, t), x), x) - (a1*exp(v(x, t))*u(x, t)**(c + 1))",
+            "D(v(x, t), (x, 2)) + a2*exp(v(x, t))*u(x, t)**(c - k)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12462,8 +13436,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 1, case 6",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a1*v(x, t)**b*u(x, t)**(c + 1))",
-            "Derivative(v(x, t), (x, 2)) + a2*v(x, t)**(b + 1)*u(x, t)**(c - k)",
+            "D(u(x, t), t) - D((u(x, t)**k)*D(u(x, t), x), x) - (a1*v(x, t)**b*u(x, t)**(c + 1))",
+            "D(v(x, t), (x, 2)) + a2*v(x, t)**(b + 1)*u(x, t)**(c - k)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12479,8 +13453,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 1, case 7",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a1*u(x, t)**(k + 1) + u(x, t)*v(x, t))",
-            "Derivative(v(x, t), (x, 2)) + a2*u(x, t)**k",
+            "D(u(x, t), t) - D((u(x, t)**k)*D(u(x, t), x), x) - (a1*u(x, t)**(k + 1) + u(x, t)*v(x, t))",
+            "D(v(x, t), (x, 2)) + a2*u(x, t)**k",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12497,8 +13471,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 1, case 8",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**Rational(-4, 3))*Derivative(u(x, t), x), x) - (u(x, t)*F(u(x, t)*v(x, t)**3))",
-            "Derivative(v(x, t), (x, 2)) + u(x, t)*G(u(x, t)*v(x, t)**3)",
+            "D(u(x, t), t) - D((u(x, t)**Rational(-4, 3))*D(u(x, t), x), x) - (u(x, t)*F(u(x, t)*v(x, t)**3))",
+            "D(v(x, t), (x, 2)) + u(x, t)*G(u(x, t)*v(x, t)**3)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12514,8 +13488,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 1, case 9",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**Rational(-4, 3))*Derivative(u(x, t), x), x) - (a1*u(x, t)**(1 + c)*v(x, t)**(3*c))",
-            "Derivative(v(x, t), (x, 2)) + a2*u(x, t)**(Rational(4, 3) + c)*v(x, t)**(3*c + 1)",
+            "D(u(x, t), t) - D((u(x, t)**Rational(-4, 3))*D(u(x, t), x), x) - (a1*u(x, t)**(1 + c)*v(x, t)**(3*c))",
+            "D(v(x, t), (x, 2)) + a2*u(x, t)**(Rational(4, 3) + c)*v(x, t)**(3*c + 1)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12532,8 +13506,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 1, case 10",
         [
-            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (exp((c + 1)*u(x, t))*F(v(x, t) + a*u(x, t)))",
-            "Derivative(v(x, t), (x, 2)) + exp(c*u(x, t))*G(v(x, t) + a*u(x, t))",
+            "D(u(x, t), t) - D((exp(u(x, t)))*D(u(x, t), x), x) - (exp((c + 1)*u(x, t))*F(v(x, t) + a*u(x, t)))",
+            "D(v(x, t), (x, 2)) + exp(c*u(x, t))*G(v(x, t) + a*u(x, t))",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12548,8 +13522,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 1, case 11",
         [
-            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (exp((c + 1)*u(x, t))*F(v(x, t)*exp(b*u(x, t))))",
-            "Derivative(v(x, t), (x, 2)) + v(x, t)*exp(c*u(x, t))*G(v(x, t)*exp(b*u(x, t)))",
+            "D(u(x, t), t) - D((exp(u(x, t)))*D(u(x, t), x), x) - (exp((c + 1)*u(x, t))*F(v(x, t)*exp(b*u(x, t))))",
+            "D(v(x, t), (x, 2)) + v(x, t)*exp(c*u(x, t))*G(v(x, t)*exp(b*u(x, t)))",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12564,8 +13538,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 1, case 12",
         [
-            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (a1*exp((c + 1)*u(x, t) + v(x, t)))",
-            "Derivative(v(x, t), (x, 2)) + a2*exp(c*u(x, t) + v(x, t))",
+            "D(u(x, t), t) - D((exp(u(x, t)))*D(u(x, t), x), x) - (a1*exp((c + 1)*u(x, t) + v(x, t)))",
+            "D(v(x, t), (x, 2)) + a2*exp(c*u(x, t) + v(x, t))",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12581,8 +13555,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 1, case 13",
         [
-            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (a1*exp((c + 1)*u(x, t))*v(x, t)**b)",
-            "Derivative(v(x, t), (x, 2)) + a2*exp(c*u(x, t))*v(x, t)**(b + 1)",
+            "D(u(x, t), t) - D((exp(u(x, t)))*D(u(x, t), x), x) - (a1*exp((c + 1)*u(x, t))*v(x, t)**b)",
+            "D(v(x, t), (x, 2)) + a2*exp(c*u(x, t))*v(x, t)**(b + 1)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12598,8 +13572,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 1, case 14",
         [
-            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (a1*exp(u(x, t)) + v(x, t))",
-            "Derivative(v(x, t), (x, 2)) + a2*exp(u(x, t))",
+            "D(u(x, t), t) - D((exp(u(x, t)))*D(u(x, t), x), x) - (a1*exp(u(x, t)) + v(x, t))",
+            "D(v(x, t), (x, 2)) + a2*exp(u(x, t))",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12616,8 +13590,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 1",
         [
-            "Derivative(u(x, t), t) - Derivative((D1(u(x, t)))*Derivative(u(x, t), x), x) - (0)",
-            "Derivative(v(x, t), (x, 2)) + G(u(x, t))",
+            "D(u(x, t), t) - D((D1(u(x, t)))*D(u(x, t), x), x) - (0)",
+            "D(v(x, t), (x, 2)) + G(u(x, t))",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12637,8 +13611,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 2",
         [
-            "Derivative(u(x, t), t) - Derivative((D1(u(x, t)))*Derivative(u(x, t), x), x) - (F(u(x, t)))",
-            "Derivative(v(x, t), (x, 2)) + v(x, t)*G(u(x, t))",
+            "D(u(x, t), t) - D((D1(u(x, t)))*D(u(x, t), x), x) - (F(u(x, t)))",
+            "D(v(x, t), (x, 2)) + v(x, t)*G(u(x, t))",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12655,8 +13629,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 3",
         [
-            "Derivative(u(x, t), t) - Derivative((D1(u(x, t)))*Derivative(u(x, t), x), x) - (F(u(x, t)))",
-            "Derivative(v(x, t), (x, 2)) + a*v(x, t) + G(u(x, t))",
+            "D(u(x, t), t) - D((D1(u(x, t)))*D(u(x, t), x), x) - (F(u(x, t)))",
+            "D(v(x, t), (x, 2)) + a*v(x, t) + G(u(x, t))",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12673,8 +13647,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 4",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a0*u(x, t)**(b + 1))",
-            "Derivative(v(x, t), (x, 2)) + a*v(x, t)*u(x, t)**(b - k)",
+            "D(u(x, t), t) - D((u(x, t)**k)*D(u(x, t), x), x) - (a0*u(x, t)**(b + 1))",
+            "D(v(x, t), (x, 2)) + a*v(x, t)*u(x, t)**(b - k)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12692,8 +13666,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 5",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (u(x, t)*v(x, t))",
-            "Derivative(v(x, t), (x, 2)) + 0",
+            "D(u(x, t), t) - D((u(x, t)**k)*D(u(x, t), x), x) - (u(x, t)*v(x, t))",
+            "D(v(x, t), (x, 2)) + 0",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12710,8 +13684,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 6",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a1*u(x, t)**(k + 1))",
-            "Derivative(v(x, t), (x, 2)) + log(u(x, t)) + a2*v(x, t)",
+            "D(u(x, t), t) - D((u(x, t)**k)*D(u(x, t), x), x) - (a1*u(x, t)**(k + 1))",
+            "D(v(x, t), (x, 2)) + log(u(x, t)) + a2*v(x, t)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12728,8 +13702,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 7",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a1*u(x, t)**(k + 1))",
-            "Derivative(v(x, t), (x, 2)) + u(x, t)**b + a2*v(x, t)",
+            "D(u(x, t), t) - D((u(x, t)**k)*D(u(x, t), x), x) - (a1*u(x, t)**(k + 1))",
+            "D(v(x, t), (x, 2)) + u(x, t)**b + a2*v(x, t)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12746,8 +13720,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 8",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a*u(x, t)**(c + 1))",
-            "Derivative(v(x, t), (x, 2)) + log(u(x, t))",
+            "D(u(x, t), t) - D((u(x, t)**k)*D(u(x, t), x), x) - (a*u(x, t)**(c + 1))",
+            "D(v(x, t), (x, 2)) + log(u(x, t))",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12767,8 +13741,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 9",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a*u(x, t)**(c + 1))",
-            "Derivative(v(x, t), (x, 2)) + u(x, t)**b",
+            "D(u(x, t), t) - D((u(x, t)**k)*D(u(x, t), x), x) - (a*u(x, t)**(c + 1))",
+            "D(v(x, t), (x, 2)) + u(x, t)**b",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12788,8 +13762,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 10",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (0)",
-            "Derivative(v(x, t), (x, 2)) + log(u(x, t))",
+            "D(u(x, t), t) - D((u(x, t)**k)*D(u(x, t), x), x) - (0)",
+            "D(v(x, t), (x, 2)) + log(u(x, t))",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12810,8 +13784,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 11",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (0)",
-            "Derivative(v(x, t), (x, 2)) + u(x, t)**b",
+            "D(u(x, t), t) - D((u(x, t)**k)*D(u(x, t), x), x) - (0)",
+            "D(v(x, t), (x, 2)) + u(x, t)**b",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12832,8 +13806,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 12",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**Rational(-4, 3))*Derivative(u(x, t), x), x) - (a*u(x, t))",
-            "Derivative(v(x, t), (x, 2)) + u(x, t)",
+            "D(u(x, t), t) - D((u(x, t)**Rational(-4, 3))*D(u(x, t), x), x) - (a*u(x, t))",
+            "D(v(x, t), (x, 2)) + u(x, t)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12854,8 +13828,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 13",
         [
-            "Derivative(u(x, t), t) - Derivative((u(x, t)**Rational(-4, 3))*Derivative(u(x, t), x), x) - (0)",
-            "Derivative(v(x, t), (x, 2)) + u(x, t)",
+            "D(u(x, t), t) - D((u(x, t)**Rational(-4, 3))*D(u(x, t), x), x) - (0)",
+            "D(v(x, t), (x, 2)) + u(x, t)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12877,8 +13851,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 14",
         [
-            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (a0*exp((b + 1)*u(x, t)))",
-            "Derivative(v(x, t), (x, 2)) + a*v(x, t)*exp(b*u(x, t))",
+            "D(u(x, t), t) - D((exp(u(x, t)))*D(u(x, t), x), x) - (a0*exp((b + 1)*u(x, t)))",
+            "D(v(x, t), (x, 2)) + a*v(x, t)*exp(b*u(x, t))",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12896,8 +13870,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 15",
         [
-            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (v(x, t))",
-            "Derivative(v(x, t), (x, 2)) + 0",
+            "D(u(x, t), t) - D((exp(u(x, t)))*D(u(x, t), x), x) - (v(x, t))",
+            "D(v(x, t), (x, 2)) + 0",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12915,8 +13889,8 @@ PDE_SYSTEMS = [
     pdes(
         "Cherniha-Davydovych-King Table 2, case 16",
         [
-            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (a1*exp(u(x, t)))",
-            "Derivative(v(x, t), (x, 2)) + u(x, t) + a2*v(x, t)",
+            "D(u(x, t), t) - D((exp(u(x, t)))*D(u(x, t), x), x) - (a1*exp(u(x, t)))",
+            "D(v(x, t), (x, 2)) + u(x, t) + a2*v(x, t)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -12936,9 +13910,9 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 11.1.4: 2D Euler equations",
         [
-            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) + Derivative(p(x, y, t), x)",
-            "Derivative(v(x, y, t), t) + u(x, y, t)*Derivative(v(x, y, t), x) + v(x, y, t)*Derivative(v(x, y, t), y) + Derivative(p(x, y, t), y)",
-            "Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y)",
+            "D(u(x, y, t), t) + u(x, y, t)*D(u(x, y, t), x) + v(x, y, t)*D(u(x, y, t), y) + D(p(x, y, t), x)",
+            "D(v(x, y, t), t) + u(x, y, t)*D(v(x, y, t), x) + v(x, y, t)*D(v(x, y, t), y) + D(p(x, y, t), y)",
+            "D(u(x, y, t), x) + D(v(x, y, t), y)",
         ],
         ("x", "y", "t"),
         ("u", "v", "p"),
@@ -12961,9 +13935,9 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 11.2.1: 2D shallow water equations",
         [
-            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) + g*Derivative(H(x, y, t), x)",
-            "Derivative(v(x, y, t), t) + u(x, y, t)*Derivative(v(x, y, t), x) + v(x, y, t)*Derivative(v(x, y, t), y) + g*Derivative(H(x, y, t), y)",
-            "Derivative(H(x, y, t), t) + u(x, y, t)*Derivative(H(x, y, t), x) + v(x, y, t)*Derivative(H(x, y, t), y) + H(x, y, t)*(Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y))",
+            "D(u(x, y, t), t) + u(x, y, t)*D(u(x, y, t), x) + v(x, y, t)*D(u(x, y, t), y) + g*D(H(x, y, t), x)",
+            "D(v(x, y, t), t) + u(x, y, t)*D(v(x, y, t), x) + v(x, y, t)*D(v(x, y, t), y) + g*D(H(x, y, t), y)",
+            "D(H(x, y, t), t) + u(x, y, t)*D(H(x, y, t), x) + v(x, y, t)*D(H(x, y, t), y) + H(x, y, t)*(D(u(x, y, t), x) + D(v(x, y, t), y))",
         ],
         ("x", "y", "t"),
         ("u", "v", "H"),
@@ -12984,9 +13958,9 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 11.3.1.1: 2D Navier-Stokes equations",
         [
-            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) + Derivative(p(x, y, t), x) - (Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))",
-            "Derivative(v(x, y, t), t) + u(x, y, t)*Derivative(v(x, y, t), x) + v(x, y, t)*Derivative(v(x, y, t), y) + Derivative(p(x, y, t), y) - (Derivative(v(x, y, t), (x, 2)) + Derivative(v(x, y, t), (y, 2)))",
-            "Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y)",
+            "D(u(x, y, t), t) + u(x, y, t)*D(u(x, y, t), x) + v(x, y, t)*D(u(x, y, t), y) + D(p(x, y, t), x) - (D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))",
+            "D(v(x, y, t), t) + u(x, y, t)*D(v(x, y, t), x) + v(x, y, t)*D(v(x, y, t), y) + D(p(x, y, t), y) - (D(v(x, y, t), (x, 2)) + D(v(x, y, t), (y, 2)))",
+            "D(u(x, y, t), x) + D(v(x, y, t), y)",
         ],
         ("x", "y", "t"),
         ("u", "v", "p"),
@@ -13006,10 +13980,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 11.3.2: steady 2D convection",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) - (Derivative(u(x, y), (x, 2)) + Derivative(u(x, y), (y, 2))) + Derivative(p(x, y), x)",
-            "u(x, y)*Derivative(v(x, y), x) + v(x, y)*Derivative(v(x, y), y) - (Derivative(v(x, y), (x, 2)) + Derivative(v(x, y), (y, 2))) + Derivative(p(x, y), y) - lam*theta(x, y)",
-            "u(x, y)*Derivative(theta(x, y), x) + v(x, y)*Derivative(theta(x, y), y) - sigma*(Derivative(theta(x, y), (x, 2)) + Derivative(theta(x, y), (y, 2)))",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) - (D(u(x, y), (x, 2)) + D(u(x, y), (y, 2))) + D(p(x, y), x)",
+            "u(x, y)*D(v(x, y), x) + v(x, y)*D(v(x, y), y) - (D(v(x, y), (x, 2)) + D(v(x, y), (y, 2))) + D(p(x, y), y) - lam*theta(x, y)",
+            "u(x, y)*D(theta(x, y), x) + v(x, y)*D(theta(x, y), y) - sigma*(D(theta(x, y), (x, 2)) + D(theta(x, y), (y, 2)))",
+            "D(u(x, y), x) + D(v(x, y), y)",
         ],
         ("x", "y"),
         ("u", "v", "p", "theta"),
@@ -13027,9 +14001,9 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.1: steady Prandtl boundary layer, pressure dependent",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) - nu*Derivative(u(x, y), (y, 2)) + Derivative(p(x, y), x)/rho",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) - nu*D(u(x, y), (y, 2)) + D(p(x, y), x)/rho",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
         ],
         ("x", "y"),
         ("u", "v", "p"),
@@ -13048,8 +14022,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.2: steady Prandtl boundary layer, theta = p_x given, arbitrary theta",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + theta(x) - Derivative(u(x, y), (y, 2))",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + theta(x) - D(u(x, y), (y, 2))",
+            "D(u(x, y), x) + D(v(x, y), y)",
         ],
         ("x", "y"),
         ("u", "v"),
@@ -13065,8 +14039,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.2: steady Prandtl boundary layer, theta = p_x given, theta = x**a",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + x**a - Derivative(u(x, y), (y, 2))",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + x**a - D(u(x, y), (y, 2))",
+            "D(u(x, y), x) + D(v(x, y), y)",
         ],
         ("x", "y"),
         ("u", "v"),
@@ -13083,8 +14057,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.2: steady Prandtl boundary layer, theta = p_x given, theta = -x**a",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + -x**a - Derivative(u(x, y), (y, 2))",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + -x**a - D(u(x, y), (y, 2))",
+            "D(u(x, y), x) + D(v(x, y), y)",
         ],
         ("x", "y"),
         ("u", "v"),
@@ -13100,8 +14074,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.2: steady Prandtl boundary layer, theta = p_x given, theta = exp(x)",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + exp(x) - Derivative(u(x, y), (y, 2))",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + exp(x) - D(u(x, y), (y, 2))",
+            "D(u(x, y), x) + D(v(x, y), y)",
         ],
         ("x", "y"),
         ("u", "v"),
@@ -13118,8 +14092,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.2: steady Prandtl boundary layer, theta = p_x given, theta = 1",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + 1 - Derivative(u(x, y), (y, 2))",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + 1 - D(u(x, y), (y, 2))",
+            "D(u(x, y), x) + D(v(x, y), y)",
         ],
         ("x", "y"),
         ("u", "v"),
@@ -13137,8 +14111,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.2: steady Prandtl boundary layer, theta = p_x given, theta = 0",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + 0 - Derivative(u(x, y), (y, 2))",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + 0 - D(u(x, y), (y, 2))",
+            "D(u(x, y), x) + D(v(x, y), y)",
         ],
         ("x", "y"),
         ("u", "v"),
@@ -13157,10 +14131,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.3: two-component boundary layer, arbitrary nu, m",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - Derivative((nu(c(x, y)))*Derivative(u(x, y), y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(c(x, y), x) + v(x, y)*Derivative(c(x, y), y) - Derivative((nu(c(x, y)))*Derivative(c(x, y), y), y)/Sc - (m(c(x, y)))/rho",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - D((nu(c(x, y)))*D(u(x, y), y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(c(x, y), x) + v(x, y)*D(c(x, y), y) - D((nu(c(x, y)))*D(c(x, y), y), y)/Sc - (m(c(x, y)))/rho",
         ],
         ("x", "y"),
         ("u", "v", "p", "c"),
@@ -13177,10 +14151,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.3: two-component boundary layer, m = 0",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - Derivative((nu(c(x, y)))*Derivative(u(x, y), y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(c(x, y), x) + v(x, y)*Derivative(c(x, y), y) - Derivative((nu(c(x, y)))*Derivative(c(x, y), y), y)/Sc - (0)/rho",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - D((nu(c(x, y)))*D(u(x, y), y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(c(x, y), x) + v(x, y)*D(c(x, y), y) - D((nu(c(x, y)))*D(c(x, y), y), y)/Sc - (0)/rho",
         ],
         ("x", "y"),
         ("u", "v", "p", "c"),
@@ -13198,10 +14172,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.3: two-component boundary layer, m = 0, nu = exp(c)",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - Derivative((exp(c(x, y)))*Derivative(u(x, y), y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(c(x, y), x) + v(x, y)*Derivative(c(x, y), y) - Derivative((exp(c(x, y)))*Derivative(c(x, y), y), y)/Sc - (0)/rho",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - D((exp(c(x, y)))*D(u(x, y), y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(c(x, y), x) + v(x, y)*D(c(x, y), y) - D((exp(c(x, y)))*D(c(x, y), y), y)/Sc - (0)/rho",
         ],
         ("x", "y"),
         ("u", "v", "p", "c"),
@@ -13220,10 +14194,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.3: two-component boundary layer, m = 0, nu = c**a",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - Derivative((c(x, y)**a)*Derivative(u(x, y), y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(c(x, y), x) + v(x, y)*Derivative(c(x, y), y) - Derivative((c(x, y)**a)*Derivative(c(x, y), y), y)/Sc - (0)/rho",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - D((c(x, y)**a)*D(u(x, y), y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(c(x, y), x) + v(x, y)*D(c(x, y), y) - D((c(x, y)**a)*D(c(x, y), y), y)/Sc - (0)/rho",
         ],
         ("x", "y"),
         ("u", "v", "p", "c"),
@@ -13242,10 +14216,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.3: two-component boundary layer, m = 0, nu = 1",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - Derivative((1)*Derivative(u(x, y), y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(c(x, y), x) + v(x, y)*Derivative(c(x, y), y) - Derivative((1)*Derivative(c(x, y), y), y)/Sc - (0)/rho",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - D((1)*D(u(x, y), y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(c(x, y), x) + v(x, y)*D(c(x, y), y) - D((1)*D(c(x, y), y), y)/Sc - (0)/rho",
         ],
         ("x", "y"),
         ("u", "v", "p", "c"),
@@ -13265,10 +14239,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.3: two-component boundary layer, nu = 0",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - Derivative((0)*Derivative(u(x, y), y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(c(x, y), x) + v(x, y)*Derivative(c(x, y), y) - Derivative((0)*Derivative(c(x, y), y), y)/Sc - (m(c(x, y)))/rho",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - D((0)*D(u(x, y), y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(c(x, y), x) + v(x, y)*D(c(x, y), y) - D((0)*D(c(x, y), y), y)/Sc - (m(c(x, y)))/rho",
         ],
         ("x", "y"),
         ("u", "v", "p", "c"),
@@ -13286,10 +14260,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.3: two-component boundary layer, nu = 0, m = exp(c)",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - Derivative((0)*Derivative(u(x, y), y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(c(x, y), x) + v(x, y)*Derivative(c(x, y), y) - Derivative((0)*Derivative(c(x, y), y), y)/Sc - (exp(c(x, y)))/rho",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - D((0)*D(u(x, y), y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(c(x, y), x) + v(x, y)*D(c(x, y), y) - D((0)*D(c(x, y), y), y)/Sc - (exp(c(x, y)))/rho",
         ],
         ("x", "y"),
         ("u", "v", "p", "c"),
@@ -13308,10 +14282,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.3: two-component boundary layer, nu = 0, m = c**a",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - Derivative((0)*Derivative(u(x, y), y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(c(x, y), x) + v(x, y)*Derivative(c(x, y), y) - Derivative((0)*Derivative(c(x, y), y), y)/Sc - (c(x, y)**a)/rho",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - D((0)*D(u(x, y), y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(c(x, y), x) + v(x, y)*D(c(x, y), y) - D((0)*D(c(x, y), y), y)/Sc - (c(x, y)**a)/rho",
         ],
         ("x", "y"),
         ("u", "v", "p", "c"),
@@ -13330,10 +14304,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.3: two-component boundary layer, nu = 0, m = 1",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - Derivative((0)*Derivative(u(x, y), y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(c(x, y), x) + v(x, y)*Derivative(c(x, y), y) - Derivative((0)*Derivative(c(x, y), y), y)/Sc - (1)/rho",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - D((0)*D(u(x, y), y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(c(x, y), x) + v(x, y)*D(c(x, y), y) - D((0)*D(c(x, y), y), y)/Sc - (1)/rho",
         ],
         ("x", "y"),
         ("u", "v", "p", "c"),
@@ -13353,10 +14327,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.3: two-component boundary layer, nu = exp(c), m = exp(a c)",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - Derivative((exp(c(x, y)))*Derivative(u(x, y), y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(c(x, y), x) + v(x, y)*Derivative(c(x, y), y) - Derivative((exp(c(x, y)))*Derivative(c(x, y), y), y)/Sc - (exp(a*c(x, y)))/rho",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - D((exp(c(x, y)))*D(u(x, y), y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(c(x, y), x) + v(x, y)*D(c(x, y), y) - D((exp(c(x, y)))*D(c(x, y), y), y)/Sc - (exp(a*c(x, y)))/rho",
         ],
         ("x", "y"),
         ("u", "v", "p", "c"),
@@ -13374,10 +14348,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.3: two-component boundary layer, nu = c**a2, m = c**a1",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - Derivative((c(x, y)**a2)*Derivative(u(x, y), y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(c(x, y), x) + v(x, y)*Derivative(c(x, y), y) - Derivative((c(x, y)**a2)*Derivative(c(x, y), y), y)/Sc - (c(x, y)**a1)/rho",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - D((c(x, y)**a2)*D(u(x, y), y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(c(x, y), x) + v(x, y)*D(c(x, y), y) - D((c(x, y)**a2)*D(c(x, y), y), y)/Sc - (c(x, y)**a1)/rho",
         ],
         ("x", "y"),
         ("u", "v", "p", "c"),
@@ -13395,10 +14369,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.3: two-component boundary layer, nu = 1, m = exp(c)",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - Derivative((1)*Derivative(u(x, y), y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(c(x, y), x) + v(x, y)*Derivative(c(x, y), y) - Derivative((1)*Derivative(c(x, y), y), y)/Sc - (exp(c(x, y)))/rho",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - D((1)*D(u(x, y), y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(c(x, y), x) + v(x, y)*D(c(x, y), y) - D((1)*D(c(x, y), y), y)/Sc - (exp(c(x, y)))/rho",
         ],
         ("x", "y"),
         ("u", "v", "p", "c"),
@@ -13416,10 +14390,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.3: two-component boundary layer, nu = 1, m = 1",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - Derivative((1)*Derivative(u(x, y), y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(c(x, y), x) + v(x, y)*Derivative(c(x, y), y) - Derivative((1)*Derivative(c(x, y), y), y)/Sc - (1)/rho",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - D((1)*D(u(x, y), y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(c(x, y), x) + v(x, y)*D(c(x, y), y) - D((1)*D(c(x, y), y), y)/Sc - (1)/rho",
         ],
         ("x", "y"),
         ("u", "v", "p", "c"),
@@ -13438,10 +14412,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.3: two-component boundary layer, nu = 0, m = 0",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - Derivative((0)*Derivative(u(x, y), y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(c(x, y), x) + v(x, y)*Derivative(c(x, y), y) - Derivative((0)*Derivative(c(x, y), y), y)/Sc - (0)/rho",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - D((0)*D(u(x, y), y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(c(x, y), x) + v(x, y)*D(c(x, y), y) - D((0)*D(c(x, y), y), y)/Sc - (0)/rho",
         ],
         ("x", "y"),
         ("u", "v", "p", "c"),
@@ -13462,10 +14436,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.4: boundary layer with moment stress",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - (nu + nur)*Derivative(u(x, y), (y, 2)) - 2*nur*Derivative(om(x, y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(om(x, y), x) + v(x, y)*Derivative(om(x, y), y) + 4*nur*om(x, y)/I + 2*nur*Derivative(u(x, y), y)/I - gam*Derivative(om(x, y), (y, 2))/I",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - (nu + nur)*D(u(x, y), (y, 2)) - 2*nur*D(om(x, y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(om(x, y), x) + v(x, y)*D(om(x, y), y) + 4*nur*om(x, y)/I + 2*nur*D(u(x, y), y)/I - gam*D(om(x, y), (y, 2))/I",
         ],
         ("x", "y"),
         ("u", "v", "p", "om"),
@@ -13483,10 +14457,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.4: boundary layer with moment stress, nur = 0",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - (nu + 0)*Derivative(u(x, y), (y, 2)) - 2*0*Derivative(om(x, y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "u(x, y)*Derivative(om(x, y), x) + v(x, y)*Derivative(om(x, y), y) + 4*0*om(x, y)/I + 2*0*Derivative(u(x, y), y)/I - gam*Derivative(om(x, y), (y, 2))/I",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - (nu + 0)*D(u(x, y), (y, 2)) - 2*0*D(om(x, y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "u(x, y)*D(om(x, y), x) + v(x, y)*D(om(x, y), y) + 4*0*om(x, y)/I + 2*0*D(u(x, y), y)/I - gam*D(om(x, y), (y, 2))/I",
         ],
         ("x", "y"),
         ("u", "v", "p", "om"),
@@ -13506,11 +14480,11 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.5: boundary layer with magnetic field and chemical reactions, B = f1(x), m = f2(x)",
         [
-            "rho*(u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y)) + Derivative(p(x, y), x) - mu*Derivative(u(x, y), (y, 2)) + sigma*(f1(x))**2*u(x, y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "rho*(u(x, y)*Derivative(c1(x, y), x) + v(x, y)*Derivative(c1(x, y), y)) - rho*Dm*Derivative(c1(x, y), (y, 2)) - (f2(x))",
-            "rho*(u(x, y)*Derivative(c2(x, y), x) + v(x, y)*Derivative(c2(x, y), y)) - rho*Dm*Derivative(c2(x, y), (y, 2)) + (f2(x))",
+            "rho*(u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y)) + D(p(x, y), x) - mu*D(u(x, y), (y, 2)) + sigma*(f1(x))**2*u(x, y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "rho*(u(x, y)*D(c1(x, y), x) + v(x, y)*D(c1(x, y), y)) - rho*Dm*D(c1(x, y), (y, 2)) - (f2(x))",
+            "rho*(u(x, y)*D(c2(x, y), x) + v(x, y)*D(c2(x, y), y)) - rho*Dm*D(c2(x, y), (y, 2)) + (f2(x))",
         ],
         ("x", "y"),
         ("u", "v", "p", "c1", "c2"),
@@ -13530,11 +14504,11 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.5: boundary layer with magnetic field and chemical reactions, B = f1(y), m = f2(y)",
         [
-            "rho*(u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y)) + Derivative(p(x, y), x) - mu*Derivative(u(x, y), (y, 2)) + sigma*(f1(y))**2*u(x, y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "rho*(u(x, y)*Derivative(c1(x, y), x) + v(x, y)*Derivative(c1(x, y), y)) - rho*Dm*Derivative(c1(x, y), (y, 2)) - (f2(y))",
-            "rho*(u(x, y)*Derivative(c2(x, y), x) + v(x, y)*Derivative(c2(x, y), y)) - rho*Dm*Derivative(c2(x, y), (y, 2)) + (f2(y))",
+            "rho*(u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y)) + D(p(x, y), x) - mu*D(u(x, y), (y, 2)) + sigma*(f1(y))**2*u(x, y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "rho*(u(x, y)*D(c1(x, y), x) + v(x, y)*D(c1(x, y), y)) - rho*Dm*D(c1(x, y), (y, 2)) - (f2(y))",
+            "rho*(u(x, y)*D(c2(x, y), x) + v(x, y)*D(c2(x, y), y)) - rho*Dm*D(c2(x, y), (y, 2)) + (f2(y))",
         ],
         ("x", "y"),
         ("u", "v", "p", "c1", "c2"),
@@ -13554,11 +14528,11 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.5: boundary layer with magnetic field and chemical reactions, B, m constant",
         [
-            "rho*(u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y)) + Derivative(p(x, y), x) - mu*Derivative(u(x, y), (y, 2)) + sigma*(B0)**2*u(x, y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "rho*(u(x, y)*Derivative(c1(x, y), x) + v(x, y)*Derivative(c1(x, y), y)) - rho*Dm*Derivative(c1(x, y), (y, 2)) - (m0)",
-            "rho*(u(x, y)*Derivative(c2(x, y), x) + v(x, y)*Derivative(c2(x, y), y)) - rho*Dm*Derivative(c2(x, y), (y, 2)) + (m0)",
+            "rho*(u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y)) + D(p(x, y), x) - mu*D(u(x, y), (y, 2)) + sigma*(B0)**2*u(x, y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "rho*(u(x, y)*D(c1(x, y), x) + v(x, y)*D(c1(x, y), y)) - rho*Dm*D(c1(x, y), (y, 2)) - (m0)",
+            "rho*(u(x, y)*D(c2(x, y), x) + v(x, y)*D(c2(x, y), y)) - rho*Dm*D(c2(x, y), (y, 2)) + (m0)",
         ],
         ("x", "y"),
         ("u", "v", "p", "c1", "c2"),
@@ -13580,14 +14554,14 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.1.6: optimally controlled boundary layer",
         [
-            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y) + Derivative(p(x, y), x)/rho - nu*Derivative(w(x, y), y)",
-            "w(x, y) - Derivative(u(x, y), y)",
-            "Derivative(p(x, y), y)",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
-            "nu*Derivative(l1(x, y), y) + l2(x, y) + l1(x, y)*v(x, y)",
-            "Derivative(l2(x, y), y) - Derivative(l3(x, y), x) - u(x, y)*Derivative(l1(x, y), x)",
-            "Derivative(l3(x, y), y) - l1(x, y)*w(x, y)",
-            "Derivative(l4(x, y), y) + Derivative(l1(x, y), x)",
+            "u(x, y)*D(u(x, y), x) + v(x, y)*D(u(x, y), y) + D(p(x, y), x)/rho - nu*D(w(x, y), y)",
+            "w(x, y) - D(u(x, y), y)",
+            "D(p(x, y), y)",
+            "D(u(x, y), x) + D(v(x, y), y)",
+            "nu*D(l1(x, y), y) + l2(x, y) + l1(x, y)*v(x, y)",
+            "D(l2(x, y), y) - D(l3(x, y), x) - u(x, y)*D(l1(x, y), x)",
+            "D(l3(x, y), y) - l1(x, y)*w(x, y)",
+            "D(l4(x, y), y) + D(l1(x, y), x)",
         ],
         ("x", "y"),
         ("u", "v", "p", "w", "l1", "l2", "l3", "l4"),
@@ -13608,9 +14582,9 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.2.1: nonsteady Prandtl boundary layer, pressure dependent",
         [
-            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) + Derivative(p(x, y, t), x) - Derivative(u(x, y, t), (y, 2))",
-            "Derivative(p(x, y, t), y)",
-            "Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y)",
+            "D(u(x, y, t), t) + u(x, y, t)*D(u(x, y, t), x) + v(x, y, t)*D(u(x, y, t), y) + D(p(x, y, t), x) - D(u(x, y, t), (y, 2))",
+            "D(p(x, y, t), y)",
+            "D(u(x, y, t), x) + D(v(x, y, t), y)",
         ],
         ("x", "y", "t"),
         ("u", "v", "p"),
@@ -13632,8 +14606,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.2.2: nonsteady Prandtl boundary layer, theta = p_x given, arbitrary theta",
         [
-            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) + theta(t, x) - Derivative(u(x, y, t), (y, 2))",
-            "Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y)",
+            "D(u(x, y, t), t) + u(x, y, t)*D(u(x, y, t), x) + v(x, y, t)*D(u(x, y, t), y) + theta(t, x) - D(u(x, y, t), (y, 2))",
+            "D(u(x, y, t), x) + D(v(x, y, t), y)",
         ],
         ("x", "y", "t"),
         ("u", "v"),
@@ -13648,8 +14622,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.2.2: nonsteady Prandtl boundary layer, theta = p_x given, theta = t**(-a - 2) f(x t**a)",
         [
-            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) + t**(-a - 2)*f(x*t**a) - Derivative(u(x, y, t), (y, 2))",
-            "Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y)",
+            "D(u(x, y, t), t) + u(x, y, t)*D(u(x, y, t), x) + v(x, y, t)*D(u(x, y, t), y) + t**(-a - 2)*f(x*t**a) - D(u(x, y, t), (y, 2))",
+            "D(u(x, y, t), x) + D(v(x, y, t), y)",
         ],
         ("x", "y", "t"),
         ("u", "v"),
@@ -13665,8 +14639,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.2.2: nonsteady Prandtl boundary layer, theta = p_x given, theta = exp(t) f(x exp(-t))",
         [
-            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) + exp(t)*f(x*exp(-t)) - Derivative(u(x, y, t), (y, 2))",
-            "Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y)",
+            "D(u(x, y, t), t) + u(x, y, t)*D(u(x, y, t), x) + v(x, y, t)*D(u(x, y, t), y) + exp(t)*f(x*exp(-t)) - D(u(x, y, t), (y, 2))",
+            "D(u(x, y, t), x) + D(v(x, y, t), y)",
         ],
         ("x", "y", "t"),
         ("u", "v"),
@@ -13683,8 +14657,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.2.2: nonsteady Prandtl boundary layer, theta = p_x given, theta = phi(x)/t**2",
         [
-            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) + phi(x)/t**2 - Derivative(u(x, y, t), (y, 2))",
-            "Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y)",
+            "D(u(x, y, t), t) + u(x, y, t)*D(u(x, y, t), x) + v(x, y, t)*D(u(x, y, t), y) + phi(x)/t**2 - D(u(x, y, t), (y, 2))",
+            "D(u(x, y, t), x) + D(v(x, y, t), y)",
         ],
         ("x", "y", "t"),
         ("u", "v"),
@@ -13701,8 +14675,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.2.2: nonsteady Prandtl boundary layer, theta = p_x given, theta = phi(x)",
         [
-            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) + phi(x) - Derivative(u(x, y, t), (y, 2))",
-            "Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y)",
+            "D(u(x, y, t), t) + u(x, y, t)*D(u(x, y, t), x) + v(x, y, t)*D(u(x, y, t), y) + phi(x) - D(u(x, y, t), (y, 2))",
+            "D(u(x, y, t), x) + D(v(x, y, t), y)",
         ],
         ("x", "y", "t"),
         ("u", "v"),
@@ -13718,8 +14692,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.2.2: nonsteady Prandtl boundary layer, theta = p_x given, theta = x**a",
         [
-            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) + x**a - Derivative(u(x, y, t), (y, 2))",
-            "Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y)",
+            "D(u(x, y, t), t) + u(x, y, t)*D(u(x, y, t), x) + v(x, y, t)*D(u(x, y, t), y) + x**a - D(u(x, y, t), (y, 2))",
+            "D(u(x, y, t), x) + D(v(x, y, t), y)",
         ],
         ("x", "y", "t"),
         ("u", "v"),
@@ -13737,8 +14711,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.1.2.2: nonsteady Prandtl boundary layer, theta = p_x given, theta = exp(x)",
         [
-            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) + exp(x) - Derivative(u(x, y, t), (y, 2))",
-            "Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y)",
+            "D(u(x, y, t), t) + u(x, y, t)*D(u(x, y, t), x) + v(x, y, t)*D(u(x, y, t), y) + exp(x) - D(u(x, y, t), (y, 2))",
+            "D(u(x, y, t), x) + D(v(x, y, t), y)",
         ],
         ("x", "y", "t"),
         ("u", "v"),
@@ -13756,10 +14730,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.2.1: steady 3D boundary layer",
         [
-            "u(x, y, z)*Derivative(u(x, y, z), x) + v(x, y, z)*Derivative(u(x, y, z), y) + w(x, y, z)*Derivative(u(x, y, z), z) + Derivative(p(x, y, z), x)/rho - nu*Derivative(u(x, y, z), (y, 2))",
-            "u(x, y, z)*Derivative(w(x, y, z), x) + v(x, y, z)*Derivative(w(x, y, z), y) + w(x, y, z)*Derivative(w(x, y, z), z) + Derivative(p(x, y, z), z)/rho - nu*Derivative(w(x, y, z), (y, 2))",
-            "Derivative(p(x, y, z), y)",
-            "Derivative(u(x, y, z), x) + Derivative(v(x, y, z), y) + Derivative(w(x, y, z), z)",
+            "u(x, y, z)*D(u(x, y, z), x) + v(x, y, z)*D(u(x, y, z), y) + w(x, y, z)*D(u(x, y, z), z) + D(p(x, y, z), x)/rho - nu*D(u(x, y, z), (y, 2))",
+            "u(x, y, z)*D(w(x, y, z), x) + v(x, y, z)*D(w(x, y, z), y) + w(x, y, z)*D(w(x, y, z), z) + D(p(x, y, z), z)/rho - nu*D(w(x, y, z), (y, 2))",
+            "D(p(x, y, z), y)",
+            "D(u(x, y, z), x) + D(v(x, y, z), y) + D(w(x, y, z), z)",
         ],
         ("x", "y", "z"),
         ("u", "v", "w", "p"),
@@ -13781,10 +14755,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.2.2: 3D boundary layer on a surface ds**2 = A**2 (dx**2 + dz**2), arbitrary A",
         [
-            "u(x, y, z)*Derivative(u(x, y, z), x) + w(x, y, z)*Derivative(u(x, y, z), z) + (A(x, z))*v(x, y, z)*Derivative(u(x, y, z), y) + u(x, y, z)*w(x, y, z)*(Derivative(A(x, z), z))/(A(x, z)) - w(x, y, z)**2*(Derivative(A(x, z), x))/(A(x, z)) + Derivative(p(x, y, z), x) - (A(x, z))*Derivative(u(x, y, z), (y, 2))",
-            "u(x, y, z)*Derivative(w(x, y, z), x) + w(x, y, z)*Derivative(w(x, y, z), z) + (A(x, z))*v(x, y, z)*Derivative(w(x, y, z), y) + u(x, y, z)*w(x, y, z)*(Derivative(A(x, z), x))/(A(x, z)) - u(x, y, z)**2*(Derivative(A(x, z), z))/(A(x, z)) + Derivative(p(x, y, z), z) - (A(x, z))*Derivative(w(x, y, z), (y, 2))",
-            "Derivative(u(x, y, z), x) + Derivative(w(x, y, z), z) + (A(x, z))*Derivative(v(x, y, z), y) + u(x, y, z)*(Derivative(A(x, z), x))/(A(x, z)) - w(x, y, z)*(Derivative(A(x, z), z))/(A(x, z))",
-            "Derivative(p(x, y, z), y)",
+            "u(x, y, z)*D(u(x, y, z), x) + w(x, y, z)*D(u(x, y, z), z) + (A(x, z))*v(x, y, z)*D(u(x, y, z), y) + u(x, y, z)*w(x, y, z)*(D(A(x, z), z))/(A(x, z)) - w(x, y, z)**2*(D(A(x, z), x))/(A(x, z)) + D(p(x, y, z), x) - (A(x, z))*D(u(x, y, z), (y, 2))",
+            "u(x, y, z)*D(w(x, y, z), x) + w(x, y, z)*D(w(x, y, z), z) + (A(x, z))*v(x, y, z)*D(w(x, y, z), y) + u(x, y, z)*w(x, y, z)*(D(A(x, z), x))/(A(x, z)) - u(x, y, z)**2*(D(A(x, z), z))/(A(x, z)) + D(p(x, y, z), z) - (A(x, z))*D(w(x, y, z), (y, 2))",
+            "D(u(x, y, z), x) + D(w(x, y, z), z) + (A(x, z))*D(v(x, y, z), y) + u(x, y, z)*(D(A(x, z), x))/(A(x, z)) - w(x, y, z)*(D(A(x, z), z))/(A(x, z))",
+            "D(p(x, y, z), y)",
         ],
         ("x", "y", "z"),
         ("u", "v", "w", "p"),
@@ -13800,10 +14774,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.2.2: 3D boundary layer on a surface ds**2 = A**2 (dx**2 + dz**2), A = a(z) exp(x)",
         [
-            "u(x, y, z)*Derivative(u(x, y, z), x) + w(x, y, z)*Derivative(u(x, y, z), z) + (a(z)*exp(x))*v(x, y, z)*Derivative(u(x, y, z), y) + u(x, y, z)*w(x, y, z)*(exp(x)*Derivative(a(z), z))/(a(z)*exp(x)) - w(x, y, z)**2*(a(z)*exp(x))/(a(z)*exp(x)) + Derivative(p(x, y, z), x) - (a(z)*exp(x))*Derivative(u(x, y, z), (y, 2))",
-            "u(x, y, z)*Derivative(w(x, y, z), x) + w(x, y, z)*Derivative(w(x, y, z), z) + (a(z)*exp(x))*v(x, y, z)*Derivative(w(x, y, z), y) + u(x, y, z)*w(x, y, z)*(a(z)*exp(x))/(a(z)*exp(x)) - u(x, y, z)**2*(exp(x)*Derivative(a(z), z))/(a(z)*exp(x)) + Derivative(p(x, y, z), z) - (a(z)*exp(x))*Derivative(w(x, y, z), (y, 2))",
-            "Derivative(u(x, y, z), x) + Derivative(w(x, y, z), z) + (a(z)*exp(x))*Derivative(v(x, y, z), y) + u(x, y, z)*(a(z)*exp(x))/(a(z)*exp(x)) - w(x, y, z)*(exp(x)*Derivative(a(z), z))/(a(z)*exp(x))",
-            "Derivative(p(x, y, z), y)",
+            "u(x, y, z)*D(u(x, y, z), x) + w(x, y, z)*D(u(x, y, z), z) + (a(z)*exp(x))*v(x, y, z)*D(u(x, y, z), y) + u(x, y, z)*w(x, y, z)*(exp(x)*D(a(z), z))/(a(z)*exp(x)) - w(x, y, z)**2*(a(z)*exp(x))/(a(z)*exp(x)) + D(p(x, y, z), x) - (a(z)*exp(x))*D(u(x, y, z), (y, 2))",
+            "u(x, y, z)*D(w(x, y, z), x) + w(x, y, z)*D(w(x, y, z), z) + (a(z)*exp(x))*v(x, y, z)*D(w(x, y, z), y) + u(x, y, z)*w(x, y, z)*(a(z)*exp(x))/(a(z)*exp(x)) - u(x, y, z)**2*(exp(x)*D(a(z), z))/(a(z)*exp(x)) + D(p(x, y, z), z) - (a(z)*exp(x))*D(w(x, y, z), (y, 2))",
+            "D(u(x, y, z), x) + D(w(x, y, z), z) + (a(z)*exp(x))*D(v(x, y, z), y) + u(x, y, z)*(a(z)*exp(x))/(a(z)*exp(x)) - w(x, y, z)*(exp(x)*D(a(z), z))/(a(z)*exp(x))",
+            "D(p(x, y, z), y)",
         ],
         ("x", "y", "z"),
         ("u", "v", "w", "p"),
@@ -13820,10 +14794,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.2.2: 3D boundary layer on a surface ds**2 = A**2 (dx**2 + dz**2), A = a(z)",
         [
-            "u(x, y, z)*Derivative(u(x, y, z), x) + w(x, y, z)*Derivative(u(x, y, z), z) + (a(z))*v(x, y, z)*Derivative(u(x, y, z), y) + u(x, y, z)*w(x, y, z)*(Derivative(a(z), z))/(a(z)) - w(x, y, z)**2*(0)/(a(z)) + Derivative(p(x, y, z), x) - (a(z))*Derivative(u(x, y, z), (y, 2))",
-            "u(x, y, z)*Derivative(w(x, y, z), x) + w(x, y, z)*Derivative(w(x, y, z), z) + (a(z))*v(x, y, z)*Derivative(w(x, y, z), y) + u(x, y, z)*w(x, y, z)*(0)/(a(z)) - u(x, y, z)**2*(Derivative(a(z), z))/(a(z)) + Derivative(p(x, y, z), z) - (a(z))*Derivative(w(x, y, z), (y, 2))",
-            "Derivative(u(x, y, z), x) + Derivative(w(x, y, z), z) + (a(z))*Derivative(v(x, y, z), y) + u(x, y, z)*(0)/(a(z)) - w(x, y, z)*(Derivative(a(z), z))/(a(z))",
-            "Derivative(p(x, y, z), y)",
+            "u(x, y, z)*D(u(x, y, z), x) + w(x, y, z)*D(u(x, y, z), z) + (a(z))*v(x, y, z)*D(u(x, y, z), y) + u(x, y, z)*w(x, y, z)*(D(a(z), z))/(a(z)) - w(x, y, z)**2*(0)/(a(z)) + D(p(x, y, z), x) - (a(z))*D(u(x, y, z), (y, 2))",
+            "u(x, y, z)*D(w(x, y, z), x) + w(x, y, z)*D(w(x, y, z), z) + (a(z))*v(x, y, z)*D(w(x, y, z), y) + u(x, y, z)*w(x, y, z)*(0)/(a(z)) - u(x, y, z)**2*(D(a(z), z))/(a(z)) + D(p(x, y, z), z) - (a(z))*D(w(x, y, z), (y, 2))",
+            "D(u(x, y, z), x) + D(w(x, y, z), z) + (a(z))*D(v(x, y, z), y) + u(x, y, z)*(0)/(a(z)) - w(x, y, z)*(D(a(z), z))/(a(z))",
+            "D(p(x, y, z), y)",
         ],
         ("x", "y", "z"),
         ("u", "v", "w", "p"),
@@ -13840,10 +14814,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.2.2: 3D boundary layer on a surface ds**2 = A**2 (dx**2 + dz**2), A = z**al",
         [
-            "u(x, y, z)*Derivative(u(x, y, z), x) + w(x, y, z)*Derivative(u(x, y, z), z) + (z**al)*v(x, y, z)*Derivative(u(x, y, z), y) + u(x, y, z)*w(x, y, z)*(al*z**al/z)/(z**al) - w(x, y, z)**2*(0)/(z**al) + Derivative(p(x, y, z), x) - (z**al)*Derivative(u(x, y, z), (y, 2))",
-            "u(x, y, z)*Derivative(w(x, y, z), x) + w(x, y, z)*Derivative(w(x, y, z), z) + (z**al)*v(x, y, z)*Derivative(w(x, y, z), y) + u(x, y, z)*w(x, y, z)*(0)/(z**al) - u(x, y, z)**2*(al*z**al/z)/(z**al) + Derivative(p(x, y, z), z) - (z**al)*Derivative(w(x, y, z), (y, 2))",
-            "Derivative(u(x, y, z), x) + Derivative(w(x, y, z), z) + (z**al)*Derivative(v(x, y, z), y) + u(x, y, z)*(0)/(z**al) - w(x, y, z)*(al*z**al/z)/(z**al)",
-            "Derivative(p(x, y, z), y)",
+            "u(x, y, z)*D(u(x, y, z), x) + w(x, y, z)*D(u(x, y, z), z) + (z**al)*v(x, y, z)*D(u(x, y, z), y) + u(x, y, z)*w(x, y, z)*(al*z**al/z)/(z**al) - w(x, y, z)**2*(0)/(z**al) + D(p(x, y, z), x) - (z**al)*D(u(x, y, z), (y, 2))",
+            "u(x, y, z)*D(w(x, y, z), x) + w(x, y, z)*D(w(x, y, z), z) + (z**al)*v(x, y, z)*D(w(x, y, z), y) + u(x, y, z)*w(x, y, z)*(0)/(z**al) - u(x, y, z)**2*(al*z**al/z)/(z**al) + D(p(x, y, z), z) - (z**al)*D(w(x, y, z), (y, 2))",
+            "D(u(x, y, z), x) + D(w(x, y, z), z) + (z**al)*D(v(x, y, z), y) + u(x, y, z)*(0)/(z**al) - w(x, y, z)*(al*z**al/z)/(z**al)",
+            "D(p(x, y, z), y)",
         ],
         ("x", "y", "z"),
         ("u", "v", "w", "p"),
@@ -13861,10 +14835,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.2.2: 3D boundary layer on a surface ds**2 = A**2 (dx**2 + dz**2), A = C/z",
         [
-            "u(x, y, z)*Derivative(u(x, y, z), x) + w(x, y, z)*Derivative(u(x, y, z), z) + (C/z)*v(x, y, z)*Derivative(u(x, y, z), y) + u(x, y, z)*w(x, y, z)*(-C/z**2)/(C/z) - w(x, y, z)**2*(0)/(C/z) + Derivative(p(x, y, z), x) - (C/z)*Derivative(u(x, y, z), (y, 2))",
-            "u(x, y, z)*Derivative(w(x, y, z), x) + w(x, y, z)*Derivative(w(x, y, z), z) + (C/z)*v(x, y, z)*Derivative(w(x, y, z), y) + u(x, y, z)*w(x, y, z)*(0)/(C/z) - u(x, y, z)**2*(-C/z**2)/(C/z) + Derivative(p(x, y, z), z) - (C/z)*Derivative(w(x, y, z), (y, 2))",
-            "Derivative(u(x, y, z), x) + Derivative(w(x, y, z), z) + (C/z)*Derivative(v(x, y, z), y) + u(x, y, z)*(0)/(C/z) - w(x, y, z)*(-C/z**2)/(C/z)",
-            "Derivative(p(x, y, z), y)",
+            "u(x, y, z)*D(u(x, y, z), x) + w(x, y, z)*D(u(x, y, z), z) + (C/z)*v(x, y, z)*D(u(x, y, z), y) + u(x, y, z)*w(x, y, z)*(-C/z**2)/(C/z) - w(x, y, z)**2*(0)/(C/z) + D(p(x, y, z), x) - (C/z)*D(u(x, y, z), (y, 2))",
+            "u(x, y, z)*D(w(x, y, z), x) + w(x, y, z)*D(w(x, y, z), z) + (C/z)*v(x, y, z)*D(w(x, y, z), y) + u(x, y, z)*w(x, y, z)*(0)/(C/z) - u(x, y, z)**2*(-C/z**2)/(C/z) + D(p(x, y, z), z) - (C/z)*D(w(x, y, z), (y, 2))",
+            "D(u(x, y, z), x) + D(w(x, y, z), z) + (C/z)*D(v(x, y, z), y) + u(x, y, z)*(0)/(C/z) - w(x, y, z)*(-C/z**2)/(C/z)",
+            "D(p(x, y, z), y)",
         ],
         ("x", "y", "z"),
         ("u", "v", "w", "p"),
@@ -13883,10 +14857,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.2.2: 3D boundary layer on a surface ds**2 = A**2 (dx**2 + dz**2), A = C/cosh(z)",
         [
-            "u(x, y, z)*Derivative(u(x, y, z), x) + w(x, y, z)*Derivative(u(x, y, z), z) + (C/cosh(z))*v(x, y, z)*Derivative(u(x, y, z), y) + u(x, y, z)*w(x, y, z)*(-C*sinh(z)/cosh(z)**2)/(C/cosh(z)) - w(x, y, z)**2*(0)/(C/cosh(z)) + Derivative(p(x, y, z), x) - (C/cosh(z))*Derivative(u(x, y, z), (y, 2))",
-            "u(x, y, z)*Derivative(w(x, y, z), x) + w(x, y, z)*Derivative(w(x, y, z), z) + (C/cosh(z))*v(x, y, z)*Derivative(w(x, y, z), y) + u(x, y, z)*w(x, y, z)*(0)/(C/cosh(z)) - u(x, y, z)**2*(-C*sinh(z)/cosh(z)**2)/(C/cosh(z)) + Derivative(p(x, y, z), z) - (C/cosh(z))*Derivative(w(x, y, z), (y, 2))",
-            "Derivative(u(x, y, z), x) + Derivative(w(x, y, z), z) + (C/cosh(z))*Derivative(v(x, y, z), y) + u(x, y, z)*(0)/(C/cosh(z)) - w(x, y, z)*(-C*sinh(z)/cosh(z)**2)/(C/cosh(z))",
-            "Derivative(p(x, y, z), y)",
+            "u(x, y, z)*D(u(x, y, z), x) + w(x, y, z)*D(u(x, y, z), z) + (C/cosh(z))*v(x, y, z)*D(u(x, y, z), y) + u(x, y, z)*w(x, y, z)*(-C*sinh(z)/cosh(z)**2)/(C/cosh(z)) - w(x, y, z)**2*(0)/(C/cosh(z)) + D(p(x, y, z), x) - (C/cosh(z))*D(u(x, y, z), (y, 2))",
+            "u(x, y, z)*D(w(x, y, z), x) + w(x, y, z)*D(w(x, y, z), z) + (C/cosh(z))*v(x, y, z)*D(w(x, y, z), y) + u(x, y, z)*w(x, y, z)*(0)/(C/cosh(z)) - u(x, y, z)**2*(-C*sinh(z)/cosh(z)**2)/(C/cosh(z)) + D(p(x, y, z), z) - (C/cosh(z))*D(w(x, y, z), (y, 2))",
+            "D(u(x, y, z), x) + D(w(x, y, z), z) + (C/cosh(z))*D(v(x, y, z), y) + u(x, y, z)*(0)/(C/cosh(z)) - w(x, y, z)*(-C*sinh(z)/cosh(z)**2)/(C/cosh(z))",
+            "D(p(x, y, z), y)",
         ],
         ("x", "y", "z"),
         ("u", "v", "w", "p"),
@@ -13904,10 +14878,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.2.2: 3D boundary layer on a surface ds**2 = A**2 (dx**2 + dz**2), A = 1",
         [
-            "u(x, y, z)*Derivative(u(x, y, z), x) + w(x, y, z)*Derivative(u(x, y, z), z) + (1)*v(x, y, z)*Derivative(u(x, y, z), y) + u(x, y, z)*w(x, y, z)*(0)/(1) - w(x, y, z)**2*(0)/(1) + Derivative(p(x, y, z), x) - (1)*Derivative(u(x, y, z), (y, 2))",
-            "u(x, y, z)*Derivative(w(x, y, z), x) + w(x, y, z)*Derivative(w(x, y, z), z) + (1)*v(x, y, z)*Derivative(w(x, y, z), y) + u(x, y, z)*w(x, y, z)*(0)/(1) - u(x, y, z)**2*(0)/(1) + Derivative(p(x, y, z), z) - (1)*Derivative(w(x, y, z), (y, 2))",
-            "Derivative(u(x, y, z), x) + Derivative(w(x, y, z), z) + (1)*Derivative(v(x, y, z), y) + u(x, y, z)*(0)/(1) - w(x, y, z)*(0)/(1)",
-            "Derivative(p(x, y, z), y)",
+            "u(x, y, z)*D(u(x, y, z), x) + w(x, y, z)*D(u(x, y, z), z) + (1)*v(x, y, z)*D(u(x, y, z), y) + u(x, y, z)*w(x, y, z)*(0)/(1) - w(x, y, z)**2*(0)/(1) + D(p(x, y, z), x) - (1)*D(u(x, y, z), (y, 2))",
+            "u(x, y, z)*D(w(x, y, z), x) + w(x, y, z)*D(w(x, y, z), z) + (1)*v(x, y, z)*D(w(x, y, z), y) + u(x, y, z)*w(x, y, z)*(0)/(1) - u(x, y, z)**2*(0)/(1) + D(p(x, y, z), z) - (1)*D(w(x, y, z), (y, 2))",
+            "D(u(x, y, z), x) + D(w(x, y, z), z) + (1)*D(v(x, y, z), y) + u(x, y, z)*(0)/(1) - w(x, y, z)*(0)/(1)",
+            "D(p(x, y, z), y)",
         ],
         ("x", "y", "z"),
         ("u", "v", "w", "p"),
@@ -13927,10 +14901,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.2.3: nonsteady 3D boundary layer",
         [
-            "Derivative(u(x, y, z, t), t) + u(x, y, z, t)*Derivative(u(x, y, z, t), x) + v(x, y, z, t)*Derivative(u(x, y, z, t), y) + w(x, y, z, t)*Derivative(u(x, y, z, t), z) - 2*(0)*w(x, y, z, t) + Derivative(p(x, y, z, t), x)/rho - nu*Derivative(u(x, y, z, t), (y, 2))",
-            "Derivative(w(x, y, z, t), t) + u(x, y, z, t)*Derivative(w(x, y, z, t), x) + v(x, y, z, t)*Derivative(w(x, y, z, t), y) + w(x, y, z, t)*Derivative(w(x, y, z, t), z) + 2*(0)*u(x, y, z, t) + Derivative(p(x, y, z, t), z)/rho - nu*Derivative(w(x, y, z, t), (y, 2))",
-            "Derivative(p(x, y, z, t), y)",
-            "Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z)",
+            "D(u(x, y, z, t), t) + u(x, y, z, t)*D(u(x, y, z, t), x) + v(x, y, z, t)*D(u(x, y, z, t), y) + w(x, y, z, t)*D(u(x, y, z, t), z) - 2*(0)*w(x, y, z, t) + D(p(x, y, z, t), x)/rho - nu*D(u(x, y, z, t), (y, 2))",
+            "D(w(x, y, z, t), t) + u(x, y, z, t)*D(w(x, y, z, t), x) + v(x, y, z, t)*D(w(x, y, z, t), y) + w(x, y, z, t)*D(w(x, y, z, t), z) + 2*(0)*u(x, y, z, t) + D(p(x, y, z, t), z)/rho - nu*D(w(x, y, z, t), (y, 2))",
+            "D(p(x, y, z, t), y)",
+            "D(u(x, y, z, t), x) + D(v(x, y, z, t), y) + D(w(x, y, z, t), z)",
         ],
         ("x", "y", "z", "t"),
         ("u", "v", "w", "p"),
@@ -13952,10 +14926,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.2.4: nonsteady boundary layer on a rotating wing, arbitrary omega",
         [
-            "Derivative(u(x, y, z, t), t) + u(x, y, z, t)*Derivative(u(x, y, z, t), x) + v(x, y, z, t)*Derivative(u(x, y, z, t), y) + w(x, y, z, t)*Derivative(u(x, y, z, t), z) - 2*(om(t))*w(x, y, z, t) + Derivative(p(x, y, z, t), x)/1 - 1*Derivative(u(x, y, z, t), (y, 2))",
-            "Derivative(w(x, y, z, t), t) + u(x, y, z, t)*Derivative(w(x, y, z, t), x) + v(x, y, z, t)*Derivative(w(x, y, z, t), y) + w(x, y, z, t)*Derivative(w(x, y, z, t), z) + 2*(om(t))*u(x, y, z, t) + Derivative(p(x, y, z, t), z)/1 - 1*Derivative(w(x, y, z, t), (y, 2))",
-            "Derivative(p(x, y, z, t), y)",
-            "Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z)",
+            "D(u(x, y, z, t), t) + u(x, y, z, t)*D(u(x, y, z, t), x) + v(x, y, z, t)*D(u(x, y, z, t), y) + w(x, y, z, t)*D(u(x, y, z, t), z) - 2*(om(t))*w(x, y, z, t) + D(p(x, y, z, t), x)/1 - 1*D(u(x, y, z, t), (y, 2))",
+            "D(w(x, y, z, t), t) + u(x, y, z, t)*D(w(x, y, z, t), x) + v(x, y, z, t)*D(w(x, y, z, t), y) + w(x, y, z, t)*D(w(x, y, z, t), z) + 2*(om(t))*u(x, y, z, t) + D(p(x, y, z, t), z)/1 - 1*D(w(x, y, z, t), (y, 2))",
+            "D(p(x, y, z, t), y)",
+            "D(u(x, y, z, t), x) + D(v(x, y, z, t), y) + D(w(x, y, z, t), z)",
         ],
         ("x", "y", "z", "t"),
         ("u", "v", "w", "p"),
@@ -13975,10 +14949,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.2.4: nonsteady boundary layer on a rotating wing, omega = a/t",
         [
-            "Derivative(u(x, y, z, t), t) + u(x, y, z, t)*Derivative(u(x, y, z, t), x) + v(x, y, z, t)*Derivative(u(x, y, z, t), y) + w(x, y, z, t)*Derivative(u(x, y, z, t), z) - 2*(a/t)*w(x, y, z, t) + Derivative(p(x, y, z, t), x)/1 - 1*Derivative(u(x, y, z, t), (y, 2))",
-            "Derivative(w(x, y, z, t), t) + u(x, y, z, t)*Derivative(w(x, y, z, t), x) + v(x, y, z, t)*Derivative(w(x, y, z, t), y) + w(x, y, z, t)*Derivative(w(x, y, z, t), z) + 2*(a/t)*u(x, y, z, t) + Derivative(p(x, y, z, t), z)/1 - 1*Derivative(w(x, y, z, t), (y, 2))",
-            "Derivative(p(x, y, z, t), y)",
-            "Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z)",
+            "D(u(x, y, z, t), t) + u(x, y, z, t)*D(u(x, y, z, t), x) + v(x, y, z, t)*D(u(x, y, z, t), y) + w(x, y, z, t)*D(u(x, y, z, t), z) - 2*(a/t)*w(x, y, z, t) + D(p(x, y, z, t), x)/1 - 1*D(u(x, y, z, t), (y, 2))",
+            "D(w(x, y, z, t), t) + u(x, y, z, t)*D(w(x, y, z, t), x) + v(x, y, z, t)*D(w(x, y, z, t), y) + w(x, y, z, t)*D(w(x, y, z, t), z) + 2*(a/t)*u(x, y, z, t) + D(p(x, y, z, t), z)/1 - 1*D(w(x, y, z, t), (y, 2))",
+            "D(p(x, y, z, t), y)",
+            "D(u(x, y, z, t), x) + D(v(x, y, z, t), y) + D(w(x, y, z, t), z)",
         ],
         ("x", "y", "z", "t"),
         ("u", "v", "w", "p"),
@@ -13999,10 +14973,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 12.2.4: nonsteady boundary layer on a rotating wing, omega constant",
         [
-            "Derivative(u(x, y, z, t), t) + u(x, y, z, t)*Derivative(u(x, y, z, t), x) + v(x, y, z, t)*Derivative(u(x, y, z, t), y) + w(x, y, z, t)*Derivative(u(x, y, z, t), z) - 2*(om0)*w(x, y, z, t) + Derivative(p(x, y, z, t), x)/1 - 1*Derivative(u(x, y, z, t), (y, 2))",
-            "Derivative(w(x, y, z, t), t) + u(x, y, z, t)*Derivative(w(x, y, z, t), x) + v(x, y, z, t)*Derivative(w(x, y, z, t), y) + w(x, y, z, t)*Derivative(w(x, y, z, t), z) + 2*(om0)*u(x, y, z, t) + Derivative(p(x, y, z, t), z)/1 - 1*Derivative(w(x, y, z, t), (y, 2))",
-            "Derivative(p(x, y, z, t), y)",
-            "Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z)",
+            "D(u(x, y, z, t), t) + u(x, y, z, t)*D(u(x, y, z, t), x) + v(x, y, z, t)*D(u(x, y, z, t), y) + w(x, y, z, t)*D(u(x, y, z, t), z) - 2*(om0)*w(x, y, z, t) + D(p(x, y, z, t), x)/1 - 1*D(u(x, y, z, t), (y, 2))",
+            "D(w(x, y, z, t), t) + u(x, y, z, t)*D(w(x, y, z, t), x) + v(x, y, z, t)*D(w(x, y, z, t), y) + w(x, y, z, t)*D(w(x, y, z, t), z) + 2*(om0)*u(x, y, z, t) + D(p(x, y, z, t), z)/1 - 1*D(w(x, y, z, t), (y, 2))",
+            "D(p(x, y, z, t), y)",
+            "D(u(x, y, z, t), x) + D(v(x, y, z, t), y) + D(w(x, y, z, t), z)",
         ],
         ("x", "y", "z", "t"),
         ("u", "v", "w", "p"),
@@ -14023,8 +14997,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.1: flow and heat transfer of a visco-plastic medium, Phi = eps Psi(T), delta1 = delta2 = 1",
         [
-            "Derivative(v(x, t), t) + Derivative((1*v(x, t)/x - Derivative(v(x, t), x))*Psi(T(x, t)), x) + (1 + 1)*((1*v(x, t)/x - Derivative(v(x, t), x))*Psi(T(x, t)))/x",
-            "Derivative(T(x, t), t) - Derivative((f(T(x, t)))*Derivative(T(x, t), x), x) - 1*(f(T(x, t)))*Derivative(T(x, t), x)/x",
+            "D(v(x, t), t) + D((1*v(x, t)/x - D(v(x, t), x))*Psi(T(x, t)), x) + (1 + 1)*((1*v(x, t)/x - D(v(x, t), x))*Psi(T(x, t)))/x",
+            "D(T(x, t), t) - D((f(T(x, t)))*D(T(x, t), x), x) - 1*(f(T(x, t)))*D(T(x, t), x)/x",
         ],
         ("x", "t"),
         ("v", "T"),
@@ -14040,8 +15014,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.1: flow and heat transfer of a visco-plastic medium, Phi = eps Psi(T), delta1 = delta2 = 0",
         [
-            "Derivative(v(x, t), t) + Derivative((0*v(x, t)/x - Derivative(v(x, t), x))*Psi(T(x, t)), x) + (0 + 0)*((0*v(x, t)/x - Derivative(v(x, t), x))*Psi(T(x, t)))/x",
-            "Derivative(T(x, t), t) - Derivative((f(T(x, t)))*Derivative(T(x, t), x), x) - 0*(f(T(x, t)))*Derivative(T(x, t), x)/x",
+            "D(v(x, t), t) + D((0*v(x, t)/x - D(v(x, t), x))*Psi(T(x, t)), x) + (0 + 0)*((0*v(x, t)/x - D(v(x, t), x))*Psi(T(x, t)))/x",
+            "D(T(x, t), t) - D((f(T(x, t)))*D(T(x, t), x), x) - 0*(f(T(x, t)))*D(T(x, t), x)/x",
         ],
         ("x", "t"),
         ("v", "T"),
@@ -14058,8 +15032,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.1: flow and heat transfer of a visco-plastic medium, Phi = C eps + Psi(T), delta1 = delta2 = 1",
         [
-            "Derivative(v(x, t), t) + Derivative(C*(1*v(x, t)/x - Derivative(v(x, t), x)) + Psi(T(x, t)), x) + (1 + 1)*(C*(1*v(x, t)/x - Derivative(v(x, t), x)) + Psi(T(x, t)))/x",
-            "Derivative(T(x, t), t) - Derivative((f(T(x, t)))*Derivative(T(x, t), x), x) - 1*(f(T(x, t)))*Derivative(T(x, t), x)/x",
+            "D(v(x, t), t) + D(C*(1*v(x, t)/x - D(v(x, t), x)) + Psi(T(x, t)), x) + (1 + 1)*(C*(1*v(x, t)/x - D(v(x, t), x)) + Psi(T(x, t)))/x",
+            "D(T(x, t), t) - D((f(T(x, t)))*D(T(x, t), x), x) - 1*(f(T(x, t)))*D(T(x, t), x)/x",
         ],
         ("x", "t"),
         ("v", "T"),
@@ -14076,8 +15050,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.1: flow and heat transfer of a visco-plastic medium, Phi = C eps + Psi(T), delta1 = delta2 = 0",
         [
-            "Derivative(v(x, t), t) + Derivative(C*(0*v(x, t)/x - Derivative(v(x, t), x)) + Psi(T(x, t)), x) + (0 + 0)*(C*(0*v(x, t)/x - Derivative(v(x, t), x)) + Psi(T(x, t)))/x",
-            "Derivative(T(x, t), t) - Derivative((f(T(x, t)))*Derivative(T(x, t), x), x) - 0*(f(T(x, t)))*Derivative(T(x, t), x)/x",
+            "D(v(x, t), t) + D(C*(0*v(x, t)/x - D(v(x, t), x)) + Psi(T(x, t)), x) + (0 + 0)*(C*(0*v(x, t)/x - D(v(x, t), x)) + Psi(T(x, t)))/x",
+            "D(T(x, t), t) - D((f(T(x, t)))*D(T(x, t), x), x) - 0*(f(T(x, t)))*D(T(x, t), x)/x",
         ],
         ("x", "t"),
         ("v", "T"),
@@ -14096,8 +15070,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.3: visco-elastic medium, Phi = u_x**a g(lam)",
         [
-            "Derivative(u(x, t), t) - Derivative(mu(lam(x, t))*Derivative(u(x, t), x), x)",
-            "Derivative(lam(x, t), t) - (Derivative(u(x, t), x)**a*g(lam(x, t)))",
+            "D(u(x, t), t) - D(mu(lam(x, t))*D(u(x, t), x), x)",
+            "D(lam(x, t), t) - (D(u(x, t), x)**a*g(lam(x, t)))",
         ],
         ("x", "t"),
         ("u", "lam"),
@@ -14113,8 +15087,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.3: visco-elastic medium, Phi = (mu/mu')(1 + mu u_x**a)",
         [
-            "Derivative(u(x, t), t) - Derivative(mu(lam(x, t))*Derivative(u(x, t), x), x)",
-            "Derivative(lam(x, t), t) - (mu(lam(x, t))/Derivative(mu(lam(x, t)), lam(x, t))*(1 + mu(lam(x, t))*Derivative(u(x, t), x)**a))",
+            "D(u(x, t), t) - D(mu(lam(x, t))*D(u(x, t), x), x)",
+            "D(lam(x, t), t) - (mu(lam(x, t))/D(mu(lam(x, t)), lam(x, t))*(1 + mu(lam(x, t))*D(u(x, t), x)**a))",
         ],
         ("x", "t"),
         ("u", "lam"),
@@ -14123,16 +15097,16 @@ PDE_SYSTEMS = [
             ("0", "1", "0", "0"),
             ("1", "0", "0", "0"),
             ("0", "0", "1", "0"),
-            ("a*x", "0", "(a - 2)*u", "2*a*mu(lam)/Derivative(mu(lam), lam)"),
-            ("0", "exp(-t)", "0", "exp(-t)*mu(lam)/Derivative(mu(lam), lam)"),
+            ("a*x", "0", "(a - 2)*u", "2*a*mu(lam)/D(mu(lam), lam)"),
+            ("0", "exp(-t)", "0", "exp(-t)*mu(lam)/D(mu(lam), lam)"),
         ],
         f"{CRC2}, section 13.3, pp. 326-327",
     ),
     pdes(
         "CRC 2, 13.4.1.1: filtration of a chemically active liquid, 1D, arbitrary f, Phi",
         [
-            "m*Derivative(rho(x, t), t) - (Derivative((f(rho(x, t)))*Derivative(rho(x, t), x), x)) - F(x, t)",
-            "m*rho(x, t)*Derivative(F(x, t), t) - (f(rho(x, t)))*(Derivative(rho(x, t), x)*Derivative(F(x, t), x)) - (Phi(F(x, t)))",
+            "m*D(rho(x, t), t) - (D((f(rho(x, t)))*D(rho(x, t), x), x)) - F(x, t)",
+            "m*rho(x, t)*D(F(x, t), t) - (f(rho(x, t)))*(D(rho(x, t), x)*D(F(x, t), x)) - (Phi(F(x, t)))",
         ],
         ("x", "t"),
         ("rho", "F"),
@@ -14146,8 +15120,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.1.1: filtration of a chemically active liquid, 1D, Phi = F**2",
         [
-            "m*Derivative(rho(x, t), t) - (Derivative((f(rho(x, t)))*Derivative(rho(x, t), x), x)) - F(x, t)",
-            "m*rho(x, t)*Derivative(F(x, t), t) - (f(rho(x, t)))*(Derivative(rho(x, t), x)*Derivative(F(x, t), x)) - (F(x, t)**2)",
+            "m*D(rho(x, t), t) - (D((f(rho(x, t)))*D(rho(x, t), x), x)) - F(x, t)",
+            "m*rho(x, t)*D(F(x, t), t) - (f(rho(x, t)))*(D(rho(x, t), x)*D(F(x, t), x)) - (F(x, t)**2)",
         ],
         ("x", "t"),
         ("rho", "F"),
@@ -14163,8 +15137,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.1.1: filtration of a chemically active liquid, 1D, f = rho**sig",
         [
-            "m*Derivative(rho(x, t), t) - (Derivative((rho(x, t)**sig)*Derivative(rho(x, t), x), x)) - F(x, t)",
-            "m*rho(x, t)*Derivative(F(x, t), t) - (rho(x, t)**sig)*(Derivative(rho(x, t), x)*Derivative(F(x, t), x)) - (Phi(F(x, t)))",
+            "m*D(rho(x, t), t) - (D((rho(x, t)**sig)*D(rho(x, t), x), x)) - F(x, t)",
+            "m*rho(x, t)*D(F(x, t), t) - (rho(x, t)**sig)*(D(rho(x, t), x)*D(F(x, t), x)) - (Phi(F(x, t)))",
         ],
         ("x", "t"),
         ("rho", "F"),
@@ -14179,8 +15153,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.1.1: filtration of a chemically active liquid, 1D, f = rho**sig, Phi = F**2",
         [
-            "m*Derivative(rho(x, t), t) - (Derivative((rho(x, t)**sig)*Derivative(rho(x, t), x), x)) - F(x, t)",
-            "m*rho(x, t)*Derivative(F(x, t), t) - (rho(x, t)**sig)*(Derivative(rho(x, t), x)*Derivative(F(x, t), x)) - (F(x, t)**2)",
+            "m*D(rho(x, t), t) - (D((rho(x, t)**sig)*D(rho(x, t), x), x)) - F(x, t)",
+            "m*rho(x, t)*D(F(x, t), t) - (rho(x, t)**sig)*(D(rho(x, t), x)*D(F(x, t), x)) - (F(x, t)**2)",
         ],
         ("x", "t"),
         ("rho", "F"),
@@ -14197,8 +15171,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.1.2: filtration of a chemically active liquid, 2D, arbitrary f, Phi",
         [
-            "m*Derivative(rho(x, y, t), t) - (Derivative((f(rho(x, y, t)))*Derivative(rho(x, y, t), x), x) + Derivative((f(rho(x, y, t)))*Derivative(rho(x, y, t), y), y)) - F(x, y, t)",
-            "m*rho(x, y, t)*Derivative(F(x, y, t), t) - (f(rho(x, y, t)))*(Derivative(rho(x, y, t), x)*Derivative(F(x, y, t), x) + Derivative(rho(x, y, t), y)*Derivative(F(x, y, t), y)) - (Phi(F(x, y, t)))",
+            "m*D(rho(x, y, t), t) - (D((f(rho(x, y, t)))*D(rho(x, y, t), x), x) + D((f(rho(x, y, t)))*D(rho(x, y, t), y), y)) - F(x, y, t)",
+            "m*rho(x, y, t)*D(F(x, y, t), t) - (f(rho(x, y, t)))*(D(rho(x, y, t), x)*D(F(x, y, t), x) + D(rho(x, y, t), y)*D(F(x, y, t), y)) - (Phi(F(x, y, t)))",
         ],
         ("x", "y", "t"),
         ("rho", "F"),
@@ -14214,8 +15188,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.1.2: filtration of a chemically active liquid, 2D, Phi = F**2",
         [
-            "m*Derivative(rho(x, y, t), t) - (Derivative((f(rho(x, y, t)))*Derivative(rho(x, y, t), x), x) + Derivative((f(rho(x, y, t)))*Derivative(rho(x, y, t), y), y)) - F(x, y, t)",
-            "m*rho(x, y, t)*Derivative(F(x, y, t), t) - (f(rho(x, y, t)))*(Derivative(rho(x, y, t), x)*Derivative(F(x, y, t), x) + Derivative(rho(x, y, t), y)*Derivative(F(x, y, t), y)) - (F(x, y, t)**2)",
+            "m*D(rho(x, y, t), t) - (D((f(rho(x, y, t)))*D(rho(x, y, t), x), x) + D((f(rho(x, y, t)))*D(rho(x, y, t), y), y)) - F(x, y, t)",
+            "m*rho(x, y, t)*D(F(x, y, t), t) - (f(rho(x, y, t)))*(D(rho(x, y, t), x)*D(F(x, y, t), x) + D(rho(x, y, t), y)*D(F(x, y, t), y)) - (F(x, y, t)**2)",
         ],
         ("x", "y", "t"),
         ("rho", "F"),
@@ -14232,8 +15206,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.1.2: filtration of a chemically active liquid, 2D, f = rho**sig",
         [
-            "m*Derivative(rho(x, y, t), t) - (Derivative((rho(x, y, t)**sig)*Derivative(rho(x, y, t), x), x) + Derivative((rho(x, y, t)**sig)*Derivative(rho(x, y, t), y), y)) - F(x, y, t)",
-            "m*rho(x, y, t)*Derivative(F(x, y, t), t) - (rho(x, y, t)**sig)*(Derivative(rho(x, y, t), x)*Derivative(F(x, y, t), x) + Derivative(rho(x, y, t), y)*Derivative(F(x, y, t), y)) - (Phi(F(x, y, t)))",
+            "m*D(rho(x, y, t), t) - (D((rho(x, y, t)**sig)*D(rho(x, y, t), x), x) + D((rho(x, y, t)**sig)*D(rho(x, y, t), y), y)) - F(x, y, t)",
+            "m*rho(x, y, t)*D(F(x, y, t), t) - (rho(x, y, t)**sig)*(D(rho(x, y, t), x)*D(F(x, y, t), x) + D(rho(x, y, t), y)*D(F(x, y, t), y)) - (Phi(F(x, y, t)))",
         ],
         ("x", "y", "t"),
         ("rho", "F"),
@@ -14250,8 +15224,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.1.2: filtration of a chemically active liquid, 2D, f = rho**sig, Phi = F**2",
         [
-            "m*Derivative(rho(x, y, t), t) - (Derivative((rho(x, y, t)**sig)*Derivative(rho(x, y, t), x), x) + Derivative((rho(x, y, t)**sig)*Derivative(rho(x, y, t), y), y)) - F(x, y, t)",
-            "m*rho(x, y, t)*Derivative(F(x, y, t), t) - (rho(x, y, t)**sig)*(Derivative(rho(x, y, t), x)*Derivative(F(x, y, t), x) + Derivative(rho(x, y, t), y)*Derivative(F(x, y, t), y)) - (F(x, y, t)**2)",
+            "m*D(rho(x, y, t), t) - (D((rho(x, y, t)**sig)*D(rho(x, y, t), x), x) + D((rho(x, y, t)**sig)*D(rho(x, y, t), y), y)) - F(x, y, t)",
+            "m*rho(x, y, t)*D(F(x, y, t), t) - (rho(x, y, t)**sig)*(D(rho(x, y, t), x)*D(F(x, y, t), x) + D(rho(x, y, t), y)*D(F(x, y, t), y)) - (F(x, y, t)**2)",
         ],
         ("x", "y", "t"),
         ("rho", "F"),
@@ -14269,8 +15243,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.1.3: filtration of a chemically active liquid, 3D, arbitrary f, Phi",
         [
-            "m*Derivative(rho(x, y, z, t), t) - (Derivative((f(rho(x, y, z, t)))*Derivative(rho(x, y, z, t), x), x) + Derivative((f(rho(x, y, z, t)))*Derivative(rho(x, y, z, t), y), y) + Derivative((f(rho(x, y, z, t)))*Derivative(rho(x, y, z, t), z), z)) - F(x, y, z, t)",
-            "m*rho(x, y, z, t)*Derivative(F(x, y, z, t), t) - (f(rho(x, y, z, t)))*(Derivative(rho(x, y, z, t), x)*Derivative(F(x, y, z, t), x) + Derivative(rho(x, y, z, t), y)*Derivative(F(x, y, z, t), y) + Derivative(rho(x, y, z, t), z)*Derivative(F(x, y, z, t), z)) - (Phi(F(x, y, z, t)))",
+            "m*D(rho(x, y, z, t), t) - (D((f(rho(x, y, z, t)))*D(rho(x, y, z, t), x), x) + D((f(rho(x, y, z, t)))*D(rho(x, y, z, t), y), y) + D((f(rho(x, y, z, t)))*D(rho(x, y, z, t), z), z)) - F(x, y, z, t)",
+            "m*rho(x, y, z, t)*D(F(x, y, z, t), t) - (f(rho(x, y, z, t)))*(D(rho(x, y, z, t), x)*D(F(x, y, z, t), x) + D(rho(x, y, z, t), y)*D(F(x, y, z, t), y) + D(rho(x, y, z, t), z)*D(F(x, y, z, t), z)) - (Phi(F(x, y, z, t)))",
         ],
         ("x", "y", "z", "t"),
         ("rho", "F"),
@@ -14289,8 +15263,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.1.3: filtration of a chemically active liquid, 3D, Phi = F**2",
         [
-            "m*Derivative(rho(x, y, z, t), t) - (Derivative((f(rho(x, y, z, t)))*Derivative(rho(x, y, z, t), x), x) + Derivative((f(rho(x, y, z, t)))*Derivative(rho(x, y, z, t), y), y) + Derivative((f(rho(x, y, z, t)))*Derivative(rho(x, y, z, t), z), z)) - F(x, y, z, t)",
-            "m*rho(x, y, z, t)*Derivative(F(x, y, z, t), t) - (f(rho(x, y, z, t)))*(Derivative(rho(x, y, z, t), x)*Derivative(F(x, y, z, t), x) + Derivative(rho(x, y, z, t), y)*Derivative(F(x, y, z, t), y) + Derivative(rho(x, y, z, t), z)*Derivative(F(x, y, z, t), z)) - (F(x, y, z, t)**2)",
+            "m*D(rho(x, y, z, t), t) - (D((f(rho(x, y, z, t)))*D(rho(x, y, z, t), x), x) + D((f(rho(x, y, z, t)))*D(rho(x, y, z, t), y), y) + D((f(rho(x, y, z, t)))*D(rho(x, y, z, t), z), z)) - F(x, y, z, t)",
+            "m*rho(x, y, z, t)*D(F(x, y, z, t), t) - (f(rho(x, y, z, t)))*(D(rho(x, y, z, t), x)*D(F(x, y, z, t), x) + D(rho(x, y, z, t), y)*D(F(x, y, z, t), y) + D(rho(x, y, z, t), z)*D(F(x, y, z, t), z)) - (F(x, y, z, t)**2)",
         ],
         ("x", "y", "z", "t"),
         ("rho", "F"),
@@ -14310,8 +15284,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.1.3: filtration of a chemically active liquid, 3D, f = rho**sig",
         [
-            "m*Derivative(rho(x, y, z, t), t) - (Derivative((rho(x, y, z, t)**sig)*Derivative(rho(x, y, z, t), x), x) + Derivative((rho(x, y, z, t)**sig)*Derivative(rho(x, y, z, t), y), y) + Derivative((rho(x, y, z, t)**sig)*Derivative(rho(x, y, z, t), z), z)) - F(x, y, z, t)",
-            "m*rho(x, y, z, t)*Derivative(F(x, y, z, t), t) - (rho(x, y, z, t)**sig)*(Derivative(rho(x, y, z, t), x)*Derivative(F(x, y, z, t), x) + Derivative(rho(x, y, z, t), y)*Derivative(F(x, y, z, t), y) + Derivative(rho(x, y, z, t), z)*Derivative(F(x, y, z, t), z)) - (Phi(F(x, y, z, t)))",
+            "m*D(rho(x, y, z, t), t) - (D((rho(x, y, z, t)**sig)*D(rho(x, y, z, t), x), x) + D((rho(x, y, z, t)**sig)*D(rho(x, y, z, t), y), y) + D((rho(x, y, z, t)**sig)*D(rho(x, y, z, t), z), z)) - F(x, y, z, t)",
+            "m*rho(x, y, z, t)*D(F(x, y, z, t), t) - (rho(x, y, z, t)**sig)*(D(rho(x, y, z, t), x)*D(F(x, y, z, t), x) + D(rho(x, y, z, t), y)*D(F(x, y, z, t), y) + D(rho(x, y, z, t), z)*D(F(x, y, z, t), z)) - (Phi(F(x, y, z, t)))",
         ],
         ("x", "y", "z", "t"),
         ("rho", "F"),
@@ -14331,8 +15305,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.1.3: filtration of a chemically active liquid, 3D, f = rho**sig, Phi = F**2",
         [
-            "m*Derivative(rho(x, y, z, t), t) - (Derivative((rho(x, y, z, t)**sig)*Derivative(rho(x, y, z, t), x), x) + Derivative((rho(x, y, z, t)**sig)*Derivative(rho(x, y, z, t), y), y) + Derivative((rho(x, y, z, t)**sig)*Derivative(rho(x, y, z, t), z), z)) - F(x, y, z, t)",
-            "m*rho(x, y, z, t)*Derivative(F(x, y, z, t), t) - (rho(x, y, z, t)**sig)*(Derivative(rho(x, y, z, t), x)*Derivative(F(x, y, z, t), x) + Derivative(rho(x, y, z, t), y)*Derivative(F(x, y, z, t), y) + Derivative(rho(x, y, z, t), z)*Derivative(F(x, y, z, t), z)) - (F(x, y, z, t)**2)",
+            "m*D(rho(x, y, z, t), t) - (D((rho(x, y, z, t)**sig)*D(rho(x, y, z, t), x), x) + D((rho(x, y, z, t)**sig)*D(rho(x, y, z, t), y), y) + D((rho(x, y, z, t)**sig)*D(rho(x, y, z, t), z), z)) - F(x, y, z, t)",
+            "m*rho(x, y, z, t)*D(F(x, y, z, t), t) - (rho(x, y, z, t)**sig)*(D(rho(x, y, z, t), x)*D(F(x, y, z, t), x) + D(rho(x, y, z, t), y)*D(F(x, y, z, t), y) + D(rho(x, y, z, t), z)*D(F(x, y, z, t), z)) - (F(x, y, z, t)**2)",
         ],
         ("x", "y", "z", "t"),
         ("rho", "F"),
@@ -14353,9 +15327,9 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.2: filtration in an inhomogeneous medium, arbitrary f, F, Phi",
         [
-            "Derivative(m(x, t)*rho(x, t), t) - Derivative((f(rho(x, t), m(x, t)))*Derivative(rho(x, t), x), x) - (F(phi(x, t)))",
-            "m(x, t)*rho(x, t)*Derivative(phi(x, t), t) - (f(rho(x, t), m(x, t)))*Derivative(rho(x, t), x)*Derivative(phi(x, t), x) - (Phi(phi(x, t)))",
-            "Derivative(m(x, t), t) - phi(x, t)",
+            "D(m(x, t)*rho(x, t), t) - D((f(rho(x, t), m(x, t)))*D(rho(x, t), x), x) - (F(phi(x, t)))",
+            "m(x, t)*rho(x, t)*D(phi(x, t), t) - (f(rho(x, t), m(x, t)))*D(rho(x, t), x)*D(phi(x, t), x) - (Phi(phi(x, t)))",
+            "D(m(x, t), t) - phi(x, t)",
         ],
         ("x", "t"),
         ("rho", "phi", "m"),
@@ -14369,9 +15343,9 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.2: filtration in an inhomogeneous medium, f = nu(rho) m**sig",
         [
-            "Derivative(m(x, t)*rho(x, t), t) - Derivative((nu(rho(x, t))*m(x, t)**sig)*Derivative(rho(x, t), x), x) - (F(phi(x, t)))",
-            "m(x, t)*rho(x, t)*Derivative(phi(x, t), t) - (nu(rho(x, t))*m(x, t)**sig)*Derivative(rho(x, t), x)*Derivative(phi(x, t), x) - (Phi(phi(x, t)))",
-            "Derivative(m(x, t), t) - phi(x, t)",
+            "D(m(x, t)*rho(x, t), t) - D((nu(rho(x, t))*m(x, t)**sig)*D(rho(x, t), x), x) - (F(phi(x, t)))",
+            "m(x, t)*rho(x, t)*D(phi(x, t), t) - (nu(rho(x, t))*m(x, t)**sig)*D(rho(x, t), x)*D(phi(x, t), x) - (Phi(phi(x, t)))",
+            "D(m(x, t), t) - phi(x, t)",
         ],
         ("x", "t"),
         ("rho", "phi", "m"),
@@ -14386,9 +15360,9 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.2: filtration in an inhomogeneous medium, F = phi, Phi = phi**2",
         [
-            "Derivative(m(x, t)*rho(x, t), t) - Derivative((f(rho(x, t), m(x, t)))*Derivative(rho(x, t), x), x) - (phi(x, t))",
-            "m(x, t)*rho(x, t)*Derivative(phi(x, t), t) - (f(rho(x, t), m(x, t)))*Derivative(rho(x, t), x)*Derivative(phi(x, t), x) - (phi(x, t)**2)",
-            "Derivative(m(x, t), t) - phi(x, t)",
+            "D(m(x, t)*rho(x, t), t) - D((f(rho(x, t), m(x, t)))*D(rho(x, t), x), x) - (phi(x, t))",
+            "m(x, t)*rho(x, t)*D(phi(x, t), t) - (f(rho(x, t), m(x, t)))*D(rho(x, t), x)*D(phi(x, t), x) - (phi(x, t)**2)",
+            "D(m(x, t), t) - phi(x, t)",
         ],
         ("x", "t"),
         ("rho", "phi", "m"),
@@ -14403,9 +15377,9 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.2: filtration in an inhomogeneous medium, f = nu(rho) m**sig, F = phi, Phi = phi**2",
         [
-            "Derivative(m(x, t)*rho(x, t), t) - Derivative((nu(rho(x, t))*m(x, t)**sig)*Derivative(rho(x, t), x), x) - (phi(x, t))",
-            "m(x, t)*rho(x, t)*Derivative(phi(x, t), t) - (nu(rho(x, t))*m(x, t)**sig)*Derivative(rho(x, t), x)*Derivative(phi(x, t), x) - (phi(x, t)**2)",
-            "Derivative(m(x, t), t) - phi(x, t)",
+            "D(m(x, t)*rho(x, t), t) - D((nu(rho(x, t))*m(x, t)**sig)*D(rho(x, t), x), x) - (phi(x, t))",
+            "m(x, t)*rho(x, t)*D(phi(x, t), t) - (nu(rho(x, t))*m(x, t)**sig)*D(rho(x, t), x)*D(phi(x, t), x) - (phi(x, t)**2)",
+            "D(m(x, t), t) - phi(x, t)",
         ],
         ("x", "t"),
         ("rho", "phi", "m"),
@@ -14421,9 +15395,9 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.2: filtration in an inhomogeneous medium, f = nu(m) rho**a, F = phi**gam, Phi = phi**(gam + 1)",
         [
-            "Derivative(m(x, t)*rho(x, t), t) - Derivative((nu(m(x, t))*rho(x, t)**a)*Derivative(rho(x, t), x), x) - (phi(x, t)**gam)",
-            "m(x, t)*rho(x, t)*Derivative(phi(x, t), t) - (nu(m(x, t))*rho(x, t)**a)*Derivative(rho(x, t), x)*Derivative(phi(x, t), x) - (phi(x, t)**(gam + 1))",
-            "Derivative(m(x, t), t) - phi(x, t)",
+            "D(m(x, t)*rho(x, t), t) - D((nu(m(x, t))*rho(x, t)**a)*D(rho(x, t), x), x) - (phi(x, t)**gam)",
+            "m(x, t)*rho(x, t)*D(phi(x, t), t) - (nu(m(x, t))*rho(x, t)**a)*D(rho(x, t), x)*D(phi(x, t), x) - (phi(x, t)**(gam + 1))",
+            "D(m(x, t), t) - phi(x, t)",
         ],
         ("x", "t"),
         ("rho", "phi", "m"),
@@ -14438,9 +15412,9 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 13.4.2: filtration in an inhomogeneous medium, f = rho**a m**sig, F = phi**gam, Phi = phi**(gam + 1)",
         [
-            "Derivative(m(x, t)*rho(x, t), t) - Derivative((rho(x, t)**a*m(x, t)**sig)*Derivative(rho(x, t), x), x) - (phi(x, t)**gam)",
-            "m(x, t)*rho(x, t)*Derivative(phi(x, t), t) - (rho(x, t)**a*m(x, t)**sig)*Derivative(rho(x, t), x)*Derivative(phi(x, t), x) - (phi(x, t)**(gam + 1))",
-            "Derivative(m(x, t), t) - phi(x, t)",
+            "D(m(x, t)*rho(x, t), t) - D((rho(x, t)**a*m(x, t)**sig)*D(rho(x, t), x), x) - (phi(x, t)**gam)",
+            "m(x, t)*rho(x, t)*D(phi(x, t), t) - (rho(x, t)**a*m(x, t)**sig)*D(rho(x, t), x)*D(phi(x, t), x) - (phi(x, t)**(gam + 1))",
+            "D(m(x, t), t) - phi(x, t)",
         ],
         ("x", "t"),
         ("rho", "phi", "m"),
@@ -14460,9 +15434,9 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 14.1.2: Lamé equations",
         [
-            "Derivative(u(x, y, z, tau), (tau, 2)) - (Derivative((Derivative(u(x, y, z, tau), x) + Derivative(v(x, y, z, tau), y) + Derivative(w(x, y, z, tau), z)), x)) - b*(Derivative(u(x, y, z, tau), (x, 2)) + Derivative(u(x, y, z, tau), (y, 2)) + Derivative(u(x, y, z, tau), (z, 2)))",
-            "Derivative(v(x, y, z, tau), (tau, 2)) - (Derivative((Derivative(u(x, y, z, tau), x) + Derivative(v(x, y, z, tau), y) + Derivative(w(x, y, z, tau), z)), y)) - b*(Derivative(v(x, y, z, tau), (x, 2)) + Derivative(v(x, y, z, tau), (y, 2)) + Derivative(v(x, y, z, tau), (z, 2)))",
-            "Derivative(w(x, y, z, tau), (tau, 2)) - (Derivative((Derivative(u(x, y, z, tau), x) + Derivative(v(x, y, z, tau), y) + Derivative(w(x, y, z, tau), z)), z)) - b*(Derivative(w(x, y, z, tau), (x, 2)) + Derivative(w(x, y, z, tau), (y, 2)) + Derivative(w(x, y, z, tau), (z, 2)))",
+            "D(u(x, y, z, tau), (tau, 2)) - (D((D(u(x, y, z, tau), x) + D(v(x, y, z, tau), y) + D(w(x, y, z, tau), z)), x)) - b*(D(u(x, y, z, tau), (x, 2)) + D(u(x, y, z, tau), (y, 2)) + D(u(x, y, z, tau), (z, 2)))",
+            "D(v(x, y, z, tau), (tau, 2)) - (D((D(u(x, y, z, tau), x) + D(v(x, y, z, tau), y) + D(w(x, y, z, tau), z)), y)) - b*(D(v(x, y, z, tau), (x, 2)) + D(v(x, y, z, tau), (y, 2)) + D(v(x, y, z, tau), (z, 2)))",
+            "D(w(x, y, z, tau), (tau, 2)) - (D((D(u(x, y, z, tau), x) + D(v(x, y, z, tau), y) + D(w(x, y, z, tau), z)), z)) - b*(D(w(x, y, z, tau), (x, 2)) + D(w(x, y, z, tau), (y, 2)) + D(w(x, y, z, tau), (z, 2)))",
         ],
         ("x", "y", "z", "tau"),
         ("u", "v", "w"),
@@ -14487,8 +15461,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 14.1.3.1: nonlinear elasticity, homogeneous",
         [
-            "Derivative(v(x, t), (t, 2)) - Derivative((Derivative(v(x, t), x)**2 + Derivative(w(x, t), x)**2)**(-m)*Derivative(v(x, t), x), x)",
-            "Derivative(w(x, t), (t, 2)) - Derivative((Derivative(v(x, t), x)**2 + Derivative(w(x, t), x)**2)**(-m)*Derivative(w(x, t), x), x)",
+            "D(v(x, t), (t, 2)) - D((D(v(x, t), x)**2 + D(w(x, t), x)**2)**(-m)*D(v(x, t), x), x)",
+            "D(w(x, t), (t, 2)) - D((D(v(x, t), x)**2 + D(w(x, t), x)**2)**(-m)*D(w(x, t), x), x)",
         ],
         ("x", "t"),
         ("v", "w"),
@@ -14510,8 +15484,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 14.2.1.1: plane plasticity, stresses",
         [
-            "Derivative(s(x, y), x) - 2*K*(sin(2*th(x, y))*Derivative(th(x, y), x) - cos(2*th(x, y))*Derivative(th(x, y), y))",
-            "Derivative(s(x, y), y) + 2*K*(cos(2*th(x, y))*Derivative(th(x, y), x) + sin(2*th(x, y))*Derivative(th(x, y), y))",
+            "D(s(x, y), x) - 2*K*(sin(2*th(x, y))*D(th(x, y), x) - cos(2*th(x, y))*D(th(x, y), y))",
+            "D(s(x, y), y) + 2*K*(cos(2*th(x, y))*D(th(x, y), x) + sin(2*th(x, y))*D(th(x, y), y))",
         ],
         ("x", "y"),
         ("s", "th"),
@@ -14529,10 +15503,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 14.2.1.1: plane plasticity with velocities",
         [
-            "Derivative(s(x, y), x) - 2*K*(sin(2*th(x, y))*Derivative(th(x, y), x) - cos(2*th(x, y))*Derivative(th(x, y), y))",
-            "Derivative(s(x, y), y) + 2*K*(cos(2*th(x, y))*Derivative(th(x, y), x) + sin(2*th(x, y))*Derivative(th(x, y), y))",
-            "(Derivative(u(x, y), x) - Derivative(v(x, y), y))*sin(2*th(x, y)) - 1*(Derivative(u(x, y), y) + Derivative(v(x, y), x))*cos(2*th(x, y))",
-            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "D(s(x, y), x) - 2*K*(sin(2*th(x, y))*D(th(x, y), x) - cos(2*th(x, y))*D(th(x, y), y))",
+            "D(s(x, y), y) + 2*K*(cos(2*th(x, y))*D(th(x, y), x) + sin(2*th(x, y))*D(th(x, y), y))",
+            "(D(u(x, y), x) - D(v(x, y), y))*sin(2*th(x, y)) - 1*(D(u(x, y), y) + D(v(x, y), x))*cos(2*th(x, y))",
+            "D(u(x, y), x) + D(v(x, y), y)",
         ],
         ("x", "y"),
         ("s", "th", "u", "v"),
@@ -14554,10 +15528,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 15.1: cylindrical MHD, h_z = 0",
         [
-            "rho(r, t)*(Derivative(v(r, t), t) + v(r, t)*Derivative(v(r, t), r)) + Derivative(p(r, t), r) + Derivative(hf(r, t), r) + 2*hf(r, t)/r",
-            "Derivative(rho(r, t), t) + v(r, t)*Derivative(rho(r, t), r) + rho(r, t)*(Derivative(v(r, t), r) + v(r, t)/r)",
-            "Derivative(p(r, t), t) + v(r, t)*Derivative(p(r, t), r) + gam*p(r, t)*(Derivative(v(r, t), r) + v(r, t)/r)",
-            "Derivative(hf(r, t), t) + v(r, t)*Derivative(hf(r, t), r) + hf(r, t)*(2*Derivative(v(r, t), r) + v(r, t)/r)",
+            "rho(r, t)*(D(v(r, t), t) + v(r, t)*D(v(r, t), r)) + D(p(r, t), r) + D(hf(r, t), r) + 2*hf(r, t)/r",
+            "D(rho(r, t), t) + v(r, t)*D(rho(r, t), r) + rho(r, t)*(D(v(r, t), r) + v(r, t)/r)",
+            "D(p(r, t), t) + v(r, t)*D(p(r, t), r) + gam*p(r, t)*(D(v(r, t), r) + v(r, t)/r)",
+            "D(hf(r, t), t) + v(r, t)*D(hf(r, t), r) + hf(r, t)*(2*D(v(r, t), r) + v(r, t)/r)",
         ],
         ("r", "t"),
         ("v", "rho", "p", "hf"),
@@ -14573,10 +15547,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 15.1: cylindrical MHD, h_phi = 0",
         [
-            "rho(r, t)*(Derivative(v(r, t), t) + v(r, t)*Derivative(v(r, t), r)) + Derivative(p(r, t), r) + Derivative(hz(r, t), r)",
-            "Derivative(rho(r, t), t) + v(r, t)*Derivative(rho(r, t), r) + rho(r, t)*(Derivative(v(r, t), r) + v(r, t)/r)",
-            "Derivative(p(r, t), t) + v(r, t)*Derivative(p(r, t), r) + gam*p(r, t)*(Derivative(v(r, t), r) + v(r, t)/r)",
-            "Derivative(hz(r, t), t) + v(r, t)*Derivative(hz(r, t), r) + 2*hz(r, t)*(Derivative(v(r, t), r) + v(r, t)/r)",
+            "rho(r, t)*(D(v(r, t), t) + v(r, t)*D(v(r, t), r)) + D(p(r, t), r) + D(hz(r, t), r)",
+            "D(rho(r, t), t) + v(r, t)*D(rho(r, t), r) + rho(r, t)*(D(v(r, t), r) + v(r, t)/r)",
+            "D(p(r, t), t) + v(r, t)*D(p(r, t), r) + gam*p(r, t)*(D(v(r, t), r) + v(r, t)/r)",
+            "D(hz(r, t), t) + v(r, t)*D(hz(r, t), r) + 2*hz(r, t)*(D(v(r, t), r) + v(r, t)/r)",
         ],
         ("r", "t"),
         ("v", "rho", "p", "hz"),
@@ -14592,10 +15566,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 15.1: cylindrical MHD, h_phi = 0, gam = 2",
         [
-            "rho(r, t)*(Derivative(v(r, t), t) + v(r, t)*Derivative(v(r, t), r)) + Derivative(p(r, t), r) + Derivative(hz(r, t), r)",
-            "Derivative(rho(r, t), t) + v(r, t)*Derivative(rho(r, t), r) + rho(r, t)*(Derivative(v(r, t), r) + v(r, t)/r)",
-            "Derivative(p(r, t), t) + v(r, t)*Derivative(p(r, t), r) + 2*p(r, t)*(Derivative(v(r, t), r) + v(r, t)/r)",
-            "Derivative(hz(r, t), t) + v(r, t)*Derivative(hz(r, t), r) + 2*hz(r, t)*(Derivative(v(r, t), r) + v(r, t)/r)",
+            "rho(r, t)*(D(v(r, t), t) + v(r, t)*D(v(r, t), r)) + D(p(r, t), r) + D(hz(r, t), r)",
+            "D(rho(r, t), t) + v(r, t)*D(rho(r, t), r) + rho(r, t)*(D(v(r, t), r) + v(r, t)/r)",
+            "D(p(r, t), t) + v(r, t)*D(p(r, t), r) + 2*p(r, t)*(D(v(r, t), r) + v(r, t)/r)",
+            "D(hz(r, t), t) + v(r, t)*D(hz(r, t), r) + 2*hz(r, t)*(D(v(r, t), r) + v(r, t)/r)",
         ],
         ("r", "t"),
         ("v", "rho", "p", "hz"),
@@ -14615,11 +15589,11 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 15.2: 2D ideal MHD",
         [
-            "Derivative(rho(x, y, t), t) + rho(x, y, t)*(Derivative(v1(x, y, t), x) + Derivative(v2(x, y, t), y)) + v1(x, y, t)*Derivative(rho(x, y, t), x) + v2(x, y, t)*Derivative(rho(x, y, t), y)",
-            "rho(x, y, t)*(Derivative(v1(x, y, t), t) + v1(x, y, t)*Derivative(v1(x, y, t), x) + v2(x, y, t)*Derivative(v1(x, y, t), y)) + R*h(x, y, t)*Derivative(h(x, y, t), x) + Derivative(p(x, y, t), x)",
-            "rho(x, y, t)*(Derivative(v2(x, y, t), t) + v1(x, y, t)*Derivative(v2(x, y, t), x) + v2(x, y, t)*Derivative(v2(x, y, t), y)) + R*h(x, y, t)*Derivative(h(x, y, t), y) + Derivative(p(x, y, t), y)",
-            "Derivative(h(x, y, t), t) + h(x, y, t)*(Derivative(v1(x, y, t), x) + Derivative(v2(x, y, t), y)) + v1(x, y, t)*Derivative(h(x, y, t), x) + v2(x, y, t)*Derivative(h(x, y, t), y)",
-            "Derivative(p(x, y, t), t) + gam*p(x, y, t)*(Derivative(v1(x, y, t), x) + Derivative(v2(x, y, t), y)) + v1(x, y, t)*Derivative(p(x, y, t), x) + v2(x, y, t)*Derivative(p(x, y, t), y)",
+            "D(rho(x, y, t), t) + rho(x, y, t)*(D(v1(x, y, t), x) + D(v2(x, y, t), y)) + v1(x, y, t)*D(rho(x, y, t), x) + v2(x, y, t)*D(rho(x, y, t), y)",
+            "rho(x, y, t)*(D(v1(x, y, t), t) + v1(x, y, t)*D(v1(x, y, t), x) + v2(x, y, t)*D(v1(x, y, t), y)) + R*h(x, y, t)*D(h(x, y, t), x) + D(p(x, y, t), x)",
+            "rho(x, y, t)*(D(v2(x, y, t), t) + v1(x, y, t)*D(v2(x, y, t), x) + v2(x, y, t)*D(v2(x, y, t), y)) + R*h(x, y, t)*D(h(x, y, t), y) + D(p(x, y, t), y)",
+            "D(h(x, y, t), t) + h(x, y, t)*(D(v1(x, y, t), x) + D(v2(x, y, t), y)) + v1(x, y, t)*D(h(x, y, t), x) + v2(x, y, t)*D(h(x, y, t), y)",
+            "D(p(x, y, t), t) + gam*p(x, y, t)*(D(v1(x, y, t), x) + D(v2(x, y, t), y)) + v1(x, y, t)*D(p(x, y, t), x) + v2(x, y, t)*D(p(x, y, t), y)",
         ],
         ("x", "y", "t"),
         ("v1", "v2", "rho", "h", "p"),
@@ -14640,11 +15614,11 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 15.2: 2D ideal MHD, gam = 2",
         [
-            "Derivative(rho(x, y, t), t) + rho(x, y, t)*(Derivative(v1(x, y, t), x) + Derivative(v2(x, y, t), y)) + v1(x, y, t)*Derivative(rho(x, y, t), x) + v2(x, y, t)*Derivative(rho(x, y, t), y)",
-            "rho(x, y, t)*(Derivative(v1(x, y, t), t) + v1(x, y, t)*Derivative(v1(x, y, t), x) + v2(x, y, t)*Derivative(v1(x, y, t), y)) + R*h(x, y, t)*Derivative(h(x, y, t), x) + Derivative(p(x, y, t), x)",
-            "rho(x, y, t)*(Derivative(v2(x, y, t), t) + v1(x, y, t)*Derivative(v2(x, y, t), x) + v2(x, y, t)*Derivative(v2(x, y, t), y)) + R*h(x, y, t)*Derivative(h(x, y, t), y) + Derivative(p(x, y, t), y)",
-            "Derivative(h(x, y, t), t) + h(x, y, t)*(Derivative(v1(x, y, t), x) + Derivative(v2(x, y, t), y)) + v1(x, y, t)*Derivative(h(x, y, t), x) + v2(x, y, t)*Derivative(h(x, y, t), y)",
-            "Derivative(p(x, y, t), t) + 2*p(x, y, t)*(Derivative(v1(x, y, t), x) + Derivative(v2(x, y, t), y)) + v1(x, y, t)*Derivative(p(x, y, t), x) + v2(x, y, t)*Derivative(p(x, y, t), y)",
+            "D(rho(x, y, t), t) + rho(x, y, t)*(D(v1(x, y, t), x) + D(v2(x, y, t), y)) + v1(x, y, t)*D(rho(x, y, t), x) + v2(x, y, t)*D(rho(x, y, t), y)",
+            "rho(x, y, t)*(D(v1(x, y, t), t) + v1(x, y, t)*D(v1(x, y, t), x) + v2(x, y, t)*D(v1(x, y, t), y)) + R*h(x, y, t)*D(h(x, y, t), x) + D(p(x, y, t), x)",
+            "rho(x, y, t)*(D(v2(x, y, t), t) + v1(x, y, t)*D(v2(x, y, t), x) + v2(x, y, t)*D(v2(x, y, t), y)) + R*h(x, y, t)*D(h(x, y, t), y) + D(p(x, y, t), y)",
+            "D(h(x, y, t), t) + h(x, y, t)*(D(v1(x, y, t), x) + D(v2(x, y, t), y)) + v1(x, y, t)*D(h(x, y, t), x) + v2(x, y, t)*D(h(x, y, t), y)",
+            "D(p(x, y, t), t) + 2*p(x, y, t)*(D(v1(x, y, t), x) + D(v2(x, y, t), y)) + v1(x, y, t)*D(p(x, y, t), x) + v2(x, y, t)*D(p(x, y, t), y)",
         ],
         ("x", "y", "t"),
         ("v1", "v2", "rho", "h", "p"),
@@ -14669,10 +15643,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 15.3.2: 1D viscous MHD",
         [
-            "Derivative(rho(x, t), t) + Derivative(rho(x, t)*v(x, t), x)",
-            "Derivative(v(x, t), t) + v(x, t)*Derivative(v(x, t), x) + Derivative(p(x, t), x)/rho(x, t) + h(x, t)*Derivative(h(x, t), x)/(4*pi*rho(x, t))",
-            "Derivative(h(x, t), t) + Derivative(v(x, t)*h(x, t), x) - Derivative(k*(p(x, t)/rho(x, t))**(-m)*Derivative(h(x, t), x), x)",
-            "Derivative(p(x, t), t) + v(x, t)*Derivative(p(x, t), x) + gam*p(x, t)*Derivative(v(x, t), x) - (gam - 1)*k*(p(x, t)/rho(x, t))**(-m)*Derivative(h(x, t), x)**2/(4*pi)",
+            "D(rho(x, t), t) + D(rho(x, t)*v(x, t), x)",
+            "D(v(x, t), t) + v(x, t)*D(v(x, t), x) + D(p(x, t), x)/rho(x, t) + h(x, t)*D(h(x, t), x)/(4*pi*rho(x, t))",
+            "D(h(x, t), t) + D(v(x, t)*h(x, t), x) - D(k*(p(x, t)/rho(x, t))**(-m)*D(h(x, t), x), x)",
+            "D(p(x, t), t) + v(x, t)*D(p(x, t), x) + gam*p(x, t)*D(v(x, t), x) - (gam - 1)*k*(p(x, t)/rho(x, t))**(-m)*D(h(x, t), x)**2/(4*pi)",
         ],
         ("x", "t"),
         ("v", "rho", "p", "h"),
@@ -14690,8 +15664,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 15.7: Kadomtsev-Pogutse nonlinear MHD",
         [
-            "Derivative(Ps(x, y, z, t), t) + (Derivative(ph(x, y, z, t), x)*Derivative(Ps(x, y, z, t), y) - Derivative(ph(x, y, z, t), y)*Derivative(Ps(x, y, z, t), x)) - Derivative(ph(x, y, z, t), z)",
-            "Derivative((Derivative(ph(x, y, z, t), (x, 2)) + Derivative(ph(x, y, z, t), (y, 2))), t) + (Derivative(ph(x, y, z, t), x)*Derivative((Derivative(ph(x, y, z, t), (x, 2)) + Derivative(ph(x, y, z, t), (y, 2))), y) - Derivative(ph(x, y, z, t), y)*Derivative((Derivative(ph(x, y, z, t), (x, 2)) + Derivative(ph(x, y, z, t), (y, 2))), x)) - Derivative((Derivative(Ps(x, y, z, t), (x, 2)) + Derivative(Ps(x, y, z, t), (y, 2))), z) - (Derivative(Ps(x, y, z, t), x)*Derivative((Derivative(Ps(x, y, z, t), (x, 2)) + Derivative(Ps(x, y, z, t), (y, 2))), y) - Derivative(Ps(x, y, z, t), y)*Derivative((Derivative(Ps(x, y, z, t), (x, 2)) + Derivative(Ps(x, y, z, t), (y, 2))), x))",
+            "D(Ps(x, y, z, t), t) + (D(ph(x, y, z, t), x)*D(Ps(x, y, z, t), y) - D(ph(x, y, z, t), y)*D(Ps(x, y, z, t), x)) - D(ph(x, y, z, t), z)",
+            "D((D(ph(x, y, z, t), (x, 2)) + D(ph(x, y, z, t), (y, 2))), t) + (D(ph(x, y, z, t), x)*D((D(ph(x, y, z, t), (x, 2)) + D(ph(x, y, z, t), (y, 2))), y) - D(ph(x, y, z, t), y)*D((D(ph(x, y, z, t), (x, 2)) + D(ph(x, y, z, t), (y, 2))), x)) - D((D(Ps(x, y, z, t), (x, 2)) + D(Ps(x, y, z, t), (y, 2))), z) - (D(Ps(x, y, z, t), x)*D((D(Ps(x, y, z, t), (x, 2)) + D(Ps(x, y, z, t), (y, 2))), y) - D(Ps(x, y, z, t), y)*D((D(Ps(x, y, z, t), (x, 2)) + D(Ps(x, y, z, t), (y, 2))), x))",
         ],
         ("x", "y", "z", "t"),
         ("ph", "Ps"),
@@ -14720,8 +15694,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 16.19: cold electron plasma, uniform ion background",
         [
-            "Derivative(V(x, t), t) + V(x, t)*Derivative(V(x, t), x) - k*E(x, t)",
-            "Derivative(E(x, t), t) + V(x, t)*Derivative(E(x, t), x) - w*V(x, t)",
+            "D(V(x, t), t) + V(x, t)*D(V(x, t), x) - k*E(x, t)",
+            "D(E(x, t), t) + V(x, t)*D(E(x, t), x) - w*V(x, t)",
         ],
         ("x", "t"),
         ("V", "E"),
@@ -14741,10 +15715,10 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 16.20.4: plasma with Boltzmann electrons",
         [
-            "Derivative(U(x, t), t) + U(x, t)*Derivative(U(x, t), x) - k*E(x, t)",
-            "Derivative(N(x, t), t) + Derivative(N(x, t)*U(x, t), x)",
-            "Derivative(n(x, t), x) - a*n(x, t)*E(x, t)",
-            "Derivative(E(x, t), x) - 4*pi*(b*n(x, t) + c*N(x, t))",
+            "D(U(x, t), t) + U(x, t)*D(U(x, t), x) - k*E(x, t)",
+            "D(N(x, t), t) + D(N(x, t)*U(x, t), x)",
+            "D(n(x, t), x) - a*n(x, t)*E(x, t)",
+            "D(E(x, t), x) - 4*pi*(b*n(x, t) + c*N(x, t))",
         ],
         ("x", "t"),
         ("U", "N", "n", "E"),
@@ -14760,8 +15734,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 17.9: nonlinear geometric optics",
         [
-            "Derivative(v(x, t), t) + v(x, t)*Derivative(v(x, t), x) - a*Derivative(rho(x, t), x)",
-            "Derivative(rho(x, t), t) + Derivative(rho(x, t)*v(x, t), x)",
+            "D(v(x, t), t) + v(x, t)*D(v(x, t), x) - a*D(rho(x, t), x)",
+            "D(rho(x, t), t) + D(rho(x, t)*v(x, t), x)",
         ],
         ("x", "t"),
         ("v", "rho"),
@@ -14781,8 +15755,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 17.3: two nonlinear Schroedinger equations, l = 1",
         [
-            "I*Derivative(ps(x, t), t) + Derivative(ps(x, t), (x, 2)) + ps(x, t)**2*ph(x, t)",
-            "-I*Derivative(ph(x, t), t) + Derivative(ph(x, t), (x, 2)) + ph(x, t)**2*ps(x, t)",
+            "I*D(ps(x, t), t) + D(ps(x, t), (x, 2)) + ps(x, t)**2*ph(x, t)",
+            "-I*D(ph(x, t), t) + D(ph(x, t), (x, 2)) + ph(x, t)**2*ps(x, t)",
         ],
         ("x", "t"),
         ("ps", "ph"),
@@ -14800,9 +15774,9 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 17.13.1: thermal blooming, transparent atmosphere",
         [
-            "Derivative(rho(x, y, z, t), z) + 2*(Derivative(rho(x, y, z, t), x)*Derivative(ph(x, y, z, t), x) + Derivative(rho(x, y, z, t), y)*Derivative(ph(x, y, z, t), y)) + rho(x, y, z, t)*(Derivative(ph(x, y, z, t), (x, 2)) + Derivative(ph(x, y, z, t), (y, 2))) + al*rho(x, y, z, t)",
-            "rho(x, y, z, t)*Derivative(ph(x, y, z, t), z) - Derivative(rho(x, y, z, t), (x, 2)) - Derivative(rho(x, y, z, t), (y, 2)) + rho(x, y, z, t)*(Derivative(ph(x, y, z, t), x)**2 + Derivative(ph(x, y, z, t), y)**2) - R*T(x, y, z, t)*rho(x, y, z, t)",
-            "Derivative(T(x, y, z, t), t) + Derivative(T(x, y, z, t), x) - rho(x, y, z, t)**2",
+            "D(rho(x, y, z, t), z) + 2*(D(rho(x, y, z, t), x)*D(ph(x, y, z, t), x) + D(rho(x, y, z, t), y)*D(ph(x, y, z, t), y)) + rho(x, y, z, t)*(D(ph(x, y, z, t), (x, 2)) + D(ph(x, y, z, t), (y, 2))) + al*rho(x, y, z, t)",
+            "rho(x, y, z, t)*D(ph(x, y, z, t), z) - D(rho(x, y, z, t), (x, 2)) - D(rho(x, y, z, t), (y, 2)) + rho(x, y, z, t)*(D(ph(x, y, z, t), x)**2 + D(ph(x, y, z, t), y)**2) - R*T(x, y, z, t)*rho(x, y, z, t)",
+            "D(T(x, y, z, t), t) + D(T(x, y, z, t), x) - rho(x, y, z, t)**2",
         ],
         ("x", "y", "z", "t"),
         ("rho", "ph", "T"),
@@ -14829,8 +15803,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 18.1: nematic orientation waves",
         [
-            "-J*sin(th(x, t))**2*Derivative(ph(x, t), (t, 2)) - J*sin(2*th(x, t))*Derivative(ph(x, t), t)*Derivative(th(x, t), t) - b*sin(th(x, t))**2*Derivative(ph(x, t), t) + (k2*sin(th(x, t))**2 + k3*cos(th(x, t))**2)*sin(th(x, t))**2*Derivative(ph(x, t), (x, 2)) + 2*sin(2*th(x, t))*((k2*2 - k3)*sin(th(x, t))**2 + k3*cos(th(x, t))**2)/2*Derivative(ph(x, t), x)*Derivative(th(x, t), x)",
-            "-J*Derivative(th(x, t), (t, 2)) + J*sin(2*th(x, t))*Derivative(ph(x, t), t)**2/2 - b*Derivative(th(x, t), t) + (k1*sin(th(x, t))**2 + k3*cos(th(x, t))**2)*Derivative(th(x, t), (x, 2)) + (k1 - k3)*sin(2*th(x, t))*Derivative(th(x, t), x)**2/2 - sin(2*th(x, t))*((k2*2 - k3)*sin(th(x, t))**2 + k3*cos(th(x, t))**2)/2*Derivative(ph(x, t), x)**2",
+            "-J*sin(th(x, t))**2*D(ph(x, t), (t, 2)) - J*sin(2*th(x, t))*D(ph(x, t), t)*D(th(x, t), t) - b*sin(th(x, t))**2*D(ph(x, t), t) + (k2*sin(th(x, t))**2 + k3*cos(th(x, t))**2)*sin(th(x, t))**2*D(ph(x, t), (x, 2)) + 2*sin(2*th(x, t))*((k2*2 - k3)*sin(th(x, t))**2 + k3*cos(th(x, t))**2)/2*D(ph(x, t), x)*D(th(x, t), x)",
+            "-J*D(th(x, t), (t, 2)) + J*sin(2*th(x, t))*D(ph(x, t), t)**2/2 - b*D(th(x, t), t) + (k1*sin(th(x, t))**2 + k3*cos(th(x, t))**2)*D(th(x, t), (x, 2)) + (k1 - k3)*sin(2*th(x, t))*D(th(x, t), x)**2/2 - sin(2*th(x, t))*((k2*2 - k3)*sin(th(x, t))**2 + k3*cos(th(x, t))**2)/2*D(ph(x, t), x)**2",
         ],
         ("x", "t"),
         ("th", "ph"),
@@ -14845,8 +15819,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 18.1 case 1.1: nematic orientation waves, beta = 0",
         [
-            "-J*sin(th(x, t))**2*Derivative(ph(x, t), (t, 2)) - J*sin(2*th(x, t))*Derivative(ph(x, t), t)*Derivative(th(x, t), t) - 0*sin(th(x, t))**2*Derivative(ph(x, t), t) + (k2*sin(th(x, t))**2 + k3*cos(th(x, t))**2)*sin(th(x, t))**2*Derivative(ph(x, t), (x, 2)) + 2*sin(2*th(x, t))*((k2*2 - k3)*sin(th(x, t))**2 + k3*cos(th(x, t))**2)/2*Derivative(ph(x, t), x)*Derivative(th(x, t), x)",
-            "-J*Derivative(th(x, t), (t, 2)) + J*sin(2*th(x, t))*Derivative(ph(x, t), t)**2/2 - 0*Derivative(th(x, t), t) + (k1*sin(th(x, t))**2 + k3*cos(th(x, t))**2)*Derivative(th(x, t), (x, 2)) + (k1 - k3)*sin(2*th(x, t))*Derivative(th(x, t), x)**2/2 - sin(2*th(x, t))*((k2*2 - k3)*sin(th(x, t))**2 + k3*cos(th(x, t))**2)/2*Derivative(ph(x, t), x)**2",
+            "-J*sin(th(x, t))**2*D(ph(x, t), (t, 2)) - J*sin(2*th(x, t))*D(ph(x, t), t)*D(th(x, t), t) - 0*sin(th(x, t))**2*D(ph(x, t), t) + (k2*sin(th(x, t))**2 + k3*cos(th(x, t))**2)*sin(th(x, t))**2*D(ph(x, t), (x, 2)) + 2*sin(2*th(x, t))*((k2*2 - k3)*sin(th(x, t))**2 + k3*cos(th(x, t))**2)/2*D(ph(x, t), x)*D(th(x, t), x)",
+            "-J*D(th(x, t), (t, 2)) + J*sin(2*th(x, t))*D(ph(x, t), t)**2/2 - 0*D(th(x, t), t) + (k1*sin(th(x, t))**2 + k3*cos(th(x, t))**2)*D(th(x, t), (x, 2)) + (k1 - k3)*sin(2*th(x, t))*D(th(x, t), x)**2/2 - sin(2*th(x, t))*((k2*2 - k3)*sin(th(x, t))**2 + k3*cos(th(x, t))**2)/2*D(ph(x, t), x)**2",
         ],
         ("x", "t"),
         ("th", "ph"),
@@ -14862,8 +15836,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 18.1 case 1.4: nematic orientation waves, k1 = k2 = k3",
         [
-            "-J*sin(th(x, t))**2*Derivative(ph(x, t), (t, 2)) - J*sin(2*th(x, t))*Derivative(ph(x, t), t)*Derivative(th(x, t), t) - b*sin(th(x, t))**2*Derivative(ph(x, t), t) + (k*sin(th(x, t))**2 + k*cos(th(x, t))**2)*sin(th(x, t))**2*Derivative(ph(x, t), (x, 2)) + 2*sin(2*th(x, t))*((k*2 - k)*sin(th(x, t))**2 + k*cos(th(x, t))**2)/2*Derivative(ph(x, t), x)*Derivative(th(x, t), x)",
-            "-J*Derivative(th(x, t), (t, 2)) + J*sin(2*th(x, t))*Derivative(ph(x, t), t)**2/2 - b*Derivative(th(x, t), t) + (k*sin(th(x, t))**2 + k*cos(th(x, t))**2)*Derivative(th(x, t), (x, 2)) + (k - k)*sin(2*th(x, t))*Derivative(th(x, t), x)**2/2 - sin(2*th(x, t))*((k*2 - k)*sin(th(x, t))**2 + k*cos(th(x, t))**2)/2*Derivative(ph(x, t), x)**2",
+            "-J*sin(th(x, t))**2*D(ph(x, t), (t, 2)) - J*sin(2*th(x, t))*D(ph(x, t), t)*D(th(x, t), t) - b*sin(th(x, t))**2*D(ph(x, t), t) + (k*sin(th(x, t))**2 + k*cos(th(x, t))**2)*sin(th(x, t))**2*D(ph(x, t), (x, 2)) + 2*sin(2*th(x, t))*((k*2 - k)*sin(th(x, t))**2 + k*cos(th(x, t))**2)/2*D(ph(x, t), x)*D(th(x, t), x)",
+            "-J*D(th(x, t), (t, 2)) + J*sin(2*th(x, t))*D(ph(x, t), t)**2/2 - b*D(th(x, t), t) + (k*sin(th(x, t))**2 + k*cos(th(x, t))**2)*D(th(x, t), (x, 2)) + (k - k)*sin(2*th(x, t))*D(th(x, t), x)**2/2 - sin(2*th(x, t))*((k*2 - k)*sin(th(x, t))**2 + k*cos(th(x, t))**2)/2*D(ph(x, t), x)**2",
         ],
         ("x", "t"),
         ("th", "ph"),
@@ -14880,8 +15854,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 18.1 case 1.6: nematic orientation waves, beta = 0, k1 = k2 = k3",
         [
-            "-J*sin(th(x, t))**2*Derivative(ph(x, t), (t, 2)) - J*sin(2*th(x, t))*Derivative(ph(x, t), t)*Derivative(th(x, t), t) - 0*sin(th(x, t))**2*Derivative(ph(x, t), t) + (J*c**2*sin(th(x, t))**2 + J*c**2*cos(th(x, t))**2)*sin(th(x, t))**2*Derivative(ph(x, t), (x, 2)) + 2*sin(2*th(x, t))*((J*c**2*2 - J*c**2)*sin(th(x, t))**2 + J*c**2*cos(th(x, t))**2)/2*Derivative(ph(x, t), x)*Derivative(th(x, t), x)",
-            "-J*Derivative(th(x, t), (t, 2)) + J*sin(2*th(x, t))*Derivative(ph(x, t), t)**2/2 - 0*Derivative(th(x, t), t) + (J*c**2*sin(th(x, t))**2 + J*c**2*cos(th(x, t))**2)*Derivative(th(x, t), (x, 2)) + (J*c**2 - J*c**2)*sin(2*th(x, t))*Derivative(th(x, t), x)**2/2 - sin(2*th(x, t))*((J*c**2*2 - J*c**2)*sin(th(x, t))**2 + J*c**2*cos(th(x, t))**2)/2*Derivative(ph(x, t), x)**2",
+            "-J*sin(th(x, t))**2*D(ph(x, t), (t, 2)) - J*sin(2*th(x, t))*D(ph(x, t), t)*D(th(x, t), t) - 0*sin(th(x, t))**2*D(ph(x, t), t) + (J*c**2*sin(th(x, t))**2 + J*c**2*cos(th(x, t))**2)*sin(th(x, t))**2*D(ph(x, t), (x, 2)) + 2*sin(2*th(x, t))*((J*c**2*2 - J*c**2)*sin(th(x, t))**2 + J*c**2*cos(th(x, t))**2)/2*D(ph(x, t), x)*D(th(x, t), x)",
+            "-J*D(th(x, t), (t, 2)) + J*sin(2*th(x, t))*D(ph(x, t), t)**2/2 - 0*D(th(x, t), t) + (J*c**2*sin(th(x, t))**2 + J*c**2*cos(th(x, t))**2)*D(th(x, t), (x, 2)) + (J*c**2 - J*c**2)*sin(2*th(x, t))*D(th(x, t), x)**2/2 - sin(2*th(x, t))*((J*c**2*2 - J*c**2)*sin(th(x, t))**2 + J*c**2*cos(th(x, t))**2)/2*D(ph(x, t), x)**2",
         ],
         ("x", "t"),
         ("th", "ph"),
@@ -14901,8 +15875,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 18.1 case 2.1: nematic orientation waves, I = 0",
         [
-            "-0*sin(th(x, t))**2*Derivative(ph(x, t), (t, 2)) - 0*sin(2*th(x, t))*Derivative(ph(x, t), t)*Derivative(th(x, t), t) - b*sin(th(x, t))**2*Derivative(ph(x, t), t) + (k2*sin(th(x, t))**2 + k3*cos(th(x, t))**2)*sin(th(x, t))**2*Derivative(ph(x, t), (x, 2)) + 2*sin(2*th(x, t))*((k2*2 - k3)*sin(th(x, t))**2 + k3*cos(th(x, t))**2)/2*Derivative(ph(x, t), x)*Derivative(th(x, t), x)",
-            "-0*Derivative(th(x, t), (t, 2)) + 0*sin(2*th(x, t))*Derivative(ph(x, t), t)**2/2 - b*Derivative(th(x, t), t) + (k1*sin(th(x, t))**2 + k3*cos(th(x, t))**2)*Derivative(th(x, t), (x, 2)) + (k1 - k3)*sin(2*th(x, t))*Derivative(th(x, t), x)**2/2 - sin(2*th(x, t))*((k2*2 - k3)*sin(th(x, t))**2 + k3*cos(th(x, t))**2)/2*Derivative(ph(x, t), x)**2",
+            "-0*sin(th(x, t))**2*D(ph(x, t), (t, 2)) - 0*sin(2*th(x, t))*D(ph(x, t), t)*D(th(x, t), t) - b*sin(th(x, t))**2*D(ph(x, t), t) + (k2*sin(th(x, t))**2 + k3*cos(th(x, t))**2)*sin(th(x, t))**2*D(ph(x, t), (x, 2)) + 2*sin(2*th(x, t))*((k2*2 - k3)*sin(th(x, t))**2 + k3*cos(th(x, t))**2)/2*D(ph(x, t), x)*D(th(x, t), x)",
+            "-0*D(th(x, t), (t, 2)) + 0*sin(2*th(x, t))*D(ph(x, t), t)**2/2 - b*D(th(x, t), t) + (k1*sin(th(x, t))**2 + k3*cos(th(x, t))**2)*D(th(x, t), (x, 2)) + (k1 - k3)*sin(2*th(x, t))*D(th(x, t), x)**2/2 - sin(2*th(x, t))*((k2*2 - k3)*sin(th(x, t))**2 + k3*cos(th(x, t))**2)/2*D(ph(x, t), x)**2",
         ],
         ("x", "t"),
         ("th", "ph"),
@@ -14918,8 +15892,8 @@ PDE_SYSTEMS = [
     pdes(
         "CRC 2, 18.1 case 2.3: nematic orientation waves, I = 0, k1 = k2 = k3",
         [
-            "-0*sin(th(x, t))**2*Derivative(ph(x, t), (t, 2)) - 0*sin(2*th(x, t))*Derivative(ph(x, t), t)*Derivative(th(x, t), t) - b*sin(th(x, t))**2*Derivative(ph(x, t), t) + (k*sin(th(x, t))**2 + k*cos(th(x, t))**2)*sin(th(x, t))**2*Derivative(ph(x, t), (x, 2)) + 2*sin(2*th(x, t))*((k*2 - k)*sin(th(x, t))**2 + k*cos(th(x, t))**2)/2*Derivative(ph(x, t), x)*Derivative(th(x, t), x)",
-            "-0*Derivative(th(x, t), (t, 2)) + 0*sin(2*th(x, t))*Derivative(ph(x, t), t)**2/2 - b*Derivative(th(x, t), t) + (k*sin(th(x, t))**2 + k*cos(th(x, t))**2)*Derivative(th(x, t), (x, 2)) + (k - k)*sin(2*th(x, t))*Derivative(th(x, t), x)**2/2 - sin(2*th(x, t))*((k*2 - k)*sin(th(x, t))**2 + k*cos(th(x, t))**2)/2*Derivative(ph(x, t), x)**2",
+            "-0*sin(th(x, t))**2*D(ph(x, t), (t, 2)) - 0*sin(2*th(x, t))*D(ph(x, t), t)*D(th(x, t), t) - b*sin(th(x, t))**2*D(ph(x, t), t) + (k*sin(th(x, t))**2 + k*cos(th(x, t))**2)*sin(th(x, t))**2*D(ph(x, t), (x, 2)) + 2*sin(2*th(x, t))*((k*2 - k)*sin(th(x, t))**2 + k*cos(th(x, t))**2)/2*D(ph(x, t), x)*D(th(x, t), x)",
+            "-0*D(th(x, t), (t, 2)) + 0*sin(2*th(x, t))*D(ph(x, t), t)**2/2 - b*D(th(x, t), t) + (k*sin(th(x, t))**2 + k*cos(th(x, t))**2)*D(th(x, t), (x, 2)) + (k - k)*sin(2*th(x, t))*D(th(x, t), x)**2/2 - sin(2*th(x, t))*((k*2 - k)*sin(th(x, t))**2 + k*cos(th(x, t))**2)/2*D(ph(x, t), x)**2",
         ],
         ("x", "t"),
         ("th", "ph"),
@@ -14942,8 +15916,8 @@ PDE_SYSTEMS = [
     pdes(
         "PDE-FIND: Schroedinger with harmonic potential, u = a + i b",
         [
-            "-Derivative(b(x, t), t) + Derivative(a(x, t), (x, 2))/2 - x**2*a(x, t)/2",
-            "Derivative(a(x, t), t) + Derivative(b(x, t), (x, 2))/2 - x**2*b(x, t)/2",
+            "-D(b(x, t), t) + D(a(x, t), (x, 2))/2 - x**2*a(x, t)/2",
+            "D(a(x, t), t) + D(b(x, t), (x, 2))/2 - x**2*b(x, t)/2",
         ],
         ("x", "t"),
         ("a", "b"),
@@ -14961,8 +15935,8 @@ PDE_SYSTEMS = [
     pdes(
         "PDE-FIND: nonlinear Schroedinger, u = a + i b",
         [
-            "-Derivative(b(x, t), t) + Derivative(a(x, t), (x, 2))/2 + (a(x, t)**2 + b(x, t)**2)*a(x, t)",
-            "Derivative(a(x, t), t) + Derivative(b(x, t), (x, 2))/2 + (a(x, t)**2 + b(x, t)**2)*b(x, t)",
+            "-D(b(x, t), t) + D(a(x, t), (x, 2))/2 + (a(x, t)**2 + b(x, t)**2)*a(x, t)",
+            "D(a(x, t), t) + D(b(x, t), (x, 2))/2 + (a(x, t)**2 + b(x, t)**2)*b(x, t)",
         ],
         ("x", "t"),
         ("a", "b"),
@@ -14979,8 +15953,8 @@ PDE_SYSTEMS = [
     pdes(
         "PDE-FIND: lambda-omega reaction-diffusion",
         [
-            "Derivative(u(x, y, t), t) - (Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))/10 - (1 - (u(x, y, t)**2 + v(x, y, t)**2))*u(x, y, t) - (u(x, y, t)**2 + v(x, y, t)**2)*v(x, y, t)",
-            "Derivative(v(x, y, t), t) - (Derivative(v(x, y, t), (x, 2)) + Derivative(v(x, y, t), (y, 2)))/10 + (u(x, y, t)**2 + v(x, y, t)**2)*u(x, y, t) - (1 - (u(x, y, t)**2 + v(x, y, t)**2))*v(x, y, t)",
+            "D(u(x, y, t), t) - (D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))/10 - (1 - (u(x, y, t)**2 + v(x, y, t)**2))*u(x, y, t) - (u(x, y, t)**2 + v(x, y, t)**2)*v(x, y, t)",
+            "D(v(x, y, t), t) - (D(v(x, y, t), (x, 2)) + D(v(x, y, t), (y, 2)))/10 + (u(x, y, t)**2 + v(x, y, t)**2)*u(x, y, t) - (1 - (u(x, y, t)**2 + v(x, y, t)**2))*v(x, y, t)",
         ],
         ("x", "y", "t"),
         ("u", "v"),
@@ -14998,8 +15972,8 @@ PDE_SYSTEMS = [
     pdes(
         "PDE-FIND: Navier-Stokes, vorticity and stream function",
         [
-            "Derivative(om(x, y, t), t) + Derivative(ps(x, y, t), y)*Derivative(om(x, y, t), x) - Derivative(ps(x, y, t), x)*Derivative(om(x, y, t), y) - (Derivative(om(x, y, t), (x, 2)) + Derivative(om(x, y, t), (y, 2)))/100",
-            "(Derivative(ps(x, y, t), (x, 2)) + Derivative(ps(x, y, t), (y, 2))) + om(x, y, t)",
+            "D(om(x, y, t), t) + D(ps(x, y, t), y)*D(om(x, y, t), x) - D(ps(x, y, t), x)*D(om(x, y, t), y) - (D(om(x, y, t), (x, 2)) + D(om(x, y, t), (y, 2)))/100",
+            "(D(ps(x, y, t), (x, 2)) + D(ps(x, y, t), (y, 2))) + om(x, y, t)",
         ],
         ("x", "y", "t"),
         ("ps", "om"),
@@ -15022,8 +15996,8 @@ PDE_SYSTEMS = [
     pdes(
         "APEBench, PINNacle Burgers2D: two-component Burgers",
         [
-            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) - nu*(Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))",
-            "Derivative(v(x, y, t), t) + u(x, y, t)*Derivative(v(x, y, t), x) + v(x, y, t)*Derivative(v(x, y, t), y) - nu*(Derivative(v(x, y, t), (x, 2)) + Derivative(v(x, y, t), (y, 2)))",
+            "D(u(x, y, t), t) + u(x, y, t)*D(u(x, y, t), x) + v(x, y, t)*D(u(x, y, t), y) - nu*(D(u(x, y, t), (x, 2)) + D(u(x, y, t), (y, 2)))",
+            "D(v(x, y, t), t) + u(x, y, t)*D(v(x, y, t), x) + v(x, y, t)*D(v(x, y, t), y) - nu*(D(v(x, y, t), (x, 2)) + D(v(x, y, t), (y, 2)))",
         ],
         ("x", "y", "t"),
         ("u", "v"),
@@ -15044,9 +16018,9 @@ PDE_SYSTEMS = [
     pdes(
         "PDEBench 1D_CFD: compressible Euler, gamma = 5/3",
         [
-            "Derivative(rho(x, t), t) + Derivative(rho(x, t)*v(x, t), x)",
-            "Derivative(v(x, t), t) + v(x, t)*Derivative(v(x, t), x) + Derivative(p(x, t), x)/rho(x, t)",
-            "Derivative(p(x, t), t) + v(x, t)*Derivative(p(x, t), x) + 5*p(x, t)*Derivative(v(x, t), x)/3",
+            "D(rho(x, t), t) + D(rho(x, t)*v(x, t), x)",
+            "D(v(x, t), t) + v(x, t)*D(v(x, t), x) + D(p(x, t), x)/rho(x, t)",
+            "D(p(x, t), t) + v(x, t)*D(p(x, t), x) + 5*p(x, t)*D(v(x, t), x)/3",
         ],
         ("x", "t"),
         ("rho", "v", "p"),
@@ -15065,10 +16039,10 @@ PDE_SYSTEMS = [
     pdes(
         "The Well, euler_multi_quadrants: 2D compressible Euler",
         [
-            "Derivative(rho(x, y, t), t) + u(x, y, t)*Derivative(rho(x, y, t), x) + v(x, y, t)*Derivative(rho(x, y, t), y) + rho(x, y, t)*(Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y))",
-            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) + Derivative(p(x, y, t), x)/rho(x, y, t)",
-            "Derivative(v(x, y, t), t) + u(x, y, t)*Derivative(v(x, y, t), x) + v(x, y, t)*Derivative(v(x, y, t), y) + Derivative(p(x, y, t), y)/rho(x, y, t)",
-            "Derivative(p(x, y, t), t) + u(x, y, t)*Derivative(p(x, y, t), x) + v(x, y, t)*Derivative(p(x, y, t), y) + gam*p(x, y, t)*(Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y))",
+            "D(rho(x, y, t), t) + u(x, y, t)*D(rho(x, y, t), x) + v(x, y, t)*D(rho(x, y, t), y) + rho(x, y, t)*(D(u(x, y, t), x) + D(v(x, y, t), y))",
+            "D(u(x, y, t), t) + u(x, y, t)*D(u(x, y, t), x) + v(x, y, t)*D(u(x, y, t), y) + D(p(x, y, t), x)/rho(x, y, t)",
+            "D(v(x, y, t), t) + u(x, y, t)*D(v(x, y, t), x) + v(x, y, t)*D(v(x, y, t), y) + D(p(x, y, t), y)/rho(x, y, t)",
+            "D(p(x, y, t), t) + u(x, y, t)*D(p(x, y, t), x) + v(x, y, t)*D(p(x, y, t), y) + gam*p(x, y, t)*(D(u(x, y, t), x) + D(v(x, y, t), y))",
         ],
         ("x", "y", "t"),
         ("rho", "u", "v", "p"),
@@ -15090,8 +16064,8 @@ PDE_SYSTEMS = [
     pdes(
         "EqWorld 1.4.1: cubic Schroedinger, w = a + i b",
         [
-            "-Derivative(b(x, t), t) + Derivative(a(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)*a(x, t)",
-            "Derivative(a(x, t), t) + Derivative(b(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)*b(x, t)",
+            "-D(b(x, t), t) + D(a(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)*a(x, t)",
+            "D(a(x, t), t) + D(b(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)*b(x, t)",
         ],
         ("x", "t"),
         ("a", "b"),
@@ -15108,8 +16082,8 @@ PDE_SYSTEMS = [
     pdes(
         "EqWorld 1.4.2: power-law Schroedinger, w = a + i b",
         [
-            "-Derivative(b(x, t), t) + Derivative(a(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)**n*a(x, t)",
-            "Derivative(a(x, t), t) + Derivative(b(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)**n*b(x, t)",
+            "-D(b(x, t), t) + D(a(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)**n*a(x, t)",
+            "D(a(x, t), t) + D(b(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)**n*b(x, t)",
         ],
         ("x", "t"),
         ("a", "b"),
@@ -15127,8 +16101,8 @@ PDE_SYSTEMS = [
     pdes(
         "EqWorld 1.4.2: power-law Schroedinger, n = 2, w = a + i b",
         [
-            "-Derivative(b(x, t), t) + Derivative(a(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)**2*a(x, t)",
-            "Derivative(a(x, t), t) + Derivative(b(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)**2*b(x, t)",
+            "-D(b(x, t), t) + D(a(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)**2*a(x, t)",
+            "D(a(x, t), t) + D(b(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)**2*b(x, t)",
         ],
         ("x", "t"),
         ("a", "b"),
@@ -15147,8 +16121,8 @@ PDE_SYSTEMS = [
     pdes(
         "EqWorld 1.4.3: Schroedinger f(|w|) = k log(|w|**2), w = a + i b",
         [
-            "-Derivative(b(x, t), t) + Derivative(a(x, t), (x, 2)) + k*log((a(x, t)**2 + b(x, t)**2))*a(x, t)",
-            "Derivative(a(x, t), t) + Derivative(b(x, t), (x, 2)) + k*log((a(x, t)**2 + b(x, t)**2))*b(x, t)",
+            "-D(b(x, t), t) + D(a(x, t), (x, 2)) + k*log((a(x, t)**2 + b(x, t)**2))*a(x, t)",
+            "D(a(x, t), t) + D(b(x, t), (x, 2)) + k*log((a(x, t)**2 + b(x, t)**2))*b(x, t)",
         ],
         ("x", "t"),
         ("a", "b"),
@@ -15166,8 +16140,8 @@ PDE_SYSTEMS = [
     pdes(
         "SADE (46): heat system u2_x1x1 = u2_x2/2, u1_x1x1 = u1_x2 - u2**2/2",
         [
-            "Derivative(u2(x1, x2), (x1, 2)) - Derivative(u2(x1, x2), x2)/2",
-            "Derivative(u1(x1, x2), (x1, 2)) - Derivative(u1(x1, x2), x2) + u2(x1, x2)**2/2",
+            "D(u2(x1, x2), (x1, 2)) - D(u2(x1, x2), x2)/2",
+            "D(u1(x1, x2), (x1, 2)) - D(u1(x1, x2), x2) + u2(x1, x2)**2/2",
         ],
         ("x1", "x2"),
         ("u1", "u2"),
@@ -15187,8 +16161,8 @@ PDE_SYSTEMS = [
     pdes(
         "SADE (48): Burgers as a first order system u_x = v, u_t + u v = v_x",
         [
-            "Derivative(u(x, t), x) - v(x, t)",
-            "Derivative(u(x, t), t) + u(x, t)*v(x, t) - Derivative(v(x, t), x)",
+            "D(u(x, t), x) - v(x, t)",
+            "D(u(x, t), t) + u(x, t)*v(x, t) - D(v(x, t), x)",
         ],
         ("x", "t"),
         ("u", "v"),
@@ -15206,11 +16180,11 @@ PDE_SYSTEMS = [
     pdes(
         "ReLie Example 5: 3D gas dynamics",
         [
-            "Derivative(rho(x, y, z, t), t) + u(x, y, z, t)*Derivative(rho(x, y, z, t), x) + v(x, y, z, t)*Derivative(rho(x, y, z, t), y) + w(x, y, z, t)*Derivative(rho(x, y, z, t), z) + rho(x, y, z, t)*(Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z))",
-            "Derivative(u(x, y, z, t), t) + u(x, y, z, t)*Derivative(u(x, y, z, t), x) + v(x, y, z, t)*Derivative(u(x, y, z, t), y) + w(x, y, z, t)*Derivative(u(x, y, z, t), z) + Derivative(p(x, y, z, t), x)/rho(x, y, z, t)",
-            "Derivative(v(x, y, z, t), t) + u(x, y, z, t)*Derivative(v(x, y, z, t), x) + v(x, y, z, t)*Derivative(v(x, y, z, t), y) + w(x, y, z, t)*Derivative(v(x, y, z, t), z) + Derivative(p(x, y, z, t), y)/rho(x, y, z, t)",
-            "Derivative(w(x, y, z, t), t) + u(x, y, z, t)*Derivative(w(x, y, z, t), x) + v(x, y, z, t)*Derivative(w(x, y, z, t), y) + w(x, y, z, t)*Derivative(w(x, y, z, t), z) + Derivative(p(x, y, z, t), z)/rho(x, y, z, t)",
-            "Derivative(p(x, y, z, t), t) + u(x, y, z, t)*Derivative(p(x, y, z, t), x) + v(x, y, z, t)*Derivative(p(x, y, z, t), y) + w(x, y, z, t)*Derivative(p(x, y, z, t), z) + gam*p(x, y, z, t)*(Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z))",
+            "D(rho(x, y, z, t), t) + u(x, y, z, t)*D(rho(x, y, z, t), x) + v(x, y, z, t)*D(rho(x, y, z, t), y) + w(x, y, z, t)*D(rho(x, y, z, t), z) + rho(x, y, z, t)*(D(u(x, y, z, t), x) + D(v(x, y, z, t), y) + D(w(x, y, z, t), z))",
+            "D(u(x, y, z, t), t) + u(x, y, z, t)*D(u(x, y, z, t), x) + v(x, y, z, t)*D(u(x, y, z, t), y) + w(x, y, z, t)*D(u(x, y, z, t), z) + D(p(x, y, z, t), x)/rho(x, y, z, t)",
+            "D(v(x, y, z, t), t) + u(x, y, z, t)*D(v(x, y, z, t), x) + v(x, y, z, t)*D(v(x, y, z, t), y) + w(x, y, z, t)*D(v(x, y, z, t), z) + D(p(x, y, z, t), y)/rho(x, y, z, t)",
+            "D(w(x, y, z, t), t) + u(x, y, z, t)*D(w(x, y, z, t), x) + v(x, y, z, t)*D(w(x, y, z, t), y) + w(x, y, z, t)*D(w(x, y, z, t), z) + D(p(x, y, z, t), z)/rho(x, y, z, t)",
+            "D(p(x, y, z, t), t) + u(x, y, z, t)*D(p(x, y, z, t), x) + v(x, y, z, t)*D(p(x, y, z, t), y) + w(x, y, z, t)*D(p(x, y, z, t), z) + gam*p(x, y, z, t)*(D(u(x, y, z, t), x) + D(v(x, y, z, t), y) + D(w(x, y, z, t), z))",
         ],
         ("x", "y", "z", "t"),
         ("rho", "u", "v", "w", "p"),
@@ -15235,11 +16209,11 @@ PDE_SYSTEMS = [
     pdes(
         "ReLie Example 5: 3D gas dynamics, gam = 5/3",
         [
-            "Derivative(rho(x, y, z, t), t) + u(x, y, z, t)*Derivative(rho(x, y, z, t), x) + v(x, y, z, t)*Derivative(rho(x, y, z, t), y) + w(x, y, z, t)*Derivative(rho(x, y, z, t), z) + rho(x, y, z, t)*(Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z))",
-            "Derivative(u(x, y, z, t), t) + u(x, y, z, t)*Derivative(u(x, y, z, t), x) + v(x, y, z, t)*Derivative(u(x, y, z, t), y) + w(x, y, z, t)*Derivative(u(x, y, z, t), z) + Derivative(p(x, y, z, t), x)/rho(x, y, z, t)",
-            "Derivative(v(x, y, z, t), t) + u(x, y, z, t)*Derivative(v(x, y, z, t), x) + v(x, y, z, t)*Derivative(v(x, y, z, t), y) + w(x, y, z, t)*Derivative(v(x, y, z, t), z) + Derivative(p(x, y, z, t), y)/rho(x, y, z, t)",
-            "Derivative(w(x, y, z, t), t) + u(x, y, z, t)*Derivative(w(x, y, z, t), x) + v(x, y, z, t)*Derivative(w(x, y, z, t), y) + w(x, y, z, t)*Derivative(w(x, y, z, t), z) + Derivative(p(x, y, z, t), z)/rho(x, y, z, t)",
-            "Derivative(p(x, y, z, t), t) + u(x, y, z, t)*Derivative(p(x, y, z, t), x) + v(x, y, z, t)*Derivative(p(x, y, z, t), y) + w(x, y, z, t)*Derivative(p(x, y, z, t), z) + 5*p(x, y, z, t)*(Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z))/3",
+            "D(rho(x, y, z, t), t) + u(x, y, z, t)*D(rho(x, y, z, t), x) + v(x, y, z, t)*D(rho(x, y, z, t), y) + w(x, y, z, t)*D(rho(x, y, z, t), z) + rho(x, y, z, t)*(D(u(x, y, z, t), x) + D(v(x, y, z, t), y) + D(w(x, y, z, t), z))",
+            "D(u(x, y, z, t), t) + u(x, y, z, t)*D(u(x, y, z, t), x) + v(x, y, z, t)*D(u(x, y, z, t), y) + w(x, y, z, t)*D(u(x, y, z, t), z) + D(p(x, y, z, t), x)/rho(x, y, z, t)",
+            "D(v(x, y, z, t), t) + u(x, y, z, t)*D(v(x, y, z, t), x) + v(x, y, z, t)*D(v(x, y, z, t), y) + w(x, y, z, t)*D(v(x, y, z, t), z) + D(p(x, y, z, t), y)/rho(x, y, z, t)",
+            "D(w(x, y, z, t), t) + u(x, y, z, t)*D(w(x, y, z, t), x) + v(x, y, z, t)*D(w(x, y, z, t), y) + w(x, y, z, t)*D(w(x, y, z, t), z) + D(p(x, y, z, t), z)/rho(x, y, z, t)",
+            "D(p(x, y, z, t), t) + u(x, y, z, t)*D(p(x, y, z, t), x) + v(x, y, z, t)*D(p(x, y, z, t), y) + w(x, y, z, t)*D(p(x, y, z, t), z) + 5*p(x, y, z, t)*(D(u(x, y, z, t), x) + D(v(x, y, z, t), y) + D(w(x, y, z, t), z))/3",
         ],
         ("x", "y", "z", "t"),
         ("rho", "u", "v", "w", "p"),
@@ -15264,6 +16238,688 @@ PDE_SYSTEMS = [
         "gam = (n + 2)/n for n = 3: the projective symmetry",
     ),
 ]
+
+GUNGOR_SOURCE = "Gungor, Lie symmetry group methods for differential equations, review (2021)"
+
+GUNGOR_REVIEW = [
+    ode(
+        "Gungor Example 3.8, E(2)",
+        "(1 + D(y(x), x)**2)*D(y(x), (x, 3)) - 3*D(y(x), x)*D(y(x), (x, 2))**2 - c*D(y(x), (x, 2))**3/(1 + D(y(x), x)**2)**(3/2)",
+        3,
+        [
+            ("1", "0"),
+            ("0", "1"),
+            ("-y", "x"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 3.8",
+        note="(43) with H = c kappa, c != 0; invariant under the rigid motions",
+    ),
+    ode(
+        "Gungor Example 3.8, nilpotent",
+        "D(y(x), x)*D(y(x), (x, 3)) - 3*D(y(x), (x, 2))**2 - c*D(y(x), x)**5",
+        7,
+        [
+            ("1", "0"),
+            ("0", "1"),
+            ("y", "0"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 3.8",
+        note="y1 y3 = 3 y2**2 + y1**5 H(tau) with H = c; maximal symmetry (dimension 7, delierium): for x(y) it is x''' = -c",
+    ),
+    ode(
+        "Gungor Example 4.5, sphere",
+        "D(y(x), (x, 2)) - 2*cot(y(x))*D(y(x), x)**2 - sin(y(x))*cos(y(x)) - nu*sin(y(x))**2*(1 + D(y(x), x)**2/sin(y(x))**2)**(3/2)",
+        3,
+        [
+            ("1", "0"),
+            ("cos(x)*cot(y)", "sin(x)"),
+            ("-sin(x)*cot(y)", "cos(x)"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.5",
+        note="(71), nu != 0; so(3) on the sphere. The PDF prints (1 + csc(y)**2)**(3/2), the invariant gives (1 + csc(y)**2 y1**2)**(3/2)",
+    ),
+    ode(
+        "Gungor Example 4.5, (85)",
+        "D(y(x), (x, 2)) - (1 + D(y(x), x)**2)*(2*(x*D(y(x), x) - y(x)) + c*sqrt(1 + D(y(x), x)**2))/(1 + x**2 + y(x)**2)",
+        3,
+        [
+            ("-y", "x"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.5",
+        note="(85); invariant under so(3) realized with the rotation -y d/dx + x d/dy",
+    ),
+    ode(
+        "Gungor Example 4.11, Emden-Fowler",
+        "D(y(x), (x, 2)) - K*x**(-(n + 3))*y(x)**n",
+        2,
+        [
+            ("x**2", "x*y"),
+            ("x", "(n + 1)*y/(n - 1)"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.11",
+        note="(90), n != 0, 1, -3, K != 0",
+    ),
+    ode(
+        "Gungor Example 4.11, m = -15/7",
+        "D(y(x), (x, 2)) - K*x**(-15/7)*y(x)**2",
+        2,
+        [
+            ("x", "y/7"),
+            (
+                "x**(6/7)",
+                "3*(49*K*y*(49*K*x**(6/7)*y + 10*x) + 24*x**(8/7))/(343*K*(49*K*x*y + 6*x**(8/7)))",
+            ),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.11",
+        note="y'' = K x**m y**2, one of the two exceptional m with a non-abelian 2-dimensional algebra; K != 0",
+    ),
+    ode(
+        "Gungor Example 4.11, m = -20/7",
+        "D(y(x), (x, 2)) - K*x**(-20/7)*y(x)**2",
+        2,
+        [
+            ("x", "6*y/7"),
+            (
+                "x**(8/7)",
+                "4*(2401*K**2*x**(8/7)*y**2 + 147*K*x**2*y - 18*x**(20/7))/(343*K*(49*K*x*y + 6*x**(13/7)))",
+            ),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.11",
+        note="y'' = K x**m y**2, one of the two exceptional m with a non-abelian 2-dimensional algebra; K != 0",
+    ),
+    ode(
+        "Gungor Example 4.16, (133)",
+        "D(y(x), (x, 2)) - D(y(x), x) - exp(2*y(x)) + 1",
+        2,
+        [
+            ("1", "0"),
+            ("exp(-x)", "exp(-x)"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.16",
+    ),
+    ode(
+        "Gungor Example 4.16, k = 1",
+        "D(y(x), (x, 2)) - D(y(x), x) - a/y(x)",
+        2,
+        [
+            ("1", "0"),
+            ("exp(x)", "exp(x)*y"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.16",
+        note="F = alpha/(y + delta) with delta = 0; a != 0",
+    ),
+    ode(
+        "Gungor Example 4.16, (137)",
+        "D(y(x), (x, 2)) - D(y(x), x) - y(x)**((1 - 3*k)/(k + 1)) - (k**2 - 1)*y(x)/4",
+        2,
+        [
+            ("1", "0"),
+            ("exp(k*x)", "(k + 1)*exp(k*x)*y/2"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 4.16",
+        note="k != 0, -1, 1/3 (gamma = (1 - 3 k)/(k + 1) != 0, 1)",
+    ),
+    ode(
+        "Gungor Example 5.12",
+        "D(y(x), (x, 2)) + x*y(x) - s*D(y(x), x)**2/y(x)",
+        8,
+        [
+            ("0", "y"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 5.12",
+        note="(221) with p(x) = x; s != 1; y = z**(1/(1 - s)) linearizes",
+    ),
+    ode(
+        "Gungor Example 5.13",
+        "x*D(y(x), (x, 2)) - a*D(y(x), x)**3 - D(y(x), x)",
+        8,
+        [
+            ("1/x", "0"),
+            ("y/x", "0"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 5.13",
+        note="(227), a != 0; linearizable",
+    ),
+    pde(
+        "Gungor Example 5.10: u_t = u_xxx + 6 u_x u_xx/u + 2 u_x**3/u**2",
+        "D(u(x, t), t) - D(u(x, t), (x, 3)) - 6*D(u(x, t), x)*D(u(x, t), (x, 2))/u(x, t) - 2*D(u(x, t), x)**3/u(x, t)**2",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("x", "3*t", "0"),
+            ("0", "0", "u"),
+            ("0", "0", "1/u**2"),
+        ],
+        f"{GUNGOR_SOURCE}, Example 5.10",
+        note="the review prints u_x**3/u**2; u**3 solves the linear u_t = u_xxx only with 2 u_x**3/u**2, which the generators (rho(t, x) u**(-2) d/du) confirm",
+    ),
+]
+
+
+SCAN_2026_12_SOURCES = {
+    "BAK": "Bakkaloglu, A Lie symmetry approach for a non-linear ordinary differential equation arising in engineering sciences, Thermal Science 26 (2022) S711-S717",
+    "GEM": "Cheviakov, Symbolic computation of local symmetries of nonlinear and linear partial and ordinary differential equations (GeM), Math. Comput. Sci. 4 (2010)",
+    "TC": "Tarayrah, Cheviakov, On exact and approximate symmetries of algebraic and ordinary differential equations with a small parameter, arXiv:2104.00049 (2021)",
+    "PL": "Cheviakov, Point symmetries of 3D static plasma equilibrium systems: comparison and applications, arXiv:math-ph/0510003 (2005)",
+}
+
+SCAN_2026_12 = [
+    ode(
+        "Bakkaloglu (10): 3 y'' + x y y' + y**2 = 0",
+        "3*D(y(x), (x, 2)) + x*y(x)*D(y(x), x) + y(x)**2",
+        1,
+        [
+            ("x", "-2*y"),
+        ],
+        SCAN_2026_12_SOURCES["BAK"] + ", (10)",
+    ),
+    ode(
+        "GeM (4.2): y''' = A x**(-3) y''**3",
+        "D(y(x), (x, 3)) - A*x**(-3)*D(y(x), (x, 2))**3",
+        3,
+        [
+            ("0", "1"),
+            ("0", "x"),
+            ("x", "3*y"),
+        ],
+        SCAN_2026_12_SOURCES["GEM"] + ", (4.2)",
+        note="A != 0",
+    ),
+    pdes(
+        "GeM (4.3): planar polytropic gas dynamics, gamma = 3",
+        [
+            "D(R(x, t), t) + D(R(x, t)*V(x, t), x)",
+            "R(x, t)*(D(V(x, t), t) + V(x, t)*D(V(x, t), x)) + D(P(x, t), x)",
+            "D(P(x, t), t) + V(x, t)*D(P(x, t), x) + 3*P(x, t)*D(V(x, t), x)",
+        ],
+        ("x", "t"),
+        ("V", "P", "R"),
+        7,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("x", "t", "0", "0", "0"),
+            ("t", "0", "1", "0", "0"),
+            ("x", "0", "V", "P", "-R"),
+            ("0", "0", "0", "P", "R"),
+            ("x*t", "t**2", "x - V*t", "-3*P*t", "-R*t"),
+        ],
+        SCAN_2026_12_SOURCES["GEM"] + ", (4.3)",
+        note="the GeM listing gives X7 = x t d/dx + t**2 d/dt + (x - v t) d/dv; the p and rho components follow from the projective symmetry of gamma = 3",
+    ),
+    ode(
+        "Tarayrah, Cheviakov (2.24): y'' = eps/y'",
+        "D(y(x), (x, 2)) - eps/D(y(x), x)",
+        3,
+        [
+            ("0", "1"),
+            ("1", "0"),
+            ("2*x/3", "y"),
+        ],
+        SCAN_2026_12_SOURCES["TC"] + ", Example 2.2, (2.24)",
+        note="eps != 0; the paper names the two translations inherited from y'' = 0; the scaling is the third (delierium)",
+    ),
+    ode(
+        "Tarayrah, Cheviakov (6.24): y'''' + y'' - eps (2 y y'' + 2 y'**2) = 0",
+        "D(y(x), (x, 4)) + D(y(x), (x, 2)) - eps*(2*y(x)*D(y(x), (x, 2)) + 2*D(y(x), x)**2)",
+        2,
+        [
+            ("1", "0"),
+            ("-eps*x", "2*eps*y - 1"),
+        ],
+        SCAN_2026_12_SOURCES["TC"] + ", (6.24)",
+        note="eps != 0; travelling-wave reduction of the Boussinesq equation (6.25); the second generator by delierium",
+    ),
+    pdes(
+        "Cheviakov plasma (1): static MHD equilibrium curl B x B = grad P, div B = 0",
+        [
+            "(D(B1(x, y, z), z) - D(B3(x, y, z), x))*B3(x, y, z) - (D(B2(x, y, z), x) - D(B1(x, y, z), y))*B2(x, y, z) - D(P(x, y, z), x)",
+            "(D(B2(x, y, z), x) - D(B1(x, y, z), y))*B1(x, y, z) - (D(B3(x, y, z), y) - D(B2(x, y, z), z))*B3(x, y, z) - D(P(x, y, z), y)",
+            "(D(B3(x, y, z), y) - D(B2(x, y, z), z))*B2(x, y, z) - (D(B1(x, y, z), z) - D(B3(x, y, z), x))*B1(x, y, z) - D(P(x, y, z), z)",
+            "D(B1(x, y, z), x) + D(B2(x, y, z), y) + D(B3(x, y, z), z)",
+        ],
+        ("x", "y", "z"),
+        ("B1", "B2", "B3", "P"),
+        9,
+        [
+            ("1", "0", "0", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0", "0", "0"),
+            ("0", "0", "1", "0", "0", "0", "0"),
+            ("0", "0", "0", "0", "0", "0", "1"),
+            ("y", "-x", "0", "B2", "-B1", "0", "0"),
+            ("z", "0", "-x", "B3", "0", "-B1", "0"),
+            ("0", "z", "-y", "0", "B3", "-B2", "0"),
+            ("x", "y", "z", "0", "0", "0", "0"),
+            ("0", "0", "0", "B1", "B2", "B3", "2*P"),
+        ],
+        SCAN_2026_12_SOURCES["PL"] + ", Theorem 1 (iii)",
+    ),
+]
+
+
+LIEDISCOVER_SOURCE = "Li, Ma, Cui, Li, Zhang, Yin, LieDiscover: adaptive symbolic library construction for explicit open-form symmetry discovery, arXiv:2609.33663 (2026)"
+
+HUSSAIN_SOURCE = "Hussain, Usman, Zaman, Zidan, Lie group analysis and its invariants for the class of multidimensional nonlinear wave equations, Nonlinear Anal. Model. Control 29 (2024) 1167-1185"
+
+PALIATHANASIS_5TH_SOURCE = "Paliathanasis, Lie symmetries and similarity solutions for a family of 1+1 fifth-order partial differential equations, arXiv:2105.06661 (2021)"
+
+PALIATHANASIS_CLL_SOURCE = "Paliathanasis, Periodic solutions from Lie symmetries for the generalized Chen-Lee-Liu equation, arXiv:2109.02060 (2021)"
+
+SALES_FILHO_FREIRE_SOURCE = "Sales Filho, Freire, Structural and qualitative properties of a geometrically integrable equation, arXiv:2201.03635 (2022)"
+
+WEB_CANDIDATES_174 = [
+    Entry(
+        "LieDiscover: forced transport u_t + u_x = sin(x)",
+        ("D(u(x, t), t) + D(u(x, t), x) - sin(x)",),
+        ("x", "t"),
+        ("u",),
+        INFINITE,
+        (
+            ("0", "0", "t - x"),
+            ("0", "1", "0"),
+            ("0", "0", "1"),
+            ("0", "0", "u + cos(x)"),
+        ),
+        LIEDISCOVER_SOURCE + ", 5.2.5",
+        "first order: psi(t - x) d/du for any psi",
+    ),
+    Entry(
+        "LieDiscover: damped Burgers u_t = u_xx - u u_x - mu u",
+        ("D(u(x, t), t) - D(u(x, t), (x, 2)) + u(x, t)*D(u(x, t), x) + mu*u(x, t)",),
+        ("x", "t"),
+        ("u",),
+        3,
+        (
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("exp(-mu*t)", "0", "-mu*exp(-mu*t)"),
+        ),
+        LIEDISCOVER_SOURCE + ", 5.2.4",
+        "mu != 0; the Galilean boost becomes exp(-mu t) (d/dx - mu d/du)",
+    ),
+    Entry(
+        "Hussain et al. case 2: u_tt = div((a u + b) grad u)",
+        (
+            "D(u(x, y, t), (t, 2)) - D((a*u(x, y, t) + b)*D(u(x, y, t), x), x) - D((a*u(x, y, t) + b)*D(u(x, y, t), y), y)",
+        ),
+        ("x", "y", "t"),
+        ("u",),
+        6,
+        (
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("y", "-x", "0", "0"),
+            ("0", "0", "t", "-(2*a*u + 2*b)/a"),
+            ("x", "y", "0", "(2*a*u + 2*b)/a"),
+        ),
+        HUSSAIN_SOURCE + ", case 2",
+        "a != 0",
+    ),
+    Entry(
+        "Hussain et al. case 4: u_tt = div(exp(alpha u) grad u)",
+        (
+            "D(u(x, y, t), (t, 2)) - D(exp(alpha*u(x, y, t))*D(u(x, y, t), x), x) - D(exp(alpha*u(x, y, t))*D(u(x, y, t), y), y)",
+        ),
+        ("x", "y", "t"),
+        ("u",),
+        6,
+        (
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("y", "-x", "0", "0"),
+            ("0", "0", "t", "-2/alpha"),
+            ("x", "y", "0", "2/alpha"),
+        ),
+        HUSSAIN_SOURCE + ", case 4",
+        "alpha != 0",
+    ),
+    Entry(
+        "Paliathanasis Phi_A: u_ttt - u_txxxx - alpha (u_x u_t)_xx - b (u_x u_xt)_x = 0",
+        (
+            "D(u(x, t), (t, 3)) - D(u(x, t), t, (x, 4)) - alpha*D(D(u(x, t), x)*D(u(x, t), t), (x, 2)) - b*D(D(u(x, t), x)*D(u(x, t), x, t), x)",
+        ),
+        ("x", "t"),
+        ("u",),
+        4,
+        (
+            ("0", "0", "1"),
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("x/2", "t", "-u/2"),
+        ),
+        PALIATHANASIS_5TH_SOURCE + ", (1), (15)",
+        "alpha != 0",
+    ),
+    Entry(
+        "Paliathanasis Phi_A, alpha = 0",
+        (
+            "D(u(x, t), (t, 3)) - D(u(x, t), t, (x, 4)) - 0*D(D(u(x, t), x)*D(u(x, t), t), (x, 2)) - b*D(D(u(x, t), x)*D(u(x, t), x, t), x)",
+        ),
+        ("x", "t"),
+        ("u",),
+        6,
+        (
+            ("0", "0", "1"),
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "0", "t"),
+            ("0", "0", "t**2"),
+            ("-x", "-2*t", "u"),
+        ),
+        PALIATHANASIS_5TH_SOURCE + ", (20), (21)",
+        "",
+    ),
+    Entry(
+        "Paliathanasis Phi_B: u_ttt - u_txxxx - u_txx - alpha (u_x u_t)_xx - b (u_x u_xt)_x = 0",
+        (
+            "D(u(x, t), (t, 3)) - D(u(x, t), t, (x, 4)) - D(u(x, t), t, (x, 2)) - alpha*D(D(u(x, t), x)*D(u(x, t), t), (x, 2)) - b*D(D(u(x, t), x)*D(u(x, t), x, t), x)",
+        ),
+        ("x", "t"),
+        ("u",),
+        4,
+        (
+            ("0", "0", "1"),
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("-(alpha + b)*x", "-2*(alpha + b)*t", "(alpha + b)*u + 2*x"),
+        ),
+        PALIATHANASIS_5TH_SOURCE + ", (2), (25)",
+        "alpha != 0",
+    ),
+    Entry(
+        "Paliathanasis Phi_B, alpha = 0",
+        (
+            "D(u(x, t), (t, 3)) - D(u(x, t), t, (x, 4)) - D(u(x, t), t, (x, 2)) - 0*D(D(u(x, t), x)*D(u(x, t), t), (x, 2)) - b*D(D(u(x, t), x)*D(u(x, t), x, t), x)",
+        ),
+        ("x", "t"),
+        ("u",),
+        6,
+        (
+            ("0", "0", "1"),
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "0", "t"),
+            ("0", "0", "t**2"),
+            ("-b*x", "-2*b*t", "b*u + 2*x"),
+        ),
+        PALIATHANASIS_5TH_SOURCE + ", (26), (27)",
+        "b != 0",
+    ),
+    Entry(
+        "Paliathanasis: generalized Chen-Lee-Liu, Madelung form",
+        (
+            "D(rho(x, t), t) + D(rho(x, t)*v(x, t) + delta*rho(x, t)**2/2, x)",
+            "D(v(x, t), t) + v(x, t)*D(v(x, t), x) + D(rho(x, t), x) + delta*D(rho(x, t)*v(x, t), x) + D(D(rho(x, t), x)**2/(8*rho(x, t)**2) - D(rho(x, t), (x, 2))/(4*rho(x, t)), x)",
+        ),
+        ("x", "t"),
+        ("rho", "v"),
+        3,
+        (
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("delta*x - t", "2*delta*t", "-delta*rho", "-(1 + v*delta)"),
+        ),
+        PALIATHANASIS_CLL_SOURCE + ", (2), (3), (7)",
+        "delta > 0; the paper's chirp u is v here. The paper's X3 = 2 t d/dt + (delta x - t) d/dx - rho d/drho - (1 + u delta) d/du is not a symmetry; with 2 delta t d/dt and -delta rho d/drho it is (delierium)",
+    ),
+    Entry(
+        "Sales Filho, Freire (1.1): u_t - u_txx = 4 u u_x + 2 u_x**2 + 2 u u_xx - 6 u_x u_xx - 2 u u_xxx",
+        (
+            "D(u(x, t), t) - D(u(x, t), t, (x, 2)) - 4*u(x, t)*D(u(x, t), x) - 2*D(u(x, t), x)**2 - 2*u(x, t)*D(u(x, t), (x, 2)) + 6*D(u(x, t), x)*D(u(x, t), (x, 2)) + 2*u(x, t)*D(u(x, t), (x, 3))",
+        ),
+        ("x", "t"),
+        ("u",),
+        3,
+        (
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("0", "t", "-u"),
+        ),
+        SALES_FILHO_FREIRE_SOURCE + ", (1.1), Theorem 2.1",
+        "",
+    ),
+]
+
+
+HQZ_SOURCE = "Huang, Qu, Zhdanov, Classification of classical and non-local symmetries of fourth-order nonlinear evolution equations, arXiv:0905.2033 (2009)"
+
+TIMOSHENKO_SOURCE = "Al-Omari, Zaman, Al-Dweik, Ghanam, Symmetry group classification and optimal reduction of a class of damped Timoshenko beam system with non-linear rotational moment, arXiv:1612.06775 (2016)"
+
+ADEYEMO_KHALIQUE_SOURCE = "Adeyemo, Khalique, Lie group classification of generalized variable coefficient Korteweg-de Vries equation with dual power-law nonlinearities with linear damping and dispersion in quantum field theory, Symmetry 14 (2022) 83"
+
+PAPERS_160 = [
+    Entry(
+        "Huang, Qu, Zhdanov sl1(2, R)",
+        (
+            "D(u(x, t), t) - (x**2)*D(u(x, t), (x, 4)) - (x**3*D(u(x, t), (x, 3))/x**2 + (x*u(x, t)*D(u(x, t), x) - u(x, t)**2)/x**2)",
+        ),
+        ("x", "t"),
+        ("u",),
+        3,
+        (
+            ("x", "2*t", "0"),
+            ("-t*x", "-t**2", "x**2"),
+            ("0", "1", "0"),
+        ),
+        HQZ_SOURCE + ", Theorem 3",
+        "F~ = 1, G~ = omega3 = x**3 u_xxx",
+    ),
+    Entry(
+        "Huang, Qu, Zhdanov sl4(2, R)",
+        (
+            "D(u(x, t), t) - (1/D(u(x, t), x)**4)*D(u(x, t), (x, 4)) - (6*D(u(x, t), (x, 2))/D(u(x, t), x)**6*(D(u(x, t), (x, 2))**2 - D(u(x, t), x)*D(u(x, t), (x, 3))) + u(x, t)*(3*D(u(x, t), (x, 2))**2 - 2*D(u(x, t), x)*D(u(x, t), (x, 3)))/D(u(x, t), x)**4)",
+        ),
+        ("x", "t"),
+        ("u",),
+        4,
+        (
+            ("2*x", "0", "0"),
+            ("-x**2", "0", "0"),
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+        ),
+        HQZ_SOURCE + ", Theorem 3",
+        "F~ = 1, G~ = omega (t-independent: d/dt is a fourth generator)",
+    ),
+    Entry(
+        "Timoshenko beam, damped, chi linear: chi = b psi_x + gam",
+        (
+            "rho1*D(phi(x, t), (t, 2)) - (k)*D(D(phi(x, t), x) + psi(x, t), x)",
+            "rho2*D(psi(x, t), (t, 2)) - D((b*D(psi(x, t), x) + gam), x) + (k)*(D(phi(x, t), x) + psi(x, t)) + d*D(psi(x, t), t)",
+        ),
+        ("x", "t"),
+        ("phi", "psi"),
+        INFINITE,
+        (
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "0", "phi", "psi"),
+        ),
+        TIMOSHENKO_SOURCE + ", 2.1, (2.11)",
+        "linear: f(t, x) d/dphi + g(t, x) d/dpsi for solutions of (2.10)",
+    ),
+    Entry(
+        "Timoshenko beam, damped, chi nonlinear, d**2 = 4 k rho2",
+        (
+            "rho1*D(phi(x, t), (t, 2)) - (d**2/(4*rho2))*D(D(phi(x, t), x) + psi(x, t), x)",
+            "rho2*D(psi(x, t), (t, 2)) - D(chi(D(psi(x, t), x)), x) + (d**2/(4*rho2))*(D(phi(x, t), x) + psi(x, t)) + d*D(psi(x, t), t)",
+        ),
+        ("x", "t"),
+        ("phi", "psi"),
+        8,
+        (
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("0", "0", "t", "0"),
+            ("0", "0", "x", "-1"),
+            ("0", "0", "t*x", "d/(d**2/(4*rho2)) - t"),
+            ("0", "0", "0", "exp(-d*t/(2*rho2))"),
+            ("0", "0", "0", "t*exp(-d*t/(2*rho2))"),
+        ),
+        TIMOSHENKO_SOURCE + ", 2.2, (2.15)",
+        "chi'' != 0 arbitrary; k = d**2/(4 rho2)",
+    ),
+    Entry(
+        "Timoshenko beam, damped, chi nonlinear, d**2 - 4 k rho2 = lam**2",
+        (
+            "rho1*D(phi(x, t), (t, 2)) - ((d**2 - lam**2)/(4*rho2))*D(D(phi(x, t), x) + psi(x, t), x)",
+            "rho2*D(psi(x, t), (t, 2)) - D(chi(D(psi(x, t), x)), x) + ((d**2 - lam**2)/(4*rho2))*(D(phi(x, t), x) + psi(x, t)) + d*D(psi(x, t), t)",
+        ),
+        ("x", "t"),
+        ("phi", "psi"),
+        8,
+        (
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("0", "0", "t", "0"),
+            ("0", "0", "x", "-1"),
+            ("0", "0", "t*x", "d/((d**2 - lam**2)/(4*rho2)) - t"),
+            ("0", "0", "0", "exp((lam - d)*t/(2*rho2))"),
+            ("0", "0", "0", "exp(-(lam + d)*t/(2*rho2))"),
+        ),
+        TIMOSHENKO_SOURCE + ", 2.2",
+        "chi'' != 0 arbitrary; lam > 0, lam != d",
+    ),
+    Entry(
+        "Timoshenko beam, damped, chi nonlinear, d**2 - 4 k rho2 = -lam**2",
+        (
+            "rho1*D(phi(x, t), (t, 2)) - ((d**2 + lam**2)/(4*rho2))*D(D(phi(x, t), x) + psi(x, t), x)",
+            "rho2*D(psi(x, t), (t, 2)) - D(chi(D(psi(x, t), x)), x) + ((d**2 + lam**2)/(4*rho2))*(D(phi(x, t), x) + psi(x, t)) + d*D(psi(x, t), t)",
+        ),
+        ("x", "t"),
+        ("phi", "psi"),
+        8,
+        (
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("0", "0", "t", "0"),
+            ("0", "0", "x", "-1"),
+            ("0", "0", "t*x", "d/((d**2 + lam**2)/(4*rho2)) - t"),
+            ("0", "0", "0", "exp(-d*t/(2*rho2))*cos(lam*t/(2*rho2))"),
+            ("0", "0", "0", "exp(-d*t/(2*rho2))*sin(lam*t/(2*rho2))"),
+        ),
+        TIMOSHENKO_SOURCE + ", 2.2",
+        "chi'' != 0 arbitrary; lam > 0",
+    ),
+    Entry(
+        "Adeyemo, Khalique 2a: u_t + Q u**n u_x + S u**(2 n) u_x + u + u_xxx = 0, Q = A*exp(-lam*n*t), S = B*exp(-2*lam*n*t), n = n",
+        (
+            "D(u(x, t), t) + (A*exp(-lam*n*t))*u(x, t)**(n)*D(u(x, t), x) + (B*exp(-2*lam*n*t))*u(x, t)**(2*(n))*D(u(x, t), x) + (1)*u(x, t) + D(u(x, t), (x, 3))",
+        ),
+        ("x", "t"),
+        ("u",),
+        2,
+        (
+            ("1", "0", "0"),
+            ("0", "1", "lam*u"),
+        ),
+        ADEYEMO_KHALIQUE_SOURCE + ", case 2a",
+        "n != 0; the paper prints X2 = u**n d/dt + lam u**(n + 1) d/du, the symmetry is d/dt + lam u d/du",
+    ),
+    Entry(
+        "Adeyemo, Khalique 5.1a: u_t + Q u**n u_x + S u**(2 n) u_x + u + u_xxx = 0, Q = A - 2*B*sig*t, S = B, n = 1",
+        (
+            "D(u(x, t), t) + (A - 2*B*sig*t)*u(x, t)**(1)*D(u(x, t), x) + (B)*u(x, t)**(2*(1))*D(u(x, t), x) + (1)*u(x, t) + D(u(x, t), (x, 3))",
+        ),
+        ("x", "t"),
+        ("u",),
+        1,
+        (("1", "0", "0"),),
+        ADEYEMO_KHALIQUE_SOURCE + ", case 5.1a",
+        "S = B, Q = A - 2 B sig t: the paper gives X2 = d/dt, which is not a symmetry since Q depends on t (sig != 0)",
+    ),
+]
+
+
+KAMANO_SOURCE = "Kamano, Manga, Tossa, Symmetry analysis, integrability and completeness of geodesics of a Drinfel'd double Lie group of the affine Lie group of R, Afr. Diaspora J. Math. 14(2) (2012) 1-21"
+
+AL_SHOMRANI_SOURCE = "Al-Shomrani, Lie groups analysis and contact transformations for Ito system, Abstr. Appl. Anal. 2012 (2012) 342680"
+
+GANDARIAS_SOURCE = "Gandarias, Venero, Ramirez, Similarity reductions for a nonlinear diffusion equation, J. Nonlinear Math. Phys. 5(3) (1998) 234-244, arXiv:math/9807192"
+
+PAPERS_160B = [
+    Entry(
+        "Kamano, Manga, Tossa geodesics of D(Aff(R), r)",
+        (
+            "D(u1(t), (t, 2)) - D(u1(t), t)**2 - 2*D(u1(t), t)*D(u4(t), t)",
+            "D(u2(t), (t, 2)) - D(u1(t), t)*D(u2(t), t) + 2*D(u1(t), t)*D(u3(t), t)",
+            "D(u3(t), (t, 2)) - D(u3(t), t)*D(u4(t), t) + 2*D(u2(t), t)*D(u4(t), t)",
+            "D(u4(t), (t, 2)) - D(u4(t), t)**2 - 2*D(u1(t), t)*D(u4(t), t)",
+        ),
+        ("t",),
+        ("u1", "u2", "u3", "u4"),
+        8,
+        (
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("0", "0", "0", "1", "0"),
+            ("0", "0", "0", "0", "1"),
+            ("t", "0", "0", "0", "0"),
+            ("0", "0", "u1", "-u4", "0"),
+            ("0", "0", "u2", "u3", "0"),
+        ),
+        KAMANO_SOURCE + ", (1.1), Proposition 3.3",
+        "",
+    ),
+    Entry(
+        "Al-Shomrani generalized Ito system (Tam et al.), v_t = 2 v_xxx - 6 (u v)_x - 6 (w p)_x",
+        (
+            "D(u(x, t), t) - D(v(x, t), x)",
+            "D(v(x, t), t) - (2*D(v(x, t), (x, 3)) - 6*D(u(x, t)*v(x, t), x) - 6*D(w(x, t)*p(x, t), x))",
+            "D(w(x, t), t) - D(w(x, t), (x, 3)) - 3*u(x, t)*D(w(x, t), x)",
+            "D(p(x, t), t) - D(p(x, t), (x, 3)) - 3*u(x, t)*D(p(x, t), x)",
+        ),
+        ("x", "t"),
+        ("u", "v", "w", "p"),
+        4,
+        (
+            ("1", "0", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0", "0"),
+            ("0", "0", "0", "0", "w", "-p"),
+            ("-x/4", "-3*t/4", "u/2", "v", "0", "3*p/2"),
+        ),
+        AL_SHOMRANI_SOURCE + ", (1.1), (2.21)",
+        "",
+    ),
+    Entry(
+        "Gandarias, Venero, Ramirez u_t = (u**n)_xx + C/(x + lam) (u**n)_x",
+        ("D(u(x, t), t) - D(u(x, t)**n, (x, 2)) - (C)/(x + lam)*D(u(x, t)**n, x)",),
+        ("x", "t"),
+        ("u",),
+        3,
+        (
+            ("0", "1", "0"),
+            ("x + lam", "2*t", "0"),
+            ("0", "-t", "u/(n - 1)"),
+        ),
+        GANDARIAS_SOURCE + ", (10)",
+        "n != 0, 1; C != (3 n + 1)/(n + 1)",
+    ),
+    Entry(
+        "Gandarias, Venero, Ramirez u_t = (u**3)_xx + 5/2/(x + lam) (u**3)_x",
+        ("D(u(x, t), t) - D(u(x, t)**3, (x, 2)) - 5/(2*(x + lam))*D(u(x, t)**3, x)",),
+        ("x", "t"),
+        ("u",),
+        4,
+        (
+            ("0", "1", "0"),
+            ("x + lam", "2*t", "0"),
+            ("0", "-t", "u/2"),
+            ("(x + lam)**(-1/2)", "0", "-(x + lam)**(-3/2)*u/2"),
+        ),
+        GANDARIAS_SOURCE + ", (11)",
+        "n = 3, C = (3 n + 1)/(n + 1); for symbolic n the generator (x + lam)**((1 - n)/(n + 1)) d/dx - 2/(n + 1) (x + lam)**(-2 n/(n + 1)) u d/du is right but verify_symmetries does not simplify the residue to 0",
+    ),
+]
+
 
 CATALOG = (
     CLASSICAL_ODES
@@ -15294,6 +16950,9 @@ CATALOG = (
     + JADAUN_KUMAR
     + BIHLO_CARDOSO_POPOVYCH
     + VANEEVA_BIHLO_POPOVYCH
+    + POPOVYCH_IVANOVA
+    + LAHNO_ZHDANOV_MAGDA
+    + BOLLATI_BORREGO_BRIOZZO
     + ZHDANOV_2005
     + GUNGOR_LAHNO_ZHDANOV
     + NADJAFIKHAH
@@ -15306,4 +16965,9 @@ CATALOG = (
     + CRC_VOL3
     + CHERNIHA
     + MDPI_SYMMETRY
+    + GUNGOR_REVIEW
+    + SCAN_2026_12
+    + WEB_CANDIDATES_174
+    + PAPERS_160
+    + PAPERS_160B
 )

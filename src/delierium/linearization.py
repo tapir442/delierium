@@ -15,21 +15,32 @@ ordinary differential equations*, J. Symb. Comput. 98 (2020), doi:
   decomposition; empty if the ODE is not linearizable. Its simple systems
   give the transformations, and, for an ODE with parameters or arbitrary
   functions, the conditions under which it is linearizable.
+* generators_by_linearization: for y'' = F(x, y, y') with the
+  8-dimensional algebra of which some generators are known, all 8 from a
+  commuting pair X2 = rho X1 (Lie): t = rho and X1(u) = 1 turn the ODE
+  into u'' = f(t), whose sl(3) is mapped back (#175).
 """
+
+from collections.abc import Sequence
 
 from sympy import (
     Derivative,
     Dummy,
     Expr,
     Function,
+    Matrix,
     Poly,
     S,
     Symbol,
+    cancel,
     diff,
     expand,
     fraction,
+    integrate,
     ode_order,
     oo,
+    simplify,
+    solve,
     symbols,
     together,
 )
@@ -38,7 +49,7 @@ from sympy.core.function import AppliedUndef
 from delierium.differential_thomas import DifferentialSystem, differential_thomas_decomposition
 from delierium.symmetries import lie_symmetries
 
-__all__ = ["is_linearizable", "linearizing_system"]
+__all__ = ["generators_by_linearization", "is_linearizable", "linearizing_system"]
 
 
 def is_linearizable(ode: Expr, y: Expr, x: Symbol) -> bool:
@@ -190,3 +201,138 @@ def _constant_in(functions: dict[Expr, Expr], x: Symbol, Y: Symbol) -> list[Expr
         result += [diff(f, Y)] if x in original.args and len(original.args) == 1 else []
         result += [diff(f, x)] if x not in original.args else []
     return result
+
+
+def generators_by_linearization(
+    ode: Expr, y: Expr, x: Symbol, generators: Sequence[Sequence[Expr]]
+) -> list[tuple[Expr, Expr]] | None:
+    """The 8 generators of a linearizable y'' = F(x, y, y') (ode = 0) from
+    some of them (tuples in x and y as a symbol): a commuting pair X1, X2 =
+    rho X1 among them (Lie's criterion) gives t = rho and u with X1(u) = 1
+    by a quadrature; then the ODE is u'' = f(t), v = u - F(t) with F'' = f
+    satisfies v'' = 0, and the sl(3) of v'' = 0 is mapped back to x, y.
+    None if there is no such pair or a step fails (X1(u) = 1 not by a
+    quadrature in x or y, t = rho not solvable for x or y, u'' depending
+    on u').
+
+    Kamke 6.181, x**2 (x + y) y'' = (x y' - y)**2, with (0, x + y) and
+    (0, (x + y)/x): t = 1/x, u = log(x + y), u'' = 1/t**2.
+
+    >>> from sympy import Function, Symbol
+    >>> x, Y = Symbol("x"), Symbol("y")
+    >>> y = Function("y")(x)
+    >>> ode = x**2 * (x + y) * y.diff(x, 2) - (x * y.diff(x) - y) ** 2
+    >>> len(generators_by_linearization(ode, y, x, [(0, x + Y), (0, (x + Y) / x)]))
+    8
+    """
+    if ode_order(ode, y) != 2:
+        return None
+    Y = Symbol(y.func.__name__)
+    found = _commuting_pair(generators, x, Y)
+    if found is None:
+        return None
+    a, rho = found
+    u = _unit(a, x, Y)
+    if u is None:
+        return None
+    T = Dummy("t")
+    f = _second_derivative(ode, y, x, rho, u, T)
+    if f is None:
+        return None
+    v = u - integrate(integrate(f, T), T).subs(T, rho)
+    t_, v_ = Dummy("t"), Dummy("v")
+    sl3 = [(S.Zero, S.One), (S.Zero, t_), (S.Zero, v_), (S.One, S.Zero), (t_, S.Zero),
+           (v_, S.Zero), (t_**2, t_ * v_), (t_ * v_, v_**2)]  # fmt: skip
+    inverse_jacobian = Matrix([[diff(rho, x), diff(rho, Y)], [diff(v, x), diff(v, Y)]]).inv()
+    back = []
+    for g in sl3:
+        c = inverse_jacobian * Matrix([e.subs({t_: rho, v_: v}) for e in g])
+        back.append((cancel(c[0]), cancel(c[1])))
+    return back
+
+
+def _second_derivative(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    ode: Expr, y: Expr, x: Symbol, rho: Expr, u: Expr, T: Symbol
+) -> Expr | None:
+    """d^2 u/dt^2 for t = rho on the solutions of ode = 0, as a function of
+    T; None if it depends on u' or is not a function of t alone.
+
+    >>> from sympy import Function, Symbol, log
+    >>> x, Y, T = Symbol("x"), Symbol("y"), Symbol("T")
+    >>> y = Function("y")(x)
+    >>> _second_derivative(y.diff(x, 2) - y.diff(x) ** 2 / y, y, x, x, log(Y), T)
+    0
+    """
+    Y = Symbol(y.func.__name__)
+    p1, p2 = Dummy("p1"), Dummy("p2")
+    flat = ode.subs(Derivative(y, (x, 2)), p2).subs(Derivative(y, x), p1).subs(y, Y)
+    roots = solve(flat, p2)
+    if len(roots) != 1:
+        return None
+
+    def total(e: Expr) -> Expr:
+        return diff(e, x) + p1 * diff(e, Y) + roots[0] * diff(e, p1)
+
+    u1 = together(total(u) / total(rho))
+    u2 = cancel(together(total(u1) / total(rho)))
+    if u2.has(p1):
+        return None
+    for z in (x, Y):
+        inverse = solve(rho - T, z)
+        if inverse:
+            f = simplify(u2.subs(z, inverse[0]))
+            break
+    else:
+        return None
+    if f.has(x, Y):
+        return None
+    return f
+
+
+def _commuting_pair(
+    generators: Sequence[Sequence[Expr]], x: Symbol, y: Symbol
+) -> tuple[tuple[Expr, Expr], Expr] | None:
+    """X1 and rho (not constant) with X2 = rho X1 and [X1, X2] = 0.
+
+    >>> from sympy import symbols
+    >>> x, y = symbols("x y")
+    >>> _commuting_pair([(1, 0), (0, y), (0, y / x)], x, y)
+    ((0, y), 1/x)
+    """
+    vectors = [(S(g[0]), S(g[1])) for g in generators]
+    for a in vectors:
+        for b in vectors:
+            if a is b or simplify(a[0] * b[1] - a[1] * b[0]) != 0:
+                continue
+            bracket = [
+                cancel(
+                    a[0] * diff(b[k], x)
+                    + a[1] * diff(b[k], y)
+                    - b[0] * diff(a[k], x)
+                    - b[1] * diff(a[k], y)
+                )
+                for k in (0, 1)
+            ]
+            if bracket != [0, 0]:
+                continue
+            rho = cancel(b[0] / a[0]) if a[0] != 0 else cancel(b[1] / a[1])
+            if rho.has(x, y):
+                return a, rho
+    return None
+
+
+def _unit(a: tuple[Expr, Expr], x: Symbol, y: Symbol) -> Expr | None:
+    """u with X1(u) = 1 by a quadrature in y or x, for X1 = a[0] d/dx + a[1] d/dy.
+
+    >>> from sympy import symbols
+    >>> x, y = symbols("x y")
+    >>> _unit((x, -x), x, y)
+    log(x)
+    """
+    for c, z in ((a[1], y), (a[0], x)):
+        if c == 0:
+            continue
+        u = integrate(1 / c, z)
+        if simplify(a[0] * diff(u, x) + a[1] * diff(u, y) - 1) == 0:
+            return u
+    return None

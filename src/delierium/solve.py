@@ -85,6 +85,7 @@ __all__ = [
     "ansatz",
     "ansatz_generators",
     "candidate_functions",
+    "commutators",
     "default_steps",
     "integrate_known",
     "integrate_one_term",
@@ -1483,6 +1484,52 @@ def solve_determining_equations(  # pylint: disable=too-many-arguments,too-many-
     complete = "complete" if len(result) == dimension else "incomplete"
     state.log(f"result: {len(result)} generators of dimension {dimension}, {complete}")
     return result
+
+
+def commutators(
+    generators: Sequence[Sequence[Expr]],
+    coordinates: Sequence[Basic],
+    dimension: int,
+) -> list[tuple[Expr, ...]]:
+    """Commutators of the generators (and of the new ones), as long as they
+    are linearly independent of the ones before and fewer than dimension:
+    the algebra is closed, so an incomplete solution can miss generators
+    that are commutators of the found ones (Kamke 6.134, 6.210: 7 found, the
+    8th a commutator).
+
+    >>> from sympy import symbols
+    >>> x, y = symbols("x y")
+    >>> commutators([(1, 0), (x**2, x * y)], [x, y], 3)  # sl(2)
+    [(2*x, y)]
+    """
+    known = [tuple(sympify(c) for c in g) for g in generators]
+    new: list[tuple[Expr, ...]] = []
+    i = 0
+    while i < len(known) and len(known) < dimension:
+        for j in range(i):
+            a, b = known[j], known[i]
+            c = tuple(
+                cancel(
+                    sum(
+                        (
+                            a[k] * diff(b[m], z) - b[k] * diff(a[m], z)
+                            for k, z in enumerate(coordinates)
+                        ),
+                        S.Zero,
+                    )
+                )
+                for m in range(len(coordinates))
+            )
+            if all(e == 0 for e in c):
+                continue
+            if len(linearly_independent([*known, c], coordinates)) <= len(known):
+                continue
+            known.append(c)
+            new.append(c)
+            if len(known) == dimension:
+                break
+        i += 1
+    return new
 
 
 def _from_constants(state: SolverState) -> list[tuple[Expr, ...]]:
