@@ -16838,6 +16838,89 @@ PAPERS_160 = [
 ]
 
 
+KAMANO_SOURCE = "Kamano, Manga, Tossa, Symmetry analysis, integrability and completeness of geodesics of a Drinfel'd double Lie group of the affine Lie group of R, Afr. Diaspora J. Math. 14(2) (2012) 1-21"
+
+AL_SHOMRANI_SOURCE = "Al-Shomrani, Lie groups analysis and contact transformations for Ito system, Abstr. Appl. Anal. 2012 (2012) 342680"
+
+GANDARIAS_SOURCE = "Gandarias, Venero, Ramirez, Similarity reductions for a nonlinear diffusion equation, J. Nonlinear Math. Phys. 5(3) (1998) 234-244, arXiv:math/9807192"
+
+PAPERS_160B = [
+    Entry(
+        "Kamano, Manga, Tossa geodesics of D(Aff(R), r)",
+        (
+            "D(u1(t), (t, 2)) - D(u1(t), t)**2 - 2*D(u1(t), t)*D(u4(t), t)",
+            "D(u2(t), (t, 2)) - D(u1(t), t)*D(u2(t), t) + 2*D(u1(t), t)*D(u3(t), t)",
+            "D(u3(t), (t, 2)) - D(u3(t), t)*D(u4(t), t) + 2*D(u2(t), t)*D(u4(t), t)",
+            "D(u4(t), (t, 2)) - D(u4(t), t)**2 - 2*D(u1(t), t)*D(u4(t), t)",
+        ),
+        ("t",),
+        ("u1", "u2", "u3", "u4"),
+        8,
+        (
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("0", "0", "0", "1", "0"),
+            ("0", "0", "0", "0", "1"),
+            ("t", "0", "0", "0", "0"),
+            ("0", "0", "u1", "-u4", "0"),
+            ("0", "0", "u2", "u3", "0"),
+        ),
+        KAMANO_SOURCE + ", (1.1), Proposition 3.3",
+        "",
+    ),
+    Entry(
+        "Al-Shomrani generalized Ito system (Tam et al.), v_t = 2 v_xxx - 6 (u v)_x - 6 (w p)_x",
+        (
+            "D(u(x, t), t) - D(v(x, t), x)",
+            "D(v(x, t), t) - (2*D(v(x, t), (x, 3)) - 6*D(u(x, t)*v(x, t), x) - 6*D(w(x, t)*p(x, t), x))",
+            "D(w(x, t), t) - D(w(x, t), (x, 3)) - 3*u(x, t)*D(w(x, t), x)",
+            "D(p(x, t), t) - D(p(x, t), (x, 3)) - 3*u(x, t)*D(p(x, t), x)",
+        ),
+        ("x", "t"),
+        ("u", "v", "w", "p"),
+        4,
+        (
+            ("1", "0", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0", "0"),
+            ("0", "0", "0", "0", "w", "-p"),
+            ("-x/4", "-3*t/4", "u/2", "v", "0", "3*p/2"),
+        ),
+        AL_SHOMRANI_SOURCE + ", (1.1), (2.21)",
+        "",
+    ),
+    Entry(
+        "Gandarias, Venero, Ramirez u_t = (u**n)_xx + C/(x + lam) (u**n)_x",
+        ("D(u(x, t), t) - D(u(x, t)**n, (x, 2)) - (C)/(x + lam)*D(u(x, t)**n, x)",),
+        ("x", "t"),
+        ("u",),
+        3,
+        (
+            ("0", "1", "0"),
+            ("x + lam", "2*t", "0"),
+            ("0", "-t", "u/(n - 1)"),
+        ),
+        GANDARIAS_SOURCE + ", (10)",
+        "n != 0, 1; C != (3 n + 1)/(n + 1)",
+    ),
+    Entry(
+        "Gandarias, Venero, Ramirez u_t = (u**3)_xx + 5/2/(x + lam) (u**3)_x",
+        ("D(u(x, t), t) - D(u(x, t)**3, (x, 2)) - 5/(2*(x + lam))*D(u(x, t)**3, x)",),
+        ("x", "t"),
+        ("u",),
+        4,
+        (
+            ("0", "1", "0"),
+            ("x + lam", "2*t", "0"),
+            ("0", "-t", "u/2"),
+            ("(x + lam)**(-1/2)", "0", "-(x + lam)**(-3/2)*u/2"),
+        ),
+        GANDARIAS_SOURCE + ", (11)",
+        "n = 3, C = (3 n + 1)/(n + 1); for symbolic n the generator (x + lam)**((1 - n)/(n + 1)) d/dx - 2/(n + 1) (x + lam)**(-2 n/(n + 1)) u d/du is right but verify_symmetries does not simplify the residue to 0",
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -16886,4 +16969,5 @@ CATALOG = (
     + SCAN_2026_12
     + WEB_CANDIDATES_174
     + PAPERS_160
+    + PAPERS_160B
 )
