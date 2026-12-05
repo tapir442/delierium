@@ -6,6 +6,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* Generators: an incomplete solution of a finite algebra is completed by commutators of the found generators: Kamke 6.134, 6.184, 6.210 ([#175](https://github.com/tapir442/delierium/issues/175)).
 * `integrate_ode`: first-order ODEs y' = f(y) and y' = f(x) directly by their translation, without
   a symmetry search: ODEBench 4 and 10 solved, 61 of 70 first-order catalogue ODEs instead of 59.
 * Catalogue: 1355 entries (#173, [#178](https://github.com/tapir442/delierium/issues/178),

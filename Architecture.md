@@ -112,6 +112,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `_powers_of_logs` | dsolve's exp(a log y) back to y^a |
 | `_split_free`, `_divides_unevenly` | Splitting by coordinates free of the unknowns; poles at v = 0 |
 | `_from_constants` | No equations left: one generator per constant |
+| `commutators` | Called by `LieSymmetries.generators` for a finite algebra with an incomplete solution: commutators of the found generators that are independent of them (Kamke 6.134, 6.184, 6.210) |
 
 ### Lie algebra and applications
 

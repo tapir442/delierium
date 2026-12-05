@@ -244,3 +244,13 @@ def test_negative_powers_beyond_the_function_degree():
     generators = s.generators()
     assert s.complete(generators)
     assert all(s.verify(generators))
+
+
+def test_commutators_complete_kamke_6_210():
+    """#175: (1 - 3 y**2) y'**2 + (y**2 + 1) y y'' = 0, sl(3): the solver
+    finds 7 generators, the 8th is a commutator of two of them."""
+    x = symbols("x")
+    y = Function("y")(x)
+    equation = (1 - 3 * y**2) * diff(y, x) ** 2 + (y**2 + 1) * y * diff(y, x, 2)
+    ok, generators = complete_and_verified(equation, y, x)
+    assert ok and len(generators) == 8

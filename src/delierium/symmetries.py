@@ -19,7 +19,7 @@ from delierium.infinitesimals import Variables, convert_to_iterable, determining
 from delierium.janet_basis import JanetBasis
 from delierium.lie_algebra import LieAlgebra
 from delierium.matrix_order import Mgrevlex, WeightFunction
-from delierium.solve import Step, default_steps, solve_determining_equations
+from delierium.solve import Step, commutators, default_steps, solve_determining_equations
 from delierium.symmetry_classes import jets_from_janet_basis, symmetry_class
 
 __all__ = ["Branch", "LieSymmetries", "branch_symmetries", "lie_symmetries"]
@@ -219,6 +219,9 @@ class LieSymmetries:  # pylint: disable=too-many-instance-attributes
             )
             if steps is not None:
                 return result
+            if self.is_finite and 0 < len(result) < self.dimension:
+                # the algebra is closed: missing generators can be commutators
+                result += commutators(result, self.coordinates, self.dimension)
             self._generators[key] = result
         return self._generators[key]
 
