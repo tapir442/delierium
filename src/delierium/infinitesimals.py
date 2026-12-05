@@ -1915,14 +1915,13 @@ def overdetermined_system_odes(  # pylint: disable=keyword-arg-before-vararg
         raise NotImplementedError("systems of ODEs only, i.e. one independent variable")
     infinitesimals = create_infinitesimals(dep, indep, infinitesimals)
     reduce_on_system = _ode_system_reduction(eqs, dep, indep[0])
-    result: list[Expr] = []
-    for eq in eqs:
-        r = reduce_on_system(prolongation(eq, infinitesimals, dep, indep))
-        for c in split_jet_coefficients(r, dep):
-            c = finish_substitution(c)
-            if not any((c - known).expand() == 0 for known in result):
-                result.append(c)
-    return result
+    return _distinct(
+        finish_substitution(c)
+        for eq in eqs
+        for c in split_jet_coefficients(
+            reduce_on_system(prolongation(eq, infinitesimals, dep, indep)), dep
+        )
+    )
 
 
 def _ode_system_reduction(
@@ -2108,13 +2107,32 @@ def overdetermined_system_pdes(  # pylint: disable=keyword-arg-before-vararg,unu
         return overdetermined_system_pde(eqs[0], dep, indep, infinitesimals)
     infinitesimals = create_infinitesimals(dep, indep, infinitesimals)
     reduce_on_system = _pde_system_reduction(eqs, dep, indep)
+    return _distinct(
+        finish_substitution(c)
+        for eq in eqs
+        for c in split_jet_coefficients(
+            reduce_on_system(prolongation(eq, infinitesimals, dep, indep)), dep
+        )
+    )
+
+
+def _distinct(equations: Iterable[Expr]) -> list[Expr]:
+    """The equations without repetitions, compared by their expanded forms:
+    one expand per equation (a check of every pair made the determining
+    system of the Kadomtsev-Pogutse equations take minutes).
+
+    >>> from sympy import symbols
+    >>> x, y = symbols("x y")
+    >>> _distinct([x * (x + y), x**2 + x * y, y])
+    [x*(x + y), y]
+    """
     result: list[Expr] = []
-    for eq in eqs:
-        r = reduce_on_system(prolongation(eq, infinitesimals, dep, indep))
-        for c in split_jet_coefficients(r, dep):
-            c = finish_substitution(c)
-            if not any((c - known).expand() == 0 for known in result):
-                result.append(c)
+    seen: set[Expr] = set()
+    for c in equations:
+        expanded = c.expand()
+        if expanded not in seen:
+            seen.add(expanded)
+            result.append(c)
     return result
 
 

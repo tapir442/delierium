@@ -8,6 +8,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 * canonical_coordinates: a KeyError inside SymPy's dsolve (Bluman-Kumei 4.138) no longer escapes ([#185](https://github.com/tapir442/delierium/issues/185)).
 * Solver: the ansatz about 2.5 times faster (Kamke 6.93 37 -> 13 s, 6.185 56 -> 18 s): exact null space, condition matrix in one pass, derivatives of the ansatz once; with the optional extra `fast` (SymEngine) expansion and substitution there ([#181](https://github.com/tapir442/delierium/issues/181)).
+* Determining equations of PDE and ODE systems: repeated equations found by one expansion each instead of one per pair: Kadomtsev-Pogutse (CRC 2, 15.7) > 120 s -> 6.5 s.
 * Generators: an incomplete solution of a finite algebra is completed by commutators of the found generators (Kamke 6.134, 6.184, 6.210) and, for y'' = F with 8 generators, by linearization from a commuting pair (Kamke 6.178, 6.181, 6.185, 6.193) ([#175](https://github.com/tapir442/delierium/issues/175)).
 * `integrate_ode`: first-order ODEs y' = f(y) and y' = f(x) directly by their translation, without
   a symmetry search: ODEBench 4 and 10 solved, 61 of 70 first-order catalogue ODEs instead of 59.
