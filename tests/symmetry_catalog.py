@@ -3038,7 +3038,7 @@ CRC_VOL1 = [
     ),
 ]
 
-# The scalar equations of the PDEBench datasets (the systems need #21). PDEBench
+# The scalar equations of the PDEBench datasets (the systems: PDE_SYSTEMS, #173). PDEBench
 # gives no symmetries: dimensions and generators are delierium's, the generators
 # checked against the determining equations.
 PDEBENCH = [
@@ -3084,7 +3084,7 @@ PDEBENCH = [
 # generators are delierium's, the generators checked against the determining
 # equations; the 2D versions of the 1D scenarios follow the exponax operators
 # (derivatives direction by direction). Gray-Scott, Navier-Stokes and the
-# multi channel Burgers need #21.
+# multi channel Burgers: PDE_SYSTEMS (#173).
 APEBENCH = [
     pde(
         "APEBench phy_adv: u_t = -1/4 u_x",
@@ -3332,7 +3332,7 @@ APEBENCH = [
             ("x", "y", "2*t", "-u"),
         ],
         APEBENCH_SOURCE,
-        note="single channel Burgers; phy_burgers in 2D is a system for a vector u (#21)",
+        note="single channel Burgers; phy_burgers in 2D is a system for a vector u (PDE_SYSTEMS)",
     ),
     pde(
         "APEBench phy_kdv, 2D: u_t = -6 u (u_x + u_y) - (u_xxx + u_yyy) - 1/8 (u_xxxx + u_yyyy)",
@@ -4499,8 +4499,8 @@ KO_KIM_LEE = [
 ]
 
 # EqWorld (Polyanin, Zhurov, Levitin), exact solutions of nonlinear PDEs:
-# eqworld.ipmnet.ru/en/solutions/npde, 64 pages. Left out: the Schrodinger
-# equations (complex, systems: #21), 3.2.1, 3.2.3, 3.2.4 and 4.2.3 (arbitrary
+# eqworld.ipmnet.ru/en/solutions/npde, 64 pages. The Schrodinger equations
+# (complex: systems) are in PDE_SYSTEMS (#173). Left out: 3.2.1, 3.2.3, 3.2.4 and 4.2.3 (arbitrary
 # functions of x, y; the Janet basis did not finish in 3 min), 1.3.1 (Burgers,
 # the same as Gabel et al. 22). The pages give exact solutions and some their
 # invariance (noted); dimensions and the other generators are delierium's.
@@ -5210,7 +5210,7 @@ ODESYM = [
 # files or piecewise (Heat2D_VaryingCoef, Wave2D_Heterogeneous,
 # Poisson2D_ManyArea, Poisson3D_ComplexGeometry), Heat2D_ComplexGeometry (the
 # heat equation in the plane), the inverse problems and the systems (Burgers2D,
-# Gray-Scott, Navier-Stokes: #21). PINNacle gives no symmetries: dimensions and
+# Gray-Scott, Navier-Stokes: PDE_SYSTEMS, #173). PINNacle gives no symmetries: dimensions and
 # generators are delierium's.
 PINNACLE = [
     ode(
@@ -5354,9 +5354,9 @@ PINNACLE = [
 ]
 
 # PDE-FIND (Rudy, Brunton, Proctor, Kutz, Sci. Adv. 2017, table I and the
-# example notebooks): the scalar real PDEs. Left out: Schrodinger with harmonic
-# potential and NLS (complex: systems, #21), reaction-diffusion and
-# Navier-Stokes (systems, #21), Kuramoto-Sivashinsky (the catalogue's) and the
+# example notebooks): the scalar real PDEs; Schrodinger with harmonic potential,
+# NLS, reaction-diffusion and Navier-Stokes are in PDE_SYSTEMS (#173). Left out:
+# Kuramoto-Sivashinsky (the catalogue's) and the
 # advection u_t + c u_x = 0 of the notebooks (PDEBench's). The paper gives no
 # symmetries: dimensions and generators are delierium's.
 PDEFIND = [
@@ -5467,7 +5467,7 @@ SYMMETRY_INFORMED = [
 ]
 
 # The Well (Ohana et al., NeurIPS 2024, github.com/PolymathicAI/the_well,
-# datasets/*/README.md): 16 data sets, all systems (#21) except the Helmholtz
+# datasets/*/README.md): 16 data sets, all systems (PDE_SYSTEMS, #173) except the Helmholtz
 # staircase: the wave equation with a point source and, in the frequency domain,
 # the Helmholtz equation; the entries are their source-free forms.
 THE_WELL = [
@@ -7994,8 +7994,9 @@ PAINLEVE = [
 
 # CRC Handbook Vol. 2, Part B: the scalar equations with Lie point symmetries.
 # Equations in n dimensions are taken in a low one (stated in the name). Left
-# out: systems (fluids, MHD, plasma, elasticity, nonlinear optics: #21), the
-# complex Schroedinger, Dirac and Maxwell equations (systems for real fields),
+# out: systems (fluids, MHD, plasma, elasticity, nonlinear optics: chapters
+# 11-18 in PDE_SYSTEMS, #173), the complex Schroedinger, Dirac and Maxwell
+# equations (systems for real fields),
 # Lie-Baecklund and approximate symmetries (8.12, 9.3.1.3), the operators of
 # 7.10 (10 and 12 variables), the 2D glacier (9.3.2, implicit U, V), the
 # hydrogen atom 8.5.1 (Janet basis over 5 min) and the cases that repeat Vol. 1
@@ -14454,7 +14455,8 @@ PDE_SYSTEMS = [
     ),
     # #173: CRC Vol. 2, chapters 14-18 (elasticity, plasticity, MHD, plasma, nonlinear optics, liquid
     # crystals). Left out: integro-differential (16.1-16.9, 16.12, 16.13), overdetermined Maxwell systems
-    # (16.10, 16.11, 16.14-16.18, 16.20.1), single equations, 17.12 (six real fields)
+    # (16.10, 16.11, 16.14-16.18, 16.20.1), single equations, 17.12 (six real fields), 15.8
+    # (the Janet basis takes over 50 min)
     pdes(
         "CRC 2, 14.1.2: Lamé equations",
         [
@@ -14931,6 +14933,335 @@ PDE_SYSTEMS = [
             ("x", "2*t", "0", "0"),
         ],
         f"{CRC2}, section 18.1, pp. 460-463",
+    ),
+    # #173: the systems of PDE-FIND, APEBench, PINNacle, PDEBench, The Well, the EqWorld Schroedinger
+    # equations (complex: w = a + i b), SADE and ReLie. Left out: incompressible Navier-Stokes with pressure
+    # (PINNacle, PDEBench, The Well shear_flow, rayleigh_benard: no orderly leaders, as Bluman-Kumei 4.3-9),
+    # Gray-Scott of APEBench and PINNacle (The Well's), The Well data sets with radiation, MHD or a sphere;
+    # Olver 3.5 and 4.23 are Olver 2.45 and the wave equation as a first order system
+    pdes(
+        "PDE-FIND: Schroedinger with harmonic potential, u = a + i b",
+        [
+            "-Derivative(b(x, t), t) + Derivative(a(x, t), (x, 2))/2 - x**2*a(x, t)/2",
+            "Derivative(a(x, t), t) + Derivative(b(x, t), (x, 2))/2 - x**2*b(x, t)/2",
+        ],
+        ("x", "t"),
+        ("a", "b"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("0", "0", "a", "b"),
+            ("0", "0", "-b", "a"),
+            ("sin(t)", "0", "-x*cos(t)*b", "x*cos(t)*a"),
+            ("0", "0", "exp(-x**2/2)*cos(t/2)", "-exp(-x**2/2)*sin(t/2)"),
+        ],
+        f"{PDEFIND_SOURCE}, table I",
+        "linear: superpositions, here the ground state; the boost sin(t) d/dx with the phase x cos(t)",
+    ),
+    pdes(
+        "PDE-FIND: nonlinear Schroedinger, u = a + i b",
+        [
+            "-Derivative(b(x, t), t) + Derivative(a(x, t), (x, 2))/2 + (a(x, t)**2 + b(x, t)**2)*a(x, t)",
+            "Derivative(a(x, t), t) + Derivative(b(x, t), (x, 2))/2 + (a(x, t)**2 + b(x, t)**2)*b(x, t)",
+        ],
+        ("x", "t"),
+        ("a", "b"),
+        5,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "-b", "a"),
+            ("x", "2*t", "-a", "-b"),
+            ("t", "0", "-x*b", "x*a"),
+        ],
+        f"{PDEFIND_SOURCE}, table I",
+    ),
+    pdes(
+        "PDE-FIND: lambda-omega reaction-diffusion",
+        [
+            "Derivative(u(x, y, t), t) - (Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))/10 - (1 - (u(x, y, t)**2 + v(x, y, t)**2))*u(x, y, t) - (u(x, y, t)**2 + v(x, y, t)**2)*v(x, y, t)",
+            "Derivative(v(x, y, t), t) - (Derivative(v(x, y, t), (x, 2)) + Derivative(v(x, y, t), (y, 2)))/10 + (u(x, y, t)**2 + v(x, y, t)**2)*u(x, y, t) - (1 - (u(x, y, t)**2 + v(x, y, t)**2))*v(x, y, t)",
+        ],
+        ("x", "y", "t"),
+        ("u", "v"),
+        5,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("y", "-x", "0", "0", "0"),
+            ("0", "0", "0", "-v", "u"),
+        ],
+        f"{PDEFIND_SOURCE}, table I",
+        "lambda(A) = 1 - A**2, omega(A) = -A**2, A**2 = u**2 + v**2, d = 1/10",
+    ),
+    pdes(
+        "PDE-FIND: Navier-Stokes, vorticity and stream function",
+        [
+            "Derivative(om(x, y, t), t) + Derivative(ps(x, y, t), y)*Derivative(om(x, y, t), x) - Derivative(ps(x, y, t), x)*Derivative(om(x, y, t), y) - (Derivative(om(x, y, t), (x, 2)) + Derivative(om(x, y, t), (y, 2)))/100",
+            "(Derivative(ps(x, y, t), (x, 2)) + Derivative(ps(x, y, t), (y, 2))) + om(x, y, t)",
+        ],
+        ("x", "y", "t"),
+        ("ps", "om"),
+        INFINITE,
+        [
+            ("0", "0", "1", "0", "0"),
+            ("y", "-x", "0", "0", "0"),
+            ("x", "y", "2*t", "0", "-2*om"),
+            ("1", "0", "0", "0", "0"),
+            ("t", "0", "0", "y", "0"),
+            ("t**2", "0", "0", "2*t*y", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "t", "0", "-x", "0"),
+            ("0", "0", "0", "1", "0"),
+            ("0", "0", "0", "t**3", "0"),
+        ],
+        f"{PDEFIND_SOURCE}, table I",
+        "nu = 1/100; the stream function closes the system (PDE-FIND takes u, v from the data); f(t) d/dx + f' y d/dps, g(t) d/dy - g' x d/dps, h(t) d/dps, here f = 1, t, t**2, g = 1, t, h = 1, t**3",
+    ),
+    pdes(
+        "APEBench, PINNacle Burgers2D: two-component Burgers",
+        [
+            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) - nu*(Derivative(u(x, y, t), (x, 2)) + Derivative(u(x, y, t), (y, 2)))",
+            "Derivative(v(x, y, t), t) + u(x, y, t)*Derivative(v(x, y, t), x) + v(x, y, t)*Derivative(v(x, y, t), y) - nu*(Derivative(v(x, y, t), (x, 2)) + Derivative(v(x, y, t), (y, 2)))",
+        ],
+        ("x", "y", "t"),
+        ("u", "v"),
+        8,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("t", "0", "0", "1", "0"),
+            ("0", "t", "0", "0", "1"),
+            ("y", "-x", "0", "v", "-u"),
+            ("x", "y", "2*t", "-u", "-v"),
+            ("x*t", "y*t", "t**2", "x - t*u", "y - t*v"),
+        ],
+        f"{APEBENCH_SOURCE}, phy_burgers; {PINNACLE_SOURCE}, Burgers2D",
+        "nu arbitrary (the benchmarks fix it)",
+    ),
+    pdes(
+        "PDEBench 1D_CFD: compressible Euler, gamma = 5/3",
+        [
+            "Derivative(rho(x, t), t) + Derivative(rho(x, t)*v(x, t), x)",
+            "Derivative(v(x, t), t) + v(x, t)*Derivative(v(x, t), x) + Derivative(p(x, t), x)/rho(x, t)",
+            "Derivative(p(x, t), t) + v(x, t)*Derivative(p(x, t), x) + 5*p(x, t)*Derivative(v(x, t), x)/3",
+        ],
+        ("x", "t"),
+        ("rho", "v", "p"),
+        6,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("t", "0", "0", "1", "0"),
+            ("x", "t", "0", "0", "0"),
+            ("0", "t", "2*rho", "-v", "0"),
+            ("0", "0", "rho", "0", "p"),
+        ],
+        f"{PDEBENCH_SOURCE}, 1D_CFD with eta = zeta = 0",
+        "pressure form of the energy equation",
+    ),
+    pdes(
+        "The Well, euler_multi_quadrants: 2D compressible Euler",
+        [
+            "Derivative(rho(x, y, t), t) + u(x, y, t)*Derivative(rho(x, y, t), x) + v(x, y, t)*Derivative(rho(x, y, t), y) + rho(x, y, t)*(Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y))",
+            "Derivative(u(x, y, t), t) + u(x, y, t)*Derivative(u(x, y, t), x) + v(x, y, t)*Derivative(u(x, y, t), y) + Derivative(p(x, y, t), x)/rho(x, y, t)",
+            "Derivative(v(x, y, t), t) + u(x, y, t)*Derivative(v(x, y, t), x) + v(x, y, t)*Derivative(v(x, y, t), y) + Derivative(p(x, y, t), y)/rho(x, y, t)",
+            "Derivative(p(x, y, t), t) + u(x, y, t)*Derivative(p(x, y, t), x) + v(x, y, t)*Derivative(p(x, y, t), y) + gam*p(x, y, t)*(Derivative(u(x, y, t), x) + Derivative(v(x, y, t), y))",
+        ],
+        ("x", "y", "t"),
+        ("rho", "u", "v", "p"),
+        9,
+        [
+            ("1", "0", "0", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0", "0", "0"),
+            ("0", "0", "1", "0", "0", "0", "0"),
+            ("t", "0", "0", "0", "1", "0", "0"),
+            ("0", "t", "0", "0", "0", "1", "0"),
+            ("y", "-x", "0", "0", "v", "-u", "0"),
+            ("x", "y", "t", "0", "0", "0", "0"),
+            ("0", "0", "t", "2*rho", "-u", "-v", "0"),
+            ("0", "0", "0", "rho", "0", "0", "p"),
+        ],
+        f"{THE_WELL_SOURCE}, euler_multi_quadrants",
+        "gam arbitrary (the data sets use several values); pressure form of the energy equation",
+    ),
+    pdes(
+        "EqWorld 1.4.1: cubic Schroedinger, w = a + i b",
+        [
+            "-Derivative(b(x, t), t) + Derivative(a(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)*a(x, t)",
+            "Derivative(a(x, t), t) + Derivative(b(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)*b(x, t)",
+        ],
+        ("x", "t"),
+        ("a", "b"),
+        5,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "-b", "a"),
+            ("2*t", "0", "-x*b", "x*a"),
+            ("x", "2*t", "-a", "-b"),
+        ],
+        f"{EQWORLD_SOURCE}/npde1401.pdf",
+    ),
+    pdes(
+        "EqWorld 1.4.2: power-law Schroedinger, w = a + i b",
+        [
+            "-Derivative(b(x, t), t) + Derivative(a(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)**n*a(x, t)",
+            "Derivative(a(x, t), t) + Derivative(b(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)**n*b(x, t)",
+        ],
+        ("x", "t"),
+        ("a", "b"),
+        5,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "-b", "a"),
+            ("2*t", "0", "-x*b", "x*a"),
+            ("x", "2*t", "-a/n", "-b/n"),
+        ],
+        f"{EQWORLD_SOURCE}/npde1402.pdf",
+        "the self-similar solution 2 of the page: x d/dx + 2 t d/dt - w/n d/dw",
+    ),
+    pdes(
+        "EqWorld 1.4.2: power-law Schroedinger, n = 2, w = a + i b",
+        [
+            "-Derivative(b(x, t), t) + Derivative(a(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)**2*a(x, t)",
+            "Derivative(a(x, t), t) + Derivative(b(x, t), (x, 2)) + k*(a(x, t)**2 + b(x, t)**2)**2*b(x, t)",
+        ],
+        ("x", "t"),
+        ("a", "b"),
+        6,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "-b", "a"),
+            ("2*t", "0", "-x*b", "x*a"),
+            ("x", "2*t", "-a/2", "-b/2"),
+            ("x*t", "t**2", "-t*a/2 - x**2*b/4", "-t*b/2 + x**2*a/4"),
+        ],
+        f"{EQWORLD_SOURCE}/npde1402.pdf",
+        "n = 2: the pseudo-conformal symmetry",
+    ),
+    pdes(
+        "EqWorld 1.4.3: Schroedinger f(|w|) = k log(|w|**2), w = a + i b",
+        [
+            "-Derivative(b(x, t), t) + Derivative(a(x, t), (x, 2)) + k*log((a(x, t)**2 + b(x, t)**2))*a(x, t)",
+            "Derivative(a(x, t), t) + Derivative(b(x, t), (x, 2)) + k*log((a(x, t)**2 + b(x, t)**2))*b(x, t)",
+        ],
+        ("x", "t"),
+        ("a", "b"),
+        5,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "-b", "a"),
+            ("2*t", "0", "-x*b", "x*a"),
+            ("0", "0", "a - 2*k*t*b", "b + 2*k*t*a"),
+        ],
+        f"{EQWORLD_SOURCE}/npde1403.pdf",
+        "f of the general form 3 instantiated; the Galilei group of item 1 of the page",
+    ),
+    pdes(
+        "SADE (46): heat system u2_x1x1 = u2_x2/2, u1_x1x1 = u1_x2 - u2**2/2",
+        [
+            "Derivative(u2(x1, x2), (x1, 2)) - Derivative(u2(x1, x2), x2)/2",
+            "Derivative(u1(x1, x2), (x1, 2)) - Derivative(u1(x1, x2), x2) + u2(x1, x2)**2/2",
+        ],
+        ("x1", "x2"),
+        ("u1", "u2"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("x1", "2*x2", "0", "-u2"),
+            ("0", "0", "u1", "u2/2"),
+            ("0", "0", "1", "0"),
+            ("0", "0", "x1", "0"),
+            ("0", "0", "x1**2 + 2*x2", "0"),
+        ],
+        "Rocha Filho, Figueiredo, SADE: A Maple package for the symmetry analysis of differential equations, Comput. Phys. Commun. 182 (2011) 467, arXiv:1004.3339, section 5.2",
+        "superpositions u1 + f with f_x1x1 = f_x2, here f = 1, x1, x1**2 + 2 x2",
+    ),
+    pdes(
+        "SADE (48): Burgers as a first order system u_x = v, u_t + u v = v_x",
+        [
+            "Derivative(u(x, t), x) - v(x, t)",
+            "Derivative(u(x, t), t) + u(x, t)*v(x, t) - Derivative(v(x, t), x)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        5,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("t", "0", "1", "0"),
+            ("x", "2*t", "-u", "-2*v"),
+            ("t*x", "t**2", "x - t*u", "1 - 2*t*v"),
+        ],
+        "Rocha Filho, Figueiredo, SADE: A Maple package for the symmetry analysis of differential equations, Comput. Phys. Commun. 182 (2011) 467, arXiv:1004.3339, section 5.4",
+        "the paper's generator (49) is minus the last one",
+    ),
+    pdes(
+        "ReLie Example 5: 3D gas dynamics",
+        [
+            "Derivative(rho(x, y, z, t), t) + u(x, y, z, t)*Derivative(rho(x, y, z, t), x) + v(x, y, z, t)*Derivative(rho(x, y, z, t), y) + w(x, y, z, t)*Derivative(rho(x, y, z, t), z) + rho(x, y, z, t)*(Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z))",
+            "Derivative(u(x, y, z, t), t) + u(x, y, z, t)*Derivative(u(x, y, z, t), x) + v(x, y, z, t)*Derivative(u(x, y, z, t), y) + w(x, y, z, t)*Derivative(u(x, y, z, t), z) + Derivative(p(x, y, z, t), x)/rho(x, y, z, t)",
+            "Derivative(v(x, y, z, t), t) + u(x, y, z, t)*Derivative(v(x, y, z, t), x) + v(x, y, z, t)*Derivative(v(x, y, z, t), y) + w(x, y, z, t)*Derivative(v(x, y, z, t), z) + Derivative(p(x, y, z, t), y)/rho(x, y, z, t)",
+            "Derivative(w(x, y, z, t), t) + u(x, y, z, t)*Derivative(w(x, y, z, t), x) + v(x, y, z, t)*Derivative(w(x, y, z, t), y) + w(x, y, z, t)*Derivative(w(x, y, z, t), z) + Derivative(p(x, y, z, t), z)/rho(x, y, z, t)",
+            "Derivative(p(x, y, z, t), t) + u(x, y, z, t)*Derivative(p(x, y, z, t), x) + v(x, y, z, t)*Derivative(p(x, y, z, t), y) + w(x, y, z, t)*Derivative(p(x, y, z, t), z) + gam*p(x, y, z, t)*(Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z))",
+        ],
+        ("x", "y", "z", "t"),
+        ("rho", "u", "v", "w", "p"),
+        13,
+        [
+            ("1", "0", "0", "0", "0", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0", "0", "0", "0", "0"),
+            ("0", "0", "1", "0", "0", "0", "0", "0", "0"),
+            ("0", "0", "0", "1", "0", "0", "0", "0", "0"),
+            ("t", "0", "0", "0", "0", "1", "0", "0", "0"),
+            ("0", "t", "0", "0", "0", "0", "1", "0", "0"),
+            ("0", "0", "t", "0", "0", "0", "0", "1", "0"),
+            ("y", "-x", "0", "0", "0", "v", "-u", "0", "0"),
+            ("z", "0", "-x", "0", "0", "w", "0", "-u", "0"),
+            ("0", "z", "-y", "0", "0", "0", "w", "-v", "0"),
+            ("x", "y", "z", "t", "0", "0", "0", "0", "0"),
+            ("0", "0", "0", "t", "2*rho", "-u", "-v", "-w", "0"),
+            ("0", "0", "0", "0", "rho", "0", "0", "0", "p"),
+        ],
+        "Oliveri, ReLie: a Reduce program for Lie group analysis of differential equations, Symmetry 13 (2021) 1826, Example 5",
+    ),
+    pdes(
+        "ReLie Example 5: 3D gas dynamics, gam = 5/3",
+        [
+            "Derivative(rho(x, y, z, t), t) + u(x, y, z, t)*Derivative(rho(x, y, z, t), x) + v(x, y, z, t)*Derivative(rho(x, y, z, t), y) + w(x, y, z, t)*Derivative(rho(x, y, z, t), z) + rho(x, y, z, t)*(Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z))",
+            "Derivative(u(x, y, z, t), t) + u(x, y, z, t)*Derivative(u(x, y, z, t), x) + v(x, y, z, t)*Derivative(u(x, y, z, t), y) + w(x, y, z, t)*Derivative(u(x, y, z, t), z) + Derivative(p(x, y, z, t), x)/rho(x, y, z, t)",
+            "Derivative(v(x, y, z, t), t) + u(x, y, z, t)*Derivative(v(x, y, z, t), x) + v(x, y, z, t)*Derivative(v(x, y, z, t), y) + w(x, y, z, t)*Derivative(v(x, y, z, t), z) + Derivative(p(x, y, z, t), y)/rho(x, y, z, t)",
+            "Derivative(w(x, y, z, t), t) + u(x, y, z, t)*Derivative(w(x, y, z, t), x) + v(x, y, z, t)*Derivative(w(x, y, z, t), y) + w(x, y, z, t)*Derivative(w(x, y, z, t), z) + Derivative(p(x, y, z, t), z)/rho(x, y, z, t)",
+            "Derivative(p(x, y, z, t), t) + u(x, y, z, t)*Derivative(p(x, y, z, t), x) + v(x, y, z, t)*Derivative(p(x, y, z, t), y) + w(x, y, z, t)*Derivative(p(x, y, z, t), z) + 5*p(x, y, z, t)*(Derivative(u(x, y, z, t), x) + Derivative(v(x, y, z, t), y) + Derivative(w(x, y, z, t), z))/3",
+        ],
+        ("x", "y", "z", "t"),
+        ("rho", "u", "v", "w", "p"),
+        14,
+        [
+            ("1", "0", "0", "0", "0", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0", "0", "0", "0", "0"),
+            ("0", "0", "1", "0", "0", "0", "0", "0", "0"),
+            ("0", "0", "0", "1", "0", "0", "0", "0", "0"),
+            ("t", "0", "0", "0", "0", "1", "0", "0", "0"),
+            ("0", "t", "0", "0", "0", "0", "1", "0", "0"),
+            ("0", "0", "t", "0", "0", "0", "0", "1", "0"),
+            ("y", "-x", "0", "0", "0", "v", "-u", "0", "0"),
+            ("z", "0", "-x", "0", "0", "w", "0", "-u", "0"),
+            ("0", "z", "-y", "0", "0", "0", "w", "-v", "0"),
+            ("x", "y", "z", "t", "0", "0", "0", "0", "0"),
+            ("0", "0", "0", "t", "2*rho", "-u", "-v", "-w", "0"),
+            ("0", "0", "0", "0", "rho", "0", "0", "0", "p"),
+            ("t*x", "t*y", "t*z", "t**2", "-3*t*rho", "x - t*u", "y - t*v", "z - t*w", "-5*t*p"),
+        ],
+        "Oliveri, ReLie: a Reduce program for Lie group analysis of differential equations, Symmetry 13 (2021) 1826, Example 5",
+        "gam = (n + 2)/n for n = 3: the projective symmetry",
     ),
 ]
 

@@ -15,9 +15,9 @@ not have to come from delierium (#9).
 """
 
 import random
-from collections.abc import Iterable, Sequence
-from functools import cached_property, reduce
-from itertools import product
+from collections.abc import Iterable, Iterator, Sequence
+from functools import cache, cached_property, reduce
+from itertools import combinations_with_replacement, product
 from math import prod
 from typing import TYPE_CHECKING, Any
 
@@ -843,11 +843,7 @@ def _jets_at_point(
     if point is not None:
         candidates: Iterable[tuple[Any, ...]] = [tuple(point)]
     else:
-        values = [0, 1, -1, 2, -2, Rational(1, 3), Rational(-1, 3), Rational(3, 7)]
-        candidates = sorted(
-            product(values, repeat=len(coordinates)),
-            key=lambda p: (sum(not isinstance(v, int) for v in p), sum(abs(v) for v in p)),
-        )
+        candidates = _small_points(len(coordinates))
     # vanishing at a singular point: the denominators and the assumptions
     singular = {denom(together(c)) for row in normal_forms.values() for c in row}
     singular_list = sorted(
@@ -863,6 +859,46 @@ def _jets_at_point(
     raise ValueError(
         f"{tuple(point)} is not a regular point" if point is not None else "no regular point found"
     )
+
+
+_SMALL_VALUES: list[Any] = [0, 1, -1, 2, -2, Rational(1, 3), Rational(-1, 3), Rational(3, 7)]
+
+
+def _small_points(n: int) -> Iterator[tuple[Any, ...]]:
+    """The points of _SMALL_VALUES**n, fewest fractions first, then smallest
+    sum of absolute values, else in the order of product; lazily: 8**n points
+    do not fit in memory for n = 9 (3D gas dynamics).
+
+    >>> points = _small_points(2)
+    >>> [next(points) for _ in range(6)]
+    [(0, 0), (0, 1), (0, -1), (1, 0), (-1, 0), (0, 2)]
+    >>> len(list(_small_points(3))) == 8**3
+    True
+    """
+    fractions = [v for v in _SMALL_VALUES if not isinstance(v, int)]
+
+    @cache
+    def sums(f: int, r: int) -> frozenset[Any]:
+        """The sums of absolute values of r coordinates, f of them fractions."""
+        parts = {sum(c) for c in combinations_with_replacement([abs(v) for v in fractions], f)}
+        return frozenset(i + q for i in range(2 * (r - f) + 1) for q in parts)
+
+    def points(r: int, f: int, total: Any) -> Iterator[tuple[Any, ...]]:
+        """The tuples of r values with f fractions and absolute sum total."""
+        if r == 0:
+            if f == 0 and total == 0:
+                yield ()
+            return
+        for v in _SMALL_VALUES:
+            g = f - (not isinstance(v, int))
+            rest = total - abs(v)
+            if 0 <= g <= r - 1 and rest in sums(g, r - 1):
+                for tail in points(r - 1, g, rest):
+                    yield (v, *tail)
+
+    for f in range(n + 1):
+        for total in sorted(sums(f, n)):
+            yield from points(n, f, total)
 
 
 def _vanishes_or_pole(f: Expr, at: dict[Symbol, Expr]) -> bool:

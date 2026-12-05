@@ -118,7 +118,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | Module | Function | Input it handles |
 | --- | --- | --- |
 | `lie_algebra.py` | `_RationalAtPoints`, `_exponentials_as_powers`, `_values_at_points` | Transcendental coefficients: evaluation at random points instead of exact algebra |
-| `lie_algebra.py` | `_jets_at_point`, `_vanishes_or_pole` | Base point where a coefficient has a pole or an assumed factor vanishes: sin(4 pi x) at integers |
+| `lie_algebra.py` | `_jets_at_point`, `_vanishes_or_pole` | Base point where a coefficient has a pole or an assumed factor vanishes: sin(4 pi x) at integers; the candidate points (`_small_points`) are generated lazily, 8**9 do not fit in memory |
 | `integration.py` | `_quadrature`, `_hard_denominator`, `_generic`, `_absorbed` | Integrals that `integrate` cannot finish; Piecewise from special parameter values; constants in exponents |
 | `integration.py` | `_agrees`, `_root` | Identity tests at random points instead of `simplify` |
 | `invariants.py` | `_quadrature` (separable and linear characteristic equations before `dsolve`, #130), `_solutions` (whitelist of `dsolve` hints), `_is_zero`, `_without_abs`, `_cases`, `_local` | dsolve hints that never end; branches and regions (asinh(x/sqrt(t^2 - x^2)) for t > x); Piecewise; Abs |
