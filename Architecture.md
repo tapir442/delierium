@@ -140,7 +140,7 @@ singular coefficients.
   the adjoint; used for variational problems, not on the symmetry path.
 - **`visualization.py`**: generator LaTeX, vector-field and flow plots, the Janet
   staircase.
-- **Tests**: `tests/symmetry_catalog.py` holds the catalogue (1046 entries: Kamke,
+- **Tests**: `tests/symmetry_catalog.py` holds the catalogue (1355 entries: Kamke,
   Schwarz, Bluman–Anco, Hydon, EqWorld, CRC, MDPI papers and others), each with its
   dimension and generators. Equations are SymPy strings with `D` for `Derivative`,
   e.g. `D(u(x, t), (x, 2))`. Catalogue-wide checks are marked `slow` and deselected by
