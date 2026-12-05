@@ -51,7 +51,13 @@ from sympy import (
     solve,
 )
 
-from delierium.helpers import generic_case, numeric_value, plain_symbol, random_point
+from delierium.helpers import (
+    generic_case,
+    numeric_value,
+    numerically_zero,
+    plain_symbol,
+    random_point,
+)
 from delierium.lie_algebra import VectorField
 from delierium.solve import _powers_of_logs
 
@@ -140,7 +146,7 @@ def _is_zero(e: Expr) -> bool:
         value = numeric_value(e, random_point(symbols, rng))
         if value is None:
             return False
-        zeros += abs(value) < 1e-12
+        zeros += numerically_zero(value)
     return zeros >= 2
 
 

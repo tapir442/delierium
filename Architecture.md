@@ -134,6 +134,7 @@ singular coefficients.
 - **`helpers.py`**: `func_diff` (derivative by a function), `finish_substitution`,
   `make_infinitesimal`, `plain_symbol`, printing in Lie's notation (`ltf`, `lie_form`),
   and the shared numeric checks `random_point`, `numeric_value`,
+  `numerically_zero` (the one tolerance, `NUMERIC_TOLERANCE`, of all numeric zero tests),
   `commensurable_families`, `generic_case`.
 - **`derivative_operators.py`**: Euler operator, variational and Fréchet derivatives and
   the adjoint; used for variational problems, not on the symmetry path.

@@ -81,6 +81,7 @@ from sympy import (
 )
 from sympy.polys.polyerrors import PolynomialError
 
+from delierium.helpers import numeric_value, numerically_zero
 from delierium.invariants import canonical_coordinates
 from delierium.lie_algebra import _derivative_key, _normal_forms
 from delierium.riccati import path_integral, riccati_second_order, riccati_system
@@ -782,12 +783,14 @@ def _is_canonical_riccati(equation: Expr, v: Expr, cls: str) -> bool:
     a = a.xreplace(parameters)
     points = [(Rational(3, 7), Rational(-5, 3)), (Rational(13, 5), Rational(2, 9)), (2, 7)]
     for ws in ((Rational(5, 2), Rational(37, 10), Rational(51, 10)), (-2, Rational(-7, 3), -5)):
-        values = [
-            complex(a.subs({u: p, vs: q, w: r}).evalf())
-            for (p, q), r in zip(points, ws, strict=True)
+        numbers = [
+            numeric_value(a, {u: p, vs: q, w: r}) for (p, q), r in zip(points, ws, strict=True)
         ]
-        if all(abs(z - values[0]) < 1e-9 * (1 + abs(values[0])) for z in values) and (
-            cls == "S^2_{3,1}" or abs(values[0]) > 1e-12
+        values = [z for z in numbers if z is not None]
+        if len(values) < len(numbers):
+            continue
+        if all(numerically_zero(z - values[0], abs(values[0])) for z in values) and (
+            cls == "S^2_{3,1}" or not numerically_zero(values[0])
         ):
             return True
     return False
@@ -1422,6 +1425,7 @@ def _is_constant_linear(equation: Expr, v: Expr, a: Expr) -> bool:
     symbols = sorted(set().union(*(d.free_symbols for d in differences)), key=str)
     for k in range(3):
         values = {z: Rational(7 + 5 * k + 3 * j, 11 + j) for j, z in enumerate(symbols)}
-        if any(abs(complex(d.xreplace(values).evalf(30))) > 1e-12 for d in differences):
+        numbers = [numeric_value(d, values) for d in differences]
+        if any(n is None or not numerically_zero(n) for n in numbers):
             return False
     return True

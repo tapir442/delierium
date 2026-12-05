@@ -91,7 +91,7 @@ from sympy import (
 from sympy.core.function import AppliedUndef
 
 from delierium.canonical_forms import canonical_form
-from delierium.helpers import numeric_value, plain_symbol, random_point
+from delierium.helpers import numeric_value, numerically_zero, plain_symbol, random_point
 from delierium.invariants import FAST_HINTS, canonical_coordinates
 from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField
 
@@ -189,7 +189,7 @@ def _agrees(e: Expr, f: Expr) -> bool:
     for _ in range(4):
         point = random_point(variables, rng)
         a, b = numeric_value(e, point), numeric_value(f, point)
-        if a is None or b is None or abs(a - b) > 1e-8 * (1 + abs(a)):
+        if a is None or b is None or not numerically_zero(a - b, abs(a)):
             return False
     return True
 
@@ -239,7 +239,7 @@ def _root(polynomial: Expr, z: Basic, value: Expr) -> bool:
         values = [v for term in terms if (v := numeric_value(term, point)) is not None]
         if len(values) < len(terms) or not all(isfinite(v) for v in values):
             continue
-        if abs(sum(values)) > 1e-12 * (1 + max(abs(v) for v in values)):
+        if not numerically_zero(sum(values), max(abs(v) for v in values)):
             return False
     return True
 
