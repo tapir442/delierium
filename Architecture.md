@@ -36,7 +36,7 @@ determining system, read without solving it. The functions below run for every e
 | Step | Module | Main functions | What it does |
 | --- | --- | --- | --- |
 | Determining equations, ODE/PDE | `infinitesimals.py` | `determining_system`, `overdetermined_system_ode/odes/pde/pdes`, `_ring_determining_equations`, `_JetSpace`, `_jet_coefficients` | Prolongation pr X in one sparse polynomial ring of jet coordinates, only the components eta_J of the derivatives in the equation (and those they are computed from); on N = 0 by substitution or pseudo-remainder in the highest derivative; coefficients by jet monomials |
-| Prolongation (symbolic) | `infinitesimals.py` | `prolongation`, `prolonged_infinitesimals` | Extended infinitesimals eta^(k) by total derivatives; used for systems of ODEs and PDEs (`system_reduction.py`, `_pde_system_reduction`: one leader per equation, of distinct dependent variables, its derivatives replaced, termination checked against an orderly ranking; no integrability conditions) and as the expression-level route |
+| Prolongation (symbolic) | `infinitesimals.py` | `prolongation`, `prolonged_infinitesimals` | Extended infinitesimals eta^(k) by total derivatives; used for systems of ODEs and PDEs (`system_reduction.py`, `_pde_system_reduction`: one leader per equation, of distinct dependent variables, its derivatives replaced; the choices of leaders are tried, highest first, until one admits an orderly ranking (termination); no integrability conditions) and as the expression-level route |
 | Janet basis | `janet_basis.py` | `JanetBasis`, `LHDP`, `_completion` / `_completion_step`, `complete_system` (Algorithm C1), `autoreduce`, `reduce_by_system`, `integrability_conditions_by_function`, `minimize` | Completion of the linear homogeneous system: `_completion` runs `_completion_step` (autoreduce, complete, integrability conditions over nonmultipliers) on immutable states, then the minimal reduced basis. Optional limits (`timeout`, `max_order`) and a `progress` callback: `_Limits` on `Context.limits`, checked after every reduction and every pass, `LimitExceededError` carries the `Progress` |
 | Janet division | `multipliers.py` | multipliers, Janet classes, minimal completion | Multiplier/nonmultiplier variables of the leading derivatives (exponent vectors) |
 | Ranking | `matrix_order.py` | `Mgrevlex`, `Context` | Term order of derivatives as a weight matrix |
@@ -88,7 +88,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `_lambert_w_rewritten` (`determining.py`) | LambertW identities: Kamke 1.565 (#77) |
 | `_ode_system_reduction`, `_check_termination` | Systems of ODEs: substitution of leading derivatives must terminate (orderly ranking) |
 | `janet_basis_from_ode`, `is_janet_basis_of_ode` (`determining.py`), `_linear_system_ode` | A single ODE as a system of one equation: wrappers of the `_odes` functions; y(x) becomes the symbol y (#66) |
-| `simplified_residue` (`determining.py`) | Verification where `simplify` misses identities in symbolic powers |
+| `simplified_residue` (`determining.py`) | Verification where `simplify` misses identities in symbolic powers or trigonometric functions (`expand_trig`) |
 
 ### Coefficient field (`coefficients.py`, `janet_basis.py`)
 
@@ -118,7 +118,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | Module | Function | Input it handles |
 | --- | --- | --- |
 | `lie_algebra.py` | `_RationalAtPoints`, `_exponentials_as_powers`, `_values_at_points` | Transcendental coefficients: evaluation at random points instead of exact algebra |
-| `lie_algebra.py` | `_jets_at_point`, `_vanishes_or_pole` | Base point where a coefficient has a pole or an assumed factor vanishes: sin(4 pi x) at integers |
+| `lie_algebra.py` | `_jets_at_point`, `_vanishes_or_pole` | Base point where a coefficient has a pole or an assumed factor vanishes: sin(4 pi x) at integers; the candidate points (`_small_points`) are generated lazily, 8**9 do not fit in memory |
 | `integration.py` | `_quadrature`, `_hard_denominator`, `_generic`, `_absorbed` | Integrals that `integrate` cannot finish; Piecewise from special parameter values; constants in exponents |
 | `integration.py` | `_agrees`, `_root` | Identity tests at random points instead of `simplify` |
 | `invariants.py` | `_quadrature` (separable and linear characteristic equations before `dsolve`, #130), `_solutions` (whitelist of `dsolve` hints), `_is_zero`, `_without_abs`, `_cases`, `_local` | dsolve hints that never end; branches and regions (asinh(x/sqrt(t^2 - x^2)) for t > x); Piecewise; Abs |

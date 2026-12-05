@@ -41,8 +41,14 @@ from .symmetry_catalog import CATALOG, INFINITE, KAMKE_FIRST_ORDER
 pytestmark = pytest.mark.slow
 
 # Known problems, by entry name. An xfail that starts passing fails the run
-# (xfail_strict), so remove the entry here when the problem is fixed.
-XFAIL: dict[str, str] = {}
+# (xfail_strict), so remove the entry here when the problem is fixed. The
+# commutator check does not use the equations and is not marked.
+XFAIL: dict[str, str] = {
+    "Bluman-Kumei Exercise 4.3-9: incompressible Navier-Stokes in 3D": "#173: no orderly leaders: "
+    "the continuity equation takes the u leader, the pressure only p_x (whose value has u_xx)",
+    "CRC 2, 11.3.1.1: 2D Navier-Stokes equations": "#173: no orderly leaders, as in 3D",
+    "CRC 2, 11.3.2: steady 2D convection": "#173: no orderly leaders, as for Navier-Stokes",
+}
 # Known problems of the Janet basis (dimension and its algebra; the generators are confirmed)
 XFAIL_DIMENSION: dict[str, str] = {}
 # Dimension checks too slow for the catalogue run; the dimension was computed once.
@@ -58,7 +64,7 @@ SLOW_ALGEBRA: set[str] = {
 
 def entry_param(entry, check):
     marks = []
-    if entry.name in XFAIL:
+    if entry.name in XFAIL and check != "algebra":
         marks.append(pytest.mark.xfail(reason=XFAIL[entry.name]))
     elif check in ("dimension", "janet algebra") and entry.name in XFAIL_DIMENSION:
         marks.append(pytest.mark.xfail(reason=XFAIL_DIMENSION[entry.name]))
