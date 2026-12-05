@@ -16685,6 +16685,159 @@ WEB_CANDIDATES_174 = [
 ]
 
 
+HQZ_SOURCE = "Huang, Qu, Zhdanov, Classification of classical and non-local symmetries of fourth-order nonlinear evolution equations, arXiv:0905.2033 (2009)"
+
+TIMOSHENKO_SOURCE = "Al-Omari, Zaman, Al-Dweik, Ghanam, Symmetry group classification and optimal reduction of a class of damped Timoshenko beam system with non-linear rotational moment, arXiv:1612.06775 (2016)"
+
+ADEYEMO_KHALIQUE_SOURCE = "Adeyemo, Khalique, Lie group classification of generalized variable coefficient Korteweg-de Vries equation with dual power-law nonlinearities with linear damping and dispersion in quantum field theory, Symmetry 14 (2022) 83"
+
+PAPERS_160 = [
+    Entry(
+        "Huang, Qu, Zhdanov sl1(2, R)",
+        (
+            "D(u(x, t), t) - (x**2)*D(u(x, t), (x, 4)) - (x**3*D(u(x, t), (x, 3))/x**2 + (x*u(x, t)*D(u(x, t), x) - u(x, t)**2)/x**2)",
+        ),
+        ("x", "t"),
+        ("u",),
+        3,
+        (
+            ("x", "2*t", "0"),
+            ("-t*x", "-t**2", "x**2"),
+            ("0", "1", "0"),
+        ),
+        HQZ_SOURCE + ", Theorem 3",
+        "F~ = 1, G~ = omega3 = x**3 u_xxx",
+    ),
+    Entry(
+        "Huang, Qu, Zhdanov sl4(2, R)",
+        (
+            "D(u(x, t), t) - (1/D(u(x, t), x)**4)*D(u(x, t), (x, 4)) - (6*D(u(x, t), (x, 2))/D(u(x, t), x)**6*(D(u(x, t), (x, 2))**2 - D(u(x, t), x)*D(u(x, t), (x, 3))) + u(x, t)*(3*D(u(x, t), (x, 2))**2 - 2*D(u(x, t), x)*D(u(x, t), (x, 3)))/D(u(x, t), x)**4)",
+        ),
+        ("x", "t"),
+        ("u",),
+        4,
+        (
+            ("2*x", "0", "0"),
+            ("-x**2", "0", "0"),
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+        ),
+        HQZ_SOURCE + ", Theorem 3",
+        "F~ = 1, G~ = omega (t-independent: d/dt is a fourth generator)",
+    ),
+    Entry(
+        "Timoshenko beam, damped, chi linear: chi = b psi_x + gam",
+        (
+            "rho1*D(phi(x, t), (t, 2)) - (k)*D(D(phi(x, t), x) + psi(x, t), x)",
+            "rho2*D(psi(x, t), (t, 2)) - D((b*D(psi(x, t), x) + gam), x) + (k)*(D(phi(x, t), x) + psi(x, t)) + d*D(psi(x, t), t)",
+        ),
+        ("x", "t"),
+        ("phi", "psi"),
+        INFINITE,
+        (
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "0", "phi", "psi"),
+        ),
+        TIMOSHENKO_SOURCE + ", 2.1, (2.11)",
+        "linear: f(t, x) d/dphi + g(t, x) d/dpsi for solutions of (2.10)",
+    ),
+    Entry(
+        "Timoshenko beam, damped, chi nonlinear, d**2 = 4 k rho2",
+        (
+            "rho1*D(phi(x, t), (t, 2)) - (d**2/(4*rho2))*D(D(phi(x, t), x) + psi(x, t), x)",
+            "rho2*D(psi(x, t), (t, 2)) - D(chi(D(psi(x, t), x)), x) + (d**2/(4*rho2))*(D(phi(x, t), x) + psi(x, t)) + d*D(psi(x, t), t)",
+        ),
+        ("x", "t"),
+        ("phi", "psi"),
+        8,
+        (
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("0", "0", "t", "0"),
+            ("0", "0", "x", "-1"),
+            ("0", "0", "t*x", "d/(d**2/(4*rho2)) - t"),
+            ("0", "0", "0", "exp(-d*t/(2*rho2))"),
+            ("0", "0", "0", "t*exp(-d*t/(2*rho2))"),
+        ),
+        TIMOSHENKO_SOURCE + ", 2.2, (2.15)",
+        "chi'' != 0 arbitrary; k = d**2/(4 rho2)",
+    ),
+    Entry(
+        "Timoshenko beam, damped, chi nonlinear, d**2 - 4 k rho2 = lam**2",
+        (
+            "rho1*D(phi(x, t), (t, 2)) - ((d**2 - lam**2)/(4*rho2))*D(D(phi(x, t), x) + psi(x, t), x)",
+            "rho2*D(psi(x, t), (t, 2)) - D(chi(D(psi(x, t), x)), x) + ((d**2 - lam**2)/(4*rho2))*(D(phi(x, t), x) + psi(x, t)) + d*D(psi(x, t), t)",
+        ),
+        ("x", "t"),
+        ("phi", "psi"),
+        8,
+        (
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("0", "0", "t", "0"),
+            ("0", "0", "x", "-1"),
+            ("0", "0", "t*x", "d/((d**2 - lam**2)/(4*rho2)) - t"),
+            ("0", "0", "0", "exp((lam - d)*t/(2*rho2))"),
+            ("0", "0", "0", "exp(-(lam + d)*t/(2*rho2))"),
+        ),
+        TIMOSHENKO_SOURCE + ", 2.2",
+        "chi'' != 0 arbitrary; lam > 0, lam != d",
+    ),
+    Entry(
+        "Timoshenko beam, damped, chi nonlinear, d**2 - 4 k rho2 = -lam**2",
+        (
+            "rho1*D(phi(x, t), (t, 2)) - ((d**2 + lam**2)/(4*rho2))*D(D(phi(x, t), x) + psi(x, t), x)",
+            "rho2*D(psi(x, t), (t, 2)) - D(chi(D(psi(x, t), x)), x) + ((d**2 + lam**2)/(4*rho2))*(D(phi(x, t), x) + psi(x, t)) + d*D(psi(x, t), t)",
+        ),
+        ("x", "t"),
+        ("phi", "psi"),
+        8,
+        (
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("0", "0", "t", "0"),
+            ("0", "0", "x", "-1"),
+            ("0", "0", "t*x", "d/((d**2 + lam**2)/(4*rho2)) - t"),
+            ("0", "0", "0", "exp(-d*t/(2*rho2))*cos(lam*t/(2*rho2))"),
+            ("0", "0", "0", "exp(-d*t/(2*rho2))*sin(lam*t/(2*rho2))"),
+        ),
+        TIMOSHENKO_SOURCE + ", 2.2",
+        "chi'' != 0 arbitrary; lam > 0",
+    ),
+    Entry(
+        "Adeyemo, Khalique 2a: u_t + Q u**n u_x + S u**(2 n) u_x + u + u_xxx = 0, Q = A*exp(-lam*n*t), S = B*exp(-2*lam*n*t), n = n",
+        (
+            "D(u(x, t), t) + (A*exp(-lam*n*t))*u(x, t)**(n)*D(u(x, t), x) + (B*exp(-2*lam*n*t))*u(x, t)**(2*(n))*D(u(x, t), x) + (1)*u(x, t) + D(u(x, t), (x, 3))",
+        ),
+        ("x", "t"),
+        ("u",),
+        2,
+        (
+            ("1", "0", "0"),
+            ("0", "1", "lam*u"),
+        ),
+        ADEYEMO_KHALIQUE_SOURCE + ", case 2a",
+        "n != 0; the paper prints X2 = u**n d/dt + lam u**(n + 1) d/du, the symmetry is d/dt + lam u d/du",
+    ),
+    Entry(
+        "Adeyemo, Khalique 5.1a: u_t + Q u**n u_x + S u**(2 n) u_x + u + u_xxx = 0, Q = A - 2*B*sig*t, S = B, n = 1",
+        (
+            "D(u(x, t), t) + (A - 2*B*sig*t)*u(x, t)**(1)*D(u(x, t), x) + (B)*u(x, t)**(2*(1))*D(u(x, t), x) + (1)*u(x, t) + D(u(x, t), (x, 3))",
+        ),
+        ("x", "t"),
+        ("u",),
+        1,
+        (("1", "0", "0"),),
+        ADEYEMO_KHALIQUE_SOURCE + ", case 5.1a",
+        "S = B, Q = A - 2 B sig t: the paper gives X2 = d/dt, which is not a symmetry since Q depends on t (sig != 0)",
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -16732,4 +16885,5 @@ CATALOG = (
     + GUNGOR_REVIEW
     + SCAN_2026_12
     + WEB_CANDIDATES_174
+    + PAPERS_160
 )
