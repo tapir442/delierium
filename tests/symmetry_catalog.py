@@ -16499,6 +16499,192 @@ SCAN_2026_12 = [
 ]
 
 
+LIEDISCOVER_SOURCE = "Li, Ma, Cui, Li, Zhang, Yin, LieDiscover: adaptive symbolic library construction for explicit open-form symmetry discovery, arXiv:2609.33663 (2026)"
+
+HUSSAIN_SOURCE = "Hussain, Usman, Zaman, Zidan, Lie group analysis and its invariants for the class of multidimensional nonlinear wave equations, Nonlinear Anal. Model. Control 29 (2024) 1167-1185"
+
+PALIATHANASIS_5TH_SOURCE = "Paliathanasis, Lie symmetries and similarity solutions for a family of 1+1 fifth-order partial differential equations, arXiv:2105.06661 (2021)"
+
+PALIATHANASIS_CLL_SOURCE = "Paliathanasis, Periodic solutions from Lie symmetries for the generalized Chen-Lee-Liu equation, arXiv:2109.02060 (2021)"
+
+SALES_FILHO_FREIRE_SOURCE = "Sales Filho, Freire, Structural and qualitative properties of a geometrically integrable equation, arXiv:2201.03635 (2022)"
+
+WEB_CANDIDATES_174 = [
+    Entry(
+        "LieDiscover: forced transport u_t + u_x = sin(x)",
+        ("D(u(x, t), t) + D(u(x, t), x) - sin(x)",),
+        ("x", "t"),
+        ("u",),
+        INFINITE,
+        (
+            ("0", "0", "t - x"),
+            ("0", "1", "0"),
+            ("0", "0", "1"),
+            ("0", "0", "u + cos(x)"),
+        ),
+        LIEDISCOVER_SOURCE + ", 5.2.5",
+        "first order: psi(t - x) d/du for any psi",
+    ),
+    Entry(
+        "LieDiscover: damped Burgers u_t = u_xx - u u_x - mu u",
+        ("D(u(x, t), t) - D(u(x, t), (x, 2)) + u(x, t)*D(u(x, t), x) + mu*u(x, t)",),
+        ("x", "t"),
+        ("u",),
+        3,
+        (
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("exp(-mu*t)", "0", "-mu*exp(-mu*t)"),
+        ),
+        LIEDISCOVER_SOURCE + ", 5.2.4",
+        "mu != 0; the Galilean boost becomes exp(-mu t) (d/dx - mu d/du)",
+    ),
+    Entry(
+        "Hussain et al. case 2: u_tt = div((a u + b) grad u)",
+        (
+            "D(u(x, y, t), (t, 2)) - D((a*u(x, y, t) + b)*D(u(x, y, t), x), x) - D((a*u(x, y, t) + b)*D(u(x, y, t), y), y)",
+        ),
+        ("x", "y", "t"),
+        ("u",),
+        6,
+        (
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("y", "-x", "0", "0"),
+            ("0", "0", "t", "-(2*a*u + 2*b)/a"),
+            ("x", "y", "0", "(2*a*u + 2*b)/a"),
+        ),
+        HUSSAIN_SOURCE + ", case 2",
+        "a != 0",
+    ),
+    Entry(
+        "Hussain et al. case 4: u_tt = div(exp(alpha u) grad u)",
+        (
+            "D(u(x, y, t), (t, 2)) - D(exp(alpha*u(x, y, t))*D(u(x, y, t), x), x) - D(exp(alpha*u(x, y, t))*D(u(x, y, t), y), y)",
+        ),
+        ("x", "y", "t"),
+        ("u",),
+        6,
+        (
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("y", "-x", "0", "0"),
+            ("0", "0", "t", "-2/alpha"),
+            ("x", "y", "0", "2/alpha"),
+        ),
+        HUSSAIN_SOURCE + ", case 4",
+        "alpha != 0",
+    ),
+    Entry(
+        "Paliathanasis Phi_A: u_ttt - u_txxxx - alpha (u_x u_t)_xx - b (u_x u_xt)_x = 0",
+        (
+            "D(u(x, t), (t, 3)) - D(u(x, t), t, (x, 4)) - alpha*D(D(u(x, t), x)*D(u(x, t), t), (x, 2)) - b*D(D(u(x, t), x)*D(u(x, t), x, t), x)",
+        ),
+        ("x", "t"),
+        ("u",),
+        4,
+        (
+            ("0", "0", "1"),
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("x/2", "t", "-u/2"),
+        ),
+        PALIATHANASIS_5TH_SOURCE + ", (1), (15)",
+        "alpha != 0",
+    ),
+    Entry(
+        "Paliathanasis Phi_A, alpha = 0",
+        (
+            "D(u(x, t), (t, 3)) - D(u(x, t), t, (x, 4)) - 0*D(D(u(x, t), x)*D(u(x, t), t), (x, 2)) - b*D(D(u(x, t), x)*D(u(x, t), x, t), x)",
+        ),
+        ("x", "t"),
+        ("u",),
+        6,
+        (
+            ("0", "0", "1"),
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "0", "t"),
+            ("0", "0", "t**2"),
+            ("-x", "-2*t", "u"),
+        ),
+        PALIATHANASIS_5TH_SOURCE + ", (20), (21)",
+        "",
+    ),
+    Entry(
+        "Paliathanasis Phi_B: u_ttt - u_txxxx - u_txx - alpha (u_x u_t)_xx - b (u_x u_xt)_x = 0",
+        (
+            "D(u(x, t), (t, 3)) - D(u(x, t), t, (x, 4)) - D(u(x, t), t, (x, 2)) - alpha*D(D(u(x, t), x)*D(u(x, t), t), (x, 2)) - b*D(D(u(x, t), x)*D(u(x, t), x, t), x)",
+        ),
+        ("x", "t"),
+        ("u",),
+        4,
+        (
+            ("0", "0", "1"),
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("-(alpha + b)*x", "-2*(alpha + b)*t", "(alpha + b)*u + 2*x"),
+        ),
+        PALIATHANASIS_5TH_SOURCE + ", (2), (25)",
+        "alpha != 0",
+    ),
+    Entry(
+        "Paliathanasis Phi_B, alpha = 0",
+        (
+            "D(u(x, t), (t, 3)) - D(u(x, t), t, (x, 4)) - D(u(x, t), t, (x, 2)) - 0*D(D(u(x, t), x)*D(u(x, t), t), (x, 2)) - b*D(D(u(x, t), x)*D(u(x, t), x, t), x)",
+        ),
+        ("x", "t"),
+        ("u",),
+        6,
+        (
+            ("0", "0", "1"),
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "0", "t"),
+            ("0", "0", "t**2"),
+            ("-b*x", "-2*b*t", "b*u + 2*x"),
+        ),
+        PALIATHANASIS_5TH_SOURCE + ", (26), (27)",
+        "b != 0",
+    ),
+    Entry(
+        "Paliathanasis: generalized Chen-Lee-Liu, Madelung form",
+        (
+            "D(rho(x, t), t) + D(rho(x, t)*v(x, t) + delta*rho(x, t)**2/2, x)",
+            "D(v(x, t), t) + v(x, t)*D(v(x, t), x) + D(rho(x, t), x) + delta*D(rho(x, t)*v(x, t), x) + D(D(rho(x, t), x)**2/(8*rho(x, t)**2) - D(rho(x, t), (x, 2))/(4*rho(x, t)), x)",
+        ),
+        ("x", "t"),
+        ("rho", "v"),
+        3,
+        (
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("delta*x - t", "2*delta*t", "-delta*rho", "-(1 + v*delta)"),
+        ),
+        PALIATHANASIS_CLL_SOURCE + ", (2), (3), (7)",
+        "delta > 0; the paper's chirp u is v here. The paper's X3 = 2 t d/dt + (delta x - t) d/dx - rho d/drho - (1 + u delta) d/du is not a symmetry; with 2 delta t d/dt and -delta rho d/drho it is (delierium)",
+    ),
+    Entry(
+        "Sales Filho, Freire (1.1): u_t - u_txx = 4 u u_x + 2 u_x**2 + 2 u u_xx - 6 u_x u_xx - 2 u u_xxx",
+        (
+            "D(u(x, t), t) - D(u(x, t), t, (x, 2)) - 4*u(x, t)*D(u(x, t), x) - 2*D(u(x, t), x)**2 - 2*u(x, t)*D(u(x, t), (x, 2)) + 6*D(u(x, t), x)*D(u(x, t), (x, 2)) + 2*u(x, t)*D(u(x, t), (x, 3))",
+        ),
+        ("x", "t"),
+        ("u",),
+        3,
+        (
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("0", "t", "-u"),
+        ),
+        SALES_FILHO_FREIRE_SOURCE + ", (1.1), Theorem 2.1",
+        "",
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -16545,4 +16731,5 @@ CATALOG = (
     + MDPI_SYMMETRY
     + GUNGOR_REVIEW
     + SCAN_2026_12
+    + WEB_CANDIDATES_174
 )
