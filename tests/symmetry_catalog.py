@@ -7246,6 +7246,84 @@ LAHNO_ZHDANOV_MAGDA = [
     ),
 ]
 
+BBB_SOURCE = (
+    "Bollati, Borrego Rodriguez, Briozzo, Lie symmetry method for a nonlinear heat-diffusion "
+    "equation C(u) u_t = (K(u) u_x)_x, arXiv:2603.06519 (2026)"
+)
+
+BOLLATI_BORREGO_BRIOZZO = [
+    pde(
+        "Bollati, Borrego Rodriguez, Briozzo 4.1: (1/u**2) u_t = ((k) u_x)_x",
+        "(1/u(x, t)**2)*Derivative(u(x, t), t) - Derivative((k)*Derivative(u(x, t), x), x)",
+        ("x", "t"),
+        4,
+        [
+            ("x/2", "t", "0"),
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("x", "0", "u"),
+        ],
+        f"{BBB_SOURCE}, Section 4.1, (123)",
+        note="k != 0",
+    ),
+    pde(
+        "Bollati, Borrego Rodriguez, Briozzo 4.2: (c0*exp(a*u)) u_t = ((k0*exp(-a*u)) u_x)_x",
+        "(c0*exp(a*u(x, t)))*Derivative(u(x, t), t) - Derivative((k0*exp(-a*u(x, t)))*Derivative(u(x, t), x), x)",
+        ("x", "t"),
+        4,
+        [
+            ("x/2", "t", "0"),
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("x", "0", "-1/a"),
+        ],
+        f"{BBB_SOURCE}, Section 4.2, (132)",
+        note="a, c0, k0 != 0",
+    ),
+    pde(
+        "Bollati, Borrego Rodriguez, Briozzo 1.3: (u**(-4)) u_t = ((1) u_x)_x",
+        "(u(x, t)**(-4))*Derivative(u(x, t), t) - Derivative((1)*Derivative(u(x, t), x), x)",
+        ("x", "t"),
+        5,
+        [
+            ("x/2", "t", "0"),
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("x", "0", "u/2"),
+            ("x**2", "0", "x*u"),
+        ],
+        f"{BBB_SOURCE}, Case 1.3, (44) with K = 1, M = 0, N = 1",
+    ),
+    pde(
+        "Bollati, Borrego Rodriguez, Briozzo 4.3: (alpha*(1 + bet*u**p)) u_t = ((1 + bet*u**p) u_x)_x",
+        "(alpha*(1 + bet*u(x, t)**p))*Derivative(u(x, t), t) - Derivative((1 + bet*u(x, t)**p)*Derivative(u(x, t), x), x)",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("x/2", "t", "0"),
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("0", "0", "1/(1 + bet*u**p)"),
+        ],
+        f"{BBB_SOURCE}, Section 4.3, case 2",
+        note="alpha, bet != 0; v = integral of K du solves alpha v_t = v_xx, so the algebra is infinite (the paper lists six generators, without the superposition f(x, t)/K(u) d/du, f a solution of alpha f_t = f_xx)",
+    ),
+    pde(
+        "Bollati, Borrego Rodriguez, Briozzo 4.3, p = 1: (alpha*(1 + bet*u)) u_t = ((1 + bet*u) u_x)_x",
+        "(alpha*(1 + bet*u(x, t)))*Derivative(u(x, t), t) - Derivative((1 + bet*u(x, t))*Derivative(u(x, t), x), x)",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("x/2", "t", "0"),
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("0", "0", "1/(1 + bet*u)"),
+        ],
+        f"{BBB_SOURCE}, Section 4.3, case 2 with p = 1",
+        note="alpha, bet != 0; v = integral of K du solves alpha v_t = v_xx, so the algebra is infinite (the paper lists six generators, without the superposition f(x, t)/K(u) d/du, f a solution of alpha f_t = f_xx)",
+    ),
+]
+
 ZHDANOV_2005 = [
     pde(
         "Zhdanov 2005, dimension 5: u_t = u**(-4) u_xx - 2 u**(-5) u_x**2",
@@ -16254,6 +16332,7 @@ CATALOG = (
     + VANEEVA_BIHLO_POPOVYCH
     + POPOVYCH_IVANOVA
     + LAHNO_ZHDANOV_MAGDA
+    + BOLLATI_BORREGO_BRIOZZO
     + ZHDANOV_2005
     + GUNGOR_LAHNO_ZHDANOV
     + NADJAFIKHAH
