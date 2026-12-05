@@ -120,7 +120,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 
 | Module | Function | Input it handles |
 | --- | --- | --- |
-| `lie_algebra.py` | `_RationalAtPoints`, `_exponentials_as_powers`, `_values_at_points` | Transcendental coefficients: evaluation at random points instead of exact algebra |
+| `lie_algebra.py` | `_RationalAtPoints`, `_exponentials_as_powers`, `_values_at_points`, `_parameter_symbols` | Transcendental coefficients: evaluation at random points instead of exact algebra; roots and functions of parameters alone stay symbols (p = s**d keeps sqrt(p)**2 = p) |
 | `lie_algebra.py` | `_jets_at_point`, `_vanishes_or_pole` | Base point where a coefficient has a pole or an assumed factor vanishes: sin(4 pi x) at integers; the candidate points (`_small_points`) are generated lazily, 8**9 do not fit in memory |
 | `integration.py` | `_quadrature`, `_hard_denominator`, `_generic`, `_absorbed` | Integrals that `integrate` cannot finish; Piecewise from special parameter values; constants in exponents |
 | `integration.py` | `_agrees`, `_root` | Identity tests at random points instead of `simplify` |
