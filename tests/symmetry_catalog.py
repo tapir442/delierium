@@ -16398,6 +16398,107 @@ GUNGOR_REVIEW = [
 ]
 
 
+SCAN_2026_12_SOURCES = {
+    "BAK": "Bakkaloglu, A Lie symmetry approach for a non-linear ordinary differential equation arising in engineering sciences, Thermal Science 26 (2022) S711-S717",
+    "GEM": "Cheviakov, Symbolic computation of local symmetries of nonlinear and linear partial and ordinary differential equations (GeM), Math. Comput. Sci. 4 (2010)",
+    "TC": "Tarayrah, Cheviakov, On exact and approximate symmetries of algebraic and ordinary differential equations with a small parameter, arXiv:2104.00049 (2021)",
+    "PL": "Cheviakov, Point symmetries of 3D static plasma equilibrium systems: comparison and applications, arXiv:math-ph/0510003 (2005)",
+}
+
+SCAN_2026_12 = [
+    ode(
+        "Bakkaloglu (10): 3 y'' + x y y' + y**2 = 0",
+        "3*D(y(x), (x, 2)) + x*y(x)*D(y(x), x) + y(x)**2",
+        1,
+        [
+            ("x", "-2*y"),
+        ],
+        SCAN_2026_12_SOURCES["BAK"] + ", (10)",
+    ),
+    ode(
+        "GeM (4.2): y''' = A x**(-3) y''**3",
+        "D(y(x), (x, 3)) - A*x**(-3)*D(y(x), (x, 2))**3",
+        3,
+        [
+            ("0", "1"),
+            ("0", "x"),
+            ("x", "3*y"),
+        ],
+        SCAN_2026_12_SOURCES["GEM"] + ", (4.2)",
+        note="A != 0",
+    ),
+    pdes(
+        "GeM (4.3): planar polytropic gas dynamics, gamma = 3",
+        [
+            "D(R(x, t), t) + D(R(x, t)*V(x, t), x)",
+            "R(x, t)*(D(V(x, t), t) + V(x, t)*D(V(x, t), x)) + D(P(x, t), x)",
+            "D(P(x, t), t) + V(x, t)*D(P(x, t), x) + 3*P(x, t)*D(V(x, t), x)",
+        ],
+        ("x", "t"),
+        ("V", "P", "R"),
+        7,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("x", "t", "0", "0", "0"),
+            ("t", "0", "1", "0", "0"),
+            ("x", "0", "V", "P", "-R"),
+            ("0", "0", "0", "P", "R"),
+            ("x*t", "t**2", "x - V*t", "-3*P*t", "-R*t"),
+        ],
+        SCAN_2026_12_SOURCES["GEM"] + ", (4.3)",
+        note="the GeM listing gives X7 = x t d/dx + t**2 d/dt + (x - v t) d/dv; the p and rho components follow from the projective symmetry of gamma = 3",
+    ),
+    ode(
+        "Tarayrah, Cheviakov (2.24): y'' = eps/y'",
+        "D(y(x), (x, 2)) - eps/D(y(x), x)",
+        3,
+        [
+            ("0", "1"),
+            ("1", "0"),
+            ("2*x/3", "y"),
+        ],
+        SCAN_2026_12_SOURCES["TC"] + ", Example 2.2, (2.24)",
+        note="eps != 0; the paper names the two translations inherited from y'' = 0; the scaling is the third (delierium)",
+    ),
+    ode(
+        "Tarayrah, Cheviakov (6.24): y'''' + y'' - eps (2 y y'' + 2 y'**2) = 0",
+        "D(y(x), (x, 4)) + D(y(x), (x, 2)) - eps*(2*y(x)*D(y(x), (x, 2)) + 2*D(y(x), x)**2)",
+        2,
+        [
+            ("1", "0"),
+            ("-eps*x", "2*eps*y - 1"),
+        ],
+        SCAN_2026_12_SOURCES["TC"] + ", (6.24)",
+        note="eps != 0; travelling-wave reduction of the Boussinesq equation (6.25); the second generator by delierium",
+    ),
+    pdes(
+        "Cheviakov plasma (1): static MHD equilibrium curl B x B = grad P, div B = 0",
+        [
+            "(D(B1(x, y, z), z) - D(B3(x, y, z), x))*B3(x, y, z) - (D(B2(x, y, z), x) - D(B1(x, y, z), y))*B2(x, y, z) - D(P(x, y, z), x)",
+            "(D(B2(x, y, z), x) - D(B1(x, y, z), y))*B1(x, y, z) - (D(B3(x, y, z), y) - D(B2(x, y, z), z))*B3(x, y, z) - D(P(x, y, z), y)",
+            "(D(B3(x, y, z), y) - D(B2(x, y, z), z))*B2(x, y, z) - (D(B1(x, y, z), z) - D(B3(x, y, z), x))*B1(x, y, z) - D(P(x, y, z), z)",
+            "D(B1(x, y, z), x) + D(B2(x, y, z), y) + D(B3(x, y, z), z)",
+        ],
+        ("x", "y", "z"),
+        ("B1", "B2", "B3", "P"),
+        9,
+        [
+            ("1", "0", "0", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0", "0", "0"),
+            ("0", "0", "1", "0", "0", "0", "0"),
+            ("0", "0", "0", "0", "0", "0", "1"),
+            ("y", "-x", "0", "B2", "-B1", "0", "0"),
+            ("z", "0", "-x", "B3", "0", "-B1", "0"),
+            ("0", "z", "-y", "0", "B3", "-B2", "0"),
+            ("x", "y", "z", "0", "0", "0", "0"),
+            ("0", "0", "0", "B1", "B2", "B3", "2*P"),
+        ],
+        SCAN_2026_12_SOURCES["PL"] + ", Theorem 1 (iii)",
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -16443,4 +16544,5 @@ CATALOG = (
     + CHERNIHA
     + MDPI_SYMMETRY
     + GUNGOR_REVIEW
+    + SCAN_2026_12
 )
