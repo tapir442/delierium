@@ -2,8 +2,8 @@
 (#21): the reduction of an expression on the solutions of the system, for
 the determining equations of systems of PDEs."""
 
-from collections.abc import Callable, Sequence
-from itertools import permutations, product
+from collections.abc import Callable, Iterator, Sequence
+from itertools import chain, permutations, product
 from typing import Any
 
 from sympy import (
@@ -69,33 +69,22 @@ def _pde_system_reduction(
     >>> reduce(u.diff(t, 2))
     Derivative(u(x, t), (x, 2))
     """
-    rhs = _pde_solved_form(eqs, dep, indep)
+    forms = _pde_solved_forms(eqs, dep, indep)
+    first = next(forms, None)
+    if first is None:
+        raise NotImplementedError(
+            "no leading derivatives of distinct dependent variables for the equations"
+        )
+    found = next((form for form in chain([first], forms) if _orderly(form, indep)), None)
+    if found is None:
+        raise NotImplementedError("the reduction of the system by its equations may not terminate")
+    rhs = found
 
     def leader_of(d: Derivative) -> tuple[tuple[int, ...], Expr] | None:
-        if d.expr not in rhs:
-            return None
-        lead, value = rhs[d.expr]
-        counts = _multi_index(d, indep)
-        if all(c >= m for c, m in zip(counts, lead, strict=True)):
-            return tuple(c - m for c, m in zip(counts, lead, strict=True)), value
-        return None
+        return _leader_of(rhs, d, indep)
 
     def reducible(expr: Expr) -> list[Derivative]:
         return [d for d in expr.atoms(Derivative) if leader_of(d) is not None]
-
-    def key(f: Expr, counts: tuple[int, ...], rank: dict[Expr, int]) -> tuple[Any, ...]:
-        return (sum(counts), rank[f], counts)
-
-    orderly = any(
-        all(
-            key(d.expr, _multi_index(d, indep), rank) < key(f, lead, rank)
-            for f, (lead, value) in rhs.items()
-            for d in reducible(value)
-        )
-        for rank in ({f: i for i, f in enumerate(p)} for p in permutations(rhs))
-    )
-    if not orderly:
-        raise NotImplementedError("the reduction of the system by its equations may not terminate")
 
     def reduce_on_system(expr: Expr) -> Expr:
         while derivatives := reducible(expr):
@@ -110,10 +99,58 @@ def _pde_system_reduction(
     return reduce_on_system
 
 
-def _pde_solved_form(
+def _leader_of(
+    rhs: dict[Expr, tuple[tuple[int, ...], Expr]], d: Derivative, indep: list[Symbol]
+) -> tuple[tuple[int, ...], Expr] | None:
+    """(the differentiations left, the value of the leader) if d is a
+    derivative of a leader of rhs, else None."""
+    if d.expr not in rhs:
+        return None
+    lead, value = rhs[d.expr]
+    counts = _multi_index(d, indep)
+    if all(c >= m for c, m in zip(counts, lead, strict=True)):
+        return tuple(c - m for c, m in zip(counts, lead, strict=True)), value
+    return None
+
+
+def _orderly(rhs: dict[Expr, tuple[tuple[int, ...], Expr]], indep: list[Symbol]) -> bool:
+    """Whether some ranking of the dependent variables puts every reducible
+    derivative in the values of rhs below the leader it is the value of
+    (order first, then the rank of the dependent variable), so that the
+    reduction terminates.
+
+    >>> from sympy import Function, symbols
+    >>> x, t = symbols("x t")
+    >>> u, v = Function("u")(x, t), Function("v")(x, t)
+    >>> _orderly({u: ((0, 1), v.diff(x)), v: ((0, 1), u.diff(x))}, [x, t])
+    True
+    >>> _orderly({u: ((1, 0), v.diff(t)), v: ((0, 1), u.diff(x, 2))}, [x, t])
+    False
+    """
+
+    def key(f: Expr, counts: tuple[int, ...], rank: dict[Expr, int]) -> tuple[Any, ...]:
+        return (sum(counts), rank[f], counts)
+
+    reducible = [
+        (f, lead, d)
+        for f, (lead, value) in rhs.items()
+        for d in value.atoms(Derivative)
+        if _leader_of(rhs, d, indep) is not None
+    ]
+    return any(
+        all(
+            key(d.expr, _multi_index(d, indep), rank) < key(f, lead, rank)
+            for f, lead, d in reducible
+        )
+        for rank in ({f: i for i, f in enumerate(p)} for p in permutations(rhs))
+    )
+
+
+def _pde_solved_forms(
     eqs: Sequence[Expr], dep: list[Expr], indep: list[Symbol]
-) -> dict[Expr, tuple[tuple[int, ...], Expr]]:
-    """{dependent variable: (multi-index of its leader, value of its leader)}.
+) -> Iterator[dict[Expr, tuple[tuple[int, ...], Expr]]]:
+    """The systems solved for one leader per equation, {dependent variable:
+    (multi-index of its leader, value of its leader)}, in the order tried.
 
     The leader of an equation is a derivative (order >= 1) in which the
     equation is linear, the highest ones tried first; different equations
@@ -122,7 +159,7 @@ def _pde_solved_form(
     >>> from sympy import Function, symbols
     >>> x, t = symbols("x t")
     >>> u, v = Function("u")(x, t), Function("v")(x, t)
-    >>> _pde_solved_form([u.diff(t) - v.diff(x), v.diff(t) - u.diff(x)], [u, v], [x, t])
+    >>> next(_pde_solved_forms([u.diff(t) - v.diff(x), v.diff(t) - u.diff(x)], [u, v], [x, t]))
     {u(x, t): ((0, 1), Derivative(v(x, t), x)), v(x, t): ((0, 1), Derivative(u(x, t), x))}
     """
 
@@ -137,12 +174,7 @@ def _pde_solved_form(
 
     for leaders in product(*(candidates(eq) for eq in eqs)):
         if len({leader.expr for leader in leaders}) == len(leaders):
-            break
-    else:
-        raise NotImplementedError(
-            "no leading derivatives of distinct dependent variables for the equations"
-        )
-    return {
-        leader.expr: (_multi_index(leader, indep), solve(eq, leader)[0])
-        for eq, leader in zip(eqs, leaders, strict=True)
-    }
+            yield {
+                leader.expr: (_multi_index(leader, indep), solve(eq, leader)[0])
+                for eq, leader in zip(eqs, leaders, strict=True)
+            }

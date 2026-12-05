@@ -71,6 +71,11 @@ BAUMANN = "Baumann, Symmetry Analysis of Differential Equations with Mathematica
 BLUMAN_ANCO = "Bluman, Anco, Symmetry and Integration Methods for Differential Equations (2002)"
 BLUMAN_KUMEI = "Bluman, Kumei, Symmetries and Differential Equations (1989)"
 OLVER = "Olver, Applications of Lie Groups to Differential Equations (2nd ed. 1993)"
+CANTWELL = "Cantwell, Introduction to Symmetry Analysis (2002)"
+CDK = (
+    "Cherniha, Davydovych, King, Lie symmetries of nonlinear parabolic-elliptic systems and their "
+    "application to a tumour growth model, arXiv:1704.07696"
+)
 BLUMAN_ANCO_DELIERIUM = (
     "the book gives no dimension: it is delierium's, the generators checked against the "
     "determining equations"
@@ -10489,8 +10494,8 @@ CRC_VOL3 = [
 
 # Cherniha (ed.), Lie and non-Lie Symmetries (Symmetry special issue, 2015):
 # the equations with explicit maximal algebras. The boundary value problems of
-# the issue are left out, only their governing equations are here; so are the
-# PDE systems (Didovych's Keller-Segel, Torrisi-Tracina), not supported yet (#21).
+# the issue are left out, only their governing equations are here; the PDE
+# systems (Didovych's Keller-Segel, Torrisi-Tracina) are in PDE_SYSTEMS.
 _NUCCI = (
     "Derivative(u(t), (t, 2)) - (2*a - h)*Derivative(u(t), t)**2/(a*u(t)) "
     "+ (a + c - 2*h)*Derivative(u(t), t) + a*c*u(t)**2/K - a*(c - h)*u(t)"
@@ -12159,6 +12164,770 @@ PDE_SYSTEMS = [
         f"{OLVER}, Example 2.45",
         "two scalings, rotations, alpha(t) d/dx + alpha'(t) d/du - x alpha''(t) d/dp (and in y, z), "
         "beta(t) d/dp; here alpha = t, t**2, beta = t",
+    ),
+    # Baumann 5.6.6 (in velocity components; the book works with the stream
+    # function), 5.6.8 and 5.6.11
+    pdes(
+        "Baumann 5.6.6: Prandtl boundary layer with mainstream velocity W(x)",
+        [
+            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y)"
+            " - W(x)*Derivative(W(x), x) - nu*Derivative(u(x, y), (y, 2))",
+        ],
+        ("x", "y"),
+        ("u", "v"),
+        INFINITE,
+        [("0", "1", "0", "0"), ("0", "x", "0", "u")],
+        f"{BAUMANN}, 5.6.6, (5.61), (5.62)",
+        "W arbitrary: only phi(x) d/dy + phi'(x) u d/dv (the stream function translation of the "
+        "book acts trivially on u, v); here phi = 1, x. W = const is Arrigo 3.20",
+    ),
+    pdes(
+        "Baumann 5.6.6.2: Falkner-Skan boundary layer, W = k x**m",
+        [
+            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y)"
+            " - k**2*m*x**(2*m - 1) - nu*Derivative(u(x, y), (y, 2))",
+        ],
+        ("x", "y"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("0", "x", "0", "u"),
+            ("x", "(1 - m)*y/2", "m*u", "(m - 1)*v/2"),
+        ],
+        f"{BAUMANN}, 5.6.6.2",
+        "W W' written out; phi(x) d/dy + phi'(x) u d/dv and a scaling",
+    ),
+    pdes(
+        "Baumann 5.6.6.3: boundary layer, exponential mainstream W = k exp(a x)",
+        [
+            "Derivative(u(x, y), x) + Derivative(v(x, y), y)",
+            "u(x, y)*Derivative(u(x, y), x) + v(x, y)*Derivative(u(x, y), y)"
+            " - a*k**2*exp(2*a*x) - nu*Derivative(u(x, y), (y, 2))",
+        ],
+        ("x", "y"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("0", "x", "0", "u"),
+            ("1", "-a*y/2", "a*u", "a*v/2"),
+        ],
+        f"{BAUMANN}, 5.6.6.3",
+        "W W' written out; phi(x) d/dy + phi'(x) u d/dv and a translation in x with scaling",
+    ),
+    pdes(
+        "Baumann 5.6.8: Eggers' slender jet model (drop formation)",
+        [
+            "Derivative(v(z, t), t) + v(z, t)*Derivative(v(z, t), z)"
+            " + Derivative(gam*(1/(h(z, t)*sqrt(1 + Derivative(h(z, t), z)**2))"
+            " - Derivative(h(z, t), (z, 2))/(1 + Derivative(h(z, t), z)**2)**Rational(3, 2)), z)/rho"
+            " - 3*eta*Derivative(h(z, t)**2*Derivative(v(z, t), z), z)/h(z, t)**2 + psi",
+            "Derivative(h(z, t), t) + v(z, t)*Derivative(h(z, t), z) + h(z, t)*Derivative(v(z, t), z)/2",
+        ],
+        ("z", "t"),
+        ("v", "h"),
+        3,
+        [("1", "0", "0", "0"), ("0", "1", "0", "0"), ("t", "0", "1", "0")],
+        f"{BAUMANN}, 5.6.8, (5.73)-(5.75)",
+        "Eggers (1993): axial velocity v and neck radius h, the full capillary pressure; "
+        "translations and the Galilean boost",
+    ),
+    pdes(
+        "Baumann 5.6.8: Eggers' jet model, capillary pressure gam/h",
+        [
+            "Derivative(v(z, t), t) + v(z, t)*Derivative(v(z, t), z)"
+            " + Derivative(gam/h(z, t), z)/rho"
+            " - 3*eta*Derivative(h(z, t)**2*Derivative(v(z, t), z), z)/h(z, t)**2 + psi",
+            "Derivative(h(z, t), t) + v(z, t)*Derivative(h(z, t), z) + h(z, t)*Derivative(v(z, t), z)/2",
+        ],
+        ("z", "t"),
+        ("v", "h"),
+        4,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("t", "0", "1", "0"),
+            ("z/2 - 3*psi*t**2/4", "t", "-v/2 - 3*psi*t/2", "h"),
+        ],
+        f"{BAUMANN}, 5.6.8",
+        "the derivatives of h in the pressure neglected; the book's five constants include the z "
+        "translation twice (k2, k3): dimension 4, the scaling depends on the gravity psi",
+    ),
+    pdes(
+        "Baumann 5.6.11: Taylor's spherical blast wave",
+        [
+            "Derivative(rho(r, t), t) + u(r, t)*Derivative(rho(r, t), r)"
+            " + rho(r, t)*(Derivative(u(r, t), r) + 2*u(r, t)/r)",
+            "Derivative(u(r, t), t) + u(r, t)*Derivative(u(r, t), r) + p0*Derivative(p(r, t), r)/rho(r, t)",
+            "Derivative(p(r, t)*rho(r, t)**(-g), t) + u(r, t)*Derivative(p(r, t)*rho(r, t)**(-g), r)",
+        ],
+        ("r", "t"),
+        ("rho", "u", "p"),
+        4,
+        [
+            ("0", "1", "0", "0", "0"),
+            ("0", "t", "2*rho", "-u", "0"),
+            ("r", "0", "-2*rho", "u", "0"),
+            ("0", "0", "-rho", "0", "-p"),
+        ],
+        f"{BAUMANN}, 5.6.11, (5.84)-(5.86)",
+        "radial gas dynamics of a polytropic gas, g the ratio of the specific heats; time "
+        "translation and three scalings",
+    ),
+    # #173: Cantwell, Cherniha (ed.) 2015 (Didovych; Torrisi, Tracina), Al-Shomrani 2012,
+    # Cherniha, Davydovych, King (parabolic-elliptic systems, Tables 1 and 2)
+    pdes(
+        "Cantwell 10.6: natural convection boundary layer (stream function, temperature)",
+        [
+            "Derivative(psi(x, y), (y, 3)) + b*(T(x, y) - Tinf) + (Derivative(psi(x, y), x)*Derivative(psi(x, y), (y, 2)) - Derivative(psi(x, y), y)*Derivative(psi(x, y), x, y))/nu",
+            "Derivative(T(x, y), (y, 2)) - (Derivative(psi(x, y), y)*Derivative(T(x, y), x) - Derivative(psi(x, y), x)*Derivative(T(x, y), y))/alpha",
+        ],
+        ("x", "y"),
+        ("psi", "T"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "x", "0", "0"),
+            ("x", "y", "0", "-3*(T - Tinf)"),
+            ("0", "0", "1", "0"),
+            ("x", "0", "psi", "T - Tinf"),
+        ],
+        f"{CANTWELL}, Problem 10.6",
+        "psi_yyy + b (T - Tinf) + (psi_x psi_yy - psi_y psi_xy)/nu = 0, T_yy = (psi_y T_x - psi_x T_y)/alpha, b = beta g/rho; y -> y + f(x) for arbitrary f, here f = 1, x",
+    ),
+    pdes(
+        "Didovych: (1+2)-dimensional simplified Keller-Segel system",
+        [
+            "Derivative(rho(x, y, t), t) - Derivative(rho(x, y, t), (x, 2)) - Derivative(rho(x, y, t), (y, 2)) + Derivative(rho(x, y, t)*Derivative(c(x, y, t), x), x) + Derivative(rho(x, y, t)*Derivative(c(x, y, t), y), y)",
+            "Derivative(c(x, y, t), (x, 2)) + Derivative(c(x, y, t), (y, 2)) + rho(x, y, t) - 0*c(x, y, t)",
+        ],
+        ("x", "y", "t"),
+        ("rho", "c"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("t", "0", "0", "0", "x"),
+            ("t**2", "0", "0", "0", "2*t*x"),
+            ("0", "t", "0", "0", "y"),
+            ("0", "0", "0", "0", "1"),
+            ("0", "0", "0", "0", "t"),
+            ("0", "0", "1", "0", "0"),
+            ("y", "-x", "0", "0", "0"),
+            ("x", "y", "2*t", "-2*rho", "0"),
+        ],
+        f"{CHERNIHA_SOURCE}: Didovych, A (1+2)-dimensional simplified Keller-Segel model, Theorem 1",
+        "rho_t = Laplace(rho) - div(rho grad c), 0 = Laplace(c) + rho; f1(t), f2(t), g(t) arbitrary, here f1 = 1, t, t**2, f2 = t, g = 1, t",
+    ),
+    pdes(
+        "Didovych: simplified Keller-Segel system with bet c",
+        [
+            "Derivative(rho(x, y, t), t) - Derivative(rho(x, y, t), (x, 2)) - Derivative(rho(x, y, t), (y, 2)) + Derivative(rho(x, y, t)*Derivative(c(x, y, t), x), x) + Derivative(rho(x, y, t)*Derivative(c(x, y, t), y), y)",
+            "Derivative(c(x, y, t), (x, 2)) + Derivative(c(x, y, t), (y, 2)) + rho(x, y, t) - bet*c(x, y, t)",
+        ],
+        ("x", "y", "t"),
+        ("rho", "c"),
+        4,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("y", "-x", "0", "0", "0"),
+        ],
+        f"{CHERNIHA_SOURCE}: Didovych, A (1+2)-dimensional simplified Keller-Segel model, Remark",
+        "0 = Laplace(c) + rho - bet c, bet != 0: translations and the rotation",
+    ),
+    pdes(
+        "Torrisi, Tracina (98): advection reaction diffusion system",
+        [
+            "Derivative(u(x, t), t) - f0*Derivative(u(x, t), x)**2 - f0*u(x, t)*Derivative(u(x, t), (x, 2)) - u(x, t)*Derivative(u(x, t), x) - g1*u(x, t)**2 + g0*u(x, t) - g2*v(x, t) - g3",
+            "Derivative(v(x, t), t) - (g2*v(x, t) + g3)*(u(x, t) - 2*g0)/g2",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        3,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "exp(g0*t)", "-g0*exp(g0*t)*u", "-2*g0*(g2*v + g3)*exp(g0*t)/g2"),
+        ],
+        f"{CHERNIHA_SOURCE}: Torrisi, Tracina, An application of equivalence transformations to reaction diffusion equations, (98), (99)",
+        "case 1a with r = 1, c2 = 0, Gamma2 = g2 v + g3, H(sigma) = sigma",
+    ),
+    pdes(
+        "Al-Shomrani: generalized Ito system",
+        [
+            "Derivative(u(x, t), t) - Derivative(v(x, t), x)",
+            "Derivative(v(x, t), t) + 2*Derivative(v(x, t), (x, 3)) + 6*Derivative(u(x, t)*v(x, t), x) + 6*Derivative(w(x, t)*p(x, t), x)",
+            "Derivative(w(x, t), t) - Derivative(w(x, t), (x, 3)) - 3*u(x, t)*Derivative(w(x, t), x)",
+            "Derivative(p(x, t), t) - Derivative(p(x, t), (x, 3)) - 3*u(x, t)*Derivative(p(x, t), x)",
+        ],
+        ("x", "t"),
+        ("u", "v", "w", "p"),
+        4,
+        [
+            ("1", "0", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0", "0"),
+            ("0", "0", "0", "0", "w", "-p"),
+            ("x", "3*t", "-2*u", "-4*v", "0", "-6*p"),
+        ],
+        "Al-Shomrani, Lie groups analysis and contact transformations for Ito system, Abstr. Appl. Anal. 2012, 342680, (2.21)",
+        "v_t = -2 v_xxx - 6 (u v)_x - 6 (w p)_x as in (1.2), (2.24); (1.1) prints +2 v_xxx",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 1, case 1",
+        [
+            "Derivative(u(x, t), t) - Derivative((D1(u(x, t)))*Derivative(u(x, t), x), x) - (exp(v(x, t))*F(u(x, t)))",
+            "Derivative(v(x, t), (x, 2)) + exp(v(x, t))*G(u(x, t))",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        3,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("x", "2*t", "0", "-2"),
+        ],
+        f"{CDK}, Table 1, case 1",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 1, case 2",
+        [
+            "Derivative(u(x, t), t) - Derivative((D1(u(x, t)))*Derivative(u(x, t), x), x) - (v(x, t)**b*F(u(x, t)))",
+            "Derivative(v(x, t), (x, 2)) + v(x, t)**(b + 1)*G(u(x, t))",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        3,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("b*x", "2*b*t", "0", "-2*v"),
+        ],
+        f"{CDK}, Table 1, case 2",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 1, case 3",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (u(x, t)**(c + 1)*F(exp(v(x, t))*u(x, t)**a))",
+            "Derivative(v(x, t), (x, 2)) + u(x, t)**(c - k)*G(exp(v(x, t))*u(x, t)**a)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        3,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("(c - k)*x", "2*c*t", "-2*u", "2*a"),
+        ],
+        f"{CDK}, Table 1, case 3",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 1, case 4",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (u(x, t)**(c + 1)*F(v(x, t)*u(x, t)**b))",
+            "Derivative(v(x, t), (x, 2)) + v(x, t)*u(x, t)**(c - k)*G(v(x, t)*u(x, t)**b)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        3,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("(c - k)*x", "2*c*t", "-2*u", "2*b*v"),
+        ],
+        f"{CDK}, Table 1, case 4",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 1, case 5",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a1*exp(v(x, t))*u(x, t)**(c + 1))",
+            "Derivative(v(x, t), (x, 2)) + a2*exp(v(x, t))*u(x, t)**(c - k)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("x", "2*t", "0", "-2"),
+            ("0", "k*t", "-u", "c - k"),
+        ],
+        f"{CDK}, Table 1, case 5",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 1, case 6",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a1*v(x, t)**b*u(x, t)**(c + 1))",
+            "Derivative(v(x, t), (x, 2)) + a2*v(x, t)**(b + 1)*u(x, t)**(c - k)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("b*x", "2*b*t", "0", "-2*v"),
+            ("0", "k*b*t", "-b*u", "(c - k)*v"),
+        ],
+        f"{CDK}, Table 1, case 6",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 1, case 7",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a1*u(x, t)**(k + 1) + u(x, t)*v(x, t))",
+            "Derivative(v(x, t), (x, 2)) + a2*u(x, t)**k",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "-k*t", "u", "k*v"),
+            ("0", "-k*t**2", "2*t*u", "2*k*t*v + 2"),
+        ],
+        f"{CDK}, Table 1, case 7",
+        "phi(t) arbitrary, here phi = t, t**2; the paper's (k + 1) phi'' d/dv is phi'' d/dv",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 1, case 8",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**Rational(-4, 3))*Derivative(u(x, t), x), x) - (u(x, t)*F(u(x, t)*v(x, t)**3))",
+            "Derivative(v(x, t), (x, 2)) + u(x, t)*G(u(x, t)*v(x, t)**3)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("2*x", "0", "-3*u", "v"),
+            ("x**2", "0", "-3*x*u", "x*v"),
+        ],
+        f"{CDK}, Table 1, case 8",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 1, case 9",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**Rational(-4, 3))*Derivative(u(x, t), x), x) - (a1*u(x, t)**(1 + c)*v(x, t)**(3*c))",
+            "Derivative(v(x, t), (x, 2)) + a2*u(x, t)**(Rational(4, 3) + c)*v(x, t)**(3*c + 1)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        5,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("2*x", "0", "-3*u", "v"),
+            ("x**2", "0", "-3*x*u", "x*v"),
+            ("0", "4*c*t", "3*c*u", "-(Rational(4, 3) + c)*v"),
+        ],
+        f"{CDK}, Table 1, case 9",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 1, case 10",
+        [
+            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (exp((c + 1)*u(x, t))*F(v(x, t) + a*u(x, t)))",
+            "Derivative(v(x, t), (x, 2)) + exp(c*u(x, t))*G(v(x, t) + a*u(x, t))",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        3,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("c*x", "2*(c + 1)*t", "-2", "2*a"),
+        ],
+        f"{CDK}, Table 1, case 10",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 1, case 11",
+        [
+            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (exp((c + 1)*u(x, t))*F(v(x, t)*exp(b*u(x, t))))",
+            "Derivative(v(x, t), (x, 2)) + v(x, t)*exp(c*u(x, t))*G(v(x, t)*exp(b*u(x, t)))",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        3,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("c*x", "2*(c + 1)*t", "-2", "2*b*v"),
+        ],
+        f"{CDK}, Table 1, case 11",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 1, case 12",
+        [
+            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (a1*exp((c + 1)*u(x, t) + v(x, t)))",
+            "Derivative(v(x, t), (x, 2)) + a2*exp(c*u(x, t) + v(x, t))",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("x", "2*t", "0", "-2"),
+            ("0", "t", "-1", "c"),
+        ],
+        f"{CDK}, Table 1, case 12",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 1, case 13",
+        [
+            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (a1*exp((c + 1)*u(x, t))*v(x, t)**b)",
+            "Derivative(v(x, t), (x, 2)) + a2*exp(c*u(x, t))*v(x, t)**(b + 1)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("b*x", "2*b*t", "0", "-2*v"),
+            ("0", "b*t", "-b", "c*v"),
+        ],
+        f"{CDK}, Table 1, case 13",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 1, case 14",
+        [
+            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (a1*exp(u(x, t)) + v(x, t))",
+            "Derivative(v(x, t), (x, 2)) + a2*exp(u(x, t))",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "t", "-1", "-v"),
+            ("0", "t**2", "-2*t", "-2*t*v - 2"),
+        ],
+        f"{CDK}, Table 1, case 14",
+        "phi(t) arbitrary, here phi = t, t**2",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 1",
+        [
+            "Derivative(u(x, t), t) - Derivative((D1(u(x, t)))*Derivative(u(x, t), x), x) - (0)",
+            "Derivative(v(x, t), (x, 2)) + G(u(x, t))",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("x", "2*t", "0", "2*v"),
+            ("0", "0", "0", "x"),
+            ("0", "0", "0", "t*x"),
+            ("0", "0", "0", "1"),
+            ("0", "0", "0", "t"),
+        ],
+        f"{CDK}, Table 2, case 1",
+        "the arbitrary functions of t (and h(t, x)) instantiated",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 2",
+        [
+            "Derivative(u(x, t), t) - Derivative((D1(u(x, t)))*Derivative(u(x, t), x), x) - (F(u(x, t)))",
+            "Derivative(v(x, t), (x, 2)) + v(x, t)*G(u(x, t))",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "0", "0", "v"),
+            ("0", "0", "0", "t*v"),
+        ],
+        f"{CDK}, Table 2, case 2",
+        "the arbitrary functions of t (and h(t, x)) instantiated",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 3",
+        [
+            "Derivative(u(x, t), t) - Derivative((D1(u(x, t)))*Derivative(u(x, t), x), x) - (F(u(x, t)))",
+            "Derivative(v(x, t), (x, 2)) + a*v(x, t) + G(u(x, t))",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "0", "0", "cos(sqrt(a)*x)"),
+            ("0", "0", "0", "t*sin(sqrt(a)*x)"),
+        ],
+        f"{CDK}, Table 2, case 3",
+        "the arbitrary functions of t (and h(t, x)) instantiated",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 4",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a0*u(x, t)**(b + 1))",
+            "Derivative(v(x, t), (x, 2)) + a*v(x, t)*u(x, t)**(b - k)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("(b - k)*x", "2*b*t", "-2*u", "0"),
+            ("0", "0", "0", "v"),
+            ("0", "0", "0", "t*v"),
+        ],
+        f"{CDK}, Table 2, case 4",
+        "the arbitrary functions of t (and h(t, x)) instantiated",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 5",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (u(x, t)*v(x, t))",
+            "Derivative(v(x, t), (x, 2)) + 0",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("k*x", "0", "2*u", "0"),
+            ("0", "-k*t", "u", "k*v"),
+            ("0", "-k*t**2", "2*t*u", "2*k*t*v + 2"),
+        ],
+        f"{CDK}, Table 2, case 5",
+        "phi(t) arbitrary, here phi = t, t**2; the paper's (k + 1) phi'' d/dv is phi'' d/dv",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 6",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a1*u(x, t)**(k + 1))",
+            "Derivative(v(x, t), (x, 2)) + log(u(x, t)) + a2*v(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "-k*t", "u", "-1/a2"),
+            ("0", "0", "0", "cos(sqrt(a2)*x)"),
+        ],
+        f"{CDK}, Table 2, case 6",
+        "the arbitrary functions of t (and h(t, x)) instantiated",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 7",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a1*u(x, t)**(k + 1))",
+            "Derivative(v(x, t), (x, 2)) + u(x, t)**b + a2*v(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "-k*t", "u", "b*v"),
+            ("0", "0", "0", "t*cos(sqrt(a2)*x)"),
+        ],
+        f"{CDK}, Table 2, case 7",
+        "the arbitrary functions of t (and h(t, x)) instantiated",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 8",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a*u(x, t)**(c + 1))",
+            "Derivative(v(x, t), (x, 2)) + log(u(x, t))",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("(c - k)*x", "2*c*t", "-2*u", "2*(c - k)*v + x**2"),
+            ("0", "0", "0", "x"),
+            ("0", "0", "0", "t*x"),
+            ("0", "0", "0", "1"),
+            ("0", "0", "0", "t"),
+        ],
+        f"{CDK}, Table 2, case 8",
+        "the arbitrary functions of t (and h(t, x)) instantiated",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 9",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (a*u(x, t)**(c + 1))",
+            "Derivative(v(x, t), (x, 2)) + u(x, t)**b",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("(c - k)*x", "2*c*t", "-2*u", "2*(c - b - k)*v"),
+            ("0", "0", "0", "x"),
+            ("0", "0", "0", "t*x"),
+            ("0", "0", "0", "1"),
+            ("0", "0", "0", "t"),
+        ],
+        f"{CDK}, Table 2, case 9",
+        "the arbitrary functions of t (and h(t, x)) instantiated",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 10",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (0)",
+            "Derivative(v(x, t), (x, 2)) + log(u(x, t))",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "-2*k*t", "2*u", "-x**2"),
+            ("x", "2*t", "0", "2*v"),
+            ("0", "0", "0", "x"),
+            ("0", "0", "0", "t*x"),
+            ("0", "0", "0", "1"),
+            ("0", "0", "0", "t"),
+        ],
+        f"{CDK}, Table 2, case 10",
+        "the arbitrary functions of t (and h(t, x)) instantiated",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 11",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**k)*Derivative(u(x, t), x), x) - (0)",
+            "Derivative(v(x, t), (x, 2)) + u(x, t)**b",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "-k*t", "u", "b*v"),
+            ("x", "2*t", "0", "2*v"),
+            ("0", "0", "0", "x"),
+            ("0", "0", "0", "t*x"),
+            ("0", "0", "0", "1"),
+            ("0", "0", "0", "t"),
+        ],
+        f"{CDK}, Table 2, case 11",
+        "the arbitrary functions of t (and h(t, x)) instantiated",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 12",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**Rational(-4, 3))*Derivative(u(x, t), x), x) - (a*u(x, t))",
+            "Derivative(v(x, t), (x, 2)) + u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("2*x", "0", "-3*u", "v"),
+            ("x**2", "0", "-3*x*u", "x*v"),
+            ("0", "0", "0", "x"),
+            ("0", "0", "0", "t*x"),
+            ("0", "0", "0", "1"),
+            ("0", "0", "0", "t"),
+        ],
+        f"{CDK}, Table 2, case 12",
+        "the arbitrary functions of t (and h(t, x)) instantiated",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 13",
+        [
+            "Derivative(u(x, t), t) - Derivative((u(x, t)**Rational(-4, 3))*Derivative(u(x, t), x), x) - (0)",
+            "Derivative(v(x, t), (x, 2)) + u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("2*x", "0", "-3*u", "v"),
+            ("x**2", "0", "-3*x*u", "x*v"),
+            ("0", "4*t", "3*u", "3*v"),
+            ("0", "0", "0", "x"),
+            ("0", "0", "0", "t*x"),
+            ("0", "0", "0", "1"),
+            ("0", "0", "0", "t"),
+        ],
+        f"{CDK}, Table 2, case 13",
+        "the arbitrary functions of t (and h(t, x)) instantiated",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 14",
+        [
+            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (a0*exp((b + 1)*u(x, t)))",
+            "Derivative(v(x, t), (x, 2)) + a*v(x, t)*exp(b*u(x, t))",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("b*x", "2*(b + 1)*t", "-2", "0"),
+            ("0", "0", "0", "v"),
+            ("0", "0", "0", "t*v"),
+        ],
+        f"{CDK}, Table 2, case 14",
+        "the arbitrary functions of t (and h(t, x)) instantiated",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 15",
+        [
+            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (v(x, t))",
+            "Derivative(v(x, t), (x, 2)) + 0",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("x", "0", "2", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "t", "-1", "-v"),
+            ("0", "t**2", "-2*t", "-2*t*v - 2"),
+        ],
+        f"{CDK}, Table 2, case 15",
+        "phi(t) arbitrary, here phi = t, t**2",
+    ),
+    pdes(
+        "Cherniha-Davydovych-King Table 2, case 16",
+        [
+            "Derivative(u(x, t), t) - Derivative((exp(u(x, t)))*Derivative(u(x, t), x), x) - (a1*exp(u(x, t)))",
+            "Derivative(v(x, t), (x, 2)) + u(x, t) + a2*v(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "-t", "1", "-1/a2"),
+            ("0", "0", "0", "t*cos(sqrt(a2)*x)"),
+        ],
+        f"{CDK}, Table 2, case 16",
+        "the arbitrary functions of t (and h(t, x)) instantiated",
     ),
 ]
 
