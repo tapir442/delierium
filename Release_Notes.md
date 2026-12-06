@@ -4,7 +4,7 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
-### Not released yet
+### 2.11.0
 
 * verify_symmetries: powers whose symbolic exponents differ by a number only over a common denominator are combined; Gandarias, Venero, Ramirez (11) with symbolic n in the catalogue ([#184](https://github.com/tapir442/delierium/issues/184)).
 * LieAlgebra: cosh and sinh recognized as combinations of exponentials in the span check ([#202](https://github.com/tapir442/delierium/issues/202)).
