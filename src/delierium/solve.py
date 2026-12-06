@@ -80,7 +80,7 @@ from sympy.polys.polyerrors import CoercionFailed
 
 from delierium import symengine_backend
 from delierium.determining import simplified_residue
-from delierium.helpers import commensurable_families, generic_case
+from delierium.helpers import commensurable_families, generic_case, grouped_coefficients
 
 __all__ = [
     "SolverState",
@@ -246,7 +246,7 @@ def _identity_coefficients(
     polynomial = expand(numerator.xreplace(replacements))
     generators = [*variables, *powers, *opaque.values(), *replacements.values()]
     try:
-        coefficients = Poly(polynomial, *generators).coeffs()
+        coefficients = grouped_coefficients(polynomial, generators)
         if not any(c.has(*generators) for c in coefficients):
             return coefficients, "split"
     except PolynomialError:

@@ -382,3 +382,31 @@ def lie_derivative_printer(  # pylint: disable=keyword-arg-before-vararg,unused-
         for e in forms:
             print(e)
     return None
+
+
+def grouped_coefficients(expr: Expr, gens: Sequence[Basic]) -> list[Expr]:
+    """Poly(expr, *gens).coeffs() of an expanded expr, by grouping its terms
+    by their power product in gens (Poly over a domain with all the other
+    symbols and functions took most of the time: determining equations,
+    the solver's identities); Poly where a term is no monomial in gens.
+
+    >>> a, b, p, q = sp.symbols("a b p q")
+    >>> grouped_coefficients(a * p**2 + b * p**2 + a * q + 3, [p, q])
+    [a + b, a, 3]
+    """
+    groups: dict[tuple[int, ...], list[Expr]] = {}
+    index = {g: i for i, g in enumerate(gens)}
+    for term in sp.Add.make_args(expr):
+        exponents = [0] * len(gens)
+        rest = []
+        for f in sp.Mul.make_args(term):
+            base, e = f.as_base_exp()
+            if base in index and e.is_Integer and e > 0:
+                exponents[index[base]] += int(e)
+            elif f.has(*gens):
+                return sp.Poly(expr, *gens).coeffs()
+            else:
+                rest.append(f)
+        groups.setdefault(tuple(exponents), []).append(sp.Mul(*rest))
+    # Poly's order: the monomials descending in lex
+    return [c for c in (sp.Add(*groups[m]) for m in sorted(groups, reverse=True)) if c != 0]
