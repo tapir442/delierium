@@ -38,7 +38,12 @@ from delierium.janet_basis import (
     reduce_by_system,
 )
 from delierium.matrix_order import Context, Mgrevlex, Mgrlex, Mlex
-from delierium.multipliers import janet_completion
+from delierium.multipliers import (
+    JanetTree,
+    in_janet_class,
+    janet_completion,
+    vec_multipliers,
+)
 
 
 @pytest.mark.parametrize(
@@ -706,8 +711,12 @@ def test_derivatives_of_an_arbitrary_function_of_an_expression():
 def test_autoreduce_falls_back_to_smallest_first(monkeypatch, arbitrary):
     """With coefficient growth autoreduce starts again smallest first, not
     with arbitrary functions in the coefficients; the basis is the same (#139)."""
-    import delierium.janet_basis as jb
+    import delierium.janet_basis as janet_basis
 
+    # the globals of the functions janet_basis calls: with --doctest-modules,
+    # pytest may hold another copy of the modules
+    lhdp = janet_basis._autoreduce.__globals__
+    involutive = janet_basis.involutive_completion.__globals__
     x, y = symbols("x y")
     z, w = Function("z")(x, y), Function("w")(x, y)
     a = Function("a")(x) if arbitrary else x**2 + y
@@ -719,11 +728,58 @@ def test_autoreduce_falls_back_to_smallest_first(monkeypatch, arbitrary):
     ]
     expected = [str(e) for e in JanetBasis(system, [w, z], [x, y]).S]
     calls = []
-    smallest_first = jb._autoreduce_smallest_first
-    monkeypatch.setattr(jb, "GROWTH_TERMS", 0)
-    monkeypatch.setattr(jb, "GROWTH", 0)
-    monkeypatch.setattr(
-        jb, "_autoreduce_smallest_first", lambda *a: calls.append(1) or smallest_first(*a)
+    smallest_first = lhdp["_autoreduce_smallest_first"]
+    monkeypatch.setitem(lhdp, "GROWTH_TERMS", 0)
+    monkeypatch.setitem(involutive, "GB_GROWTH_TERMS", 0)  # the passes, not Gerdt-Blinkov (#199)
+    monkeypatch.setitem(lhdp, "GROWTH", 0)
+    monkeypatch.setitem(
+        lhdp, "_autoreduce_smallest_first", lambda *a: calls.append(1) or smallest_first(*a)
     )
     assert [str(e) for e in JanetBasis(system, [w, z], [x, y]).S] == expected
     assert bool(calls) is not arbitrary
+
+
+def test_janet_tree_agrees_with_vec_multipliers():
+    """The Janet tree gives the multipliers of vec_multipliers and the
+    unique Janet divisor (#161)."""
+    import random
+
+    rng = random.Random(1)
+    for _ in range(500):
+        n = rng.randint(1, 4)
+        monomials = list(
+            {tuple(rng.randint(0, 3) for _ in range(n)) for _ in range(rng.randint(1, 7))}
+        )
+        tree = JanetTree([(m, m) for m in monomials])
+        classes = {m: vec_multipliers(m, monomials, range(n)) for m in monomials}
+        assert {m: sorted(v) for m, v in tree.multipliers().items()} == {
+            m: sorted(c[0]) for m, c in classes.items()
+        }
+        for w in product(range(5), repeat=n):
+            divisors = [u for u in monomials if in_janet_class(w, u, *classes[u])]
+            assert tree.divisor(w) == (divisors[0] if divisors else None)
+            assert len(divisors) <= 1
+
+
+def test_incremental_completion_gives_the_same_basis(monkeypatch):
+    """Gerdt-Blinkov (#199) and the passes alone (as after coefficient
+    growth) give the same Janet basis; Schwarz, system (2.25)."""
+    # the module JanetBasis runs in (pytest may hold another copy of it)
+    janet_basis = JanetBasis._complete.__globals__
+
+    x, y = symbols("x y")
+    z, w = Function("z")(x, y), Function("w")(x, y)
+    system = [
+        diff(w, x, x) + 4 * diff(w, y) * y**2 - 8 * (y**2) * diff(z, x) - 8 * w * y,
+        diff(w, x, y) - diff(z, x, x) / 2 - diff(w, x) / (2 * y) - 6 * (y**2) * diff(z, y),
+        diff(w, y, y) - 2 * diff(z, x, y) - diff(w, y) / (2 * y) + w / (2 * y**2),
+        diff(z, y, y) + diff(z, y) / (2 * y),
+    ]
+    incremental = [str(e) for e in JanetBasis(system, [w, z], [x, y]).S]
+    assert len(incremental) > 2
+
+    def give_up(*_):
+        raise janet_basis["_GrowthError"]
+
+    monkeypatch.setitem(janet_basis, "involutive_completion", give_up)
+    assert [str(e) for e in JanetBasis(system, [w, z], [x, y]).S] == incremental

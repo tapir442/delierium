@@ -6,6 +6,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* Janet basis: Gerdt–Blinkov's incremental completion with a priority queue and Janet trees before the passes; catalogue Janet bases 82.8 s -> 63.2 s; `assumed_nonzero()` may list other factors, mostly fewer ([#199](https://github.com/tapir442/delierium/issues/199), [#161](https://github.com/tapir442/delierium/issues/161))
 * visualization: generators in 3D, and several 2D/3D projections side by side for more coordinates ([#182](https://github.com/tapir442/delierium/issues/182), [#201](https://github.com/tapir442/delierium/issues/201))
 * Janet basis: autoreduce switches to smallest equation first when the coefficients grow; Painlevé V 42 s -> 0.4 s, Painlevé VI 40 s ([#139](https://github.com/tapir442/delierium/issues/139))
 

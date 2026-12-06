@@ -6,8 +6,16 @@ whose leading derivatives are such monomials.
 
 from collections import namedtuple
 from collections.abc import Iterable, Sequence
+from typing import Any
 
-__all__ = ["MultiplierClass", "in_janet_class", "janet_completion", "vec_degree", "vec_multipliers"]
+__all__ = [
+    "JanetTree",
+    "MultiplierClass",
+    "in_janet_class",
+    "janet_completion",
+    "vec_degree",
+    "vec_multipliers",
+]
 
 
 def vec_degree(v: int, m: Sequence[int]) -> int:
@@ -179,3 +187,77 @@ def janet_completion(monomials: Iterable[Sequence[int]], n: int) -> set[tuple[in
         if not missing:
             return result
         result.add(min(missing, key=lambda m: (sum(m), tuple(reversed(m)))))
+
+
+class JanetTree:
+    """Janet's tree of a set of monomials (exponent vectors), variable 0
+    first (Gerdt, Blinkov, Yanovich, Construction of Janet bases I; #161).
+
+    Level k groups the monomials that agree in the variables before k by
+    their degree in variable k. A variable is multiplicative for a monomial
+    if its degree there is the highest of its group; so one walk gives all
+    multipliers (as vec_multipliers with Vars = 0, 1, ...), and the Janet
+    divisor of a monomial is found along a single path.
+
+    Several monomials may be equal; each is kept with its item (any object).
+
+    >>> tree = JanetTree([((1, 0), "a"), ((0, 1), "b")])
+    >>> tree.multipliers()
+    {'a': [0, 1], 'b': [1]}
+    >>> tree.divisor((1, 1)), tree.divisor((0, 3)), tree.divisor((0, 0))
+    ('a', 'b', None)
+    """
+
+    def __init__(self, monomials: Iterable[tuple[Sequence[int], Any]]) -> None:
+        self.items = [(tuple(m), item) for m, item in monomials]
+        self.n = len(self.items[0][0]) if self.items else 0
+        self.root = self._build(list(range(len(self.items))), 0)
+
+    def _build(self, indices: list[int], level: int) -> Any:
+        """The node of the monomials indices at this level: their degrees in
+        variable level, ascending, each with its subtree; at the end the
+        indices of the (equal) monomials."""
+        if level == self.n:
+            return indices
+        groups: dict[int, list[int]] = {}
+        for i in indices:
+            groups.setdefault(self.items[i][0][level], []).append(i)
+        return [(d, self._build(groups[d], level + 1)) for d in sorted(groups)]
+
+    def multipliers(self) -> dict[Any, list[int]]:
+        """The multiplicative variables of every item."""
+        result: dict[Any, list[int]] = {}
+        stack: list[tuple[Any, int, list[int]]] = [(self.root, 0, [])] if self.items else []
+        while stack:
+            node, level, mult = stack.pop()
+            if level == self.n:
+                for i in node:
+                    result[self.items[i][1]] = mult
+                continue
+            top = node[-1][0]
+            for d, child in node:
+                stack.append((child, level + 1, [*mult, level] if d == top else mult))
+        return result
+
+    def divisor_index(self, m: Sequence[int]) -> int | None:
+        """The index of the Janet divisor of m, or None: at each level the
+        group of m's degree, or the highest group if m's degree is higher
+        (the variable is multiplicative only there)."""
+        if not self.items:
+            return None
+        node = self.root
+        for level in range(self.n):
+            d, top = m[level], node[-1][0]
+            if d > top:
+                node = node[-1][1]
+                continue
+            child = next((c for e, c in node if e == d), None)
+            if child is None:
+                return None
+            node = child
+        return node[0]
+
+    def divisor(self, m: Sequence[int]) -> Any:
+        """The item of the Janet divisor of m, or None."""
+        i = self.divisor_index(m)
+        return None if i is None else self.items[i][1]
