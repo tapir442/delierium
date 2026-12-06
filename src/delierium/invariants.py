@@ -37,7 +37,6 @@ from sympy import (
     Piecewise,
     Rational,
     Symbol,
-    classify_ode,
     dsolve,
     exp,
     expand,
@@ -53,6 +52,7 @@ from sympy import (
 
 from delierium.helpers import (
     generic_case,
+    matching_hints,
     numeric_value,
     numerically_zero,
     plain_symbol,
@@ -296,7 +296,7 @@ def _solutions(ode: Eq, g: Expr) -> Iterator[list[Eq]]:
     """
     hints: list[str] = ["default"]
     with suppress(NotImplementedError, ValueError, RecursionError):
-        hints += [h for h in classify_ode(ode, g) if h in FAST_HINTS]
+        hints += matching_hints(ode, g, FAST_HINTS)
     for hint in dict.fromkeys(hints):
         try:
             solution = dsolve(ode, g, hint=hint)

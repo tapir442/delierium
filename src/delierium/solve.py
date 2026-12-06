@@ -47,7 +47,6 @@ from sympy import (
     Symbol,
     arg,
     cancel,
-    classify_ode,
     cos,
     diff,
     dsolve,
@@ -80,7 +79,12 @@ from sympy.polys.polyerrors import CoercionFailed
 
 from delierium import symengine_backend
 from delierium.determining import simplified_residue
-from delierium.helpers import commensurable_families, generic_case, grouped_coefficients
+from delierium.helpers import (
+    commensurable_families,
+    generic_case,
+    grouped_coefficients,
+    matching_hints,
+)
 
 __all__ = [
     "SolverState",
@@ -1035,7 +1039,7 @@ def _ode_solution(
         return None
     g = present[0]
     try:
-        hints = classify_ode(e, g)
+        hints = matching_hints(e, g, _FAST_HINTS)
     except (NotImplementedError, ValueError, TypeError, IndexError):
         return None
     for hint in hints:

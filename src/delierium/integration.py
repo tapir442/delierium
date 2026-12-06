@@ -78,7 +78,6 @@ from sympy import (
     Symbol,
     Tuple,
     cancel,
-    classify_ode,
     dsolve,
     exp,
     factor_list,
@@ -91,7 +90,13 @@ from sympy import (
 from sympy.core.function import AppliedUndef
 
 from delierium.canonical_forms import canonical_form
-from delierium.helpers import numeric_value, numerically_zero, plain_symbol, random_point
+from delierium.helpers import (
+    matching_hints,
+    numeric_value,
+    numerically_zero,
+    plain_symbol,
+    random_point,
+)
 from delierium.invariants import FAST_HINTS, canonical_coordinates
 from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField
 
@@ -570,7 +575,7 @@ class _Integration:
         name = _fresh(level.rhs, ["f"])[0]
         f = Function(name)(t)  # pylint: disable=not-callable
         ode = Eq(f.diff(t), level.rhs.subs(w0, f))
-        for hint in [h for h in classify_ode(ode, f) if h in FAST_HINTS]:
+        for hint in matching_hints(ode, f, FAST_HINTS):
             try:
                 solution = dsolve(ode, f, hint=hint)
             except (NotImplementedError, ValueError):
