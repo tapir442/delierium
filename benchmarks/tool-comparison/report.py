@@ -1,5 +1,6 @@
 """BENCHMARK.md from the results in this directory (the run of 2026-11-28 against
-delierium 2.7.2 + #121, refresh.sh): a summary per tool and one paragraph per catalogue entry where a tool
+delierium 2.7.2 + #121, refresh.sh, updated on 2026-12-06 against 2.10.0 + #181,
+refresh-181.sh): a summary per tool and one paragraph per catalogue entry where a tool
 differs from delierium.
 
     uv run python benchmarks/tool-comparison/report.py > BENCHMARK.md
@@ -23,9 +24,25 @@ from tests.symmetry_catalog import CATALOG  # noqa: E402
 CAT = {e.name: e for e in CATALOG}
 
 
+def current_name(name):
+    """The catalogue's name of an entry renamed after the tool runs (#178: D(...) for
+    Derivative(...), the constant D as d)."""
+    if name in CAT:
+        return name
+    for old, new in (("Derivative(", "D("), ("+ D H/", "+ d H/"), ("F = D H", "F = d H"), ("= D u_xx", "= d u_xx")):
+        name = name.replace(old, new)
+    return name
+
+
 def load(name):
     path = HERE / name
-    return [json.loads(line) for line in open(path)] if path.exists() else []
+    if not path.exists():
+        return []
+    rows = [json.loads(line) for line in open(path)]
+    for r in rows:
+        if isinstance(r.get("name"), str):
+            r["name"] = current_name(r["name"])
+    return rows
 
 
 def by_name(rows):
@@ -240,6 +257,11 @@ def raw_has_abs(tool):
 FRACTIONAL = {
     "Kamke 7.8": "y = v**(-2) gives v''' = 0; the generators with y**(3/2) are missing",
     "Kamke 7.9": "the generators with y**(5/3) are missing",
+    "Popovych, Ivanova 3.6g: f = 1/x, D = u**(-3/2), K = 1":
+        "the scaling 3 x d/dx - 2 u d/du and x**2 e**t (d/dx - 2 u/x d/du) are missing",
+    "Gungor Example 3.8, E(2)": "the rotation -y d/dx + x d/dy is missing",
+    "Bluman-Kumei Exercise 4.3-10: Madelung fluid, V(x) = -x":
+        "sqrt(v) in the equation; the generator with t**3 is missing",
     "Kamke 6.157": "x y**(5/3) d/dy is missing",
     "Nucci, Sanchini (45): linearizable third order equation":
         "the generators with u**(3/2) are missing (u = 4 v**(-2) linearizes it, as in Kamke 7.8)",
@@ -256,6 +278,9 @@ CRACK_RATIONAL = {
 }
 
 
+DIMSYM_ABS_B = ("Lahno, Zhdanov, Magda I.2:", "Lahno, Zhdanov, Magda III.3:",
+                "Lahno, Zhdanov, Magda III.4:")
+TRIG_DEPENDENT = ("CRC 2, 18.1 case", "Gungor Example 4.5, sphere")
 LABEL = {"reduce": "LIEPDE", "relie": "ReLie", "dimsym": "DIMSYM", "spde": "SPDE"}
 
 
@@ -288,11 +313,27 @@ def reduce_cause(tool, e, row, has_abs):
                     "Parameters: " + ", ".join(params) + ".")
         return ("Generators lost", "SPDE's solution of the determining equations loses "
                 "generators; not traced further.", "")
+    if row.get("status") == "same dimension" and not row.get("wrong_generators") \
+            and row.get("catalogue_not_in_span"):
+        return ("Same span, not recognized by delierium",
+                f"{label} gives e**(b x) and e**(-b x), the source cosh(b x) and sinh(b x): the "
+                f"same span, but delierium's span check (LieAlgebra._coordinates_of) does not "
+                f"rewrite the hyperbolic functions as exponentials (#202).", "")
+    if tool == "dimsym" and name.startswith(DIMSYM_ABS_B):
+        return ("abs(b) in the generators",
+                "DIMSYM's generators contain sin(abs(b) x), e**(abs(b) x), ...: the same span "
+                "as the published sin(b x), cosh(b x), ... for every real b. delierium takes "
+                "abs(b) as a function of its own and rejects them.", "")
     if name in has_abs:
         return ("abs() from REDUCE's simplification",
                 f"REDUCE simplifies the power of a product with a fractional exponent in the input "
                 f"to an expression with abs(u1); abs breaks the scalings, and {label} finds only "
                 f"those that survive it.", "")
+    if name.startswith(TRIG_DEPENDENT):
+        return ("Trigonometric functions of the dependent variables",
+                f"sin, cos or cot of a dependent variable in the equation; {label} splits the "
+                f"determining equations by them as independent functions (without "
+                f"sin**2 + cos**2 = 1) and loses the rotations.", "")
     if name in FRACTIONAL or name.startswith(("CRC 1, 10.5: u_t = (u**(-4/3)", *FRACTIONAL_CRC)):
         detail = FRACTIONAL.get(
             name, "the generators with u**(-4/3) are missing" if name.startswith("CRC 1, 10.5")
@@ -534,7 +575,7 @@ def section_symmgrp():
     return "\n".join(text + grouped(out, header=["entry", "equation", "dimension", "symmgrp"]))
 
 
-DELI = "delierium 2.7.2"
+DELI = "delierium 2.10.0 + #181"
 EXTRAS = "sympy-extras fbca643a"  # master after 0.0.3, with the fixes of #71 and #72
 
 DIVERGENCE = ("Divergence form",
@@ -972,13 +1013,15 @@ generators outside the span of the tool's generators; *not closed*: the tool's g
 not closed under commutators. The sources of the equations are in `tests/symmetry_catalog.py`;
 the Kamke equations of chapters 1 and 2 are those of SymPy's test suite.
 
-**Setup.** 2026-11-28; AMD Ryzen 9 7900X (12 cores, 24 threads), 29 GB, Linux 7.0;
-Python 3.14.4, SymPy 1.14.0, python-flint 0.9.0; {deli} + #121. The 21 entries from
-Cherniha (ed.), Lie and non-Lie Symmetries, were added on 2026-11-29 with the same setup
-(delierium 2.7.3, src unchanged; add-entries.sh), the 52 entries from articles of the
-journal Symmetry (MDPI) and related preprints on 2026-11-29 too (delierium 2.7.4, src unchanged).
-Every entry in its own process with a time limit (60 to 300 s, given per tool) and a memory
-limit, at most 3 processes at a time, nice 19. The scripts are in `benchmarks/`, the raw
+**Setup.** AMD Ryzen 9 7900X (12 cores, 24 threads), 29 GB, Linux 7.0; Python 3.14.4,
+SymPy 1.14.0, python-flint 0.9.0. The full run of 2026-11-28 (delierium 2.7.2 + #121; 2.7.3
+and 2.7.4 for the entries added on 2026-11-29) was updated on 2026-12-06 with {deli}
+(symengine 0.15.0; refresh-181.sh, HARDWARE-refresh-2026-12-06.md): every tool on the 316
+entries added since (only-181.txt), and delierium's own runs (Janet bases and timings, BLAD,
+CoCoA, Weyl algebras, solver, integrate_ode) on the whole catalogue; the other tools' results
+for the earlier entries are those of 2026-11-28/29. Every entry in its own process with a
+time limit (60 to 300 s, given per tool) and a memory limit, nice 19, at most 3 processes at
+a time (5 for the later stages of 2026-12-06). The scripts are in `benchmarks/`, the raw
 results in `benchmarks/tool-comparison/`; tools that may not be redistributed (MathLie,
 ReLie, DIMSYM) are not included, nor their output.
 
@@ -1089,6 +1132,7 @@ Articles:
 REPRO = """## Reproduction
 
     benchmarks/tool-comparison/refresh.sh      # everything below, about 8.7 hours at 3 processes
+    benchmarks/tool-comparison/refresh-181.sh  # new entries (only-181.txt) and delierium's runs, about 4 hours
     benchmarks/tool-comparison/pipeline.sh     # all tools
     benchmarks/tool-comparison/rerun.sh        # the stages repeated after the fix
     benchmarks/tool-comparison/extras-update.sh  # sympy-extras fbca643a

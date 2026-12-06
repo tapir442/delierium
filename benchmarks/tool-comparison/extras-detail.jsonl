@@ -6,6 +6,17 @@
 {"name": "Schwarz Example 5.43", "n": 2, "wrong": [], "generators": ["(0, y)", "(0, y**2)"]}
 {"name": "Schwarz Example 5.45", "n": 2, "wrong": [], "generators": ["(x, -x)", "(y, -y)"]}
 {"name": "Schwarz Example 5.49", "n": 2, "wrong": [], "generators": ["(x, 0)", "(0, y)"]}
+{"name": "Schwarz Example 5.1", "n": 4, "wrong": [], "generators": ["(1, 0)", "(x, 0)", "(x**2, 2*x*y)", "(0, y)"]}
+{"name": "Schwarz Example 5.10", "n": 0, "wrong": [], "generators": []}
+{"name": "Schwarz Example 5.37 a", "n": 2, "wrong": [], "generators": ["(x**2, 0)", "(0, 1)"]}
+{"name": "Schwarz Example 5.37 b", "n": 1, "wrong": [], "generators": ["(x**2, 0)"]}
+{"name": "Schwarz Example 5.37 c", "n": 2, "wrong": [], "generators": ["(x**2, 0)", "(0, 1)"]}
+{"name": "Schwarz Example 5.37 d", "n": 1, "wrong": [], "generators": ["(x**2, 0)"]}
+{"name": "Schwarz Example 5.39", "n": 3, "wrong": [], "generators": ["(x, 0)", "(x*y, -y**2)", "(0, y)"]}
+{"name": "Schwarz Example 5.40", "n": 2, "wrong": [], "generators": ["(x, -5*y/2)", "(x**2, -x*y)"]}
+{"name": "Schwarz Example 5.44", "n": 2, "wrong": [], "generators": ["(x, 0)", "(y**2, 0)"]}
+{"name": "Schwarz Example 5.47", "n": 2, "wrong": [], "generators": ["(x, 0)", "(y, 0)"]}
+{"name": "Schwarz Example 5.51", "n": 1, "wrong": [], "generators": ["(0, y)"]}
 {"name": "Hydon Example 4.1", "n": 2, "wrong": [], "generators": ["(0, y)", "(0, 1 - x**2)"]}
 {"name": "y''' = 1", "n": 5, "wrong": [], "generators": ["(1, 0)", "(x, 3*y)", "(0, 1)", "(0, x)", "(0, x**2)"]}
 {"name": "y'''' = 0", "n": 7, "wrong": [], "generators": ["(1, 0)", "(x, 0)", "(x**2, 3*x*y)", "(0, y)", "(0, 1)", "(0, x)", "(0, x**2)"]}
@@ -13,6 +24,18 @@
 {"name": "Kamke 1.535", "n": 1, "wrong": [], "generators": ["(x, y)"]}
 {"name": "isotropic harmonic oscillator in the plane", "n": 5, "wrong": [], "generators": ["(1, 0, 0)", "(0, x, 0)", "(0, y, 0)", "(0, 0, x)", "(0, 0, y)"]}
 {"name": "heat equation with logarithmic source", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
+{"name": "Bluman-Kumei Exercise 4.3-10: Madelung fluid, V(x) = -x", "n": 4, "wrong": [], "generators": ["(1, 0, 2*t, 0)", "(t, 0, t**2 + x, 0)", "(0, 1, 0, 0)", "(0, 0, 1, 0)"]}
+{"name": "Baumann 5.6.11: Taylor's spherical blast wave", "n": 1, "wrong": [], "generators": ["(0, 1, 0, 0, 0)"]}
+{"name": "Torrisi, Tracina (98): advection reaction diffusion system", "n": 2, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)"]}
+{"name": "Cherniha-Davydovych-King Table 1, case 3", "n": 2, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)"]}
+{"name": "Cherniha-Davydovych-King Table 1, case 4", "n": 2, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)"]}
+{"name": "Cherniha-Davydovych-King Table 1, case 8", "n": 2, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)"]}
+{"name": "Cherniha-Davydovych-King Table 1, case 10", "n": 2, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)"]}
+{"name": "Cherniha-Davydovych-King Table 1, case 11", "n": 2, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)"]}
+{"name": "CRC 2, 11.2.1: 2D shallow water equations", "n": 5, "wrong": [], "generators": ["(1, 0, 0, 0, 0, 0)", "(t, 0, 0, 1, 0, 0)", "(0, 1, 0, 0, 0, 0)", "(0, t, 0, 0, 1, 0)", "(0, 0, 1, 0, 0, 0)"]}
+{"name": "CRC 2, 18.1 case 1.4: nematic orientation waves, k1 = k2 = k3", "n": 3, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)", "(0, 0, 0, 1)"]}
+{"name": "CRC 2, 18.1 case 2.3: nematic orientation waves, I = 0, k1 = k2 = k3", "n": 4, "wrong": [], "generators": ["(1, 0, 0, 0)", "(x, 2*t, 0, 0)", "(0, 1, 0, 0)", "(0, 0, 0, 1)"]}
+{"name": "EqWorld 1.4.2: power-law Schroedinger, n = 2, w = a + i b", "n": 5, "wrong": [], "generators": ["(1, 0, 0, 0)", "(t, 0, -b*x/2, a*x/2)", "(x, 2*t, -a/2, -b/2)", "(0, 1, 0, 0)", "(0, 0, b, -a)"]}
 {"name": "Baumann p. 181: Ames u'' + u'/x + a exp(u) = 0", "n": 1, "wrong": [], "generators": ["(x, -2)"]}
 {"name": "Baumann p. 185: u'' - a u'**2 = 0", "n": 4, "wrong": [], "generators": ["(1, 0)", "(x, 0)", "(x**2, -x/a)", "(0, 1)"]}
 {"name": "Baumann p. 196: 4 w**2 w'' - 4 w' + 2 w - w**3 = 0", "n": 1, "wrong": [], "generators": ["(1, 0)"]}
@@ -57,6 +80,53 @@
 {"name": "Vaneeva, Bihlo, Popovych 18c: u_tt = -1 u_xx + eps1 u**q exp(-2 x)", "n": 2, "wrong": [], "generators": ["(1, 0, 2*u/(q - 1))", "(0, 1, 0)"]}
 {"name": "Vaneeva, Bihlo, Popovych 19b: u_tt = (eps u**(-4)) u_xx + u", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(x, 0, -u/2)", "(0, 1, 0)"]}
 {"name": "Vaneeva, Bihlo, Popovych 19c: u_tt = (eps u**(-4)) u_xx + -u", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(x, 0, -u/2)", "(0, 1, 0)"]}
+{"name": "Popovych, Ivanova 2.5c: f = 1/x, D = exp(u), K = 1", "n": 2, "wrong": [], "generators": ["(x, 0, 1)", "(0, 1, 0)"]}
+{"name": "Popovych, Ivanova 2.6b: f = exp(-2*x), D = exp(u), K = exp(u)", "n": 3, "wrong": [], "generators": ["(1, 0, -2)", "(0, 1, 0)", "(0, t, -1)"]}
+{"name": "Popovych, Ivanova 2.6c: f = exp(-2*x)*(exp(-x) + g)**(-3), D = exp(u), K = exp(u)", "n": 2, "wrong": [], "generators": ["(0, 1, 0)", "(0, t, -1)"]}
+{"name": "Popovych, Ivanova 3.5c: f = 1/x, D = u**mu, K = 1", "n": 2, "wrong": [], "generators": ["(x, 0, u/mu)", "(0, 1, 0)"]}
+{"name": "Popovych, Ivanova 3.6b: f = exp(-2*x), D = u**mu, K = u**mu", "n": 3, "wrong": [], "generators": ["(1, 0, -2*u/mu)", "(0, 1, 0)", "(0, t, -u/mu)"]}
+{"name": "Popovych, Ivanova 3.6d: f = exp(-2*x + g*exp(-x)), D = 1/u, K = 1/u", "n": 2, "wrong": [], "generators": ["(0, 1, 0)", "(0, t, u)"]}
+{"name": "Popovych, Ivanova 3.6f: f = exp(-2*x)/(exp(-x) + g)**((4 + 3*mu)/(1 + mu)), D = u**mu, K = u**mu", "n": 1, "wrong": [], "generators": ["(0, 1, 0)"]}
+{"name": "Popovych, Ivanova 3.6g: f = 1/x, D = u**(-3/2), K = 1", "n": 2, "wrong": [], "generators": ["(x, 0, -2*u/3)", "(0, 1, 0)"]}
+{"name": "Popovych, Ivanova 3.7b: f = exp(-2*x), D = u**(-4/3), K = u**(-4/3)", "n": 3, "wrong": [], "generators": ["(1, 0, 3*u/2)", "(0, 1, 0)", "(0, t, 3*u/4)"]}
+{"name": "Popovych, Ivanova 4.7b: f = 1, D = u**(-2), K = u**(-2)", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)", "(0, t, u/2)"]}
+{"name": "Lahno, Zhdanov, Magda I.1: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = -b**2, D = 0", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
+{"name": "Lahno, Zhdanov, Magda I.2: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = b**2, D = 0", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
+{"name": "Lahno, Zhdanov, Magda I.3: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 1, B = 0, D = 0", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)", "(0, 0, u)"]}
+{"name": "Lahno, Zhdanov, Magda I.4: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 2, B = 1, D = 0", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
+{"name": "Lahno, Zhdanov, Magda I.5: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 2, B = b**2 + 1, D = 0", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
+{"name": "Lahno, Zhdanov, Magda I.6: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 2, B = 1 - b**2, D = 0", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
+{"name": "Lahno, Zhdanov, Magda I.7: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = 1/(4*x**2), D = 0", "n": 2, "wrong": [], "generators": ["(x, t, 0)", "(0, 1, 0)"]}
+{"name": "Lahno, Zhdanov, Magda I.8: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = (1/4 - b**2)/x**2, D = 0", "n": 2, "wrong": [], "generators": ["(x, t, 0)", "(0, 1, 0)"]}
+{"name": "Lahno, Zhdanov, Magda I.9: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = (b**2 + 1/4)/x**2, D = 0", "n": 2, "wrong": [], "generators": ["(x, t, 0)", "(0, 1, 0)"]}
+{"name": "Lahno, Zhdanov, Magda I.10: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 1/x, B = 0, D = 0", "n": 3, "wrong": [], "generators": ["(x, t, 0)", "(0, 1, 0)", "(0, 0, u)"]}
+{"name": "Lahno, Zhdanov, Magda I.11: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = 0, D = 0", "n": 3, "wrong": [], "generators": ["(x, t, 0)", "(0, 1, 0)", "(0, 0, u)"]}
+{"name": "Lahno, Zhdanov, Magda I.12: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = (n - 1)**2/(4*x**2), D = 0", "n": 2, "wrong": [], "generators": ["(x, t, 0)", "(0, 1, 0)"]}
+{"name": "Lahno, Zhdanov, Magda I.13: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = ((n - 1)**2 - b**2)/(4*x**2), D = 0", "n": 2, "wrong": [], "generators": ["(x, t, 0)", "(0, 1, 0)"]}
+{"name": "Lahno, Zhdanov, Magda I.14: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = (b**2 + (n - 1)**2/4)/x**2, D = 0", "n": 2, "wrong": [], "generators": ["(x, t, 0)", "(0, 1, 0)"]}
+{"name": "Lahno, Zhdanov, Magda II.1: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = 0, D = k*t/x**3", "n": 3, "wrong": [], "generators": ["(x, t, 0)", "(0, 0, u)", "(0, 0, u*x)"]}
+{"name": "Lahno, Zhdanov, Magda II.2: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = 1/(4*x**2), D = k*t/x**3", "n": 1, "wrong": [], "generators": ["(x, t, 0)"]}
+{"name": "Lahno, Zhdanov, Magda II.3: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = (1/4 - b**2)/x**2, D = k*t/x**3", "n": 1, "wrong": [], "generators": ["(x, t, 0)"]}
+{"name": "Lahno, Zhdanov, Magda II.4: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = -2/x**2, D = k*t/x**3", "n": 1, "wrong": [], "generators": ["(x, t, 0)"]}
+{"name": "Lahno, Zhdanov, Magda II.5: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = (b**2 + 1/4)/x**2, D = k*t/x**3", "n": 1, "wrong": [], "generators": ["(x, t, 0)"]}
+{"name": "Lahno, Zhdanov, Magda II.6: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 1/x, B = 0, D = k*t/x**3", "n": 2, "wrong": [], "generators": ["(x, t, 0)", "(0, 0, u)"]}
+{"name": "Lahno, Zhdanov, Magda II.7: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 2/x, B = 0, D = k*t/x**3", "n": 2, "wrong": [], "generators": ["(x, t, 0)", "(0, 0, u)"]}
+{"name": "Lahno, Zhdanov, Magda II.8: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = 0, D = k*t/x**3", "n": 2, "wrong": [], "generators": ["(x, t, 0)", "(0, 0, u)"]}
+{"name": "Lahno, Zhdanov, Magda II.9: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 3/x, B = 1/x**2, D = k*t/x**3", "n": 1, "wrong": [], "generators": ["(x, t, 0)"]}
+{"name": "Lahno, Zhdanov, Magda II.10: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = (n - 1)**2/(4*x**2), D = k*t/x**3", "n": 1, "wrong": [], "generators": ["(x, t, 0)"]}
+{"name": "Lahno, Zhdanov, Magda II.11: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = ((n - 1)**2 - b**2)/(4*x**2), D = k*t/x**3", "n": 1, "wrong": [], "generators": ["(x, t, 0)"]}
+{"name": "Lahno, Zhdanov, Magda II.12: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = (n - 2)/x**2, D = k*t/x**3", "n": 1, "wrong": [], "generators": ["(x, t, 0)"]}
+{"name": "Lahno, Zhdanov, Magda II.13: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = n/x, B = (b**2 + (n - 1)**2/4)/x**2, D = k*t/x**3", "n": 1, "wrong": [], "generators": ["(x, t, 0)"]}
+{"name": "Lahno, Zhdanov, Magda III.1: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = 0, D = k*t", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(0, 0, u)", "(0, 0, u*x)"]}
+{"name": "Lahno, Zhdanov, Magda III.2: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 1, B = 0, D = k*t", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, -k*u*x)", "(0, 0, u)"]}
+{"name": "Lahno, Zhdanov, Magda III.3: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = b**2, D = k*t", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, -k*u/b**2)"]}
+{"name": "Lahno, Zhdanov, Magda III.4: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 0, B = -b**2, D = k*t", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, k*u/b**2)"]}
+{"name": "Lahno, Zhdanov, Magda III.5: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 1, B = 1/4, D = k*t", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, -4*k*u)"]}
+{"name": "Lahno, Zhdanov, Magda III.6: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 1, B = (1 - b**2)/4, D = k*t", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 4*k*u/(b**2 - 1))"]}
+{"name": "Lahno, Zhdanov, Magda III.7: u_tt = u_xx - u_x**2/u + A u_x + B u log(u) + D u, A = 1, B = b**2 + 1/4, D = k*t", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, -4*k*u/(4*b**2 + 1))"]}
+{"name": "Lahno, Zhdanov, Magda (5.9): u_tx = lam*exp(-m*t)*u**(m + 1)", "n": 3, "wrong": [], "generators": ["(1, 0, u)", "(0, 1, 0)", "(0, x, -u/m)"]}
+{"name": "Lahno, Zhdanov, Magda (5.10): u_tx = lam*exp(t)*exp(u*exp(-t))", "n": 2, "wrong": [], "generators": ["(1, 0, u)", "(0, 1, 0)"]}
+{"name": "Lahno, Zhdanov, Magda Table I, 7: u_tx = lam*x**(-m - 2)*u**(m + 1)", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(t, 0, -u/m)", "(0, x, u + u/m)"]}
 {"name": "Zhdanov 2005, dimension 5: u_t = u_xx + u u_x/x - u**2/x**2 - 2 u/x**2", "n": 3, "wrong": [], "generators": ["(x, 2*t, 0)", "(t*x, t**2, -x**2)", "(0, 1, 0)"]}
 {"name": "Kamke 1.518", "n": 1, "wrong": [], "generators": ["(1, 0)"]}
 {"name": "Kamke 1.521", "n": 1, "wrong": [], "generators": ["(x, 3*y/2)"]}
@@ -202,8 +272,6 @@
 {"name": "CRC 2, 8.16.1 (8.390): (a(s) eta + du du) d2u = 0", "n": 5, "wrong": [], "generators": ["(1, 0, 0, 0)", "(t, x, y, u)", "(0, 1, 0, 0)", "(0, 0, 1, 0)", "(0, 0, 0, 1)"]}
 {"name": "CRC 2, 9.3.1, glacier case 2: H_t = (H**2 Phi(sigma))_x + F, F = C, z0 = A sqrt(x)", "n": 1, "wrong": [], "generators": ["(0, 1, 0)"]}
 {"name": "CRC 2, 9.3.1, glacier case 2, A = 0: H_t = (H**2 Phi(sigma))_x + F, F = C, z0 = 0", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
-{"name": "CRC 2, 9.3.1, glacier case 6: H_t = (H**2 Phi(sigma))_x + F, Phi = sigma**alpha, F = C H**(2 (alpha + 1)) + D H/(2 alpha + 1), z0 = 0", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
-{"name": "CRC 2, 9.3.1, glacier case 6, C = 0: H_t = (H**2 Phi(sigma))_x + F, Phi = sigma**alpha, F = D H/(2 alpha + 1), z0 = 0", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(x, 0, H*alpha/(2*alpha + 1) + H/(2*alpha + 1))", "(0, 1, 0)"]}
 {"name": "CRC 2, 9.8, soil water II.1, C != 0: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = exp(u), l = A exp(u), p = Bc exp(u) + C", "n": 3, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)", "(0, 0, 1, 0)"]}
 {"name": "CRC 2, 9.8, soil water II.1, C = 0, B = A**2/4: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = exp(u), l = A exp(u), p = A**2 exp(u)/4", "n": 4, "wrong": [], "generators": ["(1, 0, 0, 0)", "(t, 0, 0, -1)", "(0, 1, 0, 0)", "(0, 0, 1, 0)"]}
 {"name": "CRC 2, 9.8, soil water III.1, C != 0: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = u**s, l = A u**s, p = Bc u**(s + 1) - C u/s", "n": 3, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)", "(0, 0, 1, 0)"]}
@@ -262,10 +330,21 @@
 {"name": "Orhan (10): fin equation (k(y) y')' = h(y), h = c y**2 + r y**4, k = h'/m**2", "n": 1, "wrong": [], "generators": ["(1, 0)"]}
 {"name": "Huang, Li, Yu, Table 1.7: u_tt + (K u_xxx)_x - (D u_x)_x = F, K = u**(-4), D = d*u**(-4), F = w*u/4 + f*u**(-3)", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
 {"name": "Huang, Li, Yu, Table 1.10: u_tt + (K u_xxx)_x - (D u_x)_x = F, K = u**(-4), D = 0, F = f*u", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)", "(0, x, -u)"]}
-{"name": "Cherniha, Serov, Pliukhin, Table 1.2: u_t = Derivative(exp(u)*Derivative(u, x), x) + p", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)", "(0, x, 2)"]}
-{"name": "Cherniha, Serov, Pliukhin, Table 1.3: u_t = Derivative(exp(u)*Derivative(u, x), x) + exp(u)*Derivative(u, x) + 2*exp(u)/9", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(t, 0, -1)", "(0, 1, 0)"]}
-{"name": "Cherniha, Serov, Pliukhin, Table 1.4: u_t = Derivative(exp(u)*Derivative(u, x), x) + exp(u)*Derivative(u, x) + 2*exp(u)/9 + p", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
-{"name": "Cherniha, Serov, Pliukhin, Table 1.5: u_t = Derivative(exp(u)*Derivative(u, x), x) + l3*exp(u)*Derivative(u, x) + l6*exp(u) + p", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
 {"name": "Bruzon, Garrido, Recio (6): ZK with n = 1, m = q = -1/3, f1/h1 < 0", "n": 4, "wrong": [], "generators": ["(1, 0, 0, 0)", "(t, 2*f2*t/3 + x/3, 0, a/2 + u/2)", "(0, 1, 0, 0)", "(0, 0, 1, 0)"]}
 {"name": "Batsukh, Zunderiya, Theorem 2.1 b): f = k3 exp(k2 u) + k5, g = k1 exp(k2 u)", "n": 1, "wrong": [], "generators": ["(0, 1, 0)"]}
 {"name": "Batsukh, Zunderiya, Theorem 2.1 c): f = k5, g = k1 exp(k2 u)", "n": 2, "wrong": [], "generators": ["(x, 0, 2/k2)", "(0, 1, 0)"]}
+{"name": "Gungor Example 3.8, nilpotent", "n": 5, "wrong": [], "generators": ["(1, 0)", "(x, y/3)", "(y, 0)", "(y**2, 0)", "(0, 1)"]}
+{"name": "Gungor Example 4.5, sphere", "n": 1, "wrong": [], "generators": ["(1, 0)"]}
+{"name": "Gungor Example 4.11, m = -15/7", "n": 1, "wrong": [], "generators": ["(x, y/7)"]}
+{"name": "Gungor Example 4.11, m = -20/7", "n": 1, "wrong": [], "generators": ["(x, 6*y/7)"]}
+{"name": "Gungor Example 4.16, (133)", "n": 1, "wrong": [], "generators": ["(1, 0)"]}
+{"name": "Gungor Example 4.16, k = 1", "n": 1, "wrong": [], "generators": ["(1, 0)"]}
+{"name": "Gungor Example 4.16, (137)", "n": 1, "wrong": [], "generators": ["(1, 0)"]}
+{"name": "Gungor Example 5.12", "n": 1, "wrong": [], "generators": ["(0, y)"]}
+{"name": "Gungor Example 5.13", "n": 3, "wrong": [], "generators": ["(x, y)", "(x*y, y**2/2 - x**2/(2*a))", "(0, 1)"]}
+{"name": "GeM (4.3): planar polytropic gas dynamics, gamma = 3", "n": 4, "wrong": [], "generators": ["(1, 0, 0, 0, 0)", "(t, 0, 1, 0, 0)", "(x, t, 0, P, R)", "(0, 1, 0, 0, 0)"]}
+{"name": "LieDiscover: damped Burgers u_t = u_xx - u u_x - mu u", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
+{"name": "Timoshenko beam, damped, chi nonlinear, d**2 = 4 k rho2", "n": 6, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)", "(0, 0, 1, 0)", "(0, 0, t, 0)", "(0, 0, x, -1)", "(0, 0, t*x, -t + 4*rho2/d)"]}
+{"name": "Timoshenko beam, damped, chi nonlinear, d**2 - 4 k rho2 = lam**2", "n": 5, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)", "(0, 0, 1, 0)", "(0, 0, t, 0)", "(0, 0, x, -1)"]}
+{"name": "Timoshenko beam, damped, chi nonlinear, d**2 - 4 k rho2 = -lam**2", "n": 5, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)", "(0, 0, 1, 0)", "(0, 0, t, 0)", "(0, 0, x, -1)"]}
+{"name": "Gandarias, Venero, Ramirez u_t = (u**3)_xx + 5/2/(x + lam) (u**3)_x", "n": 3, "wrong": [], "generators": ["(1 + x/lam, 0, u/lam)", "(0, 1, 0)", "(0, t, -u/2)"]}

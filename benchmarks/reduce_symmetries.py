@@ -322,6 +322,8 @@ def compare(row):
     cases, expr = parse_output(row["output"], entry, row["names"])
     if "Unable to find all substitutions" in row["output"]:
         return {"status": "LIEPDE needs a solved form"}
+    if "Continuing with parsing only" in row["output"]:
+        return {"status": "LIEPDE: one substitution in the rhs of another, not run"}
     if "one_of(" in row["output"]:
         return {"status": "several roots for the leading derivative (one_of), not solved"}
     if not cases:

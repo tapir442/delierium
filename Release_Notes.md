@@ -22,6 +22,8 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 * Catalogue: 1355 entries (#173, [#178](https://github.com/tapir442/delierium/issues/178),
   [#174](https://github.com/tapir442/delierium/issues/174), [#160](https://github.com/tapir442/delierium/issues/160));
   equations are written with `D` for `Derivative`.
+* BENCHMARK.md updated against #181 on all 1355 entries; the comparisons now cover the 185 PDE
+  systems ([#181](https://github.com/tapir442/delierium/issues/181)).
 
 ### 2.10.0
 

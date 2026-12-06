@@ -293,13 +293,8 @@ def run_catalog(tool, entry):
             system, functions, variables, _ = d._linear_system_ode(eqs[0], dep[0], indep[0])
         elif entry.kind == "odes":
             system, functions, variables, _ = d._linear_system_odes(eqs, dep, indep)
-        else:
-            infs = d.create_infinitesimals(dep, indep)
-            plain = {f: Symbol(f.func.__name__) for f in dep}
-            det = d.overdetermined_system_pde(eqs[0], dep, indep, infinitesimals=infs)
-            system = [e.xreplace(plain) for e in det]
-            functions = [infs[v].xreplace(plain) for v in indep + dep]
-            variables = indep + [plain[f] for f in dep]
+        else:  # a scalar PDE or a system of PDEs
+            system, functions, variables = d.determining_system(eqs, dep, indep)
         return {"rank": janet_rank(system, functions, variables)}
     if tool == "deli_gens":
         return {"ok": deli_verify(eqs, dep, indep, entry.parsed_generators())}
