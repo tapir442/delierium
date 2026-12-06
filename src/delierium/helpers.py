@@ -1,6 +1,7 @@
 """Convenience functions"""
 
 import builtins
+import heapq
 import os
 import random
 from collections.abc import Callable, Iterable, Sequence
@@ -431,3 +432,51 @@ def matching_hints(ode: Expr, func: Expr, hints: Iterable[str]) -> list[str]:
     # as classify_ode: one problem for all solvers, without its power series part
     problem = SingleODEProblem(ode, func, func.args[0], prep=True)
     return [h for h in allhints if h in wanted and solver_map[h](problem).matches()]
+
+
+class PriorityQueue:
+    """Items by a key, the lowest first; gt(a, b) says whether key a is
+    higher than key b, ties are popped in the order of arrival. For the
+    incremental Janet basis (janet_basis, #199).
+
+    >>> q = PriorityQueue(lambda a, b: a > b)
+    >>> for item in ["b", "a", "c", "a2"]:
+    ...     q.push(item[0], item)
+    >>> [q.pop() for _ in range(len(q))], bool(q)
+    (['a', 'a2', 'b', 'c'], False)
+    """
+
+    def __init__(self, gt: Callable[[Any, Any], bool]) -> None:
+        self.heap: list[_Queued] = []
+        self.gt = gt
+        self.count = 0
+
+    def push(self, key: Any, item: Any) -> None:
+        """Queue the item under the key."""
+        heapq.heappush(self.heap, _Queued(key, self.count, item, self.gt))
+        self.count += 1
+
+    def pop(self) -> Any:
+        """The item with the lowest key, removed."""
+        return heapq.heappop(self.heap).item
+
+    def __len__(self) -> int:
+        return len(self.heap)
+
+
+class _Queued:
+    """An entry of PriorityQueue: ordered by its key, then by arrival.
+
+    >>> _Queued(1, 0, "a", lambda a, b: a > b) < _Queued(1, 1, "b", lambda a, b: a > b)
+    True
+    """
+
+    __slots__ = ("gt", "item", "key", "n")
+
+    def __init__(self, key: Any, n: int, item: Any, gt: Callable[[Any, Any], bool]) -> None:
+        self.key, self.n, self.item, self.gt = key, n, item, gt
+
+    def __lt__(self, other: "_Queued") -> bool:
+        if self.key != other.key:
+            return bool(self.gt(other.key, self.key))
+        return self.n < other.n
