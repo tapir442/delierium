@@ -12,6 +12,7 @@ deselected by default; run with
 """
 
 import random
+from functools import cache
 
 import pytest
 from sympy import (
@@ -79,9 +80,20 @@ def entry_param(entry, check):
     return pytest.param(entry, marks=marks, id=entry.name)
 
 
+@cache
 def janet_basis(entry):
+    """The Janet basis of the determining equations, once per entry
+    (test_dimension and test_algebra_of_the_janet_basis)."""
     indep, dep = entry.variables()
     return determining_janet_basis(entry.parsed_equations(), dep, indep)
+
+
+@cache
+def given_algebra(entry):
+    """The Lie algebra of the listed generators, once per entry (its
+    structure constants are cached)."""
+    coordinates = [Symbol(v) for v in entry.independent + entry.dependent]
+    return LieAlgebra(entry.parsed_generators(), coordinates)
 
 
 @pytest.mark.parametrize("entry", [entry_param(e, "generators") for e in CATALOG if e.generators])
@@ -115,9 +127,7 @@ def check_dimension(entry):
 def test_closed_under_commutators(entry):
     """The generators of a complete list span a Lie algebra: every commutator
     is a constant linear combination of them (NotClosedError otherwise)."""
-    coordinates = [Symbol(v) for v in entry.independent + entry.dependent]
-    algebra = LieAlgebra(entry.parsed_generators(), coordinates)
-    assert len(algebra.structure_constants) == entry.dimension
+    assert len(given_algebra(entry).structure_constants) == entry.dimension
 
 
 @pytest.mark.parametrize(
@@ -133,7 +143,6 @@ def test_algebra_of_the_janet_basis(entry):
     without generators (LieAlgebra.from_janet_basis), is that of the
     complete list of generators: the same derived and lower central series,
     center, rank of the Killing form and, up to dimension 4, type."""
-    coordinates = [Symbol(v) for v in entry.independent + entry.dependent]
 
     def invariants(algebra):
         return (
@@ -145,8 +154,9 @@ def test_algebra_of_the_janet_basis(entry):
             str(algebra.type()),
         )
 
-    given = LieAlgebra(entry.parsed_generators(), coordinates)
-    assert invariants(LieAlgebra.from_janet_basis(janet_basis(entry))) == invariants(given)
+    assert invariants(LieAlgebra.from_janet_basis(janet_basis(entry))) == invariants(
+        given_algebra(entry)
+    )
 
 
 def pure_scaling(generator, coordinates):
