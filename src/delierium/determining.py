@@ -19,6 +19,8 @@ from sympy import (
     Pow,
     Subs,
     Symbol,
+    cancel,
+    default_sort_key,
     diff,
     exp,
     expand,
@@ -280,13 +282,7 @@ def simplified_residue(residue: Expr) -> Expr:
     residue = simplify(residue)
     if residue == 0:
         return residue
-    generators: dict[tuple[Expr, Expr], Dummy] = {}
-    powers = {}
-    for p in residue.atoms(Pow):
-        if not p.exp.is_number:
-            n, s = p.exp.as_coeff_Add()
-            powers[p] = generators.setdefault((p.base, s), Dummy()) * p.base**n
-    if expand(numer(together(residue.xreplace(powers)))) == 0:
+    if expand(numer(together(residue.xreplace(_symbolic_powers(residue))))) == 0:
         return sympify(0)
     # simplify misses sin(2 x) tan(x) + cos(2 x) - 1 (CRC Vol. 2, 18.1)
     if residue.has(TrigonometricFunction) and simplify(expand_trig(residue)) == 0:
@@ -298,6 +294,38 @@ def simplified_residue(residue: Expr) -> Expr:
     if simplify(local) == 0 or simplify(_lambert_w_rewritten(local)) == 0:
         return sympify(0)
     return residue
+
+
+def _symbolic_powers(residue: Expr) -> dict[Expr, Expr]:
+    """Every power b**e with a symbolic exponent as G*b**k, k a number and G a
+    new symbol shared by the powers of b whose exponents differ by numbers:
+    e.g. (x + l)**((3 n + 1)/(n + 1)) and (x + l)**(2 (2 n + 1)/(n + 1)),
+    whose exponents differ by 1 only over a common denominator (#184).
+
+    >>> from sympy import symbols
+    >>> x, n = symbols("x n")
+    >>> p, q = x ** ((3 * n + 1) / (n + 1)), x ** (2 * (2 * n + 1) / (n + 1))
+    >>> r = _symbolic_powers(p * x - q)
+    >>> (r[p] * x - r[q]).expand()
+    0
+    """
+    exponents: dict[Expr, list[tuple[Expr, Dummy]]] = {}
+    powers = {}
+    for p in sorted(residue.atoms(Pow), key=default_sort_key):
+        if p.exp.is_number:
+            continue
+        n, s = p.exp.as_coeff_Add()
+        known = exponents.setdefault(p.base, [])
+        for e, g in known:
+            k = cancel(p.exp - e)
+            if k.is_number:
+                powers[p] = g * p.base**k
+                break
+        else:
+            g = Dummy()
+            known.append((s, g))
+            powers[p] = g * p.base**n
+    return powers
 
 
 def _lambert_w_rewritten(expr: Expr) -> Expr:

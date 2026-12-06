@@ -6,6 +6,8 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* verify_symmetries: powers whose symbolic exponents differ by a number only over a common denominator are combined; Gandarias, Venero, Ramirez (11) with symbolic n in the catalogue ([#184](https://github.com/tapir442/delierium/issues/184)).
+* LieAlgebra: cosh and sinh recognized as combinations of exponentials in the span check ([#202](https://github.com/tapir442/delierium/issues/202)).
 * canonical_coordinates: a KeyError inside SymPy's dsolve (Bluman-Kumei 4.138) no longer escapes ([#185](https://github.com/tapir442/delierium/issues/185)).
 * Solver: the ansatz about 2.5 times faster (Kamke 6.93 37 -> 13 s, 6.185 56 -> 18 s): exact null space, condition matrix in one pass, derivatives of the ansatz once; with the optional extra `fast` (SymEngine) expansion and substitution there ([#181](https://github.com/tapir442/delierium/issues/181)).
 * LieAlgebra: structure constants with roots of parameters (sqrt(f)) by the fast evaluation at points, the parameters kept as symbols: Huang-Li-Yu 1.10 95 s -> 0.1 s ([#181](https://github.com/tapir442/delierium/issues/181)).

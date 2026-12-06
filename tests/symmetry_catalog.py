@@ -16916,7 +16916,22 @@ PAPERS_160B = [
             ("(x + lam)**(-1/2)", "0", "-(x + lam)**(-3/2)*u/2"),
         ),
         GANDARIAS_SOURCE + ", (11)",
-        "n = 3, C = (3 n + 1)/(n + 1); for symbolic n the generator (x + lam)**((1 - n)/(n + 1)) d/dx - 2/(n + 1) (x + lam)**(-2 n/(n + 1)) u d/du is right but verify_symmetries does not simplify the residue to 0",
+        "n = 3, C = (3 n + 1)/(n + 1)",
+    ),
+    Entry(
+        "Gandarias, Venero, Ramirez u_t = (u**n)_xx + C/(x + lam) (u**n)_x, C = (3 n + 1)/(n + 1)",
+        ("D(u(x, t), t) - D(u(x, t)**n, (x, 2)) - (3*n + 1)/((n + 1)*(x + lam))*D(u(x, t)**n, x)",),
+        ("x", "t"),
+        ("u",),
+        4,
+        (
+            ("0", "1", "0"),
+            ("x + lam", "2*t", "0"),
+            ("0", "-t", "u/(n - 1)"),
+            ("(x + lam)**((1 - n)/(n + 1))", "0", "-2*(x + lam)**(-2*n/(n + 1))*u/(n + 1)"),
+        ),
+        GANDARIAS_SOURCE + ", (11)",
+        "n != 0, +-1; symbolic exponents (#184)",
     ),
 ]
 

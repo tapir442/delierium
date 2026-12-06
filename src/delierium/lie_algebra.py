@@ -564,7 +564,11 @@ class LieAlgebra:
         """
         r, n = self.dimension, len(self.coordinates)
         coefficients = [
-            [*(g.coefficients[m] for g in self.generators), v.coefficients[m]] for m in range(n)
+            [
+                _exp_form(c)
+                for c in (*(g.coefficients[m] for g in self.generators), v.coefficients[m])
+            ]
+            for m in range(n)
         ]
         variables = list(self.coordinates)
         parameters: dict[Expr, Expr] = {}
@@ -623,8 +627,10 @@ class LieAlgebra:
         """
         return all(
             simplify(
-                v.coefficients[m]
-                - sum(a[k] * self.generators[k].coefficients[m] for k in range(self.dimension))
+                _exp_form(
+                    v.coefficients[m]
+                    - sum(a[k] * self.generators[k].coefficients[m] for k in range(self.dimension))
+                )
             )
             == 0
             for m in range(len(self.coordinates))
@@ -994,6 +1000,18 @@ def _row_basis(vectors: list[list[Expr]], r: int) -> Matrix:
         return zeros(0, r)
     reduced, pivots = Matrix(vectors).rref(simplify=True)
     return reduced[: len(pivots), :]
+
+
+def _exp_form(e: Expr) -> Expr:
+    """e with cosh, sinh, tanh, ... written by exp: cosh(b x) is then seen as a
+    combination of exp(b x) and exp(-b x) (#202).
+
+    >>> from sympy import cosh, symbols
+    >>> x = symbols("x")
+    >>> _exp_form(cosh(x))
+    exp(x)/2 + exp(-x)/2
+    """
+    return e.rewrite(exp_) if e.has(HyperbolicFunction) else e
 
 
 def _exponentials_as_powers(A: Matrix) -> tuple[Matrix, dict[Expr, Expr]]:

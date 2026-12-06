@@ -646,6 +646,17 @@ def test_exp_of_one_argument_sorted_after_its_multiple():
     assert determining_janet_basis(pde, u, [x, t]).rank() == 5
 
 
+def test_verify_symmetry_with_symbolic_exponents():
+    """#184: exponents that differ by a number only over a common denominator
+    (Gandarias, Venero, Ramirez (11), symbolic n)."""
+    x, t, n, lam, U = Symbol("x"), Symbol("t"), Symbol("n"), Symbol("lam"), Symbol("u")
+    u = Function("u")(x, t)
+    eq = u.diff(t) - (u**n).diff(x, 2) - (3 * n + 1) / (n + 1) / (x + lam) * (u**n).diff(x)
+    g = ((x + lam) ** ((1 - n) / (n + 1)), 0, -2 * (x + lam) ** (-2 * n / (n + 1)) * U / (n + 1))
+    assert verify_symmetry(eq, u, [x, t], g)
+    assert not verify_symmetry(eq, u, [x, t], (g[0], 0, 2 * g[2]))
+
+
 def test_verify_symmetry():
     """#4: residues, assumptions (initials), systems of ODEs, errors."""
     x, t, Y = Symbol("x"), Symbol("t"), Symbol("y")
