@@ -29,6 +29,7 @@ from sympy import (
     Matrix,
     Pow,
     Rational,
+    Subs,
     Symbol,
     binomial,
     cancel,
@@ -964,7 +965,20 @@ def _vanishes_or_pole(f: Expr, at: dict[Symbol, Expr]) -> bool:
     (True, True, False)
     """
     value = f.subs(at)
-    value = value if value.is_number else cancel(value)
+    if value.has(zoo, nan, oo):
+        return True
+    if not value.is_number:
+        # the values of arbitrary functions (f(2), Subs(f'(y), y, 2)) and
+        # parameters at random rationals: a finite nonzero value proves that
+        # value is no zero (cancel of large values: EqWorld ODE 3.17, 38 s)
+        opaque = value.atoms(Subs, AppliedUndef, Derivative) | value.free_symbols
+        rng = random.Random(len(opaque))
+        sample = value.xreplace(
+            {a: Rational(rng.randint(2, 97), rng.randint(2, 97)) for a in opaque}
+        )
+        if sample.is_number and sample.is_finite and sample != 0:
+            return False
+        value = cancel(value)
     return value == 0 or value.has(zoo, nan, oo)
 
 
