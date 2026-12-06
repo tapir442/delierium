@@ -88,7 +88,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `_lambert_w_rewritten` (`determining.py`) | LambertW identities: Kamke 1.565 (#77) |
 | `_ode_system_reduction`, `_check_termination` | Systems of ODEs: substitution of leading derivatives must terminate (orderly ranking) |
 | `janet_basis_from_ode`, `is_janet_basis_of_ode` (`determining.py`), `_linear_system_ode` | A single ODE as a system of one equation: wrappers of the `_odes` functions; y(x) becomes the symbol y (#66) |
-| `simplified_residue` (`determining.py`) | Verification where `simplify` misses identities in symbolic powers or trigonometric functions (`expand_trig`) |
+| `simplified_residue`, `_symbolic_powers` (`determining.py`) | Verification where `simplify` misses identities in symbolic powers (powers of a base whose exponents differ by a number, also over a common denominator, #184) or trigonometric functions (`expand_trig`) |
 | `_substitution` (`determining.py`) | `verify_symmetries`: each derivative of a generator's components computed once for all determining equations, `subs` only as fallback (Kadomtsev-Pogutse, 632 equations) |
 
 ### Coefficient field (`coefficients.py`, `janet_basis.py`)
@@ -121,7 +121,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 
 | Module | Function | Input it handles |
 | --- | --- | --- |
-| `lie_algebra.py` | `_RationalAtPoints`, `_exponentials_as_powers`, `_values_at_points`, `_parameter_symbols` | Transcendental coefficients: evaluation at random points instead of exact algebra; roots and functions of parameters alone stay symbols (p = s**d keeps sqrt(p)**2 = p) |
+| `lie_algebra.py` | `_RationalAtPoints`, `_exponentials_as_powers`, `_values_at_points`, `_parameter_symbols`, `_exp_form` | Transcendental coefficients: evaluation at random points instead of exact algebra; roots and functions of parameters alone stay symbols (p = s**d keeps sqrt(p)**2 = p); hyperbolic functions written by exp in the span check (#202) |
 | `lie_algebra.py` | `_jets_at_point`, `_vanishes_or_pole` | Base point where a coefficient has a pole or an assumed factor vanishes: sin(4 pi x) at integers; the candidate points (`_small_points`) are generated lazily, 8**9 do not fit in memory; `_vanishes_or_pole` first at random values of the remaining function values and parameters (nonzero there: no cancel) |
 | `integration.py` | `_quadrature`, `_hard_denominator`, `_generic`, `_absorbed` | Integrals that `integrate` cannot finish; Piecewise from special parameter values; constants in exponents |
 | `integration.py` | `_agrees`, `_root` | Identity tests at random points instead of `simplify` |

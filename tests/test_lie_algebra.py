@@ -1,7 +1,7 @@
 """Lie algebras of generators (#11)."""
 
 import pytest
-from sympy import Function, Matrix, Rational, Symbol, cancel, exp, sqrt
+from sympy import Function, Matrix, Rational, Symbol, cancel, cosh, exp, sinh, sqrt
 
 from delierium import (
     JanetBasis,
@@ -209,3 +209,16 @@ def test_symmetry_algebra():
     algebra = symmetry_algebra(f.diff(x, 2) - f**n, f, [x])
     assert algebra.dimension == 2 and jacobi_holds(algebra)
     assert algebra.derived_series() == [2, 1, 0] and not algebra.is_nilpotent()
+
+
+def test_hyperbolic_in_the_span_of_exponentials():
+    """#202: cosh(b x), sinh(b x) are combinations of exp(+-b x) (Lahno, Zhdanov, Magda I.1)."""
+    x, t, u, b = Symbol("x"), Symbol("t"), Symbol("u"), Symbol("b")
+    c = [x, t, u]
+    exponentials = LieAlgebra([(0, 0, u * exp(b * x)), (0, 0, u * exp(-b * x))], c)
+    assert exponentials._coordinates_of(VectorField((0, 0, u * cosh(b * x)), c)) == [
+        Rational(1, 2),
+        Rational(1, 2),
+    ]
+    hyperbolic = LieAlgebra([(0, 0, u * cosh(b * x)), (0, 0, u * sinh(b * x))], c)
+    assert hyperbolic._coordinates_of(VectorField((0, 0, u * exp(-b * x)), c)) == [1, -1]
