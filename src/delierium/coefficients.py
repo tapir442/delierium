@@ -1089,13 +1089,20 @@ def _field_mul(f: FracElement, g: FracElement) -> FracElement:
         return f * g
     ctx = flint.fmpz_mpoly_ctx.get(("x", ring.ngens), "lex")
 
-    def product(p: PolyElement, q: PolyElement) -> PolyElement:
-        r = ctx.from_dict({m: int(c) for m, c in p.items()}) * ctx.from_dict(
-            {m: int(c) for m, c in q.items()}
-        )
+    def to_flint(p: PolyElement) -> Any:
+        return ctx.from_dict({m: int(c) for m, c in p.items()})
+
+    def back(r: Any) -> PolyElement:
         return ring.from_dict({tuple(map(int, m)): ZZ(int(c)) for m, c in r.to_dict().items()})
 
-    return f.field.new(product(f.numer, g.numer), product(f.denom, g.denom))
+    # f and g are in lowest terms: after the cross gcds so is the product, no
+    # cancel of the (large) product (Painlevé V: 37 s in this product)
+    a, b, c, d = map(to_flint, (f.numer, f.denom, g.numer, g.denom))
+    g1, g2 = a.gcd(d), c.gcd(b)
+    numer, denom = back((a / g1) * (c / g2)), back((b / g2) * (d / g1))
+    if denom.LC < 0:
+        numer, denom = -numer, -denom
+    return f.field.raw_new(numer, denom)
 
 
 def primitive(coeffs: Sequence[Coeff]) -> list[Coeff] | None:

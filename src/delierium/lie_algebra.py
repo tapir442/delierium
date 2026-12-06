@@ -29,6 +29,7 @@ from sympy import (
     Matrix,
     Pow,
     Rational,
+    Subs,
     Symbol,
     binomial,
     cancel,
@@ -154,6 +155,51 @@ class VectorField:
             if c != 0
         ]
         return " + ".join(terms).replace("+ -", "- ") if terms else "0"
+
+
+def _parameter_symbols(
+    rows: Sequence[Sequence[Expr]], variables: Sequence[Symbol]
+) -> tuple[list[list[Expr]], dict[Expr, Expr]]:
+    """rows with the irrational parts free of the variables (parameters
+    alone) as new symbols, and the map back: p = s**d for a parameter p
+    with roots p**(k/d), so that sqrt(f)**2 = f is kept; exp(a), ... one
+    symbol each.
+
+    >>> from sympy import exp, sqrt, symbols
+    >>> t, f = symbols("t f")
+    >>> rows, back = _parameter_symbols([[sqrt(f) * t, f + exp(f)]], [t])
+    >>> [[e.xreplace(back) for e in row] for row in rows]
+    [[sqrt(f)*t, f + exp(f)]]
+    >>> sorted(back.values(), key=str)
+    [exp(f), sqrt(f)]
+    """
+    table: list[list[Expr]] = [[sympify(c) for c in row] for row in rows]
+    coordinates = set(variables)
+
+    def irrational(e: Expr) -> bool:
+        return (
+            not (e.free_symbols & coordinates)
+            and bool(e.free_symbols)
+            and (isinstance(e, Function) or not e.exp.is_Integer)
+        )
+
+    atoms = {e for row in table for c in row for e in c.atoms(Function, Pow) if irrational(e)}
+    roots: dict[Symbol, int] = {}
+    for e in atoms:
+        if isinstance(e, Pow) and e.base.is_Symbol and e.exp.is_Rational:
+            roots[e.base] = ilcm(roots.get(e.base, 1), e.exp.q)
+    back: dict[Expr, Expr] = {}
+    if roots:
+        new = {p: Dummy(positive=True) for p in sorted(roots, key=str)}
+        table = [
+            [c.xreplace({p: s ** roots[p] for p, s in new.items()}) for c in row] for row in table
+        ]
+        back = {s: p ** Rational(1, roots[p]) for p, s in new.items()}
+    atoms = {e for row in table for c in row for e in c.atoms(Function, Pow) if irrational(e)}
+    forward = {e: Dummy() for e in sorted(atoms, key=str)}
+    table = [[c.xreplace(forward) for c in row] for row in table]
+    back.update({d: e.xreplace(back) for e, d in forward.items()})
+    return table, back
 
 
 class _RationalAtPoints:
@@ -521,10 +567,14 @@ class LieAlgebra:
             [*(g.coefficients[m] for g in self.generators), v.coefficients[m]] for m in range(n)
         ]
         variables = list(self.coordinates)
+        parameters: dict[Expr, Expr] = {}
         if not exact:
             rational = _RationalAtPoints(self.coordinates)
             coefficients = [[rational(c) for c in row] for row in coefficients]
             variables += sorted(rational.symbols.values(), key=str)
+            # sqrt(f), exp(a), ... of the parameters alone are parts of the a_k
+            # ([X_1, X_3] = 2 sqrt(f) X_3): symbols, not random numbers below
+            coefficients, parameters = _parameter_symbols(coefficients, variables)
         values = _values_at_points(coefficients, variables, r + 2)
         if values is None:
             return None
@@ -558,6 +608,7 @@ class LieAlgebra:
             return None  # inconsistent or the generators look dependent
         R = reduced.to_Matrix()
         a = [cancel(R[k, r]) for k in range(r)]
+        back.update(parameters)
         return [e.xreplace(back) for e in a]
 
     def _is_combination(self, v: VectorField, a: Sequence[Expr]) -> bool:
@@ -914,7 +965,20 @@ def _vanishes_or_pole(f: Expr, at: dict[Symbol, Expr]) -> bool:
     (True, True, False)
     """
     value = f.subs(at)
-    value = value if value.is_number else cancel(value)
+    if value.has(zoo, nan, oo):
+        return True
+    if not value.is_number:
+        # the values of arbitrary functions (f(2), Subs(f'(y), y, 2)) and
+        # parameters at random rationals: a finite nonzero value proves that
+        # value is no zero (cancel of large values: EqWorld ODE 3.17, 38 s)
+        opaque = value.atoms(Subs, AppliedUndef, Derivative) | value.free_symbols
+        rng = random.Random(len(opaque))
+        sample = value.xreplace(
+            {a: Rational(rng.randint(2, 97), rng.randint(2, 97)) for a in opaque}
+        )
+        if sample.is_number and sample.is_finite and sample != 0:
+            return False
+        value = cancel(value)
     return value == 0 or value.has(zoo, nan, oo)
 
 

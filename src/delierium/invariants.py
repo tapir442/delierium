@@ -37,7 +37,6 @@ from sympy import (
     Piecewise,
     Rational,
     Symbol,
-    classify_ode,
     dsolve,
     exp,
     expand,
@@ -53,6 +52,7 @@ from sympy import (
 
 from delierium.helpers import (
     generic_case,
+    matching_hints,
     numeric_value,
     numerically_zero,
     plain_symbol,
@@ -169,7 +169,15 @@ class _Characteristics:  # pylint: disable=too-few-public-methods
         self.coordinates = list(field.coordinates)
         xi = dict(zip(self.coordinates, field.coefficients, strict=True))
         active = [z for z in self.coordinates if xi[z] != 0]
-        self.k = min(active, key=lambda z: (xi[z].free_symbols - {z} != set(), xi[z].count_ops()))
+        # a z_k whose xi depends on z_k alone (parameters aside): dz/dz_k by quadratures
+        self.k = min(
+            active,
+            key=lambda z: (
+                bool(xi[z].free_symbols & set(self.coordinates) - {z}),
+                bool(xi[z].free_symbols - {z}),
+                xi[z].count_ops(),
+            ),
+        )
         self.fixed = {z for z in self.coordinates if xi[z] == 0}
         self.invariants: dict[Basic, Expr] = {z: z for z in self.fixed}
         self.on_curve: dict[Basic, Expr] = {}
@@ -288,7 +296,7 @@ def _solutions(ode: Eq, g: Expr) -> Iterator[list[Eq]]:
     """
     hints: list[str] = ["default"]
     with suppress(NotImplementedError, ValueError, RecursionError):
-        hints += [h for h in classify_ode(ode, g) if h in FAST_HINTS]
+        hints += matching_hints(ode, g, FAST_HINTS)
     for hint in dict.fromkeys(hints):
         try:
             solution = dsolve(ode, g, hint=hint)

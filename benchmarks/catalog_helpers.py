@@ -7,6 +7,7 @@ from delierium import (
     overdetermined_system_ode,
     overdetermined_system_odes,
     overdetermined_system_pde,
+    overdetermined_system_pdes,
 )
 
 
@@ -18,7 +19,9 @@ def determining_equations(entry, infinitesimals):
         return overdetermined_system_ode(eqs[0], dep, indep, infinitesimals=infinitesimals)
     if entry.kind == "odes":
         return overdetermined_system_odes(eqs, dep, indep, infinitesimals=infinitesimals)
-    return overdetermined_system_pde(eqs[0], dep, indep, infinitesimals=infinitesimals)
+    if len(eqs) == 1 and len(dep) == 1:
+        return overdetermined_system_pde(eqs[0], dep, indep, infinitesimals=infinitesimals)
+    return overdetermined_system_pdes(eqs, dep, indep, infinitesimals=infinitesimals)
 
 
 def vanishes(residue):

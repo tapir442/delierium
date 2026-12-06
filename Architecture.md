@@ -36,8 +36,8 @@ determining system, read without solving it. The functions below run for every e
 | Step | Module | Main functions | What it does |
 | --- | --- | --- | --- |
 | Determining equations, ODE/PDE | `infinitesimals.py` | `determining_system`, `overdetermined_system_ode/odes/pde/pdes`, `_ring_determining_equations`, `_JetSpace`, `_jet_coefficients` | Prolongation pr X in one sparse polynomial ring of jet coordinates, only the components eta_J of the derivatives in the equation (and those they are computed from); on N = 0 by substitution or pseudo-remainder in the highest derivative; coefficients by jet monomials |
-| Prolongation (symbolic) | `infinitesimals.py` | `prolongation`, `prolonged_infinitesimals` | Extended infinitesimals eta^(k) by total derivatives; used for systems of ODEs and PDEs (`system_reduction.py`, `_pde_system_reduction`: one leader per equation, of distinct dependent variables, its derivatives replaced; the choices of leaders are tried, highest first, until one admits an orderly ranking (termination); no integrability conditions) and as the expression-level route |
-| Janet basis | `janet_basis.py` | `JanetBasis`, `LHDP`, `_completion` / `_completion_step`, `complete_system` (Algorithm C1), `autoreduce`, `reduce_by_system`, `integrability_conditions_by_function`, `minimize` | Completion of the linear homogeneous system: `_completion` runs `_completion_step` (autoreduce, complete, integrability conditions over nonmultipliers) on immutable states, then the minimal reduced basis. Optional limits (`timeout`, `max_order`) and a `progress` callback: `_Limits` on `Context.limits`, checked after every reduction and every pass, `LimitExceededError` carries the `Progress` |
+| Prolongation (symbolic) | `infinitesimals.py` | `prolongation`, `prolonged_infinitesimals`, `_prolonged_cached` | Extended infinitesimals eta^(k) by total derivatives, cached per variables, infinitesimals and order (not per equation); used for systems of ODEs and PDEs (`system_reduction.py`, `_pde_system_reduction`: one leader per equation, of distinct dependent variables, its derivatives replaced; the choices of leaders are tried, highest first, until one admits an orderly ranking (termination); no integrability conditions) and as the expression-level route |
+| Janet basis | `janet_basis.py` | `JanetBasis`, `LHDP`, `_completion` / `_completion_step`, `complete_system` (Algorithm C1), `autoreduce`, `reduce_by_system`, `integrability_conditions_by_function`, `minimize` | Completion of the linear homogeneous system: `_completion` runs `_completion_step` (autoreduce, complete, integrability conditions over nonmultipliers) on immutable states, then the minimal reduced basis. `_autoreduce` skips the head an unchanged pass already reduced by (`skip` of `_reduce_by_system`). Optional limits (`timeout`, `max_order`) and a `progress` callback: `_Limits` on `Context.limits`, checked after every reduction and every pass, `LimitExceededError` carries the `Progress` |
 | Janet division | `multipliers.py` | multipliers, Janet classes, minimal completion | Multiplier/nonmultiplier variables of the leading derivatives (exponent vectors) |
 | Ranking | `matrix_order.py` | `Mgrevlex`, `Context` | Term order of derivatives as a weight matrix |
 | Coefficient arithmetic | `coefficients.py` | `Coeff`, `fresh_field`, `primitive`, `cofactors` | Coefficients as elements of one rational function field (python-flint gcd); exact zero test |
@@ -55,7 +55,7 @@ Built on the main path, each a main algorithm of its own:
 | Integration, order reduction (#43, #14) | `integration.py` | generators | Reduction level by level by the algebra's structure, quadratures; `ParametricSolution` x(p), y(p) where a first integral is not solved for the derivative |
 | Inherited symmetries of first-order ODEs (#158) | `first_order.py` | first-order ODE or system | `inherited_symmetries`: generators of the differentiated equations, the constant combinations the first-order ones admit (null space at random points, `_RationalAtPoints`, checked exactly), closed under brackets up to a limit; `integrate_ode` tries them first (Janet basis timeout 10 s) |
 | `lie_solve` (#14) | `integration.py`, `canonical_forms.py` | 2nd/3rd order ODE | Canonical form of the symmetry class solved, back by u = sigma, v = rho; `integrate_ode` uses it for groups that are not solvable or when the generators fail |
-| Invariants, canonical coordinates (#42) | `invariants.py` | one generator | Characteristic system by quadratures, else `dsolve` (fast hints) |
+| Invariants, canonical coordinates (#42) | `invariants.py` | one generator | Characteristic system by quadratures, else `dsolve` (fast hints); parameter z_k preferably one whose xi depends on z_k alone, parameters aside |
 | Similarity reduction (#15) | `reduction.py` | PDE + generator | Invariants as new variables |
 | Optimal systems (#44, experimental) | `optimal_systems.py` | Lie algebra | Adjoint action, numeric equivalence search |
 | Group classification (#16) | `classification.py` | system with parameters | Janet bases split into disjoint parameter cases |
@@ -80,7 +80,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `_on_lower_derivative` | Equation not solvable for its highest derivative but linear in a lower one: u_t + F(u_xx) = 0 (#84) |
 | `_algebraic_in_highest_derivative` | One square root of the highest derivative: Kamke 1.558 (#5) |
 | `_power_generators` | Powers of jet variables with symbolic exponent: Kamke 6.57, y'' = a (x y' - y)^r |
-| `_algebraic_generators` | Rational exponents of jet variables, with relations G^q - b = 0 |
+| `_algebraic_generators`, `_power_remainder`, `helpers.grouped_coefficients` (also the solver's `_identity_coefficients`) | Rational exponents of jet variables, with relations G^q - b = 0; the pseudo-remainder by such a relation and the coefficients by the jet monomials term by term, not by Poly over a large domain |
 | `_function_generators`, `_exp_generators` | log, atan, exp and arbitrary functions F(p) of jet variables as new generators |
 | `_real_and_imaginary_parts` | I from trigonometric functions written as exponentials (real infinitesimals) |
 | `_local_signs` | `Abs` and `sign`: constant sign locally |
@@ -89,6 +89,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `_ode_system_reduction`, `_check_termination` | Systems of ODEs: substitution of leading derivatives must terminate (orderly ranking) |
 | `janet_basis_from_ode`, `is_janet_basis_of_ode` (`determining.py`), `_linear_system_ode` | A single ODE as a system of one equation: wrappers of the `_odes` functions; y(x) becomes the symbol y (#66) |
 | `simplified_residue` (`determining.py`) | Verification where `simplify` misses identities in symbolic powers or trigonometric functions (`expand_trig`) |
+| `_substitution` (`determining.py`) | `verify_symmetries`: each derivative of a generator's components computed once for all determining equations, `subs` only as fallback (Kadomtsev-Pogutse, 632 equations) |
 
 ### Coefficient field (`coefficients.py`, `janet_basis.py`)
 
@@ -98,7 +99,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `_trigonometric_normal`, `_FieldState._relations`, `drop_generators` | sin/cos, sinh/cosh with cos^2 + sin^2 = 1; finer trigonometric base |
 | `_exponents_in_partial_fractions` | Exponents that are fractions of parameters: x^(l/(l + 2)) |
 | `_derivative_of_compound` | d/dx f(y/x): arbitrary functions of non-symbol arguments |
-| `_field_mul` | Huge numerators via python-flint (EqWorld 3.32) |
+| `_field_mul` | Huge numerators via python-flint (EqWorld 3.32); cross gcds first, no cancel of the product |
 | `nonzero_factors`, `split_assumptions`, `parameter_conditions`, `singular_loci` | Divisions by factors that may vanish: parameter cases excluded, loci where the basis fails |
 
 ### Solver (`solve.py`)
@@ -112,17 +113,19 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `_powers_of_logs` | dsolve's exp(a log y) back to y^a |
 | `_split_free`, `_divides_unevenly` | Splitting by coordinates free of the unknowns; poles at v = 0 |
 | `_from_constants` | No equations left: one generator per constant |
+| `_substituted`, `_linear_matrix`, `_nullspace` | The ansatz: its components' derivatives computed once per derivative; the condition matrix in one pass over the terms; the null space by exact row reduction (`DomainMatrix` over QQ or the rational functions in the parameters) |
+| `symengine_backend.in_symengine`, `symengine_backend.substituted` | With the optional `symengine` (extra `fast`, module `symengine_backend.py`): substitution, differentiation, expansion and the numerator of the ansatz conditions in SymEngine, converted once each way; Dummy symbols mapped to plain ones and back; `DELIERIUM_SYMENGINE=0` turns it off. Not used for the determining equations: SymEngine merges (a+u)^(1/3) into the denominator's powers, a form the later steps handle more slowly |
 | `commutators` | Called by `LieSymmetries.generators` for a finite algebra with an incomplete solution (then `generators_by_linearization` for dimension 8): commutators of the found generators that are independent of them (Kamke 6.134, 6.184, 6.210) |
 
 ### Lie algebra and applications
 
 | Module | Function | Input it handles |
 | --- | --- | --- |
-| `lie_algebra.py` | `_RationalAtPoints`, `_exponentials_as_powers`, `_values_at_points` | Transcendental coefficients: evaluation at random points instead of exact algebra |
-| `lie_algebra.py` | `_jets_at_point`, `_vanishes_or_pole` | Base point where a coefficient has a pole or an assumed factor vanishes: sin(4 pi x) at integers; the candidate points (`_small_points`) are generated lazily, 8**9 do not fit in memory |
+| `lie_algebra.py` | `_RationalAtPoints`, `_exponentials_as_powers`, `_values_at_points`, `_parameter_symbols` | Transcendental coefficients: evaluation at random points instead of exact algebra; roots and functions of parameters alone stay symbols (p = s**d keeps sqrt(p)**2 = p) |
+| `lie_algebra.py` | `_jets_at_point`, `_vanishes_or_pole` | Base point where a coefficient has a pole or an assumed factor vanishes: sin(4 pi x) at integers; the candidate points (`_small_points`) are generated lazily, 8**9 do not fit in memory; `_vanishes_or_pole` first at random values of the remaining function values and parameters (nonzero there: no cancel) |
 | `integration.py` | `_quadrature`, `_hard_denominator`, `_generic`, `_absorbed` | Integrals that `integrate` cannot finish; Piecewise from special parameter values; constants in exponents |
 | `integration.py` | `_agrees`, `_root` | Identity tests at random points instead of `simplify` |
-| `invariants.py` | `_quadrature` (separable and linear characteristic equations before `dsolve`, #130), `_solutions` (whitelist of `dsolve` hints), `_is_zero`, `_without_abs`, `_cases`, `_local` | dsolve hints that never end; branches and regions (asinh(x/sqrt(t^2 - x^2)) for t > x); Piecewise; Abs |
+| `invariants.py` | `_quadrature` (separable and linear characteristic equations before `dsolve`, #130), `_solutions` (whitelist of `dsolve` hints, matched alone by `helpers.matching_hints`, not by `classify_ode`'s every solver), `_is_zero`, `_without_abs`, `_cases`, `_local` | dsolve hints that never end; branches and regions (asinh(x/sqrt(t^2 - x^2)) for t > x); Piecewise; Abs |
 | `riccati.py` | `_partial_fractions`, `_constant_of` | Riccati solutions SymPy misses (residues with parameters); special constants C = oo, 0 |
 | `canonical_forms.py` | `_s31_j37`, `_s34_j37`, alternatives in `_s31`, `_s33`, `_s34`, `_tidy` | Janet types J3,7 vs J3,6; corrected formulas where Schwarz's book has errata; local simplification |
 

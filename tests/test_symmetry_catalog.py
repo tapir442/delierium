@@ -12,6 +12,7 @@ deselected by default; run with
 """
 
 import random
+from functools import cache
 
 import pytest
 from sympy import (
@@ -27,7 +28,9 @@ from sympy import (
     symbols,
     together,
 )
+from sympy.polys.domains import QQ
 from sympy.polys.matrices import DomainMatrix
+from sympy.polys.rings import ring
 
 from delierium import (
     LieAlgebra,
@@ -77,9 +80,20 @@ def entry_param(entry, check):
     return pytest.param(entry, marks=marks, id=entry.name)
 
 
+@cache
 def janet_basis(entry):
+    """The Janet basis of the determining equations, once per entry
+    (test_dimension and test_algebra_of_the_janet_basis)."""
     indep, dep = entry.variables()
     return determining_janet_basis(entry.parsed_equations(), dep, indep)
+
+
+@cache
+def given_algebra(entry):
+    """The Lie algebra of the listed generators, once per entry (its
+    structure constants are cached)."""
+    coordinates = [Symbol(v) for v in entry.independent + entry.dependent]
+    return LieAlgebra(entry.parsed_generators(), coordinates)
 
 
 @pytest.mark.parametrize("entry", [entry_param(e, "generators") for e in CATALOG if e.generators])
@@ -113,9 +127,7 @@ def check_dimension(entry):
 def test_closed_under_commutators(entry):
     """The generators of a complete list span a Lie algebra: every commutator
     is a constant linear combination of them (NotClosedError otherwise)."""
-    coordinates = [Symbol(v) for v in entry.independent + entry.dependent]
-    algebra = LieAlgebra(entry.parsed_generators(), coordinates)
-    assert len(algebra.structure_constants) == entry.dimension
+    assert len(given_algebra(entry).structure_constants) == entry.dimension
 
 
 @pytest.mark.parametrize(
@@ -131,7 +143,6 @@ def test_algebra_of_the_janet_basis(entry):
     without generators (LieAlgebra.from_janet_basis), is that of the
     complete list of generators: the same derived and lower central series,
     center, rank of the Killing form and, up to dimension 4, type."""
-    coordinates = [Symbol(v) for v in entry.independent + entry.dependent]
 
     def invariants(algebra):
         return (
@@ -143,8 +154,9 @@ def test_algebra_of_the_janet_basis(entry):
             str(algebra.type()),
         )
 
-    given = LieAlgebra(entry.parsed_generators(), coordinates)
-    assert invariants(LieAlgebra.from_janet_basis(janet_basis(entry))) == invariants(given)
+    assert invariants(LieAlgebra.from_janet_basis(janet_basis(entry))) == invariants(
+        given_algebra(entry)
+    )
 
 
 def pure_scaling(generator, coordinates):
@@ -174,6 +186,40 @@ def test_scaling_symmetries(entry):
         assert span.col_join(Matrix([factors])).rank(simplify=True) == rank, generator
 
 
+def _prem(f, g, x):
+    """The pseudo-remainder of f by g as polynomials in the generator x of
+    their ring (Poly.prem): lc(g)**(deg f - deg g + 1) f modulo g."""
+    n, lc = g.degree(x), g.coeff_wrt(x, g.degree(x))
+    e = f.degree(x) - n + 1
+    while f and f.degree(x) >= n:
+        f = lc * f - f.coeff_wrt(x, f.degree(x)) * x ** (f.degree(x) - n) * g
+        e -= 1
+    return lc ** max(e, 0) * f
+
+
+def _series_dimension(G, X, Y, p, N):
+    """The dimension of the solutions of degree N of series_dimensions."""
+    # all arithmetic in QQ[a, b, X, Y, p] (sparse): Expr and Poly conversions were minutes
+    exponents = [(i, j) for i in range(N + 1) for j in range(N + 1 - i)]
+    m = len(exponents)
+    R, *gens = ring([*symbols(f"a:{m}"), *symbols(f"b:{m}"), X, Y, p], QQ)
+    X, Y, p = gens[2 * m :]
+    G = R.from_expr(G)
+    xi, eta = (
+        sum((c * X**i * Y**j for c, (i, j) in zip(cs, exponents, strict=True)), R.zero)
+        for cs in (gens[:m], gens[m : 2 * m])
+    )
+    eta1 = eta.diff(X) + (eta.diff(Y) - xi.diff(X)) * p - xi.diff(Y) * p**2
+    remainder = _prem(xi * G.diff(X) + eta * G.diff(Y) + eta1 * G.diff(p), G, p)
+    rows = {}
+    for monomial, c in remainder.terms():
+        *unknown, i, j, k = monomial
+        if i + j < N:
+            rows.setdefault((i, j, k), {})[unknown.index(1)] = c
+    M = DomainMatrix(dict(enumerate(rows.values())), (len(rows), 2 * m), QQ)
+    return 2 * m - M.rank()
+
+
 def series_dimensions(F, x, y, p, orders, seed=0):
     """Dimensions of the truncated power series solutions (xi, eta of degree
     N around a regular point) of the symmetry condition of F(x, y, p) = 0,
@@ -190,27 +236,7 @@ def series_dimensions(F, x, y, p, orders, seed=0):
         G = expand(F.subs({x: x0 + X, y: y0 + Y}))
         if Poly(G, p).LC().subs({X: 0, Y: 0}) != 0:
             break
-    result = []
-    for N in orders:
-        monomials = [X**i * Y**j for i in range(N + 1) for j in range(N + 1 - i)]
-        a, b = symbols(f"a:{len(monomials)}"), symbols(f"b:{len(monomials)}")
-        xi = sum(c * m for c, m in zip(a, monomials, strict=True))
-        eta = sum(c * m for c, m in zip(b, monomials, strict=True))
-        eta1 = eta.diff(X) + (eta.diff(Y) - xi.diff(X)) * p - xi.diff(Y) * p**2
-        remainder = Poly(expand(xi * G.diff(X) + eta * G.diff(Y) + eta1 * G.diff(p)), p).prem(
-            Poly(G, p)
-        )
-        equations = [
-            v
-            for coeff in remainder.all_coeffs()
-            for (i, j), v in Poly(expand(coeff), X, Y).terms()
-            if i + j < N
-        ]
-        unknowns = [*a, *b]
-        rows = [[Poly(e, *unknowns).coeff_monomial(u) for u in unknowns] for e in equations]
-        M = DomainMatrix.from_list_sympy(len(rows), len(unknowns), rows).to_field()
-        result.append(len(unknowns) - M.rank())
-    return result
+    return [_series_dimension(G, X, Y, p, N) for N in orders]
 
 
 @pytest.mark.parametrize("entry", [pytest.param(e, id=e.name) for e in KAMKE_FIRST_ORDER])

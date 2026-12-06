@@ -909,9 +909,10 @@ def reduce_by_system(e: LHDP, S: list[LHDP], context: Context) -> LHDP | None:
     return reduced if reduced else None
 
 
-def _reduce_by_system(e: LHDP, S: list[LHDP], context: Context) -> LHDP:
+def _reduce_by_system(e: LHDP, S: list[LHDP], context: Context, skip: int = 0) -> LHDP:
     """reduce_by_system, but an e that reduces to zero gives an empty LHDP
-    (falsy) with the assumptions its vanishing depends on.
+    (falsy) with the assumptions its vanishing depends on. e is known to be
+    irreducible by S[:skip] (only until it changes).
 
     >>> from sympy import Function, symbols
     >>> x, y = symbols("x y")
@@ -924,17 +925,17 @@ def _reduce_by_system(e: LHDP, S: list[LHDP], context: Context) -> LHDP:
     original = e
     deferred, context.defer_normalize = context.defer_normalize, True
     try:
-        changed = True
+        changed, first = True, skip
         while changed:
             changed = False
-            for dp in S:
+            for dp in S[first:]:
                 enew = _reduce(e, dp, context)
                 if context.limits is not None:
                     context.limits.check()
                 if not enew:
                     return enew
                 if enew is not e:
-                    e = enew
+                    e, first = enew, 0
                     changed = True
                     break
     finally:
@@ -1147,21 +1148,27 @@ def _autoreduce(S: Iterable[LHDP], context: Context) -> tuple[list[LHDP], list[L
     ([D(z(x, y), y), D(z(x, y), x) + (-1) * z(x, y)], [])
     """
     equations, dropped = list(S), []
-    i = 0
+    i, reduced_by = 0, list[LHDP]()
     while i + 1 < len(equations):
+        # after an unchanged pass the rest is irreducible by the head it had:
+        # if that is still equations[:i], only equations[i] can reduce it first
+        head = equations[: i + 1]
+        known = len(reduced_by) == i and all(a is b for a, b in zip(head, reduced_by, strict=False))
         equations, changed, dropped_now = _autoreduce_pass(
-            equations[: i + 1], equations[i + 1 :], context
+            head, equations[i + 1 :], context, skip=i if known else 0
         )
         dropped += dropped_now
+        reduced_by = [] if changed else head
         i = 0 if changed else i + 1
     return equations, dropped
 
 
 def _autoreduce_pass(
-    head: list[LHDP], rest: list[LHDP], context: Context
+    head: list[LHDP], rest: list[LHDP], context: Context, skip: int = 0
 ) -> tuple[list[LHDP], bool, list[LHDP]]:
     """One pass of autoreduce: rest reduced by head; (the equations
-    ascending, whether one was reduced, the ones dropped).
+    ascending, whether one was reduced, the ones dropped). rest is known to
+    be irreducible by head[:skip].
 
     >>> from sympy import Function, symbols
     >>> x, y = symbols("x y")
@@ -1174,7 +1181,7 @@ def _autoreduce_pass(
     dropped: list[LHDP] = []
     changed = False
     for e in rest:
-        reduced = _reduce_by_system(e, head, context)
+        reduced = _reduce_by_system(e, head, context, skip)
         changed = changed or e != reduced
         (new if reduced else dropped).append(reduced)
     # a set: e in head on the list took 15 million __eq__ calls over the catalogue

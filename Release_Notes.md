@@ -7,12 +7,23 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 ### Not released yet
 
 * canonical_coordinates: a KeyError inside SymPy's dsolve (Bluman-Kumei 4.138) no longer escapes ([#185](https://github.com/tapir442/delierium/issues/185)).
+* Solver: the ansatz about 2.5 times faster (Kamke 6.93 37 -> 13 s, 6.185 56 -> 18 s): exact null space, condition matrix in one pass, derivatives of the ansatz once; with the optional extra `fast` (SymEngine) expansion and substitution there ([#181](https://github.com/tapir442/delierium/issues/181)).
+* LieAlgebra: structure constants with roots of parameters (sqrt(f)) by the fast evaluation at points, the parameters kept as symbols: Huang-Li-Yu 1.10 95 s -> 0.1 s ([#181](https://github.com/tapir442/delierium/issues/181)).
+* canonical_coordinates: the parameter of the characteristics chosen by its dependence on the coordinates, not on parameters: generalized Chen-Lee-Liu [2] 72 s and NotImplementedError -> 0.5 s, solved ([#181](https://github.com/tapir442/delierium/issues/181)).
+* Janet basis: autoreduction no longer re-reduces by equations it already reduced by (CRC 2, 12.1.1.6 34 -> 6.6 s); fraction products cancelled crosswise before multiplying ([#181](https://github.com/tapir442/delierium/issues/181)).
+* Determining equations with rational powers of jet variables: the pseudo-remainder by G^q = b term by term (Baumann 5.6.8, ZK, CRC 2 8.16.1: 92 -> 45 s together); coefficients by grouping the terms, not by Poly; prolonged infinitesimals once per variables and order: whole catalogue 301 -> 188 s, group classification of MBE 16 -> 11.6 s ([#181](https://github.com/tapir442/delierium/issues/181)).
+* dsolve hints: only the fast ones matched (solver, canonical coordinates, integration), not every solver of `classify_ode`: Kamke 6.168 solver test 15 -> 7 s ([#181](https://github.com/tapir442/delierium/issues/181)).
+* LieAlgebra.from_janet_basis: regular point checked at random values first, cancel only if needed: EqWorld ODE 3.17 18 -> 8 s ([#181](https://github.com/tapir442/delierium/issues/181)).
+* verify_symmetries: the derivatives of a generator computed once for all determining equations: Kadomtsev-Pogutse 12.6 -> 5.7 s ([#181](https://github.com/tapir442/delierium/issues/181)).
+* Determining equations of PDE and ODE systems: repeated equations found by one expansion each instead of one per pair: Kadomtsev-Pogutse (CRC 2, 15.7) > 120 s -> 6.5 s.
 * Generators: an incomplete solution of a finite algebra is completed by commutators of the found generators (Kamke 6.134, 6.184, 6.210) and, for y'' = F with 8 generators, by linearization from a commuting pair (Kamke 6.178, 6.181, 6.185, 6.193) ([#175](https://github.com/tapir442/delierium/issues/175)).
 * `integrate_ode`: first-order ODEs y' = f(y) and y' = f(x) directly by their translation, without
   a symmetry search: ODEBench 4 and 10 solved, 61 of 70 first-order catalogue ODEs instead of 59.
 * Catalogue: 1355 entries (#173, [#178](https://github.com/tapir442/delierium/issues/178),
   [#174](https://github.com/tapir442/delierium/issues/174), [#160](https://github.com/tapir442/delierium/issues/160));
   equations are written with `D` for `Derivative`.
+* BENCHMARK.md updated against #181 on all 1355 entries; the comparisons now cover the 185 PDE
+  systems ([#181](https://github.com/tapir442/delierium/issues/181)).
 
 ### 2.10.0
 

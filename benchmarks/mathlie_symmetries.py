@@ -56,6 +56,7 @@ from sympy.printing.mathematica import mathematica_code
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from delierium.infinitesimals import create_infinitesimals  # noqa: E402
+from delierium.determining import verify_symmetry  # noqa: E402
 from delierium.janet_basis import JanetBasis  # noqa: E402
 from delierium.matrix_order import Mgrevlex  # noqa: E402
 from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField  # noqa: E402
@@ -354,6 +355,9 @@ def checker(entry):
     """A function generator -> it solves delierium's determining equations
     (computed once per entry, cached across tools)."""
     indep, dep = entry.variables()
+    if entry.kind == "pde" and len(dep) > 1:  # a PDE system: delierium's own check
+        eqs = entry.parsed_equations()
+        return lambda generator: bool(verify_symmetry(eqs, dep, indep, list(generator)))
     infinitesimals, system = cached_determining_equations(entry)
     plain = {d: Symbol(d.func.__name__) for d in dep}
 
@@ -364,7 +368,10 @@ def checker(entry):
                            values[str(v.xreplace(plain))])
             for v, f in infinitesimals.items()
         }
-        return all(vanishes(e.xreplace(plain).subs(solution).doit()) for e in system)
+        if all(vanishes(e.xreplace(plain).subs(solution).doit()) for e in system):
+            return True
+        # symbolic exponents (x*x**n in a denominator) can defeat vanishes: delierium's own check
+        return bool(verify_symmetry(entry.parsed_equations(), dep, indep, list(generator)))
 
     return check
 

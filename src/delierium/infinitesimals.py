@@ -8,7 +8,7 @@ via prolongation of the vector field and extraction of coefficients.
 from collections import OrderedDict
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from functools import reduce
+from functools import lru_cache, reduce
 from importlib import import_module
 from itertools import chain, combinations, combinations_with_replacement, permutations, product
 from operator import mul
@@ -71,6 +71,7 @@ from delierium.helpers import (
     commensurable_families,
     finish_substitution,
     func_diff,
+    grouped_coefficients,
     make_infinitesimal,
     plain_symbol,
 )
@@ -684,8 +685,30 @@ def _prolonged_vector_field(
     [x, 2*y(x), Derivative(y(x), x), 0]
     """
     base = OrderedDict((k, finish_substitution(sympify(v))) for k, v in infinitesimals.items())
-    etas = prolonged_infinitesimals(dep, indep, base, order(expr, dep, indep)[0])
-    return OrderedDict([*base.items(), *etas.items()])
+    max_order = order(expr, dep, indep)[0]
+    etas = _prolonged_cached(tuple(dep), tuple(indep), tuple(base.items()), max_order)
+    return OrderedDict([*base.items(), *etas])
+
+
+@lru_cache(maxsize=256)
+def _prolonged_cached(
+    dep: tuple[Expr, ...],
+    indep: tuple[Symbol, ...],
+    infinitesimals: tuple[tuple[Basic, Expr], ...],
+    max_order: int,
+) -> tuple[tuple[Basic, Expr], ...]:
+    """prolonged_infinitesimals, once per arguments: they depend on the
+    variables, infinitesimals and order alone, not on the equation (the
+    cases of a group classification, the ODEs y(x) of one order).
+
+    >>> x = Symbol("x")
+    >>> y = Function("y")(x)
+    >>> X, Y = Function("X")(x, y), Function("Y")(x, y)
+    >>> len(_prolonged_cached((y,), (x,), ((x, X), (y, Y)), 2))
+    2
+    """
+    etas = prolonged_infinitesimals(list(dep), list(indep), dict(infinitesimals), max_order)
+    return tuple(etas.items())
 
 
 def _jet_coordinates(
@@ -922,11 +945,66 @@ def _raw_coefficients(g: _Generators) -> _RawCoefficients:
     expr = (num / other_den).expand() if g.jets else num / other_den
     for gen, relation in zip(g.algebraic, g.relations, strict=True):
         # only the powers of G below its degree are linearly independent
-        expr = prem(expr, relation, gen).expand()
+        expr = _power_remainder(expr, relation, gen)
     # exponentials of jet variables and of the new generators (exp(n atan(p)))
     expr, exp_gens = _exp_generators(expr, gens)
-    coeffs = Poly(expr, *gens, *exp_gens).coeffs() if g.jets else [expr]
+    coeffs = grouped_coefficients(expr, [*gens, *exp_gens]) if g.jets else [expr]
     return _RawCoefficients(tuple(coeffs), lowest_terms=False)
+
+
+def _gen_power(term: Expr, gen: Dummy) -> tuple[Expr, int] | None:
+    """(c, k) with term = c gen**k, c free of gen, k >= 0; None otherwise.
+
+    >>> a, G = symbols("a G")
+    >>> _gen_power(3 * a * G**2, G), _gen_power(a / G, G)
+    ((3*a, 2), None)
+    """
+    k, rest = 0, []
+    for f in Mul.make_args(term):
+        if f == gen:
+            k += 1
+        elif isinstance(f, Pow) and f.base == gen and f.exp.is_Integer and f.exp > 0:
+            k += int(f.exp)
+        elif f.has(gen):
+            return None
+        else:
+            rest.append(f)
+    return Mul(*rest), k
+
+
+def _power_remainder(expr: Expr, relation: Expr, gen: Dummy) -> Expr:
+    """prem(expr, relation, gen), expanded, for a relation D G**q - N (D, N
+    free of G) and an expanded expr: c G**(a q + r) is c N**a D**(m - q + 1 - a) G**r,
+    m the degree of expr in G; without Poly over a large domain (Baumann
+    5.6.8: 48 s in prem).
+
+    >>> a, b, G = symbols("a b G")
+    >>> e = (a * G**3 + G**2 + b).expand()
+    >>> _power_remainder(e, b * G**2 - a, G) == prem(e, b * G**2 - a, G).expand()
+    True
+    """
+    split: dict[int, Expr] = {}
+    for t in Add.make_args(relation.expand()):
+        ck = _gen_power(t, gen)
+        if ck is None:
+            return prem(expr, relation, gen).expand()
+        split[ck[1]] = split.get(ck[1], S.Zero) + ck[0]
+    q = max(split)
+    if set(split) != {0, q} or q == 0:
+        return prem(expr, relation, gen).expand()
+    D, N = split[q], -split[0]
+    parts: list[tuple[Expr, int]] = []
+    for t in Add.make_args(expr):
+        ck = _gen_power(t, gen)
+        if ck is None:
+            return prem(expr, relation, gen).expand()
+        parts.append(ck)
+    m = max(k for _, k in parts)
+    if m < q:
+        return expr
+    return Add(
+        *(c * N ** (k // q) * D ** (m - q + 1 - k // q) * gen ** (k % q) for c, k in parts)
+    ).expand()
 
 
 def _determining_coefficients(raw: _RawCoefficients, j: _JetExpression) -> list[Expr]:
@@ -1915,14 +1993,13 @@ def overdetermined_system_odes(  # pylint: disable=keyword-arg-before-vararg
         raise NotImplementedError("systems of ODEs only, i.e. one independent variable")
     infinitesimals = create_infinitesimals(dep, indep, infinitesimals)
     reduce_on_system = _ode_system_reduction(eqs, dep, indep[0])
-    result: list[Expr] = []
-    for eq in eqs:
-        r = reduce_on_system(prolongation(eq, infinitesimals, dep, indep))
-        for c in split_jet_coefficients(r, dep):
-            c = finish_substitution(c)
-            if not any((c - known).expand() == 0 for known in result):
-                result.append(c)
-    return result
+    return _distinct(
+        finish_substitution(c)
+        for eq in eqs
+        for c in split_jet_coefficients(
+            reduce_on_system(prolongation(eq, infinitesimals, dep, indep)), dep
+        )
+    )
 
 
 def _ode_system_reduction(
@@ -2108,13 +2185,32 @@ def overdetermined_system_pdes(  # pylint: disable=keyword-arg-before-vararg,unu
         return overdetermined_system_pde(eqs[0], dep, indep, infinitesimals)
     infinitesimals = create_infinitesimals(dep, indep, infinitesimals)
     reduce_on_system = _pde_system_reduction(eqs, dep, indep)
+    return _distinct(
+        finish_substitution(c)
+        for eq in eqs
+        for c in split_jet_coefficients(
+            reduce_on_system(prolongation(eq, infinitesimals, dep, indep)), dep
+        )
+    )
+
+
+def _distinct(equations: Iterable[Expr]) -> list[Expr]:
+    """The equations without repetitions, compared by their expanded forms:
+    one expand per equation (a check of every pair made the determining
+    system of the Kadomtsev-Pogutse equations take minutes).
+
+    >>> from sympy import symbols
+    >>> x, y = symbols("x y")
+    >>> _distinct([x * (x + y), x**2 + x * y, y])
+    [x*(x + y), y]
+    """
     result: list[Expr] = []
-    for eq in eqs:
-        r = reduce_on_system(prolongation(eq, infinitesimals, dep, indep))
-        for c in split_jet_coefficients(r, dep):
-            c = finish_substitution(c)
-            if not any((c - known).expand() == 0 for known in result):
-                result.append(c)
+    seen: set[Expr] = set()
+    for c in equations:
+        expanded = c.expand()
+        if expanded not in seen:
+            seen.add(expanded)
+            result.append(c)
     return result
 
 
