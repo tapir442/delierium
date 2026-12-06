@@ -925,8 +925,35 @@ def _raw_coefficients(g: _Generators) -> _RawCoefficients:
         expr = _power_remainder(expr, relation, gen)
     # exponentials of jet variables and of the new generators (exp(n atan(p)))
     expr, exp_gens = _exp_generators(expr, gens)
-    coeffs = Poly(expr, *gens, *exp_gens).coeffs() if g.jets else [expr]
+    coeffs = _grouped_coefficients(expr, [*gens, *exp_gens]) if g.jets else [expr]
     return _RawCoefficients(tuple(coeffs), lowest_terms=False)
+
+
+def _grouped_coefficients(expr: Expr, gens: Sequence[Basic]) -> list[Expr]:
+    """Poly(expr, *gens).coeffs() of an expanded expr, by grouping its terms
+    by their power product in gens (Poly over a domain with all the other
+    symbols and functions took most of the time); Poly where a term is no
+    monomial in gens.
+
+    >>> a, b, p, q = symbols("a b p q")
+    >>> sorted(_grouped_coefficients(a * p**2 + b * p**2 + a * q + 3, [p, q]), key=str)
+    [3, a, a + b]
+    """
+    groups: dict[tuple[int, ...], list[Expr]] = {}
+    index = {g: i for i, g in enumerate(gens)}
+    for term in Add.make_args(expr):
+        exponents = [0] * len(gens)
+        rest = []
+        for f in Mul.make_args(term):
+            base, e = f.as_base_exp()
+            if base in index and e.is_Integer and e > 0:
+                exponents[index[base]] += int(e)
+            elif f.has(*gens):
+                return Poly(expr, *gens).coeffs()
+            else:
+                rest.append(f)
+        groups.setdefault(tuple(exponents), []).append(Mul(*rest))
+    return [c for c in (Add(*rest) for rest in groups.values()) if c != 0]
 
 
 def _gen_power(term: Expr, gen: Dummy) -> tuple[Expr, int] | None:
