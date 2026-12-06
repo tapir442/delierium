@@ -700,3 +700,30 @@ def test_derivatives_of_an_arbitrary_function_of_an_expression():
     fy = Derivative(f(y / x), y, evaluate=False)
     janet = JanetBasis([Z.diff(x), Z.diff(y), (x * fx + y * fy) * Z], [Z], [x, y])
     assert janet.rank() == 1
+
+
+@pytest.mark.parametrize("arbitrary", [False, True])
+def test_autoreduce_falls_back_to_smallest_first(monkeypatch, arbitrary):
+    """With coefficient growth autoreduce starts again smallest first, not
+    with arbitrary functions in the coefficients; the basis is the same (#139)."""
+    import delierium.janet_basis as jb
+
+    x, y = symbols("x y")
+    z, w = Function("z")(x, y), Function("w")(x, y)
+    a = Function("a")(x) if arbitrary else x**2 + y
+    system = [
+        z.diff(x, 2) - a * w.diff(y),
+        w.diff(x) - y * z.diff(y) + a * z,
+        z.diff(y, 2) - x * w,
+        w.diff(y, 2) + z.diff(x),
+    ]
+    expected = [str(e) for e in JanetBasis(system, [w, z], [x, y]).S]
+    calls = []
+    smallest_first = jb._autoreduce_smallest_first
+    monkeypatch.setattr(jb, "GROWTH_TERMS", 0)
+    monkeypatch.setattr(jb, "GROWTH", 0)
+    monkeypatch.setattr(
+        jb, "_autoreduce_smallest_first", lambda *a: calls.append(1) or smallest_first(*a)
+    )
+    assert [str(e) for e in JanetBasis(system, [w, z], [x, y]).S] == expected
+    assert bool(calls) is not arbitrary

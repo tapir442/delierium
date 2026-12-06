@@ -13,6 +13,7 @@ from typing import Any
 import sympy as sp
 from more_itertools import bucket, flatten
 from sympy import Add, Basic, Expr, Mul, Symbol, Tuple, default_sort_key, numer, oo, together
+from sympy.core.function import AppliedUndef
 from sympy.functions.elementary.exponential import ExpBase
 from sympy.polys.polyerrors import CoercionFailed, PolynomialError
 from sympy.polys.rings import sring
@@ -1147,6 +1148,59 @@ def _autoreduce(S: Iterable[LHDP], context: Context) -> tuple[list[LHDP], list[L
     >>> _autoreduce([a, b, LHDP(z.diff(x) - z, ctx)], ctx)
     ([D(z(x, y), y), D(z(x, y), x) + (-1) * z(x, y)], [])
     """
+    # the rank order; if a reduction makes the coefficients grow, smallest
+    # first. Not with arbitrary functions in the coefficients (f(y), g(x)):
+    # smallest first, those grow even more (#139)
+    S = list(S)
+    if context.arbitrary_functions:
+        return _autoreduce_rank_order(S, context)
+    try:
+        return _autoreduce_rank_order(S, context, check=True)
+    except _GrowthError:
+        return _autoreduce_smallest_first(S, context)
+
+
+def _check_growth(e: LHDP, reduced: LHDP) -> None:
+    """_GrowthError if reducing e gave many more coefficient terms (#139).
+
+    >>> from sympy import Function, symbols
+    >>> x, y = symbols("x y")
+    >>> z = Function("z")(x, y)
+    >>> ctx = Context([z], [x, y])
+    >>> _check_growth(LHDP(z.diff(x), ctx), LHDP(z.diff(y), ctx))
+    """
+    if not reduced or reduced is e:
+        return
+    size = _size(reduced)
+    if size > GROWTH_TERMS and size > GROWTH * _size(e):
+        raise _GrowthError
+
+
+# a reduction in the rank order that gives more coefficient terms than this,
+# and GROWTH times those of the equation reduced, makes _autoreduce start
+# again smallest first (#139)
+GROWTH_TERMS, GROWTH = 20000, 4
+
+
+class _GrowthError(Exception):
+    """A reduction made the coefficients grow too much (#139)."""
+
+
+def _autoreduce_rank_order(
+    S: list[LHDP], context: Context, check: bool = False
+) -> tuple[list[LHDP], list[LHDP]]:
+    """_autoreduce in the rank order; with check, _GrowthError if a
+    reduction makes the coefficients grow too much.
+
+    >>> from sympy import Function, symbols
+    >>> x, y = symbols("x y")
+    >>> z = Function("z")(x, y)
+    >>> ctx = Context([z], [x, y])
+    >>> _autoreduce_rank_order(
+    ...     [LHDP(z.diff(x) - z, ctx), LHDP(z.diff(x) + z.diff(y) - z, ctx)], ctx
+    ... )
+    ([D(z(x, y), y), D(z(x, y), x) + (-1) * z(x, y)], [])
+    """
     equations, dropped = list(S), []
     i, reduced_by = 0, list[LHDP]()
     while i + 1 < len(equations):
@@ -1155,7 +1209,7 @@ def _autoreduce(S: Iterable[LHDP], context: Context) -> tuple[list[LHDP], list[L
         head = equations[: i + 1]
         known = len(reduced_by) == i and all(a is b for a, b in zip(head, reduced_by, strict=False))
         equations, changed, dropped_now = _autoreduce_pass(
-            head, equations[i + 1 :], context, skip=i if known else 0
+            head, equations[i + 1 :], context, skip=i if known else 0, check=check
         )
         dropped += dropped_now
         reduced_by = [] if changed else head
@@ -1163,8 +1217,62 @@ def _autoreduce(S: Iterable[LHDP], context: Context) -> tuple[list[LHDP], list[L
     return equations, dropped
 
 
+def _autoreduce_smallest_first(
+    S: Iterable[LHDP], context: Context
+) -> tuple[list[LHDP], list[LHDP]]:
+    """_autoreduce, the smallest equation (by the size of its coefficients)
+    reduced first: in the rank order, a large equation may be combined with
+    another large one although a small one would reduce it (#139).
+
+    >>> from sympy import Function, symbols
+    >>> x, y = symbols("x y")
+    >>> z = Function("z")(x, y)
+    >>> ctx = Context([z], [x, y])
+    >>> a = LHDP(z.diff(x) - z, ctx)
+    >>> b = LHDP(z.diff(x) + z.diff(y) - z, ctx)
+    >>> _autoreduce_smallest_first([a, b, LHDP(z.diff(x) - z, ctx)], ctx)[0]
+    [D(z(x, y), y), D(z(x, y), x) + (-1) * z(x, y)]
+    """
+    equations = reorder(S, context, ascending=True)
+    dropped: list[LHDP] = []
+    sizes = {id(e): _size(e) for e in equations}
+    changed = True
+    while changed:
+        changed = False
+        for e in sorted(equations, key=lambda e: sizes[id(e)]):
+            others = [g for g in equations if g is not e]
+            reduced = _reduce_by_system(e, others, context)
+            if reduced is e:
+                continue
+            equations = others
+            if not reduced or reduced in equations:
+                dropped.append(reduced)
+            else:
+                sizes[id(reduced)] = _size(reduced)
+                equations = reorder([*equations, reduced], context, ascending=True)
+            changed = True
+            break
+    return equations, dropped
+
+
+def _size(e: LHDP) -> int:
+    """The size of e's coefficients: the terms of their numerators and
+    denominators (an expression counts as one).
+
+    >>> from sympy import Function, symbols
+    >>> x, y = symbols("x y")
+    >>> z = Function("z")(x, y)
+    >>> ctx = Context([z], [x, y])
+    >>> _size(LHDP(z.diff(x) + (x + y) * z, ctx))
+    5
+    """
+    return sum(
+        len(t.coeff.f.numer) + len(t.coeff.f.denom) if t.coeff.f is not None else 1 for t in e.terms
+    )
+
+
 def _autoreduce_pass(
-    head: list[LHDP], rest: list[LHDP], context: Context, skip: int = 0
+    head: list[LHDP], rest: list[LHDP], context: Context, skip: int = 0, check: bool = False
 ) -> tuple[list[LHDP], bool, list[LHDP]]:
     """One pass of autoreduce: rest reduced by head; (the equations
     ascending, whether one was reduced, the ones dropped). rest is known to
@@ -1182,6 +1290,8 @@ def _autoreduce_pass(
     changed = False
     for e in rest:
         reduced = _reduce_by_system(e, head, context, skip)
+        if check:
+            _check_growth(e, reduced)
         changed = changed or e != reduced
         (new if reduced else dropped).append(reduced)
     # a set: e in head on the list took 15 million __eq__ calls over the catalogue
@@ -1874,6 +1984,10 @@ class JanetBasis:
         # equations that vanish after simplify() give empty LHDPs (#38)
         nonzero = [e for e in (LHDP(s, context, dterms=[]) for s in equations) if e.terms]
         self.S = reorder(nonzero, context, ascending=True)
+        unknowns = {d.func for d in context.dependent}
+        context.arbitrary_functions = any(
+            f.func not in unknowns for s in equations for f in sp.sympify(s).atoms(AppliedUndef)
+        )
         context.limits = limits
         try:
             self._complete(context)
