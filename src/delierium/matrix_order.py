@@ -125,6 +125,9 @@ class Context:  # pylint: disable=too-few-public-methods,too-many-instance-attri
         # LHDPs made while this is set are not normalized (janet_basis.
         # reduce_by_system normalizes only its result)
         self.defer_normalize = False
+        # arbitrary functions such as f(y) in the coefficients: janet_basis.
+        # _autoreduce keeps the rank order (#139)
+        self.arbitrary_functions = False
         # janet_basis._Limits while a JanetBasis with limits is computed (#20)
         self.limits: Any = None
         # the rows of the weight matrix, as Python ints where they are integers
