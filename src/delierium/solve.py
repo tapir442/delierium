@@ -18,7 +18,6 @@ your own and add it to the list. The default steps:
 This finds generators of elementary type; the rank of the Janet basis tells
 whether all are found."""
 
-import os
 import random
 import time
 from collections import Counter
@@ -77,14 +76,9 @@ from sympy import (
 )
 from sympy.core.function import AppliedUndef
 from sympy.polys.matrices import DomainMatrix
-
-try:
-    import symengine as _symengine
-except ImportError:  # optional
-    _symengine = None
-from sympy.core.sympify import SympifyError
 from sympy.polys.polyerrors import CoercionFailed
 
+from delierium import symengine_backend
 from delierium.determining import simplified_residue
 from delierium.helpers import commensurable_families, generic_case
 
@@ -203,7 +197,7 @@ def _identity_coefficients(
     >>> _identity_coefficients(a * exp(x) + b * exp(2 * x), [x], [a, b])
     ([b, a], 'split')
     """
-    fast = _in_symengine(sympify(e), "expand")
+    fast = symengine_backend.in_symengine(sympify(e), "expand")
     e = sympify(expand_power_exp(expand(e) if fast is None else fast))
     # functions of the coordinates that are no unknowns (an arbitrary f(x) of
     # the equation, its derivatives) first, so that v = s**L does not reach
@@ -238,7 +232,7 @@ def _identity_coefficients(
         variables += exponentials
     e, powers = _common_powers(e, variables)
     e = _sines(e)
-    fast = _in_symengine(e, "numerator")
+    fast = symengine_backend.in_symengine(e, "numerator")
     numerator: Basic = numer(together(e)) if fast is None else fast
     if numerator == 0:
         return [], "vanishes"
@@ -286,8 +280,8 @@ def _substituted(
     """
     if e.atoms(Subs):
         return e.subs(substitution).doit()
-    if _symengine is not None and os.environ.get("DELIERIUM_SYMENGINE", "1") != "0":
-        fast = _substituted_symengine(e, components, derivatives)
+    if symengine_backend.available():
+        fast = symengine_backend.substituted(e, components, derivatives)
         if fast is not None:
             return fast
     replacements: dict[Expr, Expr] = {}
@@ -301,56 +295,6 @@ def _substituted(
     if replaced.has(*(f.func for f in components)):
         return e.subs(substitution).doit()
     return replaced
-
-
-def _in_symengine(e: Expr, operation: str) -> Expr | None:
-    """e expanded (operation "expand") or its numerator (operation
-    "numerator", of e as one fraction) computed in SymEngine; the Dummy
-    symbols mapped to plain symbols and back (SymEngine keeps neither their
-    identity nor their assumptions). None without SymEngine or where it
-    cannot convert e."""
-    if _symengine is None or os.environ.get("DELIERIUM_SYMENGINE", "1") == "0":
-        return None
-    dummies = {d: Symbol(f"_se_dummy_{k}") for k, d in enumerate(e.atoms(Dummy))}
-    back = {v: d for d, v in dummies.items()}
-    try:
-        se_e = _symengine.sympify(e.xreplace(dummies))
-        if operation == "expand":
-            result = _symengine.expand(se_e)
-        else:
-            result = _symengine.expand(se_e.as_numer_denom()[0])
-        return sympify(result).xreplace(back)
-    except (RuntimeError, TypeError, NotImplementedError, SympifyError):
-        return None
-
-
-def _substituted_symengine(
-    e: Expr, components: dict[Expr, Expr], derivatives: dict[Any, Any]
-) -> Expr | None:
-    """_substituted in SymEngine: the components and their derivatives
-    converted, differentiated and e expanded there, converted back once;
-    None where SymEngine cannot convert (the SymPy path then)."""
-    try:
-        if "symengine" not in derivatives:
-            derivatives["symengine"] = {
-                _symengine.sympify(f): _symengine.sympify(c) for f, c in components.items()
-            }
-        se_components = derivatives["symengine"]
-        replacements = {}
-        for d in e.atoms(Derivative):
-            if d.expr not in components:
-                return None
-            key = ("symengine", d)
-            if key not in derivatives:
-                c = se_components[_symengine.sympify(d.expr)]
-                for v, n in d.variable_count:
-                    c = c.diff(_symengine.sympify(v), int(n))
-                derivatives[key] = c
-            replacements[_symengine.sympify(d)] = derivatives[key]
-        se_e = _symengine.sympify(e).xreplace(replacements).xreplace(se_components)
-        return sympify(_symengine.expand(se_e))
-    except (RuntimeError, TypeError, NotImplementedError, SympifyError):
-        return None
 
 
 def _linear_matrix(rows: Sequence[Expr], unknowns: Sequence[Basic]) -> Matrix:

@@ -922,11 +922,66 @@ def _raw_coefficients(g: _Generators) -> _RawCoefficients:
     expr = (num / other_den).expand() if g.jets else num / other_den
     for gen, relation in zip(g.algebraic, g.relations, strict=True):
         # only the powers of G below its degree are linearly independent
-        expr = prem(expr, relation, gen).expand()
+        expr = _power_remainder(expr, relation, gen)
     # exponentials of jet variables and of the new generators (exp(n atan(p)))
     expr, exp_gens = _exp_generators(expr, gens)
     coeffs = Poly(expr, *gens, *exp_gens).coeffs() if g.jets else [expr]
     return _RawCoefficients(tuple(coeffs), lowest_terms=False)
+
+
+def _gen_power(term: Expr, gen: Dummy) -> tuple[Expr, int] | None:
+    """(c, k) with term = c gen**k, c free of gen, k >= 0; None otherwise.
+
+    >>> a, G = symbols("a G")
+    >>> _gen_power(3 * a * G**2, G), _gen_power(a / G, G)
+    ((3*a, 2), None)
+    """
+    k, rest = 0, []
+    for f in Mul.make_args(term):
+        if f == gen:
+            k += 1
+        elif isinstance(f, Pow) and f.base == gen and f.exp.is_Integer and f.exp > 0:
+            k += int(f.exp)
+        elif f.has(gen):
+            return None
+        else:
+            rest.append(f)
+    return Mul(*rest), k
+
+
+def _power_remainder(expr: Expr, relation: Expr, gen: Dummy) -> Expr:
+    """prem(expr, relation, gen), expanded, for a relation D G**q - N (D, N
+    free of G) and an expanded expr: c G**(a q + r) is c N**a D**(m - q + 1 - a) G**r,
+    m the degree of expr in G; without Poly over a large domain (Baumann
+    5.6.8: 48 s in prem).
+
+    >>> a, b, G = symbols("a b G")
+    >>> e = (a * G**3 + G**2 + b).expand()
+    >>> _power_remainder(e, b * G**2 - a, G) == prem(e, b * G**2 - a, G).expand()
+    True
+    """
+    split: dict[int, Expr] = {}
+    for t in Add.make_args(relation.expand()):
+        ck = _gen_power(t, gen)
+        if ck is None:
+            return prem(expr, relation, gen).expand()
+        split[ck[1]] = split.get(ck[1], S.Zero) + ck[0]
+    q = max(split)
+    if set(split) != {0, q} or q == 0:
+        return prem(expr, relation, gen).expand()
+    D, N = split[q], -split[0]
+    parts: list[tuple[Expr, int]] = []
+    for t in Add.make_args(expr):
+        ck = _gen_power(t, gen)
+        if ck is None:
+            return prem(expr, relation, gen).expand()
+        parts.append(ck)
+    m = max(k for _, k in parts)
+    if m < q:
+        return expr
+    return Add(
+        *(c * N ** (k // q) * D ** (m - q + 1 - k // q) * gen ** (k % q) for c, k in parts)
+    ).expand()
 
 
 def _determining_coefficients(raw: _RawCoefficients, j: _JetExpression) -> list[Expr]:

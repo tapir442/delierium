@@ -80,7 +80,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `_on_lower_derivative` | Equation not solvable for its highest derivative but linear in a lower one: u_t + F(u_xx) = 0 (#84) |
 | `_algebraic_in_highest_derivative` | One square root of the highest derivative: Kamke 1.558 (#5) |
 | `_power_generators` | Powers of jet variables with symbolic exponent: Kamke 6.57, y'' = a (x y' - y)^r |
-| `_algebraic_generators` | Rational exponents of jet variables, with relations G^q - b = 0 |
+| `_algebraic_generators`, `_power_remainder` | Rational exponents of jet variables, with relations G^q - b = 0; the pseudo-remainder by such a relation term by term, not by Poly over a large domain |
 | `_function_generators`, `_exp_generators` | log, atan, exp and arbitrary functions F(p) of jet variables as new generators |
 | `_real_and_imaginary_parts` | I from trigonometric functions written as exponentials (real infinitesimals) |
 | `_local_signs` | `Abs` and `sign`: constant sign locally |
@@ -113,7 +113,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `_split_free`, `_divides_unevenly` | Splitting by coordinates free of the unknowns; poles at v = 0 |
 | `_from_constants` | No equations left: one generator per constant |
 | `_substituted`, `_linear_matrix`, `_nullspace` | The ansatz: its components' derivatives computed once per derivative; the condition matrix in one pass over the terms; the null space by exact row reduction (`DomainMatrix` over QQ or the rational functions in the parameters) |
-| `_in_symengine`, `_substituted_symengine` | With the optional `symengine` (extra `fast`): substitution, differentiation, expansion and the numerator of the ansatz conditions in SymEngine, converted once each way; Dummy symbols mapped to plain ones and back; `DELIERIUM_SYMENGINE=0` turns it off |
+| `symengine_backend.in_symengine`, `symengine_backend.substituted` | With the optional `symengine` (extra `fast`, module `symengine_backend.py`): substitution, differentiation, expansion and the numerator of the ansatz conditions in SymEngine, converted once each way; Dummy symbols mapped to plain ones and back; `DELIERIUM_SYMENGINE=0` turns it off. Not used for the determining equations: SymEngine merges (a+u)^(1/3) into the denominator's powers, a form the later steps handle more slowly |
 | `commutators` | Called by `LieSymmetries.generators` for a finite algebra with an incomplete solution (then `generators_by_linearization` for dimension 8): commutators of the found generators that are independent of them (Kamke 6.134, 6.184, 6.210) |
 
 ### Lie algebra and applications
