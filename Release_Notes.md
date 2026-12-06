@@ -6,6 +6,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* visualization: generators in 3D, and several 2D/3D projections side by side for more coordinates ([#182](https://github.com/tapir442/delierium/issues/182), [#201](https://github.com/tapir442/delierium/issues/201))
 * Janet basis: autoreduce switches to smallest equation first when the coefficients grow; Painlevé V 42 s -> 0.4 s, Painlevé VI 40 s ([#139](https://github.com/tapir442/delierium/issues/139))
 
 ### 2.11.0

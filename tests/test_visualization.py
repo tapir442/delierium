@@ -87,3 +87,28 @@ def test_vector_fields_and_animation():
     matplotlib.pyplot.close(fig)
     animation = animate_flow(("x", "y"), (x, y), curves, frames=3)
     assert "<script" in animation.to_jshtml()
+
+
+def test_3d_field_flow_and_projections():
+    # #182: three axes; #201: projections of a generator in 4 coordinates
+    z, w = symbols("z w")
+    rotation = ("-y", "x", "0")
+    points = np.array([[1.0], [0.0], [0.5]])
+    assert np.allclose(flow(rotation, (x, y, z), points, np.pi / 2, axes=(0, 1, 2)),
+                       [[0.0], [1.0], [0.5]], atol=1e-6)  # fmt: skip
+    # a coordinate off the axes: its number from values, else fixed
+    (fz,) = field_functions(("0", "0", "w"), (x, y, z, w), axes=(2,), values={"w": 4})
+    assert float(fz(np.array(0.0))) == 4.0
+    curve = np.array([np.linspace(-1, 1, 5)] * 4)
+    fig = vector_fields(
+        [("1", "0", "0", "w"), ("x", "y", "z", "0")], (x, y, z, w), curves=[curve],
+        projections=[(0, 1, 2), (0, 1, 3), (0, 2)], ranges=[(-1, 1)] * 4,
+    )  # fmt: skip
+    assert [ax.name for ax in fig.axes] == ["3d", "3d", "rectilinear"] * 2
+    assert fig.axes[0].get_zlabel() == "z" and fig.axes[1].get_zlabel() == "w"
+    assert "w = 1" in fig.axes[0].get_title() and "y = 1, w = 1" in fig.axes[2].get_title()
+    assert all(any(line.get_color() == "C3" for line in ax.lines) for ax in fig.axes)
+    matplotlib.pyplot.close(fig)
+    animation = animate_flow(rotation, (x, y, z), [points.repeat(2, axis=1)], axes=(0, 1, 2),
+                             frames=2)  # fmt: skip
+    assert "<script" in animation.to_jshtml()
