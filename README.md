@@ -416,7 +416,14 @@ values of parameters or on singular lines, the Janet basis may differ.
     animate_flow(("x", "-y"), symbols("x y"), curves) # in Jupyter: HTML(_.to_jshtml())
 
 A generator is a tuple of its components, the independent variables first: `("x", "-y")` is
-`x d/dx - y d/dy`.
+`x d/dx - y d/dy`. In 3 coordinates the panels are 3D (`axes=(0, 1, 2)`); with more,
+`projections` puts several 2D and 3D projections side by side, the other coordinates held
+at `fixed` or at their number in `values`:
+
+    x, t, u = symbols("x t u")
+    vector_fields([("1", "0", "0"), ("x", "2*t", "0")], [x, t, u], axes=(0, 1, 2),
+                  ranges=[(-2, 2), (0.1, 2), (-2, 2)])
+    vector_fields(generators, symbols("x1:5"), projections=[(0, 1, 2), (0, 1, 3), (0, 2)])
 
 # The package
 

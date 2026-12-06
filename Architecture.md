@@ -142,8 +142,10 @@ singular coefficients.
   `commensurable_families`, `generic_case`.
 - **`derivative_operators.py`**: Euler operator, variational and Fréchet derivatives and
   the adjoint; used for variational problems, not on the symmetry path.
-- **`visualization.py`**: generator LaTeX, vector-field and flow plots, the Janet
-  staircase.
+- **`visualization.py`**: generator LaTeX, vector-field and flow plots in 2 or 3
+  coordinates (3D: `mplot3d` quiver plus streamlines integrated by `rk4`), several
+  projections per generator for more coordinates (`vector_fields(projections=...)`),
+  the Janet staircase.
 - **Tests**: `tests/symmetry_catalog.py` holds the catalogue (1355 entries: Kamke,
   Schwarz, Bluman–Anco, Hydon, EqWorld, CRC, MDPI papers and others), each with its
   dimension and generators. Equations are SymPy strings with `D` for `Derivative`,
