@@ -89,6 +89,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | `_ode_system_reduction`, `_check_termination` | Systems of ODEs: substitution of leading derivatives must terminate (orderly ranking) |
 | `janet_basis_from_ode`, `is_janet_basis_of_ode` (`determining.py`), `_linear_system_ode` | A single ODE as a system of one equation: wrappers of the `_odes` functions; y(x) becomes the symbol y (#66) |
 | `simplified_residue` (`determining.py`) | Verification where `simplify` misses identities in symbolic powers or trigonometric functions (`expand_trig`) |
+| `_substitution` (`determining.py`) | `verify_symmetries`: each derivative of a generator's components computed once for all determining equations, `subs` only as fallback (Kadomtsev-Pogutse, 632 equations) |
 
 ### Coefficient field (`coefficients.py`, `janet_basis.py`)
 

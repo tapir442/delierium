@@ -11,12 +11,15 @@ from typing import Any, cast
 
 from sympy import (
     Basic,
+    Derivative,
     Dummy,
     Expr,
     Lambda,
     LambertW,
     Pow,
+    Subs,
     Symbol,
+    diff,
     exp,
     expand,
     expand_log,
@@ -194,9 +197,47 @@ def verify_symmetries(
         solution = {
             f.func: Lambda(f.args, values[v]) for f, v in zip(functions, variables, strict=True)
         }
-        residues = [simplified_residue(e.subs(solution).doit()) for e in system]
+        substitute = _substitution(dict(zip(functions, components, strict=True)), solution)
+        residues = [simplified_residue(substitute(e)) for e in system]
         results.append(VerificationResult(components, residues, assumptions))
     return results
+
+
+def _substitution(
+    components: dict[Expr, Expr], solution: dict[Any, Lambda]
+) -> Callable[[Expr], Expr]:
+    """e -> e.subs(solution).doit(): the unknown functions (keys of
+    components, applied to the coordinates) and their derivatives replaced,
+    each derivative of a component computed once for all equations
+    (Kadomtsev-Pogutse: 632 equations, 25 s in subs); subs where an
+    equation holds them otherwise (Subs, other arguments).
+
+    >>> from sympy import Function, symbols
+    >>> x, a = symbols("x a")
+    >>> X = Function("X")(x)
+    >>> substitute = _substitution({X: a * x**2}, {X.func: Lambda((x,), a * x**2)})
+    >>> substitute(X.diff(x, 2) + X)
+    a*x**2 + 2*a
+    """
+    derivatives: dict[Expr, Expr] = {}
+    functions = [f.func for f in components]
+
+    def substitute(e: Expr) -> Expr:
+        if not e.atoms(Subs):
+            replacements = {}
+            for d in e.atoms(Derivative):
+                if d.expr not in components:
+                    break
+                if d not in derivatives:
+                    derivatives[d] = diff(components[d.expr], *d.variable_count)
+                replacements[d] = derivatives[d]
+            else:
+                replaced = e.xreplace(replacements).xreplace(components)
+                if not replaced.has(*functions):
+                    return replaced
+        return e.subs(solution).doit()
+
+    return substitute
 
 
 def initials(eqs: list[Expr], dep: list[Basic], indep: list[Basic]) -> list[Expr]:
