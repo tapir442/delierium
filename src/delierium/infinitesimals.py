@@ -8,7 +8,7 @@ via prolongation of the vector field and extraction of coefficients.
 from collections import OrderedDict
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from functools import reduce
+from functools import lru_cache, reduce
 from importlib import import_module
 from itertools import chain, combinations, combinations_with_replacement, permutations, product
 from operator import mul
@@ -685,8 +685,30 @@ def _prolonged_vector_field(
     [x, 2*y(x), Derivative(y(x), x), 0]
     """
     base = OrderedDict((k, finish_substitution(sympify(v))) for k, v in infinitesimals.items())
-    etas = prolonged_infinitesimals(dep, indep, base, order(expr, dep, indep)[0])
-    return OrderedDict([*base.items(), *etas.items()])
+    max_order = order(expr, dep, indep)[0]
+    etas = _prolonged_cached(tuple(dep), tuple(indep), tuple(base.items()), max_order)
+    return OrderedDict([*base.items(), *etas])
+
+
+@lru_cache(maxsize=256)
+def _prolonged_cached(
+    dep: tuple[Expr, ...],
+    indep: tuple[Symbol, ...],
+    infinitesimals: tuple[tuple[Basic, Expr], ...],
+    max_order: int,
+) -> tuple[tuple[Basic, Expr], ...]:
+    """prolonged_infinitesimals, once per arguments: they depend on the
+    variables, infinitesimals and order alone, not on the equation (the
+    cases of a group classification, the ODEs y(x) of one order).
+
+    >>> x = Symbol("x")
+    >>> y = Function("y")(x)
+    >>> X, Y = Function("X")(x, y), Function("Y")(x, y)
+    >>> len(_prolonged_cached((y,), (x,), ((x, X), (y, Y)), 2))
+    2
+    """
+    etas = prolonged_infinitesimals(list(dep), list(indep), dict(infinitesimals), max_order)
+    return tuple(etas.items())
 
 
 def _jet_coordinates(
