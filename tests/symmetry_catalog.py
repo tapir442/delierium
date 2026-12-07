@@ -17203,6 +17203,22 @@ LEVI_SEKERA_WINTERNITZ_SOURCE = (
 )
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
+    ode(
+        "Al-Dweik, Mustafa, Mahomed (3.42): y''' = (6 y'/y + 3/x) y'' - 6 y'**3/y**2 - 6 y'**2/(x y) - 6 y'/x**2 - 6 y/x**3",
+        "D(y(x), (x, 3)) - ((6/y(x)*D(y(x), x) + 3/x)*D(y(x), (x, 2)) - 6/y(x)**2*D(y(x), x)**3 - 6/(x*y(x))*D(y(x), x)**2 - 6/x**2*D(y(x), x) - 6*y(x)/x**3)",
+        7,
+        [],
+        "Al-Dweik, Mustafa, Mahomed, Invariant characterization of scalar third-order ODEs that admit the maximal point symmetry Lie algebra, arXiv:1712.02387, Example 3.1",
+        "equivalent to u''' = 0",
+    ),
+    ode(
+        "Al-Dweik, Mustafa, Mahomed (3.54): y''' = 3 y''**2/(1 + y')",
+        "D(y(x), (x, 3)) - 3*D(y(x), (x, 2))**2/(1 + D(y(x), x))",
+        7,
+        [],
+        "Al-Dweik, Mustafa, Mahomed, Invariant characterization of scalar third-order ODEs that admit the maximal point symmetry Lie algebra, arXiv:1712.02387, Example 3.2",
+        "equivalent to u''' = 0",
+    ),
     pde(
         "Koval, Popovych (2): fine Kolmogorov backward equation u_t + x u_y = x**2 u_xx",
         "D(u(t, x, y), t) + x*D(u(t, x, y), y) - x**2*D(u(t, x, y), (x, 2))",
