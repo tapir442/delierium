@@ -127,6 +127,9 @@ SLOW = {
     "Kahlmeyer et al. example10: y' = (t*log(y1), t*y0**2)",
     # second generator x**((4 - n)/6) d/dx + ...: no result after five minutes
     "Polyanin-Zaitsev 2.6.1.34: x y'' - (-(7*n+20)/6) y' = A x**(n + 1) y**(2)",
+    # (-t, -r/a**2, t w/r) and its companion: no result after an hour (#195)
+    "EqWorld linear PDEs 2.6: w_tt = a**2 (w_rr + 2 w_r/r). Wave equation with central symmetry",
+    "EqWorld linear PDEs 1.3: w_t = a w_xx + b w_x + c w. Convective heat equation with a source",
 }
 
 
