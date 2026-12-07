@@ -19648,6 +19648,33 @@ STEPHANI = (
 )
 # #193: worked examples and exercises of Stephani's book
 STEPHANI_1989 = [
+    odes(
+        "Stephani (10.14): Kepler problem in space",
+        [
+            "D(x(t), (t, 2)) + M*x(t)/(x(t)**2 + y(t)**2 + z(t)**2)**(3/2)",
+            "D(y(t), (t, 2)) + M*y(t)/(x(t)**2 + y(t)**2 + z(t)**2)**(3/2)",
+            "D(z(t), (t, 2)) + M*z(t)/(x(t)**2 + y(t)**2 + z(t)**2)**(3/2)",
+        ],
+        ("x", "y", "z"),
+        5,
+        [
+            ("1", "0", "0", "0"),
+            ("3*t", "2*x", "2*y", "2*z"),
+            ("0", "y", "-x", "0"),
+            ("0", "z", "0", "-x"),
+            ("0", "0", "z", "-y"),
+        ],
+        f"{STEPHANI}, (10.14), (10.16)",
+    ),
+    odes(
+        "Stephani (13.5): x'' = -2 a x y, y'' = -a x**2 - 6 a y**2",
+        ["D(x(t), (t, 2)) + 2*a*x(t)*y(t)", "D(y(t), (t, 2)) + a*x(t)**2 + 6*a*y(t)**2"],
+        ("x", "y"),
+        2,
+        [("1", "0", "0"), ("t", "-2*x", "-2*y")],
+        f"{STEPHANI}, (13.5)",
+        "Euler-Lagrange equations of L = (x'**2 + y'**2)/2 - a (2 y**3 + x**2 y)",
+    ),
     ode(
         "Stephani (4.12): y'' = x**n y**2",
         "D(y(x), (x, 2)) - x**n*y(x)**2",
