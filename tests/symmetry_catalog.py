@@ -19828,6 +19828,116 @@ STEPHANI_1989 = [
 ]
 
 
+POLYANIN_LINEAR = "Polyanin, Nazaikinskii, Handbook of Linear Partial Differential Equations for Engineers and Scientists, 2nd ed. (2016)"
+# #195: linear PDEs with variable coefficients
+POLYANIN_LINEAR_PDES = [
+    pde(
+        "Polyanin, Nazaikinskii 3.3.1.1: w_t = a w_xx + (b x + c) w",
+        "D(w(x, t), t) - a*D(w(x, t), (x, 2)) - (b*x + c)*w(x, t)",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "0", "w"),
+            ("0", "1", "0"),
+        ],
+        f"{POLYANIN_LINEAR}, 3.3.1.1",
+        "linear",
+        u="w",
+    ),
+    pde(
+        "Polyanin, Nazaikinskii 3.3.1.2: w_t = a w_xx + (-(b x**2 + c)) w",
+        "D(w(x, t), t) - a*D(w(x, t), (x, 2)) - (-(b*x**2 + c))*w(x, t)",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "0", "w"),
+            ("0", "1", "0"),
+        ],
+        f"{POLYANIN_LINEAR}, 3.3.1.2",
+        "linear",
+        u="w",
+    ),
+    pde(
+        "Polyanin, Nazaikinskii 3.3.1.3: w_t = a w_xx + (b x**2 - c) w",
+        "D(w(x, t), t) - a*D(w(x, t), (x, 2)) - (b*x**2 - c)*w(x, t)",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "0", "w"),
+            ("0", "1", "0"),
+        ],
+        f"{POLYANIN_LINEAR}, 3.3.1.3",
+        "linear",
+        u="w",
+    ),
+    pde(
+        "Polyanin, Nazaikinskii 3.3.1.4: w_t = a w_xx + (b x**2 + c x + k) w",
+        "D(w(x, t), t) - a*D(w(x, t), (x, 2)) - (b*x**2 + c*x + k)*w(x, t)",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "0", "w"),
+            ("0", "1", "0"),
+        ],
+        f"{POLYANIN_LINEAR}, 3.3.1.4",
+        "linear",
+        u="w",
+    ),
+    pde(
+        "Polyanin, Nazaikinskii 3.3.1.5: w_t = a w_xx + (b + c/x**2) w",
+        "D(w(x, t), t) - a*D(w(x, t), (x, 2)) - (b + c/x**2)*w(x, t)",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "0", "w"),
+            ("0", "1", "0"),
+        ],
+        f"{POLYANIN_LINEAR}, 3.3.1.5",
+        "linear",
+        u="w",
+    ),
+    pde(
+        "Polyanin, Nazaikinskii 3.3.1.6: w_t = a w_xx + (-b x**2 + c + k/x**2) w",
+        "D(w(x, t), t) - a*D(w(x, t), (x, 2)) - (-b*x**2 + c + k/x**2)*w(x, t)",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "0", "w"),
+            ("0", "1", "0"),
+        ],
+        f"{POLYANIN_LINEAR}, 3.3.1.6",
+        "linear",
+        u="w",
+    ),
+    pde(
+        "Polyanin, Nazaikinskii 3.3.1.7: w_t = a w_xx + (b x**2 - c + k/x**2) w",
+        "D(w(x, t), t) - a*D(w(x, t), (x, 2)) - (b*x**2 - c + k/x**2)*w(x, t)",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "0", "w"),
+            ("0", "1", "0"),
+        ],
+        f"{POLYANIN_LINEAR}, 3.3.1.7",
+        "linear",
+        u="w",
+    ),
+    pde(
+        "Polyanin, Nazaikinskii 3.3.1.8: w_t = a w_xx + (b t + c) w",
+        "D(w(x, t), t) - a*D(w(x, t), (x, 2)) - (b*t + c)*w(x, t)",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "0", "w"),
+            ("1", "0", "0"),
+        ],
+        f"{POLYANIN_LINEAR}, 3.3.1.8",
+        "linear",
+        u="w",
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -19879,4 +19989,5 @@ CATALOG = (
     + PAPERS_160B
     + PAPERS_188
     + STEPHANI_1989
+    + POLYANIN_LINEAR_PDES
 )
