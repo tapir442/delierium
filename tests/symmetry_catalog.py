@@ -17203,6 +17203,45 @@ LEVI_SEKERA_WINTERNITZ_SOURCE = (
 )
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
+    pde(
+        "Huang, Yang, Zhou: u_t = (f(u) u_xxxxx)_x, f arbitrary",
+        "D(u(x, t), t) - D((f(u(x, t)))*D(u(x, t), (x, 5)), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("x", "6*t", "0"),
+        ],
+        "Huang, Yang, Zhou, Group properties and invariant solutions of a sixth-order thin film equation in viscous fluid, arXiv:1202.5138, cases 1-3",
+        "f nonconstant",
+    ),
+    pde(
+        "Huang, Yang, Zhou: u_t = (f(u) u_xxxxx)_x, f = exp(lam u)",
+        "D(u(x, t), t) - D((exp(lam*u(x, t)))*D(u(x, t), (x, 5)), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "-t", "1/lam"),
+            ("-x", "0", "-6/lam"),
+        ],
+        "Huang, Yang, Zhou, Group properties and invariant solutions of a sixth-order thin film equation in viscous fluid, arXiv:1202.5138, cases 1-3",
+    ),
+    pde(
+        "Huang, Yang, Zhou: u_t = (f(u) u_xxxxx)_x, f = u**m",
+        "D(u(x, t), t) - D((u(x, t)**m)*D(u(x, t), (x, 5)), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "-t", "u/m"),
+            ("-x", "0", "-6*u/m"),
+        ],
+        "Huang, Yang, Zhou, Group properties and invariant solutions of a sixth-order thin film equation in viscous fluid, arXiv:1202.5138, cases 1-3",
+    ),
     ode(
         "Al-Dweik, Mustafa, Mahomed (3.42): y''' = (6 y'/y + 3/x) y'' - 6 y'**3/y**2 - 6 y'**2/(x y) - 6 y'/x**2 - 6 y/x**3",
         "D(y(x), (x, 3)) - ((6/y(x)*D(y(x), x) + 3/x)*D(y(x), (x, 2)) - 6/y(x)**2*D(y(x), x)**3 - 6/(x*y(x))*D(y(x), x)**2 - 6/x**2*D(y(x), x) - 6*y(x)/x**3)",
