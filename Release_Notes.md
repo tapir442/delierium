@@ -4,6 +4,10 @@ Details are in the issues referenced. How delierium compares with other tools (S
 sympy-extras, REDUCE's LIEPDE, ReLie, DIMSYM and SPDE, MathLie, symmgrp2020, BLAD, CoCoA,
 Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
+### Not released yet
+
+* Systems of ODEs and PDEs: a solved form whose substitution never ends (CRC 2, 15.8) is rejected at once instead of hanging ([#176](https://github.com/tapir442/delierium/issues/176))
+
 ### 2.12.0
 
 * Janet basis: Gerdt–Blinkov's incremental completion with a priority queue and Janet trees before the passes; catalogue Janet bases 82.8 s -> 63.2 s; `assumed_nonzero()` may list other factors, mostly fewer ([#199](https://github.com/tapir442/delierium/issues/199), [#161](https://github.com/tapir442/delierium/issues/161))
