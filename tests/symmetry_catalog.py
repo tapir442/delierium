@@ -17209,6 +17209,96 @@ HUANG_ZHOU_SOURCE = (
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
     pdes(
+        "Ozemir, Gungor Table 1 L1: i psi_t + f psi_xx + g |psi|**2 psi + h psi = 0, g = (ep + i ga)/x, h = (h1 + i h2)/x**2",
+        [
+            "-D(w(x, t), t) + D(v(x, t), (x, 2)) + (ep/x)*(v(x, t)**2 + w(x, t)**2)*v(x, t) - (ga/x)*(v(x, t)**2 + w(x, t)**2)*w(x, t) + (h1/x**2)*v(x, t) - (h2/x**2)*w(x, t)",
+            "D(v(x, t), t) + D(w(x, t), (x, 2)) + (ep/x)*(v(x, t)**2 + w(x, t)**2)*w(x, t) + (ga/x)*(v(x, t)**2 + w(x, t)**2)*v(x, t) + (h1/x**2)*w(x, t) + (h2/x**2)*v(x, t)",
+        ],
+        ("x", "t"),
+        ("v", "w"),
+        4,
+        [
+            ("0", "1", "0", "0"),
+            ("x", "2*t", "-v/2", "-w/2"),
+            ("x*t", "t**2", "-t*v/2 - x**2*w/4", "-t*w/2 + x**2*v/4"),
+            ("0", "0", "-w", "v"),
+        ],
+        "Ozemir, Gungor, Variable coefficient nonlinear Schrodinger equations with four-dimensional symmetry groups and analysis of their solutions, arXiv:1102.3814, Table 1",
+        "ep = +-1; psi = v + i w",
+    ),
+    pdes(
+        "Ozemir, Gungor Table 1 L2: i psi_t + f psi_xx + g |psi|**2 psi + h psi = 0, g = ep + i ga, h = i h2",
+        [
+            "-D(w(x, t), t) + D(v(x, t), (x, 2)) + (ep)*(v(x, t)**2 + w(x, t)**2)*v(x, t) - (ga)*(v(x, t)**2 + w(x, t)**2)*w(x, t) - (h2)*w(x, t)",
+            "D(v(x, t), t) + D(w(x, t), (x, 2)) + (ep)*(v(x, t)**2 + w(x, t)**2)*w(x, t) + (ga)*(v(x, t)**2 + w(x, t)**2)*v(x, t) + (h2)*v(x, t)",
+        ],
+        ("x", "t"),
+        ("v", "w"),
+        4,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("t", "0", "-x*w/2", "x*v/2"),
+            ("0", "0", "-w", "v"),
+        ],
+        "Ozemir, Gungor, Variable coefficient nonlinear Schrodinger equations with four-dimensional symmetry groups and analysis of their solutions, arXiv:1102.3814, Table 1",
+        "h2 != 0; ep = +-1; psi = v + i w",
+    ),
+    pdes(
+        "Ozemir, Gungor Table 1 L3: i psi_t + f psi_xx + g |psi|**2 psi + h psi = 0, f = 1 + i f2, g = ep + i ga, h = 0",
+        [
+            "(-D(w(x, t), t) + D(v(x, t), (x, 2)) - (f2)*D(w(x, t), (x, 2)) + (ep)*(v(x, t)**2 + w(x, t)**2)*v(x, t) - (ga)*(v(x, t)**2 + w(x, t)**2)*w(x, t)) + f2*(D(v(x, t), t) + D(w(x, t), (x, 2)) + (f2)*D(v(x, t), (x, 2)) + (ep)*(v(x, t)**2 + w(x, t)**2)*w(x, t) + (ga)*(v(x, t)**2 + w(x, t)**2)*v(x, t))",
+            "(D(v(x, t), t) + D(w(x, t), (x, 2)) + (f2)*D(v(x, t), (x, 2)) + (ep)*(v(x, t)**2 + w(x, t)**2)*w(x, t) + (ga)*(v(x, t)**2 + w(x, t)**2)*v(x, t)) - f2*(-D(w(x, t), t) + D(v(x, t), (x, 2)) - (f2)*D(w(x, t), (x, 2)) + (ep)*(v(x, t)**2 + w(x, t)**2)*v(x, t) - (ga)*(v(x, t)**2 + w(x, t)**2)*w(x, t))",
+        ],
+        ("x", "t"),
+        ("v", "w"),
+        4,
+        [
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("x/2", "t", "-v/2", "-w/2"),
+            ("0", "0", "-w", "v"),
+        ],
+        "Ozemir, Gungor, Variable coefficient nonlinear Schrodinger equations with four-dimensional symmetry groups and analysis of their solutions, arXiv:1102.3814, Table 1",
+        "f2 != 0; the real and imaginary parts combined, solved for v_xx, w_xx; ep = +-1; psi = v + i w",
+    ),
+    pdes(
+        "Ozemir, Gungor Table 1 L4: i psi_t + f psi_xx + g |psi|**2 psi + h psi = 0, g = ep + i ga, h = i h2/t",
+        [
+            "-D(w(x, t), t) + D(v(x, t), (x, 2)) + (ep)*(v(x, t)**2 + w(x, t)**2)*v(x, t) - (ga)*(v(x, t)**2 + w(x, t)**2)*w(x, t) - (h2/t)*w(x, t)",
+            "D(v(x, t), t) + D(w(x, t), (x, 2)) + (ep)*(v(x, t)**2 + w(x, t)**2)*w(x, t) + (ga)*(v(x, t)**2 + w(x, t)**2)*v(x, t) + (h2/t)*v(x, t)",
+        ],
+        ("x", "t"),
+        ("v", "w"),
+        4,
+        [
+            ("1", "0", "0", "0"),
+            ("t", "0", "-x*w/2", "x*v/2"),
+            ("x/2", "t", "-v/2", "-w/2"),
+            ("0", "0", "-w", "v"),
+        ],
+        "Ozemir, Gungor, Variable coefficient nonlinear Schrodinger equations with four-dimensional symmetry groups and analysis of their solutions, arXiv:1102.3814, Table 1",
+        "h2 != 0; ep = +-1; psi = v + i w",
+    ),
+    pdes(
+        "Ozemir, Gungor Table 1 L5: i psi_t + f psi_xx + g |psi|**2 psi + h psi = 0, g = (ep + i ga)/(1 + t**2), h = (2 h1 + i (2 h2 - t))/(2 (1 + t**2))",
+        [
+            "-D(w(x, t), t) + D(v(x, t), (x, 2)) + (ep/(1 + t**2))*(v(x, t)**2 + w(x, t)**2)*v(x, t) - (ga/(1 + t**2))*(v(x, t)**2 + w(x, t)**2)*w(x, t) + (h1/(1 + t**2))*v(x, t) - ((2*h2 - t)/(2*(1 + t**2)))*w(x, t)",
+            "D(v(x, t), t) + D(w(x, t), (x, 2)) + (ep/(1 + t**2))*(v(x, t)**2 + w(x, t)**2)*w(x, t) + (ga/(1 + t**2))*(v(x, t)**2 + w(x, t)**2)*v(x, t) + (h1/(1 + t**2))*w(x, t) + ((2*h2 - t)/(2*(1 + t**2)))*v(x, t)",
+        ],
+        ("x", "t"),
+        ("v", "w"),
+        4,
+        [
+            ("1", "0", "0", "0"),
+            ("t", "0", "-x*w/2", "x*v/2"),
+            ("x*t", "1 + t**2", "-x**2*w/4", "x**2*v/4"),
+            ("0", "0", "-w", "v"),
+        ],
+        "Ozemir, Gungor, Variable coefficient nonlinear Schrodinger equations with four-dimensional symmetry groups and analysis of their solutions, arXiv:1102.3814, Table 1",
+        "ep = +-1; psi = v + i w",
+    ),
+    pdes(
         "Ozemir, Gungor (3.30): i psi_t + psi_xx + g |psi|**2 psi + q |psi|**4 psi + h psi = 0, g = (g1 + i g2)/x, q = q1 + i q2, h = (h1 + i h2)/x**2",
         [
             "-D(w(x, t), t) + D(v(x, t), (x, 2)) + (g1/x)*v(x, t)*(v(x, t)**2 + w(x, t)**2) - (g2/x)*w(x, t)*(v(x, t)**2 + w(x, t)**2) + (q1)*v(x, t)*(v(x, t)**2 + w(x, t)**2)**2 - (q2)*w(x, t)*(v(x, t)**2 + w(x, t)**2)**2 + (h1/x**2)*v(x, t) - (h2/x**2)*w(x, t)",
