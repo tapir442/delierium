@@ -17205,6 +17205,19 @@ SRC_2408_07426 = "Gervang, Luesink, Symmetry groups of geodesic equations with a
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
     pde(
+        "Swain, Sahoo, Singh (1.2): Gardner-Kawahara u_t + a u_x + lam u u_x - al u**2 u_x + mu u_xxx + be u_xxxxx = 0",
+        "D(u(x, t), t) + a*D(u(x, t), x) + lam*u(x, t)*D(u(x, t), x) - al*u(x, t)**2*D(u(x, t), x) + mu*D(u(x, t), (x, 3)) + be*D(u(x, t), (x, 5))",
+        ("x", "t"),
+        2,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+        ],
+        "Swain, Sahoo, Singh, Group invariant solutions and conservation laws of the nonlinear "
+        "Gardner-Kawahara equation, arXiv:2104.01427, (2.13)",
+        "al, be != 0",
+    ),
+    pde(
         "Benney-Lin u_t + u u_x + u_xxx + b (u_xx + u_xxxx) + alpha u_xxxxx = 0",
         "D(u(x, t), t) + u(x, t)*D(u(x, t), x) + D(u(x, t), (x, 3)) + b*(D(u(x, t), (x, 2)) + D(u(x, t), (x, 4))) + alpha*D(u(x, t), (x, 5))",
         ("x", "t"),
