@@ -25,7 +25,8 @@ from delierium import integrate_ode  # noqa: E402
 from tests.polyanin_zaitsev import equations, x, y  # noqa: E402
 from tests.test_integration import constants, residual  # noqa: E402
 
-PROCESSES = 3
+# PZ_PROCESSES=1 for a quiet run (#216)
+PROCESSES = int(os.environ.get("PZ_PROCESSES", "3"))
 MEMORY = 4 << 30
 
 
@@ -60,6 +61,25 @@ def run(entry, connection):
     connection.send(result)
 
 
+def _finished(number, process, receive, start, timeout):
+    """The result of a finished, crashed or timed out child, else None."""
+    result = None
+    if receive.poll():
+        try:
+            result = receive.recv()
+        except EOFError:
+            result = {"number": number, "status": "crash"}
+    elif not process.is_alive():
+        result = {"number": number, "status": "crash"}
+    elif time.time() - start > timeout:
+        process.kill()
+        result = {"number": number, "status": "timeout"}
+    if result is not None:
+        process.join()
+        result.setdefault("time", round(time.time() - start, 1))
+    return result
+
+
 def main():
     out = Path(sys.argv[1])
     timeout = float(sys.argv[2]) if len(sys.argv) > 2 else 60
@@ -84,20 +104,8 @@ def main():
                 running[entry.number] = (process, receive, time.time())
             time.sleep(0.05)
             for number, (process, receive, start) in list(running.items()):
-                result = None
-                if receive.poll():
-                    try:
-                        result = receive.recv()
-                    except EOFError:
-                        result = {"number": number, "status": "crash"}
-                elif not process.is_alive():
-                    result = {"number": number, "status": "crash"}
-                elif time.time() - start > timeout:
-                    process.kill()
-                    result = {"number": number, "status": "timeout"}
+                result = _finished(number, process, receive, start, timeout)
                 if result is not None:
-                    process.join()
-                    result.setdefault("time", round(time.time() - start, 1))
                     f.write(json.dumps(result) + "\n")
                     f.flush()
                     del running[number]
