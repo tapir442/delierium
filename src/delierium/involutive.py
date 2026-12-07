@@ -41,8 +41,10 @@ def involutive_completion(S: Iterable[LHDP], context: Context) -> tuple[list[LHD
     return completion.run()
 
 
-# the incremental completion gives up on coefficients larger than this (#139)
-GB_GROWTH_TERMS = 5000
+# the incremental completion gives up on coefficients larger than this
+# (#139): early, since the passes start over (catalogue Janet bases with
+# 5000: 65.5 s, 2000: 59.1 s; CRC 2, 12.2.2 4.3 -> 1.5 s, #176)
+GB_GROWTH_TERMS = 2000
 
 
 class _InvolutiveCompletion:
