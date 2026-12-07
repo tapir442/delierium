@@ -19976,6 +19976,279 @@ POLYANIN_LINEAR_PDES = [
 ]
 
 
+STARRETT = (
+    "Starrett, Solving Differential Equations by Symmetry Groups, Amer. Math. Monthly 114 (2007)"
+)
+# #197: Starrett's examples
+STARRETT_2007 = [
+    ode(
+        "Starrett (1): y' = (y**3 + x**2 y - x - y)/(x**3 + x y**2 - x + y)",
+        "D(y(x), x) - (y(x)**3 + x**2*y(x) - x - y(x))/(x**3 + x*y(x)**2 - x + y(x))",
+        INFINITE,
+        [
+            ("-y", "x"),
+        ],
+        f"{STARRETT}, (1)",
+    ),
+    ode(
+        "Starrett (2): y' = -x/y",
+        "D(y(x), x) + x/y(x)",
+        INFINITE,
+        [
+            ("-y", "x"),
+        ],
+        f"{STARRETT}, (2)",
+    ),
+    ode(
+        "Starrett Example 1: y' = y**2/x",
+        "D(y(x), x) - y(x)**2/x",
+        INFINITE,
+        [
+            ("x", "y**2"),
+        ],
+        f"{STARRETT}, Example 1",
+    ),
+    ode(
+        "Starrett Example 3: y' = y/x + x",
+        "D(y(x), x) - (y(x)/x + x)",
+        INFINITE,
+        [
+            ("0", "x"),
+        ],
+        f"{STARRETT}, Example 3",
+    ),
+    ode(
+        "Starrett Bernoulli: y' = y (x - y)/x**2",
+        "D(y(x), x) - y(x)*(x - y(x))/x**2",
+        INFINITE,
+        [
+            ("0", "y**2/x"),
+        ],
+        f"{STARRETT}, Section 3",
+    ),
+    ode(
+        "Starrett Example 4: y' = y + exp(x)/y",
+        "D(y(x), x) - (y(x) + exp(x)/y(x))",
+        INFINITE,
+        [
+            ("1", "y/2"),
+        ],
+        f"{STARRETT}, Example 4",
+    ),
+    ode(
+        "Starrett Example 5: y' = y/(x - y)",
+        "D(y(x), x) - y(x)/(x - y(x))",
+        INFINITE,
+        [
+            ("y", "0"),
+        ],
+        f"{STARRETT}, Example 5",
+    ),
+    ode(
+        "Starrett Example 6: y' = 1 + (1 - y**2)/(x y)",
+        "D(y(x), x) - (1 + (1 - y(x)**2)/(x*y(x)))",
+        INFINITE,
+        [
+            ("1/x", "-y/x**2"),
+        ],
+        f"{STARRETT}, Example 6",
+    ),
+    ode(
+        "Starrett: y'' = y' (y - x y')/(x y), ellipses x**2/a**2 + y**2/b**2 = c**2",
+        "D(y(x), (x, 2)) - D(y(x), x)*(y(x) - x*D(y(x), x))/(x*y(x))",
+        8,
+        [
+            ("x", "0"),
+            ("0", "y"),
+        ],
+        f"{STARRETT}, Section 1",
+    ),
+]
+
+
+STEEB = "Steeb, Continuous Symmetries, Lie Algebras, Differential Equations and Computer Algebra, 2nd ed. (2007)"
+# #197: Steeb's list of Lie symmetry vector fields, chapter 13
+STEEB_2007 = [
+    pde(
+        "Steeb: u_xy + u_x + u**2 = 0 (Maxwellian tails)",
+        "D(u(x, y), x, y) + D(u(x, y), x) + u(x, y)**2",
+        ("x", "y"),
+        4,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("-x", "0", "u"),
+            ("0", "exp(y)", "-exp(y)*u"),
+        ],
+        f"{STEEB}, Section 13.2",
+    ),
+    pde(
+        "Steeb: Carleman-Boltzmann equation u_xx - u_yy - 2 u_x u_y = 0",
+        "D(u(x, y), (x, 2)) - D(u(x, y), (y, 2)) - 2*D(u(x, y), x)*D(u(x, y), y)",
+        ("x", "y"),
+        4,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("0", "0", "1"),
+            ("x", "y", "0"),
+        ],
+        f"{STEEB}, Section 13.2",
+    ),
+    pde(
+        "Steeb: u_xy + u**n = 0",
+        "D(u(x, y), x, y) + u(x, y)**n",
+        ("x", "y"),
+        4,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("(n - 1)*x", "0", "-u"),
+            ("0", "(n - 1)*y", "-u"),
+        ],
+        f"{STEEB}, Exercise 13.3.1",
+        "n != 0, 1",
+    ),
+    pde(
+        "Steeb: Landau-Ginzburg equation, a4 u**5 and further terms",
+        "D(u(x, y, z, t), (x, 2)) + D(u(x, y, z, t), (y, 2)) + D(u(x, y, z, t), (z, 2)) + D(u(x, y, z, t), t) - (a1 + a2*u(x, y, z, t) + a3*u(x, y, z, t)**3 + a4*u(x, y, z, t)**5)",
+        ("x", "y", "z", "t"),
+        7,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("0", "0", "0", "1", "0"),
+            ("y", "-x", "0", "0", "0"),
+            ("0", "z", "-y", "0", "0"),
+            ("z", "0", "-x", "0", "0"),
+        ],
+        f"{STEEB}, Section 13.2, case 1a",
+    ),
+    pde(
+        "Steeb: Landau-Ginzburg equation, a4 = 0, a3 u**3 and further terms",
+        "D(u(x, y, z, t), (x, 2)) + D(u(x, y, z, t), (y, 2)) + D(u(x, y, z, t), (z, 2)) + D(u(x, y, z, t), t) - (a1 + a2*u(x, y, z, t) + a3*u(x, y, z, t)**3)",
+        ("x", "y", "z", "t"),
+        7,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("0", "0", "0", "1", "0"),
+            ("y", "-x", "0", "0", "0"),
+            ("0", "z", "-y", "0", "0"),
+            ("z", "0", "-x", "0", "0"),
+        ],
+        f"{STEEB}, Section 13.2, case 1b",
+    ),
+    pde(
+        "Steeb: Landau-Ginzburg equation, a3 u**3 alone",
+        "D(u(x, y, z, t), (x, 2)) + D(u(x, y, z, t), (y, 2)) + D(u(x, y, z, t), (z, 2)) + D(u(x, y, z, t), t) - (a3*u(x, y, z, t)**3)",
+        ("x", "y", "z", "t"),
+        8,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("0", "0", "0", "1", "0"),
+            ("y", "-x", "0", "0", "0"),
+            ("0", "z", "-y", "0", "0"),
+            ("z", "0", "-x", "0", "0"),
+            ("x", "y", "z", "2*t", "-u"),
+        ],
+        f"{STEEB}, Section 13.2, case 2",
+    ),
+    pde(
+        "Steeb: Landau-Ginzburg equation, a4 u**5 alone",
+        "D(u(x, y, z, t), (x, 2)) + D(u(x, y, z, t), (y, 2)) + D(u(x, y, z, t), (z, 2)) + D(u(x, y, z, t), t) - (a4*u(x, y, z, t)**5)",
+        ("x", "y", "z", "t"),
+        8,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("0", "0", "0", "1", "0"),
+            ("y", "-x", "0", "0", "0"),
+            ("0", "z", "-y", "0", "0"),
+            ("z", "0", "-x", "0", "0"),
+            ("x", "y", "z", "2*t", "-u/2"),
+        ],
+        f"{STEEB}, Section 13.2, case 3",
+    ),
+    pde(
+        "Steeb: relativistic Hamilton-Jacobi equation S_t**2 - S_x**2 - S_y**2 - S_z**2 = 1",
+        "D(S(t, x, y, z), t)**2 - D(S(t, x, y, z), x)**2 - D(S(t, x, y, z), y)**2 - D(S(t, x, y, z), z)**2 - 1",
+        ("t", "x", "y", "z"),
+        21,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("0", "0", "0", "1", "0"),
+            ("0", "0", "0", "0", "1"),
+            ("t", "x", "y", "z", "S"),
+            ("0", "y", "-x", "0", "0"),
+            ("0", "z", "0", "-x", "0"),
+            ("0", "0", "z", "-y", "0"),
+            ("x", "t", "0", "0", "0"),
+            ("y", "0", "t", "0", "0"),
+            ("z", "0", "0", "t", "0"),
+            ("0", "-S", "0", "0", "x"),
+            ("0", "0", "-S", "0", "y"),
+            ("0", "0", "0", "-S", "z"),
+            ("S", "0", "0", "0", "t"),
+            ("-x*t", "(x**2 + y**2 + z**2 - t**2 + S**2)/2 - x*x", "-x*y", "-x*z", "-x*S"),
+            ("-y*t", "-y*x", "(x**2 + y**2 + z**2 - t**2 + S**2)/2 - y*y", "-y*z", "-y*S"),
+            ("-z*t", "-z*x", "-z*y", "(x**2 + y**2 + z**2 - t**2 + S**2)/2 - z*z", "-z*S"),
+            ("-(x**2 + y**2 + z**2 - t**2 + S**2)/2 - t*t", "-t*x", "-t*y", "-t*z", "-t*S"),
+            ("-S*t", "-S*x", "-S*y", "-S*z", "(x**2 + y**2 + z**2 - t**2 + S**2)/2 - S*S"),
+        ],
+        f"{STEEB}, Section 13.2",
+        u="S",
+    ),
+    pde(
+        "Steeb: modified Kadomtsev-Petviashvili equation",
+        "D(u(x, y, t), x, t) - D(u(x, y, t), (x, 2)) - 3*D(u(x, y, t), (y, 2)) + 6*D(u(x, y, t), x)**2*D(u(x, y, t), (x, 2)) + 6*D(u(x, y, t), y)*D(u(x, y, t), (x, 2))",
+        ("x", "y", "t"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("0", "0", "0", "1"),
+        ],
+        f"{STEEB}, Section 13.2",
+    ),
+    pdes(
+        "Steeb: von Karman equations",
+        [
+            "D(F(x, y, t), (x, 4)) + 2*D(F(x, y, t), (x, 2), (y, 2)) + D(F(x, y, t), (y, 4)) - D(w(x, y, t), x, y)**2 + D(w(x, y, t), (x, 2))*D(w(x, y, t), (y, 2))",
+            "D(w(x, y, t), (x, 4)) + 2*D(w(x, y, t), (x, 2), (y, 2)) + D(w(x, y, t), (y, 4)) + D(w(x, y, t), (t, 2)) - D(F(x, y, t), (y, 2))*D(w(x, y, t), (x, 2)) - D(F(x, y, t), (x, 2))*D(w(x, y, t), (y, 2)) + 2*D(F(x, y, t), x, y)*D(w(x, y, t), x, y)",
+        ],
+        ("x", "y", "t"),
+        ("F", "w"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("0", "0", "0", "0", "1"),
+            ("y", "-x", "0", "0", "0"),
+            ("0", "0", "0", "0", "t"),
+            ("0", "0", "0", "0", "y"),
+            ("0", "0", "0", "0", "x"),
+            ("x", "y", "2*t", "0", "0"),
+            ("0", "0", "0", "0", "t*y"),
+            ("0", "0", "0", "0", "t*x"),
+            ("0", "0", "0", "1", "0"),
+            ("0", "0", "0", "x", "0"),
+            ("0", "0", "0", "y", "0"),
+        ],
+        f"{STEEB}, Section 13.2",
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -20028,4 +20301,6 @@ CATALOG = (
     + PAPERS_188
     + STEPHANI_1989
     + POLYANIN_LINEAR_PDES
+    + STARRETT_2007
+    + STEEB_2007
 )
