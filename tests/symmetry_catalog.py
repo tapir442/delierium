@@ -17201,8 +17201,69 @@ LEVI_SEKERA_WINTERNITZ_SOURCE = (
     "Levi, Sekera, Winternitz, Lie point symmetries of the Painleve-Gambier equations, "
     "arXiv:1712.09811, section 3"
 )
+SRC_2408_07426 = "Gervang, Luesink, Symmetry groups of geodesic equations with applications in water waves, arXiv:2408.07426, Tables 4-6"
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
+    pde(
+        "2408.07426 Table 4: Camassa-Holm u_t - u_txx + 3 u u_x = 2 u_x u_xx + u u_xxx",
+        "D(u(x, t), t) - D(u(x, t), t, (x, 2)) + 3*u(x, t)*D(u(x, t), x) - 2*D(u(x, t), x)*D(u(x, t), (x, 2)) - u(x, t)*D(u(x, t), (x, 3))",
+        ("x", "t"),
+        3,
+        [
+            ("0", "-t", "u"),
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+        ],
+        SRC_2408_07426,
+        "Table 6",
+    ),
+    pde(
+        "2408.07426 Table 4: dispersive Camassa-Holm, + u_xxx",
+        "D(u(x, t), t) - D(u(x, t), t, (x, 2)) + 3*u(x, t)*D(u(x, t), x) - 2*D(u(x, t), x)*D(u(x, t), (x, 2)) - u(x, t)*D(u(x, t), (x, 3)) + D(u(x, t), (x, 3))",
+        ("x", "t"),
+        3,
+        [
+            ("3*t/2", "-t", "u + 1/2"),
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+        ],
+        SRC_2408_07426,
+        "Table 6",
+    ),
+    pde(
+        "2408.07426 Table 4: Hunter-Saxton u_txx + 2 u_x u_xx + u u_xxx = 0",
+        "D(u(x, t), t, (x, 2)) + 2*D(u(x, t), x)*D(u(x, t), (x, 2)) + u(x, t)*D(u(x, t), (x, 3))",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "1", "0"),
+            ("0", "-t", "u"),
+            ("x", "t", "0"),
+            ("2*t*x", "t**2", "2*x"),
+            ("1", "0", "0"),
+            ("t", "0", "1"),
+            ("exp(t)", "0", "exp(t)"),
+        ],
+        SRC_2408_07426,
+        "erratum: Table 6 closes the algebra with F2 = const; F(t) d/dx + F'(t) d/du is a symmetry for every F, and F1 = 1, t, t**2 in v3",
+    ),
+    pde(
+        "2408.07426 Table 4: dispersive Hunter-Saxton, - u_xxx",
+        "D(u(x, t), t, (x, 2)) + 2*D(u(x, t), x)*D(u(x, t), (x, 2)) + u(x, t)*D(u(x, t), (x, 3)) - D(u(x, t), (x, 3))",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "1", "0"),
+            ("0", "-t", "u - 1"),
+            ("x", "t", "0"),
+            ("2*t*x", "t**2", "2*x"),
+            ("1", "0", "0"),
+            ("t", "0", "1"),
+            ("exp(t)", "0", "exp(t)"),
+        ],
+        SRC_2408_07426,
+        "u -> u + 1 maps it to Hunter-Saxton; erratum: Table 6 prints v1 with (u + 1) d/du, it is (u - 1) d/du",
+    ),
     pde(
         "Cherniha, Broadbridge, Myroniuk 1: u_t = -(K(u) u_xxx)_x",
         "D(u(x, t), t) + D((K(u(x, t)))*D(u(x, t), (x, 3)), x)",
