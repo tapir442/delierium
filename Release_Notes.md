@@ -6,6 +6,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* Catalogue: Starrett's examples and Steeb's list of symmetry vector fields ([#197](https://github.com/tapir442/delierium/issues/197)); solvable Emden-Fowler equations from Polyanin-Zaitsev ([#194](https://github.com/tapir442/delierium/issues/194)), two of them expose [#214](https://github.com/tapir442/delierium/issues/214)
 * Catalogue: 16 entries from Stephani's book, one erratum ([#193](https://github.com/tapir442/delierium/issues/193)); 11 linear PDEs from Polyanin-Nazaikinskii ([#195](https://github.com/tapir442/delierium/issues/195))
 * Catalogue: 13 entries from Güngör's review ([#198](https://github.com/tapir442/delierium/issues/198)) and 184 from the papers of #187 (telegraph, thin film, Painlevé, Cosgrove, Camassa-Holm/Hunter-Saxton, Kawahara, NLS, diffusion systems, ...), new errata in BENCHMARK.md ([#188](https://github.com/tapir442/delierium/issues/188))
 * Coefficients: the square root of a squarefree polynomial is a generator of the field (hydrogen atom over 300 s -> 0.5 s, EqWorld ODE 3.11 Janet basis 4.6 -> 0.1 s); autoreduction passes cheaper (catalogue Janet bases 59 -> 55 s); Painlevé VI, EqWorld ODE 3.11 and the hydrogen atom in the catalogue ([#176](https://github.com/tapir442/delierium/issues/176))
