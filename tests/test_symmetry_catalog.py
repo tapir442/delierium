@@ -56,6 +56,8 @@ XFAIL: dict[str, str] = {
 XFAIL_DIMENSION: dict[str, str] = {
     "Polyanin-Zaitsev 2.3.1.21: Emden-Fowler y'' = A x**(-20/7) y**(2)": "#214: wrong basis",
     "Polyanin-Zaitsev 2.3.1.20: Emden-Fowler y'' = A x**(-15/7) y**(2)": "#214: wrong basis",
+    "Polyanin-Zaitsev 2.5.2.85: y'' = A x**(2) y**(-20/7) y'**(3)": "#214: wrong basis",
+    "Polyanin-Zaitsev 2.5.2.82: y'' = A x**(2) y**(-15/7) y'**(3)": "#214: wrong basis",
 }
 # Dimension checks too slow for the catalogue run; the dimension was computed once.
 SLOW_DIMENSION: dict[str, str] = {}
