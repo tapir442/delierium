@@ -20488,6 +20488,69 @@ POLYANIN_ZAITSEV_ODES = [
 ]
 
 
+DRESNER = "Dresner, Applications of Lie's Theory of Ordinary and Partial Differential Equations (IOP 1999)"
+# #197: Dresner, problems for chapter 3
+DRESNER_1999 = [
+    ode(
+        "Dresner Problem 3.1: pursuit curve 1 + y'**2 = k**2 (a - x)**2 y''**2",
+        "1 + D(y(x), x)**2 - k**2*(a - x)**2*D(y(x), (x, 2))**2",
+        2,
+        [
+            ("0", "1"),
+            ("x - a", "y"),
+        ],
+        f"{DRESNER}, Problem 3.1",
+    ),
+    ode(
+        "Dresner Problem 3.2: Langmuir 3 y y'' + y'**2 = exp(x)",
+        "3*y(x)*D(y(x), (x, 2)) + D(y(x), x)**2 - exp(x)",
+        1,
+        [
+            ("1", "y/2"),
+        ],
+        f"{DRESNER}, Problem 3.2",
+    ),
+    ode(
+        "Dresner Problem 3.6: x y'' - y' + 4 x**2 y' y = 0",
+        "x*D(y(x), (x, 2)) - D(y(x), x) + 4*x**2*D(y(x), x)*y(x)",
+        2,
+        [
+            ("1/x", "0"),
+            ("x", "-2*y"),
+        ],
+        f"{DRESNER}, Problem 3.6",
+    ),
+    ode(
+        "Dresner Problem 3.8: (y**2 y')' + x y' = 0",
+        "y(x)**2*D(y(x), (x, 2)) + 2*y(x)*D(y(x), x)**2 + x*D(y(x), x)",
+        1,
+        [
+            ("x", "y"),
+        ],
+        f"{DRESNER}, Problem 3.8",
+    ),
+    ode(
+        "Dresner Problem 3.9: 3 y'' + x y' y - y**2 = 0",
+        "3*D(y(x), (x, 2)) + x*D(y(x), x)*y(x) - y(x)**2",
+        1,
+        [
+            ("x", "-2*y"),
+        ],
+        f"{DRESNER}, Problem 3.9",
+    ),
+    ode(
+        "Dresner Problem 3.13: x**2 y'' + x y' - 1 = 0",
+        "x**2*D(y(x), (x, 2)) + x*D(y(x), x) - 1",
+        8,
+        [
+            ("0", "1"),
+            ("0", "log(x)"),
+        ],
+        f"{DRESNER}, Problem 3.13",
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -20543,4 +20606,5 @@ CATALOG = (
     + STARRETT_2007
     + STEEB_2007
     + POLYANIN_ZAITSEV_ODES
+    + DRESNER_1999
 )
