@@ -19832,6 +19832,44 @@ POLYANIN_LINEAR = "Polyanin, Nazaikinskii, Handbook of Linear Partial Differenti
 # #195: linear PDEs with variable coefficients
 POLYANIN_LINEAR_PDES = [
     pde(
+        "Polyanin, Nazaikinskii 1.1.1.17: w_x + k (a x + b y + c)**2 w_y = 0",
+        "D(w(x, y), x) + k*(a*x + b*y + c)**2*D(w(x, y), y)",
+        ("x", "y"),
+        INFINITE,
+        [
+            ("0", "0", "w"),
+        ],
+        f"{POLYANIN_LINEAR}, 1.1.1.17",
+        "first order; F(principal integral) d/dw for every F",
+        u="w",
+    ),
+    pde(
+        "Polyanin, Nazaikinskii 1.1.1.21: a x**2 w_x + b y**2 w_y = 0",
+        "a*x**2*D(w(x, y), x) + b*y**2*D(w(x, y), y)",
+        ("x", "y"),
+        INFINITE,
+        [
+            ("0", "0", "w"),
+            ("0", "0", "1/(b*y) - 1/(a*x)"),
+        ],
+        f"{POLYANIN_LINEAR}, 1.1.1.21",
+        "first order; F(principal integral) d/dw for every F",
+        u="w",
+    ),
+    pde(
+        "Polyanin, Nazaikinskii 1.1.1.24: (x - a)(x - b) w_x - (y**2 + k (y + x - a)(y + x - b)) w_y = 0",
+        "(x - a)*(x - b)*D(w(x, y), x) - (y**2 + k*(y + x - a)*(y + x - b))*D(w(x, y), y)",
+        ("x", "y"),
+        INFINITE,
+        [
+            ("0", "0", "w"),
+            ("0", "0", "(y + k*(y + x - a))/(y + k*(y + x - b))*((x - a)/(x - b))**k"),
+        ],
+        f"{POLYANIN_LINEAR}, 1.1.1.24",
+        "first order; F(principal integral) d/dw for every F",
+        u="w",
+    ),
+    pde(
         "Polyanin, Nazaikinskii 3.3.1.1: w_t = a w_xx + (b x + c) w",
         "D(w(x, t), t) - a*D(w(x, t), (x, 2)) - (b*x + c)*w(x, t)",
         ("x", "t"),
