@@ -17205,6 +17205,19 @@ SRC_2408_07426 = "Gervang, Luesink, Symmetry groups of geodesic equations with a
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
     pde(
+        "Nadjafikhah, Shirvani-Sh (3): higher-order Camassa-Holm equation, k = 2",
+        "D(u(x, t), t) - D(u(x, t), t, (x, 2)) + D(u(x, t), t, (x, 4)) + 3*u(x, t)*D(u(x, t), x) - 2*D(u(x, t), x)*D(u(x, t), (x, 2)) - u(x, t)*D(u(x, t), (x, 3)) + 2*D(u(x, t), x)*D(u(x, t), (x, 4)) + u(x, t)*D(u(x, t), (x, 5))",
+        ("x", "t"),
+        3,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("0", "t", "-u"),
+        ],
+        "Nadjafikhah, Shirvani-Sh, Symmetry classification and conservation laws for higher order "
+        "Camassa-Holm equation, arXiv:1111.5175, (3), (17)",
+    ),
+    pde(
         "2408.07426 Table 4: Camassa-Holm u_t - u_txx + 3 u u_x = 2 u_x u_xx + u u_xxx",
         "D(u(x, t), t) - D(u(x, t), t, (x, 2)) + 3*u(x, t)*D(u(x, t), x) - 2*D(u(x, t), x)*D(u(x, t), (x, 2)) - u(x, t)*D(u(x, t), (x, 3))",
         ("x", "t"),
