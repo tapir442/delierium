@@ -17205,6 +17205,56 @@ SRC_2408_07426 = "Gervang, Luesink, Symmetry groups of geodesic equations with a
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
     pde(
+        "Benney-Lin u_t + u u_x + u_xxx + b (u_xx + u_xxxx) + alpha u_xxxxx = 0",
+        "D(u(x, t), t) + u(x, t)*D(u(x, t), x) + D(u(x, t), (x, 3)) + b*(D(u(x, t), (x, 2)) + D(u(x, t), (x, 4))) + alpha*D(u(x, t), (x, 5))",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("t", "0", "1"),
+        ],
+        "Paliathanasis, Benney-Lin and Kawahara equations: a detailed study through Lie symmetries and Painleve analysis, arXiv:1907.06918, section 3",
+        "alpha, b != 0",
+    ),
+    pde(
+        "Kawahara u_t + u u_x + u_xxx + alpha u_xxxxx = 0",
+        "D(u(x, t), t) + u(x, t)*D(u(x, t), x) + D(u(x, t), (x, 3)) + alpha*D(u(x, t), (x, 5))",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("t", "0", "1"),
+        ],
+        "Paliathanasis, Benney-Lin and Kawahara equations: a detailed study through Lie symmetries and Painleve analysis, arXiv:1907.06918, section 3",
+        "Benney-Lin with b = 0",
+    ),
+    pde(
+        "generalized Benney-Lin u_t + u**n u_x + u_xxx + b (u_xx + u_xxxx) + alpha u_xxxxx = 0",
+        "D(u(x, t), t) + u(x, t)**n*D(u(x, t), x) + D(u(x, t), (x, 3)) + b*(D(u(x, t), (x, 2)) + D(u(x, t), (x, 4))) + alpha*D(u(x, t), (x, 5))",
+        ("x", "t"),
+        2,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+        ],
+        "Paliathanasis, Benney-Lin and Kawahara equations: a detailed study through Lie symmetries and Painleve analysis, arXiv:1907.06918, (34)",
+        "alpha != 0, n != 1, 2",
+    ),
+    pde(
+        "generalized Kawahara u_t + u**n u_x + u_xxx + alpha u_xxxxx = 0",
+        "D(u(x, t), t) + u(x, t)**n*D(u(x, t), x) + D(u(x, t), (x, 3)) + alpha*D(u(x, t), (x, 5))",
+        ("x", "t"),
+        2,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+        ],
+        "Paliathanasis, Benney-Lin and Kawahara equations: a detailed study through Lie symmetries and Painleve analysis, arXiv:1907.06918, (34)",
+        "b = 0, alpha != 0, n != 1, 2",
+    ),
+    pde(
         "Anco, Leal da Silva, Freire (1): u_t - u_txx + a u**p u_x - b u**(p-1) u_x u_xx - c u**p u_xxx = 0",
         "D(u(x, t), t) - D(u(x, t), t, (x, 2)) + a*u(x, t)**p*D(u(x, t), x) - b*u(x, t)**(p - 1)*D(u(x, t), x)*D(u(x, t), (x, 2)) - c*u(x, t)**p*D(u(x, t), (x, 3))",
         ("x", "t"),
