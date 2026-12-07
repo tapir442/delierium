@@ -17197,8 +17197,121 @@ HUANG_IVANOVA_SOURCE = (
     "Huang, Ivanova, Group analysis and exact solutions of a class of variable coefficient "
     "nonlinear telegraph equations, J. Math. Phys. 48 (2007) 073507, math-ph/0702072, Table 1"
 )
+LEVI_SEKERA_WINTERNITZ_SOURCE = (
+    "Levi, Sekera, Winternitz, Lie point symmetries of the Painleve-Gambier equations, "
+    "arXiv:1712.09811, section 3"
+)
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
+    ode(
+        "Levi, Sekera, Winternitz: Painleve III (a) al = be = ga = de = 0",
+        "D(y(x), (x, 2)) - (D(y(x), x)**2/y(x) - D(y(x), x)/x + (0*y(x)**2 + 0)/x + 0*y(x)**3 + 0/y(x))",
+        8,
+        [
+            ("0", "y"),
+            ("x", "0"),
+            ("0", "y*log(y)"),
+            ("x*log(x)", "0"),
+            ("0", "y*log(x)"),
+            ("x*log(y)", "0"),
+            ("x*log(x)*log(y)", "y*log(y)**2"),
+            ("x*log(x)**2", "y*log(x)*log(y)"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE,
+        note="the paper prints Y2 = x d/dy; Y2 = d/dt = x d/dx after t = log x (17)",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Painleve III (b) be = ga = de = 0",
+        "D(y(x), (x, 2)) - (D(y(x), x)**2/y(x) - D(y(x), x)/x + (al*y(x)**2 + 0)/x + 0*y(x)**3 + 0/y(x))",
+        2,
+        [
+            ("-x", "y"),
+            ("x*log(x)", "-(log(x) + 2)*y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE,
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Painleve III (c) al = ga = de = 0",
+        "D(y(x), (x, 2)) - (D(y(x), x)**2/y(x) - D(y(x), x)/x + (0*y(x)**2 + be)/x + 0*y(x)**3 + 0/y(x))",
+        2,
+        [
+            ("x", "y"),
+            ("x*log(x)", "(log(x) + 2)*y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE,
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Painleve III (d) al = be = de = 0",
+        "D(y(x), (x, 2)) - (D(y(x), x)**2/y(x) - D(y(x), x)/x + (0*y(x)**2 + 0)/x + ga*y(x)**3 + 0/y(x))",
+        2,
+        [
+            ("-x", "y"),
+            ("x*log(x)", "-(log(x) + 1)*y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE,
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Painleve III (e) al = be = ga = 0",
+        "D(y(x), (x, 2)) - (D(y(x), x)**2/y(x) - D(y(x), x)/x + (0*y(x)**2 + 0)/x + 0*y(x)**3 + de/y(x))",
+        2,
+        [
+            ("x", "y"),
+            ("x*log(x)", "(log(x) + 1)*y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE,
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Painleve III (f) be = de = 0",
+        "D(y(x), (x, 2)) - (D(y(x), x)**2/y(x) - D(y(x), x)/x + (al*y(x)**2 + 0)/x + ga*y(x)**3 + 0/y(x))",
+        1,
+        [
+            ("-x", "y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE,
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Painleve III (g) al = ga = 0",
+        "D(y(x), (x, 2)) - (D(y(x), x)**2/y(x) - D(y(x), x)/x + (0*y(x)**2 + be)/x + 0*y(x)**3 + de/y(x))",
+        1,
+        [
+            ("x", "y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE,
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Painleve V (a) al = be = ga = de = 0",
+        "D(y(x), (x, 2)) - (1/(2*y(x)) + 1/(y(x) - 1))*D(y(x), x)**2 + D(y(x), x)/x",
+        8,
+        [
+            ("0", "sqrt(y)*(y - 1)"),
+            ("x", "0"),
+            ("0", "sqrt(y)*(y - 1)*atanh(sqrt(y))"),
+            ("x*log(x)", "0"),
+            ("0", "log(x)*sqrt(y)*(y - 1)"),
+            ("x*atanh(sqrt(y))", "0"),
+            ("-x*log(x)*atanh(sqrt(y))/2", "sqrt(y)*(y - 1)*atanh(sqrt(y))**2"),
+            ("-x*log(x)**2/2", "log(x)*sqrt(y)*(y - 1)*atanh(sqrt(y))"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE,
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Painleve V (b) ga = de = 0",
+        "D(y(x), (x, 2)) - (1/(2*y(x)) + 1/(y(x) - 1))*D(y(x), x)**2 + D(y(x), x)/x - (y(x) - 1)**2*(al*y(x) + be/y(x))/x**2",
+        1,
+        [
+            ("x", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE,
+        note="(al, be) != (0, 0)",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Painleve VI al = be = ga = 0, de = 1/2",
+        "D(y(x), (x, 2)) - (1/y(x) + 1/(y(x) - 1) + 1/(y(x) - x))*D(y(x), x)**2/2 + (1/x + 1/(x - 1) + 1/(y(x) - x))*D(y(x), x) - y(x)*(y(x) - 1)*(y(x) - x)/(x**2*(x - 1)**2)*x*(x - 1)/(2*(y(x) - x)**2)",
+        8,
+        [],
+        LEVI_SEKERA_WINTERNITZ_SOURCE,
+        note="linearizable, by elliptic integrals and solutions of the Heun equation",
+    ),
     pde(
         "Huang, Ivanova Table 1.1: u_tt = (H(u) u_x)_x + K(u) u_x, H = H(u), K = K(u)",
         "D(u(x, t), (t, 2)) - D((H(u(x, t)))*D(u(x, t), x), x) - (K(u(x, t)))*D(u(x, t), x)",
