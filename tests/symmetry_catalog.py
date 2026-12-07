@@ -17209,6 +17209,182 @@ HUANG_ZHOU_SOURCE = (
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
     pdes(
+        "Popovych, Kunzinger, Eshraghi 1.1: i psi_t + psi_xx + f psi + V psi = 0, f = |psi|**2 + |psi|**4, V = V(x)",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + ((u(x, t)**2 + v(x, t)**2) + (u(x, t)**2 + v(x, t)**2)**2 + Vr(x))*u(x, t) - (0 + Vi(x))*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + ((u(x, t)**2 + v(x, t)**2) + (u(x, t)**2 + v(x, t)**2)**2 + Vr(x))*v(x, t) + (0 + Vi(x))*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        2,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Kunzinger, Eshraghi, Admissible transformations and normalized classes of nonlinear Schrodinger equations, math-ph/0611061, Table 1",
+        "Vr, Vi arbitrary; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Kunzinger, Eshraghi 1.2: i psi_t + psi_xx + f psi + V psi = 0, f = |psi|**2 + |psi|**4, V = vv(t) x**2 + i w(t)",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + ((u(x, t)**2 + v(x, t)**2) + (u(x, t)**2 + v(x, t)**2)**2 + vv(t)*x**2)*u(x, t) - (0 + w(t))*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + ((u(x, t)**2 + v(x, t)**2) + (u(x, t)**2 + v(x, t)**2)**2 + vv(t)*x**2)*v(x, t) + (0 + w(t))*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        3,
+        [
+            ("0", "0", "-v", "u"),
+        ],
+        "Popovych, Kunzinger, Eshraghi, Admissible transformations and normalized classes of nonlinear Schrodinger equations, math-ph/0611061, Table 1",
+        "vv, w arbitrary; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Kunzinger, Eshraghi 1.3: i psi_t + psi_xx + f psi + V psi = 0, f = |psi|**2 + |psi|**4, V = 0",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + ((u(x, t)**2 + v(x, t)**2) + (u(x, t)**2 + v(x, t)**2)**2 + 0)*u(x, t) - (0 + 0)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + ((u(x, t)**2 + v(x, t)**2) + (u(x, t)**2 + v(x, t)**2)**2 + 0)*v(x, t) + (0 + 0)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+        ],
+        "Popovych, Kunzinger, Eshraghi, Admissible transformations and normalized classes of nonlinear Schrodinger equations, math-ph/0611061, Table 1",
+        "psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Kunzinger, Eshraghi 1.3: i psi_t + psi_xx + f psi + V psi = 0, f = |psi|**2 + |psi|**4, V = i",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + ((u(x, t)**2 + v(x, t)**2) + (u(x, t)**2 + v(x, t)**2)**2 + 0)*u(x, t) - (0 + 1)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + ((u(x, t)**2 + v(x, t)**2) + (u(x, t)**2 + v(x, t)**2)**2 + 0)*v(x, t) + (0 + 1)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+        ],
+        "Popovych, Kunzinger, Eshraghi, Admissible transformations and normalized classes of nonlinear Schrodinger equations, math-ph/0611061, Table 1",
+        "psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Kunzinger, Eshraghi 1.4: i psi_t + psi_xx + f psi + V psi = 0, f = |psi|**2 + |psi|**4, V = x**2 + i nu",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + ((u(x, t)**2 + v(x, t)**2) + (u(x, t)**2 + v(x, t)**2)**2 + x**2)*u(x, t) - (0 + nu)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + ((u(x, t)**2 + v(x, t)**2) + (u(x, t)**2 + v(x, t)**2)**2 + x**2)*v(x, t) + (0 + nu)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Kunzinger, Eshraghi, Admissible transformations and normalized classes of nonlinear Schrodinger equations, math-ph/0611061, Table 1",
+        "psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Kunzinger, Eshraghi 1.5: i psi_t + psi_xx + f psi + V psi = 0, f = |psi|**2 + |psi|**4, V = -x**2 + i nu",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + ((u(x, t)**2 + v(x, t)**2) + (u(x, t)**2 + v(x, t)**2)**2 + -x**2)*u(x, t) - (0 + nu)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + ((u(x, t)**2 + v(x, t)**2) + (u(x, t)**2 + v(x, t)**2)**2 + -x**2)*v(x, t) + (0 + nu)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Kunzinger, Eshraghi, Admissible transformations and normalized classes of nonlinear Schrodinger equations, math-ph/0611061, Table 1",
+        "psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Kunzinger, Eshraghi 2.1: i psi_t + psi_xx + f psi + V psi = 0, f = (s1 + i s2) log|psi|, V = V(x)",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (s1*log((u(x, t)**2 + v(x, t)**2))/2 + Vr(x))*u(x, t) - (s2*log((u(x, t)**2 + v(x, t)**2))/2 + Vi(x))*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (s1*log((u(x, t)**2 + v(x, t)**2))/2 + Vr(x))*v(x, t) + (s2*log((u(x, t)**2 + v(x, t)**2))/2 + Vi(x))*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        3,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Kunzinger, Eshraghi, Admissible transformations and normalized classes of nonlinear Schrodinger equations, math-ph/0611061, Table 2",
+        "Vr, Vi arbitrary; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Kunzinger, Eshraghi 2.2: i psi_t + psi_xx + f psi + V psi = 0, f = (s1 + i s2) log|psi|, V = vv(t) x**2 + i w(t) x",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (s1*log((u(x, t)**2 + v(x, t)**2))/2 + vv(t)*x**2)*u(x, t) - (s2*log((u(x, t)**2 + v(x, t)**2))/2 + w(t)*x)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (s1*log((u(x, t)**2 + v(x, t)**2))/2 + vv(t)*x**2)*v(x, t) + (s2*log((u(x, t)**2 + v(x, t)**2))/2 + w(t)*x)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "0", "-v", "u"),
+        ],
+        "Popovych, Kunzinger, Eshraghi, Admissible transformations and normalized classes of nonlinear Schrodinger equations, math-ph/0611061, Table 2",
+        "vv, w arbitrary; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Kunzinger, Eshraghi 2.3: i psi_t + psi_xx + f psi + V psi = 0, f = (s1 + i s2) log|psi|, V = i nu x",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (s1*log((u(x, t)**2 + v(x, t)**2))/2 + 0)*u(x, t) - (s2*log((u(x, t)**2 + v(x, t)**2))/2 + nu*x)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (s1*log((u(x, t)**2 + v(x, t)**2))/2 + 0)*v(x, t) + (s2*log((u(x, t)**2 + v(x, t)**2))/2 + nu*x)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        5,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Kunzinger, Eshraghi, Admissible transformations and normalized classes of nonlinear Schrodinger equations, math-ph/0611061, Table 2",
+        "psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Kunzinger, Eshraghi 2.4: i psi_t + psi_xx + f psi + V psi = 0, f = (s1 + i s2) log|psi|, V = mu**2 x**2 + i nu x",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (s1*log((u(x, t)**2 + v(x, t)**2))/2 + mu**2*x**2)*u(x, t) - (s2*log((u(x, t)**2 + v(x, t)**2))/2 + nu*x)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (s1*log((u(x, t)**2 + v(x, t)**2))/2 + mu**2*x**2)*v(x, t) + (s2*log((u(x, t)**2 + v(x, t)**2))/2 + nu*x)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        5,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Kunzinger, Eshraghi, Admissible transformations and normalized classes of nonlinear Schrodinger equations, math-ph/0611061, Table 2",
+        "psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Kunzinger, Eshraghi 2.5: i psi_t + psi_xx + f psi + V psi = 0, f = (s1 + i s2) log|psi|, V = -mu**2 x**2 + i nu x",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (s1*log((u(x, t)**2 + v(x, t)**2))/2 + -mu**2*x**2)*u(x, t) - (s2*log((u(x, t)**2 + v(x, t)**2))/2 + nu*x)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (s1*log((u(x, t)**2 + v(x, t)**2))/2 + -mu**2*x**2)*v(x, t) + (s2*log((u(x, t)**2 + v(x, t)**2))/2 + nu*x)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        5,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Kunzinger, Eshraghi, Admissible transformations and normalized classes of nonlinear Schrodinger equations, math-ph/0611061, Table 2",
+        "psi = u + i v",
+    ),
+    pdes(
         "Popovych, Ivanova, Eshraghi 1.1: i psi_t + psi_xx + |psi|**gam psi + V psi = 0, V = i W(t)",
         [
             "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*u(x, t) - (W(t))*v(x, t)",
