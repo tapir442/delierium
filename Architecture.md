@@ -97,6 +97,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 | --- | --- |
 | `_UnsupportedError` + `Coeff` expression mode | Atoms the field cannot represent: the coefficient stays a SymPy expression |
 | `_trigonometric_normal`, `_FieldState._relations`, `drop_generators` | sin/cos, sinh/cosh with cos^2 + sin^2 = 1; finer trigonometric base |
+| `_is_root_base`, `_root_normal`, `_FieldState.root` | One square root of a squarefree polynomial (sqrt(x^2 + y^2 + z^2), hydrogen atom; EqWorld ODE 3.11) as a generator s, every element kept linear in s with a denominator free of s (#176) |
 | `_exponents_in_partial_fractions` | Exponents that are fractions of parameters: x^(l/(l + 2)) |
 | `_derivative_of_compound` | d/dx f(y/x): arbitrary functions of non-symbol arguments |
 | `_field_mul` | Huge numerators via python-flint (EqWorld 3.32); cross gcds first, no cancel of the product |

@@ -8611,6 +8611,14 @@ EQWORLD_ODES = [
         LIEPDE_NOT_COMPARABLE,
     ),
     ode(
+        "EqWorld ODE 3.11: y'' = (a x**2 + b x + c)**(-3/2) f(y/sqrt(a x**2 + b x + c))",
+        "D(y(x), (x, 2)) - (a*x**2 + b*x + c)**(-3/2)*f(y(x)/sqrt(a*x**2 + b*x + c))",
+        1,
+        [("a*x**2 + b*x + c", "(2*a*x + b)*y/2")],
+        f"{EQWORLD_ODE_SOURCE}/ode0311.pdf",
+        LIEPDE_NOT_COMPARABLE,
+    ),
+    ode(
         "EqWorld ODE 3.12: y'' = f(y exp(a x)) exp(-a x)",
         "-f(y(x)*exp(a*x))*exp(-a*x) + D(y(x), (x, 2))",
         1,
@@ -9002,7 +9010,7 @@ PAINLEVE = [
 # equations (systems for real fields),
 # Lie-Baecklund and approximate symmetries (8.12, 9.3.1.3), the operators of
 # 7.10 (10 and 12 variables), the 2D glacier (9.3.2, implicit U, V), the
-# hydrogen atom 8.5.1 (Janet basis over 5 min) and the cases that repeat Vol. 1
+# the cases that repeat Vol. 1
 # (13.5 = Vol. 3 9.2.1.4, l = 0 of 9.8 = 10.7, 13.2 = 10.3 but for exp(v_x)).
 # The book writes generators of the glacier equation 9.1 with a sigma = H (H_x
 # + z0') component; here they act on (x, t, H). Misprint: the 3D
@@ -9092,6 +9100,22 @@ CRC_VOL2 = [
             ("2*r*y", "2*x*y", "y**2 - r**2 - x**2", "-(lam + 1)*y*u"),
         ],
         f"{CRC2}, section 7.11, p. 91",
+    ),
+    pde(
+        "CRC 2, 8.5.1: hydrogen atom, Laplace u + 2 (E + e/r) u = 0, r = sqrt(x**2 + y**2 + z**2)",
+        "D(u(x, y, z), (x, 2)) + D(u(x, y, z), (y, 2)) + D(u(x, y, z), (z, 2))"
+        " + 2*(E + e/sqrt(x**2 + y**2 + z**2))*u(x, y, z)",
+        ("x", "y", "z"),
+        INFINITE,
+        [
+            ("y", "-x", "0", "0"),
+            ("z", "0", "-x", "0"),
+            ("0", "z", "-y", "0"),
+            ("0", "0", "0", "u"),
+        ],
+        f"{CRC2}, section 8.5.1, p. 108",
+        "the stationary Schroedinger equation with V = -e/r; the Runge-Lenz vector "
+        "gives second order symmetry operators, not point symmetries",
     ),
     pde(
         "CRC 2, 8.11.3: nonlinear wave equation u_tt - u_xx - u_yy = b u**p",

@@ -6,6 +6,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* Coefficients: the square root of a squarefree polynomial is a generator of the field (hydrogen atom over 300 s -> 0.5 s, EqWorld ODE 3.11 Janet basis 4.6 -> 0.1 s); autoreduction passes cheaper (catalogue Janet bases 59 -> 55 s); Painlevé VI, EqWorld ODE 3.11 and the hydrogen atom in the catalogue ([#176](https://github.com/tapir442/delierium/issues/176))
 * Janet basis: the incremental completion gives up earlier on coefficient growth; catalogue Janet bases about 10 % faster, CRC 2, 12.2.2 4.3 -> 1.5 s ([#176](https://github.com/tapir442/delierium/issues/176))
 * Systems of ODEs and PDEs: a solved form whose substitution never ends (CRC 2, 15.8) is rejected at once instead of hanging ([#176](https://github.com/tapir442/delierium/issues/176))
 
