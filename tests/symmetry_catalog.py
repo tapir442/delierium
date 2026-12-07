@@ -17197,6 +17197,10 @@ HUANG_IVANOVA_SOURCE = (
     "Huang, Ivanova, Group analysis and exact solutions of a class of variable coefficient "
     "nonlinear telegraph equations, J. Math. Phys. 48 (2007) 073507, math-ph/0702072, Table 1"
 )
+FUSHCHYCH_SHTELEN_SEROV = (
+    "Fushchych, Shtelen, Serov, Symmetry Analysis and Exact Solutions of Equations of "
+    "Nonlinear Mathematical Physics (Kluwer 1993)"
+)
 LEVI_SEKERA_WINTERNITZ_SOURCE = (
     "Levi, Sekera, Winternitz, Lie point symmetries of the Painleve-Gambier equations, "
     "arXiv:1712.09811, section 3"
@@ -17315,6 +17319,123 @@ PAPERS_188 = [
             ("x", "-y"),
         ],
         LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+    ),
+    # #187: Fushchych, Shtelen, Serov (1993)
+    pde(
+        "Fushchych, Shtelen, Serov (1.5.23): nonlinear Darboux equation",
+        "D(p(x0, x1), (x0, 2)) - D(p(x0, x1), (x1, 2)) + D(p(x0, x1), x0)/x0 - la*p(x0, x1)**k",
+        ("x0", "x1"),
+        2,
+        [
+            ("0", "1", "0"),
+            ("x0*(1 - k)/2", "x1*(1 - k)/2", "p"),
+        ],
+        f"{FUSHCHYCH_SHTELEN_SEROV}, 1.5, Theorem 1.5.1",
+        "",
+        u="p",
+    ),
+    pde(
+        "Fushchych, Shtelen, Serov (1.5.23): nonlinear Darboux equation, k = 5",
+        "D(p(x0, x1), (x0, 2)) - D(p(x0, x1), (x1, 2)) + D(p(x0, x1), x0)/x0 - la*p(x0, x1)**5",
+        ("x0", "x1"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("-2*x0", "-2*x1", "p"),
+            ("-2*x0*x1", "-x0**2 - x1**2", "p*x1"),
+        ],
+        f"{FUSHCHYCH_SHTELEN_SEROV}, 1.5, Theorem 1.5.2 with n = 2",
+        "conformal case k = (n + 2 + l1)/(n - 2 + l1), l1 = 1",
+        u="p",
+    ),
+    pde(
+        "Fushchych, Shtelen, Serov (1.5.25): nonlinear Darboux equation, n = 3",
+        "D(u(x0, x1, x2), (x0, 2)) - D(u(x0, x1, x2), (x1, 2)) - D(u(x0, x1, x2), (x2, 2)) + l1*D(u(x0, x1, x2), x0)/x0 + l2*u(x0, x1, x2)**k",
+        ("x0", "x1", "x2"),
+        4,
+        [
+            ("0", "0", "1", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "-x2", "x1", "0"),
+            ("x0*(1 - k)/2", "x1*(1 - k)/2", "x2*(1 - k)/2", "u"),
+        ],
+        f"{FUSHCHYCH_SHTELEN_SEROV}, 1.5, Theorem 1.5.2",
+        "extended Euclidean algebra",
+        u="u",
+    ),
+    pde(
+        "Fushchych, Shtelen, Serov (1.5.25): nonlinear Darboux equation, n = 3, l1 = 1, k = 3",
+        "D(u(x0, x1, x2), (x0, 2)) - D(u(x0, x1, x2), (x1, 2)) - D(u(x0, x1, x2), (x2, 2)) + 1*D(u(x0, x1, x2), x0)/x0 + l2*u(x0, x1, x2)**3",
+        ("x0", "x1", "x2"),
+        6,
+        [
+            ("0", "0", "1", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "-x2", "x1", "0"),
+            ("-x0", "-x1", "-x2", "u"),
+            ("-x0*x1", "-x0**2/2 - x1**2/2 + x2**2/2", "-x1*x2", "u*x1"),
+            ("-x0*x2", "-x1*x2", "-x0**2/2 + x1**2/2 - x2**2/2", "u*x2"),
+        ],
+        f"{FUSHCHYCH_SHTELEN_SEROV}, 1.5, Theorem 1.5.2",
+        "conformal case k = (n + 2 + l1)/(n - 2 + l1)",
+        u="u",
+    ),
+    pde(
+        "Fushchych, Shtelen, Serov (1.5.25): nonlinear Darboux equation, n = 3, l1 = 3, k = 2",
+        "D(u(x0, x1, x2), (x0, 2)) - D(u(x0, x1, x2), (x1, 2)) - D(u(x0, x1, x2), (x2, 2)) + 3*D(u(x0, x1, x2), x0)/x0 + l2*u(x0, x1, x2)**2",
+        ("x0", "x1", "x2"),
+        6,
+        [
+            ("0", "0", "1", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "-x2", "x1", "0"),
+            ("-x0/2", "-x1/2", "-x2/2", "u"),
+            ("-x0*x1/2", "-x0**2/4 - x1**2/4 + x2**2/4", "-x1*x2/2", "u*x1"),
+            ("-x0*x2/2", "-x1*x2/2", "-x0**2/4 + x1**2/4 - x2**2/4", "u*x2"),
+        ],
+        f"{FUSHCHYCH_SHTELEN_SEROV}, 1.5, Theorem 1.5.2",
+        "conformal case k = (n + 2 + l1)/(n - 2 + l1)",
+        u="u",
+    ),
+    pde(
+        "Fushchych, Shtelen, Serov (1.9.1): Born-Infeld equation, n = 2",
+        "(1 - D(u(x0, x1), x0)**2 + D(u(x0, x1), x1)**2)*(D(u(x0, x1), (x0, 2)) - D(u(x0, x1), (x1, 2))) + D(u(x0, x1), x0)**2*D(u(x0, x1), (x0, 2)) - 2*D(u(x0, x1), x0)*D(u(x0, x1), x1)*D(u(x0, x1), x0, x1) + D(u(x0, x1), x1)**2*D(u(x0, x1), (x1, 2))",
+        ("x0", "x1"),
+        7,
+        [
+            ("0", "0", "1"),
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("u", "0", "x0"),
+            ("x0", "x1", "u"),
+            ("x1", "x0", "0"),
+            ("0", "-u", "x1"),
+        ],
+        f"{FUSHCHYCH_SHTELEN_SEROV}, 1.9, Theorem 1.9.1",
+        "extended Poincare algebra AP~(1, 2)",
+        u="u",
+    ),
+    pde(
+        "Fushchych, Shtelen, Serov (1.9.1): Born-Infeld equation, n = 3",
+        "(1 - D(u(x0, x1, x2), x0)**2 + D(u(x0, x1, x2), x1)**2 + D(u(x0, x1, x2), x2)**2)*(D(u(x0, x1, x2), (x0, 2)) - D(u(x0, x1, x2), (x1, 2)) - D(u(x0, x1, x2), (x2, 2))) + (D(u(x0, x1, x2), x0))*(D(u(x0, x1, x2), x0))*D(u(x0, x1, x2), (x0, 2)) + (D(u(x0, x1, x2), x0))*(-D(u(x0, x1, x2), x1))*D(u(x0, x1, x2), x0, x1) + (D(u(x0, x1, x2), x0))*(-D(u(x0, x1, x2), x2))*D(u(x0, x1, x2), x0, x2) + (-D(u(x0, x1, x2), x1))*(D(u(x0, x1, x2), x0))*D(u(x0, x1, x2), x1, x0) + (-D(u(x0, x1, x2), x1))*(-D(u(x0, x1, x2), x1))*D(u(x0, x1, x2), (x1, 2)) + (-D(u(x0, x1, x2), x1))*(-D(u(x0, x1, x2), x2))*D(u(x0, x1, x2), x1, x2) + (-D(u(x0, x1, x2), x2))*(D(u(x0, x1, x2), x0))*D(u(x0, x1, x2), x2, x0) + (-D(u(x0, x1, x2), x2))*(-D(u(x0, x1, x2), x1))*D(u(x0, x1, x2), x2, x1) + (-D(u(x0, x1, x2), x2))*(-D(u(x0, x1, x2), x2))*D(u(x0, x1, x2), (x2, 2))",
+        ("x0", "x1", "x2"),
+        11,
+        [
+            ("0", "0", "0", "1"),
+            ("0", "0", "1", "0"),
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("u", "0", "0", "x0"),
+            ("x0", "x1", "x2", "u"),
+            ("x1", "x0", "0", "0"),
+            ("x2", "0", "x0", "0"),
+            ("0", "-u", "0", "x1"),
+            ("0", "-x2", "x1", "0"),
+            ("0", "0", "-u", "x2"),
+        ],
+        f"{FUSHCHYCH_SHTELEN_SEROV}, 1.9, Theorem 1.9.1",
+        "extended Poincare algebra AP~(1, 3)",
+        u="u",
     ),
     # #187: Mugan-Jrad, Kudryashov and Cosgrove Fif-IV equations of arXiv:1712.09811
     ode(

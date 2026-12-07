@@ -7,7 +7,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 ### Not released yet
 
 * Catalogue: linear and first-order PDEs from EqWorld (Polyanin) ([#195](https://github.com/tapir442/delierium/issues/195))
-* Catalogue: Mugan-Jrad, Kudryashov and Cosgrove Fif-IV equations from Levi-Sekera-Winternitz, five errata ([#187](https://github.com/tapir442/delierium/issues/187))
+* Catalogue: Mugan-Jrad, Kudryashov and Cosgrove Fif-IV equations from Levi-Sekera-Winternitz (five errata); Darboux and Born-Infeld equations from Fushchych-Shtelen-Serov ([#187](https://github.com/tapir442/delierium/issues/187))
 * Catalogue: Ibragimov-Meleshko linearization examples from Archives of ALGA vol. 1 ([#196](https://github.com/tapir442/delierium/issues/196))
 * Catalogue: Starrett's examples and Steeb's list of symmetry vector fields ([#197](https://github.com/tapir442/delierium/issues/197)); solvable Emden-Fowler equations and their generalizations from Polyanin-Zaitsev, Tables 21-26 ([#194](https://github.com/tapir442/delierium/issues/194))
 * Generators: Euler-type equations with a symbolic power of the variable no longer raise a TypeError ([#220](https://github.com/tapir442/delierium/issues/220))
