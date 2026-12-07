@@ -17216,7 +17216,35 @@ PALIATHANASIS_CLL_SOURCE = "Paliathanasis, Periodic solutions from Lie symmetrie
 
 SALES_FILHO_FREIRE_SOURCE = "Sales Filho, Freire, Structural and qualitative properties of a geometrically integrable equation, arXiv:2201.03635 (2022)"
 
+LIENLSD_SOURCE = "Explicit discovery of nonlinear symmetries from dynamic data (LieNLSD), arXiv:2510.01855 (2025)"
+
 WEB_CANDIDATES_174 = [
+    # #174: LieNLSD (arXiv:2510.01855), Table 3
+    pdes(
+        "LieNLSD: 2D cubic Schroedinger equation as a real system",
+        [
+            "D(u(t, x, y), t) + (D(v(t, x, y), (x, 2)) + D(v(t, x, y), (y, 2)))/2"
+            " - v(t, x, y)*u(t, x, y)**2 - v(t, x, y)**3",
+            "D(v(t, x, y), t) - (D(u(t, x, y), (x, 2)) + D(u(t, x, y), (y, 2)))/2"
+            " + u(t, x, y)*v(t, x, y)**2 + u(t, x, y)**3",
+        ],
+        ("t", "x", "y"),
+        ("u", "v"),
+        9,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("0", "0", "1", "0", "0"),
+            ("0", "-y", "x", "0", "0"),
+            ("0", "0", "0", "-v", "u"),
+            ("-2*t", "-x", "-y", "u", "v"),
+            ("0", "t", "0", "-v*x", "u*x"),
+            ("0", "0", "t", "-v*y", "u*y"),
+            ("-t**2", "-t*x", "-t*y", "t*u + v*(x**2 + y**2)/2", "t*v - u*(x**2 + y**2)/2"),
+        ],
+        LIENLSD_SOURCE + ", (16) and Table 3",
+        "LieNLSD finds the first six; the Galilean boosts and the projective generator are missing",
+    ),
     Entry(
         "LieDiscover: forced transport u_t + u_x = sin(x)",
         ("D(u(x, t), t) + D(u(x, t), x) - sin(x)",),

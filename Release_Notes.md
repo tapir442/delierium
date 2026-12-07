@@ -7,6 +7,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 ### Not released yet
 
 * Catalogue: linear and first-order PDEs from EqWorld (Polyanin) ([#195](https://github.com/tapir442/delierium/issues/195))
+* Catalogue: 2D cubic Schroedinger system from LieNLSD; its claimed generators checked ([#174](https://github.com/tapir442/delierium/issues/174))
 * Catalogue: Schwarz canonical forms (Examples 6.5-6.36), Olver Examples 2.58, 2.62, 2.65, Arrigo Examples 2.3, 2.12-2.16 ([#178](https://github.com/tapir442/delierium/issues/178))
 * Catalogue: Mugan-Jrad, Kudryashov and Cosgrove Fif-IV equations from Levi-Sekera-Winternitz (five errata); Darboux and Born-Infeld equations from Fushchych-Shtelen-Serov ([#187](https://github.com/tapir442/delierium/issues/187))
 * Catalogue: Ibragimov-Meleshko linearization examples from Archives of ALGA vol. 1; heat and KdV equations with their adjoints, vol. 3; Ibragimov, Selected Works I, Paper 21 ([#196](https://github.com/tapir442/delierium/issues/196))
