@@ -20468,22 +20468,24 @@ POLYANIN_ZAITSEV_ODES = [
     ode(
         "Polyanin-Zaitsev 2.3.1.21: Emden-Fowler y'' = A x**(-20/7) y**(2)",
         "D(y(x), (x, 2)) - A*x**(-20/7)*y(x)**2",
-        1,
+        2,
         [
             ("x", "6/7*y"),
+            ("x**(8/7)", "4*x**(1/7)*y/7 - 12*x/(343*A)"),
         ],
         f"{POLYANIN_ZAITSEV}, Table 21 no. 27, 2.3.1.21",
-        "solvable case, general solution in parametric form",
+        "solvable case, general solution in parametric form; the exceptional case of the group classification of y'' = f(x) y**2 (#214)",
     ),
     ode(
         "Polyanin-Zaitsev 2.3.1.20: Emden-Fowler y'' = A x**(-15/7) y**(2)",
         "D(y(x), (x, 2)) - A*x**(-15/7)*y(x)**2",
-        1,
+        2,
         [
             ("x", "1/7*y"),
+            ("x**(6/7)", "3*x**(-1/7)*y/7 + 12/(343*A)"),
         ],
         f"{POLYANIN_ZAITSEV}, Table 21 no. 28, 2.3.1.20",
-        "solvable case, general solution in parametric form",
+        "solvable case, general solution in parametric form; the exceptional case of the group classification of y'' = f(x) y**2 (#214)",
     ),
     ode(
         "Polyanin-Zaitsev 2.5.2.33: y'' = A x**(-5/2) y**(-1/2) y'**(1/2)",
@@ -21156,12 +21158,13 @@ POLYANIN_ZAITSEV_ODES = [
     ode(
         "Polyanin-Zaitsev 2.5.2.85: y'' = A x**(2) y**(-20/7) y'**(3)",
         "D(y(x), (x, 2)) - A*x**(2)*y(x)**(-20/7)*D(y(x), x)**(3)",
-        1,
+        2,
         [
             ("x", "7/6*y"),
+            ("4*y**(1/7)*x/7 + 12*y/(343*A)", "y**(8/7)"),
         ],
         f"{POLYANIN_ZAITSEV}, Table 23 no. 81, 2.5.2.85",
-        "solvable generalized Emden-Fowler equation",
+        "solvable generalized Emden-Fowler equation; the exceptional case of the group classification of y'' = f(x) y**2 (#214); hodograph image",
     ),
     ode(
         "Polyanin-Zaitsev 2.5.2.22: y'' = A x**(-1/2) y**(-5/2) y'**(3)",
@@ -21197,12 +21200,13 @@ POLYANIN_ZAITSEV_ODES = [
     ode(
         "Polyanin-Zaitsev 2.5.2.82: y'' = A x**(2) y**(-15/7) y'**(3)",
         "D(y(x), (x, 2)) - A*x**(2)*y(x)**(-15/7)*D(y(x), x)**(3)",
-        1,
+        2,
         [
             ("x", "7*y"),
+            ("3*y**(-1/7)*x/7 - 12/(343*A)", "y**(6/7)"),
         ],
         f"{POLYANIN_ZAITSEV}, Table 23 no. 85, 2.5.2.82",
-        "solvable generalized Emden-Fowler equation",
+        "solvable generalized Emden-Fowler equation; the exceptional case of the group classification of y'' = f(x) y**2 (#214); hodograph image",
     ),
     ode(
         "Polyanin-Zaitsev 2.5.2.104: y'' = A x**(-2) y**(-2) y'**(3)",
@@ -21867,12 +21871,13 @@ POLYANIN_ZAITSEV_ODES = [
     ode(
         "Polyanin-Zaitsev 2.6.1.33: x y'' - (-7*n-15) y' = A x**(n + 1) y**(2)",
         "x*D(y(x), (x, 2)) - (-7*n-15)*D(y(x), x) - A*x**(n + 1)*y(x)**(2)",
-        1,
+        2,
         [
             ("x", "(-n - 2)*y"),
+            ("x**(n + 3)", "-3*(n + 2)*x**(n + 2)*y - 12*(n + 2)**3/A"),
         ],
         f"{POLYANIN_ZAITSEV}, Table 24 no. 42, 2.6.1.33",
-        "solvable modified Emden-Fowler equation; n != -2",
+        "solvable modified Emden-Fowler equation; n != -2; the exceptional case of the group classification of y'' = f(x) y**2 (#214); z = x**(k + 1)",
     ),
     ode(
         "Polyanin-Zaitsev 2.6.1.30: x y'' - (n/2) y' = A x**(n + 1) y**(2)",
@@ -21899,12 +21904,16 @@ POLYANIN_ZAITSEV_ODES = [
     ode(
         "Polyanin-Zaitsev 2.6.1.34: x y'' - (-(7*n+20)/6) y' = A x**(n + 1) y**(2)",
         "x*D(y(x), (x, 2)) - (-(7*n+20)/6)*D(y(x), x) - A*x**(n + 1)*y(x)**(2)",
-        1,
+        2,
         [
             ("x", "(-n - 2)*y"),
+            (
+                "x**((4 - n)/6)",
+                "-2*(n + 2)*x**(-(n + 2)/6)*y/3 + (n + 2)**3*x**(-7*(n + 2)/6)/(18*A)",
+            ),
         ],
         f"{POLYANIN_ZAITSEV}, Table 24 no. 45, 2.6.1.34",
-        "solvable modified Emden-Fowler equation; n != -2",
+        "solvable modified Emden-Fowler equation; n != -2; the exceptional case of the group classification of y'' = f(x) y**2 (#214); z = x**(k + 1)",
     ),
     ode(
         "Polyanin-Zaitsev 2.6.1.31: x y'' - (-1) y' = A x**(-2 + 1) y**(2)",
