@@ -1380,9 +1380,16 @@ def _indicial_roots(coefficients: dict[int, Expr], v: Basic) -> tuple[Expr, dict
     (x, {-1: 1, 1: 1})
     """
     order = max(coefficients)
+    # a symbolic power of v common to all coefficients (m symbolic,
+    # Polyanin-Zaitsev 2.6.3.78): out before factor_list
+    coefficients = {k: powsimp(p) for k, p in coefficients.items()}
+    _, symbolic = S(coefficients[order].as_powers_dict().get(v, 0)).as_coeff_Add()
+    if symbolic != 0:
+        coefficients = {k: powsimp(p * v**-symbolic) for k, p in coefficients.items()}
     try:
         _, factors = factor_list(coefficients[order], v)
-    except PolynomialError:
+    except (PolynomialError, TypeError):
+        # TypeError: factors that SymPy cannot sort (symbolic exponents)
         return None
     linear = [(f, m) for f, m in factors if f.has(v)]
     if len(linear) != 1 or Poly(linear[0][0], v).degree() != 1:
