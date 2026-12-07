@@ -17193,6 +17193,169 @@ PAPERS_160B = [
 ]
 
 
+HUANG_IVANOVA_SOURCE = (
+    "Huang, Ivanova, Group analysis and exact solutions of a class of variable coefficient "
+    "nonlinear telegraph equations, J. Math. Phys. 48 (2007) 073507, math-ph/0702072, Table 1"
+)
+# #188: candidates from the papers of #187 (some_papers/sources-187)
+PAPERS_188 = [
+    pde(
+        "Huang, Ivanova Table 1.1: u_tt = (H(u) u_x)_x + K(u) u_x, H = H(u), K = K(u)",
+        "D(u(x, t), (t, 2)) - D((H(u(x, t)))*D(u(x, t), x), x) - (K(u(x, t)))*D(u(x, t), x)",
+        ("x", "t"),
+        2,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+        ],
+        HUANG_IVANOVA_SOURCE,
+    ),
+    pde(
+        "Huang, Ivanova Table 1.2: u_tt = (H(u) u_x)_x + K(u) u_x, H = H(u), K = 0",
+        "D(u(x, t), (t, 2)) - D((H(u(x, t)))*D(u(x, t), x), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("x", "t", "0"),
+        ],
+        HUANG_IVANOVA_SOURCE,
+    ),
+    pde(
+        "Huang, Ivanova Table 1.3: u_tt = (H(u) u_x)_x + K(u) u_x, H = exp(mu*u), K = exp(nu*u)",
+        "D(u(x, t), (t, 2)) - D((exp(mu*u(x, t)))*D(u(x, t), x), x) - (exp(nu*u(x, t)))*D(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("2*(mu - nu)*x", "(mu - 2*nu)*t", "2"),
+        ],
+        HUANG_IVANOVA_SOURCE,
+        "(mu, nu) != (0, 0)",
+    ),
+    pde(
+        "Huang, Ivanova Table 1.4: u_tt = (H(u) u_x)_x + K(u) u_x, H = exp(u), K = 1",
+        "D(u(x, t), (t, 2)) - D((exp(u(x, t)))*D(u(x, t), x), x) - (1)*D(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("2*x", "t", "2"),
+        ],
+        HUANG_IVANOVA_SOURCE,
+    ),
+    pde(
+        "Huang, Ivanova Table 1.5: u_tt = (H(u) u_x)_x + K(u) u_x, H = exp(u), K = 0",
+        "D(u(x, t), (t, 2)) - D((exp(u(x, t)))*D(u(x, t), x), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "t", "-2"),
+            ("x", "0", "2"),
+        ],
+        HUANG_IVANOVA_SOURCE,
+    ),
+    pde(
+        "Huang, Ivanova Table 1.6: u_tt = (H(u) u_x)_x + K(u) u_x, H = u**mu, K = u**nu",
+        "D(u(x, t), (t, 2)) - D((u(x, t)**mu)*D(u(x, t), x), x) - (u(x, t)**nu)*D(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("2*(mu - nu)*x", "(mu - 2*nu)*t", "2*u"),
+        ],
+        HUANG_IVANOVA_SOURCE,
+        "(mu, nu) != (0, 0)",
+    ),
+    pde(
+        "Huang, Ivanova Table 1.7: u_tt = (H(u) u_x)_x + K(u) u_x, H = u**mu, K = 1",
+        "D(u(x, t), (t, 2)) - D((u(x, t)**mu)*D(u(x, t), x), x) - (1)*D(u(x, t), x)",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("2*mu*x", "mu*t", "2*u"),
+        ],
+        HUANG_IVANOVA_SOURCE,
+    ),
+    pde(
+        "Huang, Ivanova Table 1.8a: u_tt = (H(u) u_x)_x + K(u) u_x, H = u**mu, K = 0",
+        "D(u(x, t), (t, 2)) - D((u(x, t)**mu)*D(u(x, t), x), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "mu*t", "-2*u"),
+            ("mu*x", "0", "2*u"),
+        ],
+        HUANG_IVANOVA_SOURCE,
+        "mu not 0, -4, -4/3",
+    ),
+    pde(
+        "Huang, Ivanova Table 1.8b: u_tt = (H(u) u_x)_x + K(u) u_x, H = u**(-2), K = u**(-2)",
+        "D(u(x, t), (t, 2)) - D((u(x, t)**(-2))*D(u(x, t), x), x) - (u(x, t)**(-2))*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "t", "u"),
+            ("exp(-x)", "0", "exp(-x)*u"),
+        ],
+        HUANG_IVANOVA_SOURCE,
+    ),
+    pde(
+        "Huang, Ivanova Table 1.9: u_tt = (H(u) u_x)_x + K(u) u_x, H = u**(-4), K = u**(-4)",
+        "D(u(x, t), (t, 2)) - D((u(x, t)**(-4))*D(u(x, t), x), x) - (u(x, t)**(-4))*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "2*t", "u"),
+            ("0", "t**2", "t*u"),
+        ],
+        HUANG_IVANOVA_SOURCE,
+    ),
+    pde(
+        "Huang, Ivanova Table 1.10: u_tt = (H(u) u_x)_x + K(u) u_x, H = u**(-4), K = 0",
+        "D(u(x, t), (t, 2)) - D((u(x, t)**(-4))*D(u(x, t), x), x)",
+        ("x", "t"),
+        5,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "2*t", "u"),
+            ("2*x", "0", "-u"),
+            ("0", "t**2", "t*u"),
+        ],
+        HUANG_IVANOVA_SOURCE,
+    ),
+    pde(
+        "Huang, Ivanova Table 1.11: u_tt = (H(u) u_x)_x + K(u) u_x, H = u**(-4/3), K = 0",
+        "D(u(x, t), (t, 2)) - D((u(x, t)**(-4/3))*D(u(x, t), x), x)",
+        ("x", "t"),
+        5,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "2*t", "3*u"),
+            ("2*x", "0", "-3*u"),
+            ("x**2", "0", "-3*x*u"),
+        ],
+        HUANG_IVANOVA_SOURCE,
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -17242,4 +17405,5 @@ CATALOG = (
     + WEB_CANDIDATES_174
     + PAPERS_160
     + PAPERS_160B
+    + PAPERS_188
 )
