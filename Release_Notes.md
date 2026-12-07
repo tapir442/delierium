@@ -8,7 +8,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 * Catalogue: linear and first-order PDEs from EqWorld (Polyanin) ([#195](https://github.com/tapir442/delierium/issues/195))
 * Catalogue: 2D cubic Schroedinger system from LieNLSD; its claimed generators checked ([#174](https://github.com/tapir442/delierium/issues/174))
-* Catalogue: Schwarz canonical forms (Examples 6.5-6.36), Olver Examples 2.58, 2.62, 2.65, Arrigo Examples 2.3, 2.12-2.16, Bluman-Kumei Exercises 3.3-4.4 ([#178](https://github.com/tapir442/delierium/issues/178))
+* Catalogue: Schwarz canonical forms (Examples 6.5-6.36), Olver Examples 2.58, 2.62, 2.65, Arrigo Examples 2.3, 2.12-2.16, Bluman-Kumei Exercises 3.3-7.2 ([#178](https://github.com/tapir442/delierium/issues/178))
 * Catalogue: Mugan-Jrad, Kudryashov and Cosgrove Fif-IV equations from Levi-Sekera-Winternitz (five errata); Darboux and Born-Infeld equations from Fushchych-Shtelen-Serov ([#187](https://github.com/tapir442/delierium/issues/187))
 * Catalogue: Ibragimov-Meleshko linearization examples from Archives of ALGA vol. 1; heat and KdV equations with their adjoints, vol. 3; Ibragimov, Selected Works I, Paper 21 ([#196](https://github.com/tapir442/delierium/issues/196))
 * Catalogue: Starrett's examples and Steeb's list of symmetry vector fields ([#197](https://github.com/tapir442/delierium/issues/197)); solvable Emden-Fowler equations and their generalizations from Polyanin-Zaitsev, Tables 21-26 ([#194](https://github.com/tapir442/delierium/issues/194))
