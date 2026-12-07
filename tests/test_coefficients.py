@@ -1,6 +1,6 @@
 from sympy import Function, I, Rational, cos, cosh, exp, nan, sin, sinh, sqrt, symbols, tan, zoo
 
-from delierium.coefficients import Coeff, primitive
+from delierium.coefficients import Coeff, fresh_field, primitive
 
 x, y, n = symbols("x y n")
 
@@ -33,13 +33,16 @@ def test_floats_are_exact_decimals():
 
 
 def test_algebraic_elements_stay_expressions():
-    for e in (sqrt(2) * x, I * x, sqrt(x + 1)):
+    for e in (sqrt(2) * x, I * x, sqrt((x + 1) ** 2 * y)):
         assert not Coeff(e).is_field
-    r = Coeff(sqrt(x**2 + 1))
-    # a relation the field would miss is recognized by cancel
-    assert r * r - Coeff(x**2 + 1) == 0
-    assert not (r * r - Coeff(x**2 + 1))
-    assert (r + Coeff(x)) - Coeff(x) == r
+    # the square root of a squarefree polynomial is a generator, reduced
+    # modulo its relation in the zero test (#176)
+    with fresh_field():  # one square root per field
+        r = Coeff(sqrt(x**2 + 1))
+        assert r.is_field
+        assert r * r - Coeff(x**2 + 1) == 0
+        assert not (r * r - Coeff(x**2 + 1))
+        assert (r + Coeff(x)) - Coeff(x) == r
 
 
 def test_growing_field_lifts_old_elements():

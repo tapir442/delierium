@@ -884,10 +884,42 @@ def reduce_by_system(e: LHDP, S: list[LHDP], context: Context) -> LHDP | None:
     return reduced if reduced else None
 
 
-def _reduce_by_system(e: LHDP, S: list[LHDP], context: Context, skip: int = 0) -> LHDP:
+class _Irreducible:
+    """The leading derivatives known not to reduce an equation, for each
+    equation (the object: its derivatives never change, only its
+    coefficients). Autoreduction starts over after every change; then
+    almost every check repeats one done before (CRC 2, 12.1.1.6: 9479
+    passes, 918354 reductions by a system for 97 equations, #176).
+
+    >>> from sympy import Function, symbols
+    >>> x, y = symbols("x y")
+    >>> z = Function("z")(x, y)
+    >>> ctx = Context([z], [x, y])
+    >>> known = _Irreducible()
+    >>> e = LHDP(z.diff(x) + z, ctx)
+    >>> _reduce_by_system(e, [LHDP(z.diff(y), ctx)], ctx, known=known) is e, known.of(e)
+    (True, {(0, 1, 1)})
+    """
+
+    def __init__(self) -> None:
+        # by id, holding the equation so that its id is not reused
+        self._leaders: dict[int, tuple[LHDP, set[ComparisonVector]]] = {}
+
+    def of(self, e: LHDP) -> set[ComparisonVector]:
+        """The set for e (stored: add to it)."""
+        entry = self._leaders.get(id(e))
+        if entry is None:
+            entry = self._leaders[id(e)] = (e, set())
+        return entry[1]
+
+
+def _reduce_by_system(
+    e: LHDP, S: list[LHDP], context: Context, skip: int = 0, known: _Irreducible | None = None
+) -> LHDP:
     """reduce_by_system, but an e that reduces to zero gives an empty LHDP
     (falsy) with the assumptions its vanishing depends on. e is known to be
-    irreducible by S[:skip] (only until it changes).
+    irreducible by S[:skip] (only until it changes), and by the leading
+    derivatives known records for it; known is updated.
 
     >>> from sympy import Function, symbols
     >>> x, y = symbols("x y")
@@ -903,7 +935,10 @@ def _reduce_by_system(e: LHDP, S: list[LHDP], context: Context, skip: int = 0) -
         changed, first = True, skip
         while changed:
             changed = False
+            leaders = known.of(e) if known is not None else None
             for dp in S[first:]:
+                if leaders is not None and dp.comparison_vector in leaders:
+                    continue
                 enew = _reduce(e, dp, context)
                 if context.limits is not None:
                     context.limits.check()
@@ -913,6 +948,8 @@ def _reduce_by_system(e: LHDP, S: list[LHDP], context: Context, skip: int = 0) -
                     e, first = enew, 0
                     changed = True
                     break
+                if leaders is not None:
+                    leaders.add(dp.comparison_vector)
     finally:
         context.defer_normalize = deferred
     if e is not original and not deferred:
@@ -1178,14 +1215,25 @@ def _autoreduce_rank_order(
     """
     equations, dropped = list(S), []
     i, reduced_by = 0, list[LHDP]()
+    known = _Irreducible()
+    ordered = False  # S as given; after a pass: ascending
     while i + 1 < len(equations):
         # after an unchanged pass the rest is irreducible by the head it had:
         # if that is still equations[:i], only equations[i] can reduce it first
         head = equations[: i + 1]
-        known = len(reduced_by) == i and all(a is b for a, b in zip(head, reduced_by, strict=False))
-        equations, changed, dropped_now = _autoreduce_pass(
-            head, equations[i + 1 :], context, skip=i if known else 0, check=check
+        unchanged = len(reduced_by) == i and all(
+            a is b for a, b in zip(head, reduced_by, strict=False)
         )
+        equations, changed, dropped_now = _autoreduce_pass(
+            head,
+            equations[i + 1 :],
+            context,
+            skip=i if unchanged else 0,
+            check=check,
+            known=known,
+            ordered=ordered,
+        )
+        ordered = True
         dropped += dropped_now
         reduced_by = [] if changed else head
         i = 0 if changed else i + 1
@@ -1247,11 +1295,17 @@ def _size(e: LHDP) -> int:
 
 
 def _autoreduce_pass(
-    head: list[LHDP], rest: list[LHDP], context: Context, skip: int = 0, check: bool = False
+    head: list[LHDP],
+    rest: list[LHDP],
+    context: Context,
+    skip: int = 0,
+    check: bool = False,
+    known: _Irreducible | None = None,
+    ordered: bool = False,
 ) -> tuple[list[LHDP], bool, list[LHDP]]:
     """One pass of autoreduce: rest reduced by head; (the equations
     ascending, whether one was reduced, the ones dropped). rest is known to
-    be irreducible by head[:skip].
+    be irreducible by head[:skip]; ordered: head + rest is ascending.
 
     >>> from sympy import Function, symbols
     >>> x, y = symbols("x y")
@@ -1264,11 +1318,17 @@ def _autoreduce_pass(
     dropped: list[LHDP] = []
     changed = False
     for e in rest:
-        reduced = _reduce_by_system(e, head, context, skip)
+        reduced = _reduce_by_system(e, head, context, skip, known)
         if check:
             _check_growth(e, reduced)
-        changed = changed or e != reduced
+        # identity first: a pass over many equations changes few (CRC 2,
+        # 12.1.1.6: 9479 passes, #176)
+        changed = changed or (reduced is not e and e != reduced)
         (new if reduced else dropped).append(reduced)
+    if not changed and ordered:
+        # an equation irreducible by head is none of them (its leader would
+        # reduce it), and the order is kept
+        return head + new, False, dropped
     # a set: e in head on the list took 15 million __eq__ calls over the catalogue
     in_head = set(head)
     dropped += [e for e in new if e in in_head]

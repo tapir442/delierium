@@ -62,6 +62,9 @@ SLOW_ALGEBRA: set[str] = {
     "EqWorld ODE 3.32: x y'' = f(x**n exp(a y)) y'",
     "Painlevé V: y'' = (1/(2 y) + 1/(y - 1)) y'**2 - y'/x + (y - 1)**2 (a y + b/y)/x**2"
     " + c y/x + d y (y + 1)/(y - 1)",
+    "Painlevé VI: y'' = (1/y + 1/(y - 1) + 1/(y - x)) y'**2/2 - (1/x + 1/(x - 1) + 1/(y - x)) y'"
+    " + y (y - 1) (y - x)/(x**2 (x - 1)**2) (a + b x/y**2 + c (x - 1)/(y - 1)**2"
+    " + d x (x - 1)/(y - x)**2)",
 }
 
 

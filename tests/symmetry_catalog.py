@@ -4590,9 +4590,9 @@ KO_KIM_LEE = [
 
 # EqWorld (Polyanin, Zhurov, Levitin), exact solutions of nonlinear PDEs:
 # eqworld.ipmnet.ru/en/solutions/npde, 64 pages. The Schrodinger equations
-# (complex: systems) are in PDE_SYSTEMS (#173). Left out: 3.2.1, 3.2.3, 3.2.4 and 4.2.3 (arbitrary
-# functions of x, y; the Janet basis did not finish in 3 min), 1.3.1 (Burgers,
-# the same as Gabel et al. 22). The pages give exact solutions and some their
+# (complex: systems) are in PDE_SYSTEMS (#173). Left out: 1.3.1 (Burgers,
+# the same as Gabel et al. 22). 3.2.1, 3.2.3, 3.2.4 and 4.2.3 (arbitrary functions,
+# also of x, y) since #176. The pages give exact solutions and some their
 # invariance (noted); dimensions and the other generators are delierium's.
 # The unknown is w as on the pages; lam, be, sig, mu, al stand for the Greek
 # letters.
@@ -4973,12 +4973,43 @@ EQWORLD = [
         u="w",
     ),
     pde(
+        "EqWorld 3.2.1: (a x**n w_x)_x + (b y**m w_y)_y = f(w). Anisotropic heat (diffusion) equation",
+        "D(a*x**n*D(w(x, y), x), x) + D(b*y**m*D(w(x, y), y), y) - f(w(x, y))",
+        ("x", "y"),
+        0,
+        [],
+        f"{EQWORLD_SOURCE}/npde3201.pdf",
+        "no point symmetries for generic f, n, m",
+        u="w",
+    ),
+    pde(
         "EqWorld 3.2.2: a w_xx + (b exp(mu y) w_y)_y = f(w). Anisotropic heat (diffusion) equation",
         "a*D(w(x, y), (x, 2)) + D(b*exp(mu*y)*D(w(x, y), y), y) - f(w(x, y))",
         ("x", "y"),
         1,
         [("1", "0", "0")],
         f"{EQWORLD_SOURCE}/npde3202.pdf",
+        u="w",
+    ),
+    pde(
+        "EqWorld 3.2.3: (a exp(be x) w_x)_x + (b exp(mu y) w_y)_y = f(w). Anisotropic heat (diffusion)"
+        " equation",
+        "D(a*exp(be*x)*D(w(x, y), x), x) + D(b*exp(mu*y)*D(w(x, y), y), y) - f(w(x, y))",
+        ("x", "y"),
+        0,
+        [],
+        f"{EQWORLD_SOURCE}/npde3203.pdf",
+        "no point symmetries for generic f",
+        u="w",
+    ),
+    pde(
+        "EqWorld 3.2.4: (f(x) w_x)_x + (g(y) w_y)_y = k w ln(w). Anisotropic heat (diffusion) equation",
+        "D(f(x)*D(w(x, y), x), x) + D(g(y)*D(w(x, y), y), y) - k*w(x, y)*log(w(x, y))",
+        ("x", "y"),
+        0,
+        [],
+        f"{EQWORLD_SOURCE}/npde3204.pdf",
+        "no point symmetries for generic f, g",
         u="w",
     ),
     pde(
@@ -5084,6 +5115,16 @@ EQWORLD = [
             ("x", "y", "2*w"),
         ],
         f"{EQWORLD_SOURCE}/npde4202.pdf",
+        u="w",
+    ),
+    pde(
+        "EqWorld 4.2.3: (w_xy)**2 - w_xx w_yy = F(x, y). Nonhomogeneous Monge-Ampere equation",
+        "D(w(x, y), x, y)**2 - D(w(x, y), (x, 2))*D(w(x, y), (y, 2)) - F(x, y)",
+        ("x", "y"),
+        3,
+        [("0", "0", "1"), ("0", "0", "x"), ("0", "0", "y")],
+        f"{EQWORLD_SOURCE}/npde4203.pdf",
+        "for generic F",
         u="w",
     ),
     pde(
@@ -8611,6 +8652,14 @@ EQWORLD_ODES = [
         LIEPDE_NOT_COMPARABLE,
     ),
     ode(
+        "EqWorld ODE 3.11: y'' = (a x**2 + b x + c)**(-3/2) f(y/sqrt(a x**2 + b x + c))",
+        "D(y(x), (x, 2)) - (a*x**2 + b*x + c)**(-3/2)*f(y(x)/sqrt(a*x**2 + b*x + c))",
+        1,
+        [("a*x**2 + b*x + c", "(2*a*x + b)*y/2")],
+        f"{EQWORLD_ODE_SOURCE}/ode0311.pdf",
+        LIEPDE_NOT_COMPARABLE,
+    ),
+    ode(
         "EqWorld ODE 3.12: y'' = f(y exp(a x)) exp(-a x)",
         "-f(y(x)*exp(a*x))*exp(-a*x) + D(y(x), (x, 2))",
         1,
@@ -8981,6 +9030,19 @@ PAINLEVE = [
         PAINLEVE_SOURCE,
         LIEPDE_AGREES,
     ),
+    ode(
+        "Painlevé VI: y'' = (1/y + 1/(y - 1) + 1/(y - x)) y'**2/2 - (1/x + 1/(x - 1) + 1/(y - x)) y'"
+        " + y (y - 1) (y - x)/(x**2 (x - 1)**2) (a + b x/y**2 + c (x - 1)/(y - 1)**2"
+        " + d x (x - 1)/(y - x)**2)",
+        "D(y(x), (x, 2)) - (1/y(x) + 1/(y(x) - 1) + 1/(y(x) - x))*D(y(x), x)**2/2"
+        " + (1/x + 1/(x - 1) + 1/(y(x) - x))*D(y(x), x)"
+        " - y(x)*(y(x) - 1)*(y(x) - x)/(x**2*(x - 1)**2)"
+        "*(a + b*x/y(x)**2 + c*(x - 1)/(y(x) - 1)**2 + d*x*(x - 1)/(y(x) - x)**2)",
+        0,
+        (),
+        PAINLEVE_SOURCE,
+        f"{_DELIERIUM}; the Janet basis takes about 30 s (coefficients of over 10000 terms, #139, #176)",
+    ),
 ]
 
 # CRC Handbook Vol. 2, Part B: the scalar equations with Lie point symmetries.
@@ -8990,7 +9052,7 @@ PAINLEVE = [
 # equations (systems for real fields),
 # Lie-Baecklund and approximate symmetries (8.12, 9.3.1.3), the operators of
 # 7.10 (10 and 12 variables), the 2D glacier (9.3.2, implicit U, V), the
-# hydrogen atom 8.5.1 (Janet basis over 5 min) and the cases that repeat Vol. 1
+# the cases that repeat Vol. 1
 # (13.5 = Vol. 3 9.2.1.4, l = 0 of 9.8 = 10.7, 13.2 = 10.3 but for exp(v_x)).
 # The book writes generators of the glacier equation 9.1 with a sigma = H (H_x
 # + z0') component; here they act on (x, t, H). Misprint: the 3D
@@ -9080,6 +9142,22 @@ CRC_VOL2 = [
             ("2*r*y", "2*x*y", "y**2 - r**2 - x**2", "-(lam + 1)*y*u"),
         ],
         f"{CRC2}, section 7.11, p. 91",
+    ),
+    pde(
+        "CRC 2, 8.5.1: hydrogen atom, Laplace u + 2 (E + e/r) u = 0, r = sqrt(x**2 + y**2 + z**2)",
+        "D(u(x, y, z), (x, 2)) + D(u(x, y, z), (y, 2)) + D(u(x, y, z), (z, 2))"
+        " + 2*(E + e/sqrt(x**2 + y**2 + z**2))*u(x, y, z)",
+        ("x", "y", "z"),
+        INFINITE,
+        [
+            ("y", "-x", "0", "0"),
+            ("z", "0", "-x", "0"),
+            ("0", "z", "-y", "0"),
+            ("0", "0", "0", "u"),
+        ],
+        f"{CRC2}, section 8.5.1, p. 108",
+        "the stationary Schroedinger equation with V = -e/r; the Runge-Lenz vector "
+        "gives second order symmetry operators, not point symmetries",
     ),
     pde(
         "CRC 2, 8.11.3: nonlinear wave equation u_tt - u_xx - u_yy = b u**p",
@@ -12224,8 +12302,9 @@ MDPI_SYMMETRY += [
     for case, K, D, F, dimension, extra in _BEAM_CASES
 ]
 # Adeyemo, Khalique, Symmetry 14 (2022) 83, doi:10.3390/sym14010083 (variable coefficient KdV
-# with dual power law, u_t + Q(t) u**n u_x + S(t) u**(2 n) u_x (+ u) + u_xxx = 0): cases 1a, 2a,
-# 1b, 2b left out; the Janet basis does not finish in 15 minutes, even for n = 2.
+# with dual power law, u_t + Q(t) u**n u_x + S(t) u**(2 n) u_x (+ u) + u_xxx = 0): cases 1a,
+# 1b, 2b left out (the Janet basis did not finish in 15 minutes, even for n = 2; not retried
+# since #176: the paper's cases were not at hand); 2a and 5.1a are with the other MDPI entries.
 MDPI_SYMMETRY += [
     pde(
         "Samina et al. (2): Monge-Ampere equation w_xx w_yy - w_xy**2 + r (w + n)**(-4) = 0",

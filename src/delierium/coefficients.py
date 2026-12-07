@@ -18,11 +18,13 @@ functions are written in ``sin``, ``cos`` (``sinh``, ``cosh``) of one argument
 (``sin(2*x)`` is ``2*sin(x)*cos(x)``, ``tan`` is ``sin/cos``), and where the field
 has both of a pair, the zero test and comparisons reduce modulo
 ``cos**2 + sin**2 - 1`` (``cosh**2 - sinh**2 - 1``): a normal form, so that they
-are exact (#61). A float is taken for the
+are exact (#61). Likewise one square root of a squarefree polynomial
+(``sqrt(x**2 + y**2)``) is a generator s, reduced modulo s**2 = x**2 + y**2
+there (#176). A float is taken for the
 decimal it prints as: ``0.25`` is ``1/4``, ``0.1`` is ``1/10``. A coefficient
 containing an algebraic element the field cannot represent faithfully
-(``sqrt(2)``, ``I``, ``sqrt(x + 1)``) stays a canonical SymPy expression, as
-before.
+(``sqrt(2)``, ``I``, ``sqrt((x + 1)**2 y)``) stays a canonical SymPy
+expression, as before.
 
 Each computation has its own field (:func:`fresh_field`; a Janet basis
 opens one), which only grows while it runs: a new generator gives a new
@@ -44,8 +46,12 @@ True
 0
 >>> Coeff(y**n).diff(y) == Coeff(n * y ** (n - 1))
 True
->>> Coeff(sqrt(x + 1)).is_field
-False
+>>> Coeff(sqrt(2) * x).is_field, Coeff(sqrt(x + 1)).is_field
+(False, True)
+>>> with fresh_field():  # one square root per field
+...     r = Coeff(sqrt(x**2 + y**2))
+...     r * r == Coeff(x**2 + y**2), bool(r * r - x**2 - y**2)
+(True, False)
 >>> Coeff(0.1 * x + 0.25)
 x/10 + 1/4
 >>> from sympy import sin, cos
@@ -83,6 +89,7 @@ from sympy import (
     expand_power_exp,
     expand_trig,
     nsimplify,
+    sqf_list,
     sympify,
 )
 from sympy.core.function import AppliedUndef, Function
@@ -91,6 +98,7 @@ from sympy.functions.elementary.hyperbolic import cosh, coth, csch, sech, sinh, 
 from sympy.functions.elementary.trigonometric import cos, cot, csc, sec, sin, tan
 from sympy.polys.domains import QQ, ZZ
 from sympy.polys.fields import FracElement, FracField
+from sympy.polys.polyerrors import PolynomialError
 from sympy.polys.rings import PolyElement
 
 __all__ = [
@@ -138,6 +146,9 @@ class _FieldState:
         # (sin or sinh, u) -> g: sin(k u), cos(k u) are written in sin(g u),
         # cos(g u), g the greatest common divisor of the multiples k seen
         self.trig_base: dict[tuple[Any, Basic], Rational] = {}
+        # the square root of a polynomial among the generators: (its index,
+        # numerator and denominator of its square), at most one (#176)
+        self.root: tuple[int, PolyElement, int] | None = None
 
     @staticmethod
     def generator(key: AtomKey, L: int) -> Expr:
@@ -178,6 +189,10 @@ class _FieldState:
         >>> state.extend([((x, S.One), 1)])  # x = sqrt(x)**2 is representable
         False
         """
+        roots = {key for key, _ in atoms if key[1] == 1 and key[0].is_Add} - set(self.keys)
+        if roots and (len(roots) > 1 or self.root is not None):
+            # sqrt(a) sqrt(b) could be in the field: one root only
+            raise _UnsupportedError(next(iter(roots))[0])
         changed = False
         # in a fixed order: the order of the generators is the variable order
         # of the polynomial ring, and the cost of the gcds depends on it (a
@@ -211,6 +226,27 @@ class _FieldState:
         self.index = {g: i for i, g in enumerate(self.symbols)}
         self.field = FracField(self.symbols or (Symbol("_delierium_dummy"),), ZZ)
         self.relations = self._relations()
+        self.root = None
+        for (base, rest), L in self.keys.items():
+            if rest == 1 and base.is_Add:
+                square = _convert(base, self.field) if L == 2 else None
+                if square is None or not square.denom.is_ground:
+                    raise _UnsupportedError(base)
+                self.root = (
+                    self.index[self.generator((base, rest), L)],
+                    square.numer,
+                    int(square.denom.LC),
+                )
+
+    @property
+    def has_relations(self) -> bool:
+        """Whether the zero test needs reduce_numerator (sin and cos, or a
+        square root, among the generators).
+
+        >>> _FieldState().has_relations
+        False
+        """
+        return bool(self.relations) or self.root is not None
 
     def drop_generators(self, generators: Iterable[Expr]) -> None:
         """Remove generators replaced by others (a finer trigonometric base):
@@ -268,8 +304,12 @@ class _FieldState:
         0
         """
         numer = f.numer
-        if not self.relations or f.field is not self.field:
+        if not self.has_relations or f.field is not self.field:
             return numer
+        if self.root is not None:
+            numer = self._reduce_root(numer)
+            if not self.relations:
+                return numer
         terms = dict(numer)
         for i, j, sign in self.relations:
             if all(e[i] < 2 for e in terms):
@@ -285,6 +325,106 @@ class _FieldState:
                     m[j] += 2
             terms = {e: c for e, c in reduced.items() if c}
         return numer.ring.from_dict(terms)
+
+    def _reduce_root(self, numer: PolyElement) -> PolyElement:
+        """numer modulo s**2 = N/d (s the square root generator), times a
+        power of d: linear in s, zero iff numer is zero modulo the relation.
+
+        >>> from sympy import S, symbols
+        >>> x, y = symbols("x y")
+        >>> state = _FieldState()
+        >>> state.extend([((x**2 + y**2, S.One), S.Half), ((x, S.One), 1), ((y, S.One), 1)])
+        True
+        >>> f = state.field.from_expr(state.symbols[state.root[0]] ** 2 - x**2 - y**2)
+        >>> state._reduce_root(f.numer)
+        0
+        """
+        assert self.root is not None
+        i, square, d = self.root
+        top = max((m[i] for m in numer), default=0) // 2
+        if not top:
+            return numer
+        # by the power of s**2: one product per power, not per term
+        groups: dict[int, dict[tuple[int, ...], Any]] = {}
+        for m, c in numer.items():
+            q, r = divmod(m[i], 2)
+            mono = list(m)
+            mono[i] = r
+            groups.setdefault(q, {})[tuple(mono)] = c * d ** (top - q)
+        ring = numer.ring
+        result = ring.zero
+        power, done = ring.one, 0
+        for q in sorted(groups):
+            while done < q:
+                power, done = power * square, done + 1
+            result += ring.from_dict(groups[q]) * power
+        return result
+
+
+def _root_reduced(p: PolyElement, root: tuple[int, PolyElement, int]) -> tuple[PolyElement, int]:
+    """(r, k): p = r / d**k modulo s**2 = N/d, r linear in s; root = (index
+    of s, N, d).
+
+    >>> from sympy.polys.rings import ring
+    >>> R, x, s = ring("x, s", ZZ)
+    >>> _root_reduced(s**3 + x, (1, x + 1, 2))
+    (x*s + 2*x + s, 1)
+    """
+    i, square, d = root
+    top = max((m[i] for m in p), default=0) // 2
+    if not top:
+        return p, 0
+    groups: dict[int, dict[tuple[int, ...], Any]] = {}
+    for m, c in p.items():
+        q, r = divmod(m[i], 2)
+        mono = list(m)
+        mono[i] = r
+        groups.setdefault(q, {})[tuple(mono)] = c * d ** (top - q)
+    ring = p.ring
+    result, power, done = ring.zero, ring.one, 0
+    for q in sorted(groups):
+        while done < q:
+            power, done = power * square, done + 1
+        result += ring.from_dict(groups[q]) * power
+    return result, top
+
+
+def _root_normal(f: FracElement) -> FracElement:
+    """f in the normal form of the field extended by a square root s
+    (s**2 = N/d): numerator linear in s, denominator free of s (multiplied
+    by its conjugate). Then equal elements are equal structurally and the
+    powers of s do not pile up in the numerators (#176).
+
+    >>> from sympy import sqrt, symbols
+    >>> x, y = symbols("x y")
+    >>> with fresh_field():
+    ...     r = Coeff(sqrt(x**2 + y**2))
+    ...     (r * r).as_expr(), (Coeff(1) / (r + 1)).as_expr()
+    (x**2 + y**2, (sqrt(x**2 + y**2) - 1)/(x**2 + y**2 - 1))
+    """
+    state = _state()
+    root = state.root
+    if root is None or f.field is not state.field:
+        return f
+    i = root[0]
+    numer, denom = f.numer, f.denom
+    if all(m[i] < 2 for m in numer) and all(m[i] == 0 for m in denom):
+        return f
+    d = root[2]
+    ring = numer.ring
+    a, ka = _root_reduced(numer, root)
+    b, kb = _root_reduced(denom, root)
+    if any(m[i] for m in b):
+        conjugate = ring.from_dict({m: -c if m[i] % 2 else c for m, c in b.items()})
+        a, k1 = _root_reduced(a * conjugate, root)
+        b, k2 = _root_reduced(b * conjugate, root)
+        ka, kb = ka + k1, kb + k2
+    # f = (a / d**ka) / (b / d**kb)
+    if ka > kb:
+        b = b * d ** (ka - kb)
+    elif kb > ka:
+        a = a * d ** (kb - ka)
+    return f.field.new(a, b)
 
 
 # the field outside of any fresh_field(), shared by all threads
@@ -367,8 +507,9 @@ def _atom_key(e: Basic) -> tuple[AtomKey, Rational]:
         base, exp = e.as_base_exp()
         c, rest = exp.as_coeff_Mul(rational=True)
         if rest == 1:
-            # a rational power: a root of a transcendental atom only
-            if not _is_transcendental_atom(base):
+            # a rational power: a root of a transcendental atom, or the
+            # square root of a squarefree polynomial (#176)
+            if not (_is_transcendental_atom(base) or (c.q == 2 and _is_root_base(base))):
                 raise _UnsupportedError(e)
         elif not (_is_transcendental_atom(base) or (base.is_Integer and base > 1) or base.is_Add):
             raise _UnsupportedError(e)
@@ -376,6 +517,33 @@ def _atom_key(e: Basic) -> tuple[AtomKey, Rational]:
     if _is_transcendental_atom(e):
         return (e, S.One), S.One
     raise _UnsupportedError(e)
+
+
+def _is_root_base(e: Basic) -> bool:
+    """Whether the square root of e can be a generator: e a sum, a
+    polynomial in transcendental atoms without repeated factors (never a
+    square in the field, so that 1 and sqrt(e) are linearly independent
+    over it and the normal form modulo sqrt(e)**2 = e is exact).
+
+    >>> from sympy import symbols
+    >>> x, y = symbols("x y")
+    >>> _is_root_base(x**2 + y**2), _is_root_base(x**2 + 2 * x + 1), _is_root_base(x)
+    (True, False, False)
+    """
+    if not e.is_Add:
+        return False
+    try:
+        atoms: set[tuple[AtomKey, Rational]] = set()
+        _collect_atoms(e, atoms)
+    except _UnsupportedError:
+        return False
+    if any(c.q != 1 or c < 0 or key[1] != 1 for key, c in atoms):
+        return False
+    gens = [key[0] for key, _ in atoms]
+    try:
+        return all(m == 1 for _, m in sqf_list(e, *gens)[1])
+    except PolynomialError:
+        return False
 
 
 def _split_exponent(e: Basic) -> list[Expr] | None:
@@ -416,7 +584,11 @@ def _collect_atoms(e: Basic, atoms: set[tuple[AtomKey, Rational]]) -> None:
     elif e.is_Pow and e.exp.is_Integer:
         _collect_atoms(e.base, atoms)
     else:
-        atoms.add(_atom_key(e))
+        key, c = _atom_key(e)
+        atoms.add((key, c))
+        if key[1] == 1 and key[0].is_Add:
+            # a square root: its square in the generators of the field
+            _collect_atoms(key[0], atoms)
 
 
 def _convert(e: Basic, field: FracField) -> FracElement:  # pylint: disable=too-many-return-statements
@@ -668,7 +840,7 @@ class Coeff:
             return
         e = _prepare(e)
         try:
-            self.f = _to_field(e)
+            self.f = _root_normal(_to_field(e))
             self._expr = None
         except _UnsupportedError:
             self.f = None
@@ -685,7 +857,7 @@ class Coeff:
         sqrt(2)*x
         """
         new = object.__new__(cls)
-        new.f = f
+        new.f = _root_normal(f) if f is not None else None
         new._expr = expr
         new._canonical = f is not None
         return new
@@ -896,7 +1068,7 @@ class Coeff:
                 f = self.f
                 if f.denom == 1 and f.numer == other:
                     return True
-                if not _state().relations:
+                if not _state().has_relations:
                     return False
             other = Coeff(other)
         if self.f is not None and other.f is not None:
@@ -905,7 +1077,7 @@ class Coeff:
             a, b = self._common_field_elements(other)
             if a == b:
                 return True
-            return bool(_state().relations) and not _state().reduce_numerator(a - b)
+            return _state().has_relations and not _state().reduce_numerator(a - b)
         return not self - other
 
     def __hash__(self) -> int:
@@ -1037,6 +1209,35 @@ def resultant(p: PolyElement, q: PolyElement, i: int) -> PolyElement:
     return ring.from_dict({tuple(map(int, m)): ring.domain(int(c)) for m, c in r.to_dict().items()})
 
 
+def _to_flint(ctx: Any, p: PolyElement) -> Any:
+    """p (integer coefficients) as a python-flint polynomial in ctx.
+
+    >>> from sympy.polys.rings import ring
+    >>> R, x, y = ring("x, y", ZZ)
+    >>> ctx = flint.fmpz_mpoly_ctx.get(("x", 2), "lex")
+    >>> _from_flint(R, _to_flint(ctx, 2 * x * y - 3)) == 2 * x * y - 3
+    True
+    """
+    if _FLINT_GROUND:
+        return ctx.from_dict(p)
+    return ctx.from_dict({m: int(c) for m, c in p.items()})
+
+
+def _from_flint(ring: Any, r: Any) -> PolyElement:
+    """The python-flint polynomial r in ring (over the integers): from its
+    monomials and coefficients, not from_dict, twice as fast (Painlevé VI,
+    #176); SymPy's integers are python-flint's unless another ground type
+    is chosen."""
+    p = ring.zero.copy()
+    monoms = [tuple(map(int, m)) for m in r.monoms()]
+    coeffs = r.coeffs() if _FLINT_GROUND else [ZZ(int(c)) for c in r.coeffs()]
+    p.update(zip(monoms, coeffs, strict=True))
+    return p
+
+
+_FLINT_GROUND = ZZ.dtype is flint.fmpz
+
+
 def cofactors(a: Coeff, b: Coeff) -> tuple[Coeff, Coeff]:
     """a/g and b/g, g the gcd of polynomials a and b (by python-flint); a and
     b unchanged unless both are nonconstant polynomials over the integers.
@@ -1059,15 +1260,13 @@ def cofactors(a: Coeff, b: Coeff) -> tuple[Coeff, Coeff]:
     ):
         return a, b
     ctx = flint.fmpz_mpoly_ctx.get(("x", ring.ngens), "lex")
-    p = ctx.from_dict({m: int(c) for m, c in f.numer.items()})
-    q = ctx.from_dict({m: int(c) for m, c in g.numer.items()})
+    p, q = _to_flint(ctx, f.numer), _to_flint(ctx, g.numer)
     d = p.gcd(q)
     if d.is_one():
         return a, b
 
     def back(r: Any) -> Coeff:
-        poly = ring.from_dict({tuple(map(int, m)): ZZ(int(c)) for m, c in r.to_dict().items()})
-        return Coeff._new(f=f.field.raw_new(poly, ring.one))
+        return Coeff._new(f=f.field.raw_new(_from_flint(ring, r), ring.one))
 
     return back(p / d), back(q / d)
 
@@ -1090,10 +1289,10 @@ def _field_mul(f: FracElement, g: FracElement) -> FracElement:
     ctx = flint.fmpz_mpoly_ctx.get(("x", ring.ngens), "lex")
 
     def to_flint(p: PolyElement) -> Any:
-        return ctx.from_dict({m: int(c) for m, c in p.items()})
+        return _to_flint(ctx, p)
 
     def back(r: Any) -> PolyElement:
-        return ring.from_dict({tuple(map(int, m)): ZZ(int(c)) for m, c in r.to_dict().items()})
+        return _from_flint(ring, r)
 
     # f and g are in lowest terms: after the cross gcds so is the product, no
     # cancel of the (large) product (Painlevé V: 37 s in this product)
@@ -1127,7 +1326,7 @@ def primitive(coeffs: Sequence[Coeff]) -> list[Coeff] | None:
     ctx = flint.fmpz_mpoly_ctx.get(("x", ring.ngens), "lex")
 
     def to_flint(p: PolyElement) -> Any:
-        return ctx.from_dict({m: int(c) for m, c in p.items()})
+        return _to_flint(ctx, p)
 
     numers = [to_flint(f.numer) for f in fs]
     denoms = [to_flint(f.denom) for f in fs]
@@ -1143,10 +1342,7 @@ def primitive(coeffs: Sequence[Coeff]) -> list[Coeff] | None:
             break
     if not content.is_one() and not content.is_zero():
         flint_nums = [n / content for n in flint_nums]
-    nums = [
-        ring.from_dict({tuple(map(int, m)): ZZ(int(c)) for m, c in n.to_dict().items()})
-        for n in flint_nums
-    ]
+    nums = [_from_flint(ring, n) for n in flint_nums]
     if ring.domain.is_negative(nums[0].LC):
         nums = [-n for n in nums]
     return [Coeff._new(f=field.raw_new(n, ring.one)) for n in nums]
