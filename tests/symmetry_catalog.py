@@ -17204,6 +17204,54 @@ LEVI_SEKERA_WINTERNITZ_SOURCE = (
 SRC_2408_07426 = "Gervang, Luesink, Symmetry groups of geodesic equations with applications in water waves, arXiv:2408.07426, Tables 4-6"
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
+    odes(
+        "Meleshko, Moyo, Oguis: y'' = A y' + B y, A = diag(0, 4 lam), B generic",
+        [
+            "D(y(t), (t, 2)) - (b11)*y(t) - (b12)*z(t)",
+            "D(z(t), (t, 2)) - 4*lam*D(z(t), t) - (b21)*y(t) - (b22)*z(t)",
+        ],
+        ("y", "z"),
+        6,
+        [
+            ("1", "0", "0"),
+            ("0", "y", "z"),
+        ],
+        "Meleshko, Moyo, Oguis, On the group classification of systems of two linear second-order ordinary differential equations with constant coefficients, arXiv:1303.6500, section 3.3",
+        "AB != BA; d/dt, y d/dy + z d/dz and the four solutions",
+    ),
+    odes(
+        "Meleshko, Moyo, Oguis: A = diag(0, 4 lam), b11 = b22 + 4 lam**2, b21 = 0",
+        [
+            "D(y(t), (t, 2)) - (b22 + 4*lam**2)*y(t) - (b12)*z(t)",
+            "D(z(t), (t, 2)) - 4*lam*D(z(t), t) - (0)*y(t) - (b22)*z(t)",
+        ],
+        ("y", "z"),
+        7,
+        [
+            ("1", "0", "0"),
+            ("0", "y", "z"),
+            ("0", "exp(-2*lam*t)*z", "0"),
+        ],
+        "Meleshko, Moyo, Oguis, On the group classification of systems of two linear second-order ordinary differential equations with constant coefficients, arXiv:1303.6500, section 3.3",
+        "b12, lam != 0, 4 b22 + 15 lam**2 != 0; plus the four solutions",
+    ),
+    odes(
+        "Meleshko, Moyo, Oguis (16): A = diag(0, 4 lam), b11 = lam**2/4, b22 = -15 lam**2/4, b21 = 0",
+        [
+            "D(y(t), (t, 2)) - (lam**2/4)*y(t) - (b12)*z(t)",
+            "D(z(t), (t, 2)) - 4*lam*D(z(t), t) - (0)*y(t) - (-15*lam**2/4)*z(t)",
+        ],
+        ("y", "z"),
+        8,
+        [
+            ("1", "0", "0"),
+            ("0", "y", "z"),
+            ("0", "exp(-2*lam*t)*z", "0"),
+            ("2*exp(-lam*t)", "-lam*exp(-lam*t)*y", "3*lam*exp(-lam*t)*z"),
+        ],
+        "Meleshko, Moyo, Oguis, On the group classification of systems of two linear second-order ordinary differential equations with constant coefficients, arXiv:1303.6500, section 3.3",
+        "b12, lam != 0; (17) plus the four solutions",
+    ),
     pde(
         "Huang, Ivanova Table 2.1: f(x) u_tt = (H(u) u_x)_x + K(u) u_x, H = H(u), K = K(u), f = f(x)",
         "(f(x))*D(u(x, t), (t, 2)) - D((H(u(x, t)))*D(u(x, t), x), x) - (K(u(x, t)))*D(u(x, t), x)",
