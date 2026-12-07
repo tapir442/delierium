@@ -24785,6 +24785,65 @@ ZWILLINGER_1997 = [
 ]
 
 
+ALGA_1 = "Archives of ALGA, vol. 1 (2004)"
+ALGA_LINEARIZATION = f"Ibragimov, Meleshko, Linearization of third-order ordinary differential equations, {ALGA_1}, pp. 71-93"
+# #196: Archives of ALGA, vol. 1
+ALGA_ODES = [
+    ode(
+        "Ibragimov-Meleshko (5.1): linearizable third-order ODE",
+        "D(y(x), (x, 3)) - (6/y(x)*D(y(x), x) + 3/x)*D(y(x), (x, 2)) + 6/y(x)**2*D(y(x), x)**3 + 6/(x*y(x))*D(y(x), x)**2 + 6/x**2*D(y(x), x) + 6*y(x)/x**3",
+        7,
+        [
+            ("0", "y"),
+            ("x", "0"),
+            ("-1", "y/x"),
+            ("0", "x*y**2"),
+            ("0", "x**2*y**2"),
+            ("0", "x**3*y**2"),
+            ("-x**2/3", "x*y"),
+        ],
+        f"{ALGA_LINEARIZATION}, Example 5.1",
+        "t = x, u = 1/(x y) maps it to u''' = 0",
+    ),
+    ode(
+        "Ibragimov-Meleshko (5.5): linearizable third-order ODE",
+        "D(y(x), (x, 3)) + 3/y(x)*D(y(x), x)*D(y(x), (x, 2)) - 3*D(y(x), (x, 2)) - 3/y(x)*D(y(x), x)**2 + 2*D(y(x), x) - y(x)",
+        5,
+        [
+            ("0", "y"),
+            ("1", "0"),
+        ],
+        f"{ALGA_LINEARIZATION}, Example 5.2",
+        "t = exp(x), u = y**2 maps it to u''' - 2 u/t**3 = 0; the three solution generators involve roots of a cubic and are left out",
+    ),
+    ode(
+        "Ibragimov-Meleshko (5.8): y''' + y**2 = 0, not linearizable",
+        "D(y(x), (x, 3)) + y(x)**2",
+        2,
+        [
+            ("1", "0"),
+            ("-x/3", "y"),
+        ],
+        f"{ALGA_LINEARIZATION}, Example 5.3",
+        "satisfies all but one of the linearization conditions",
+    ),
+    ode(
+        "Ibragimov-Meleshko (5.11): y''' + (-3 y''**2 - x y'**5)/y' = 0",
+        "D(y(x), x)*D(y(x), (x, 3)) - 3*D(y(x), (x, 2))**2 - x*D(y(x), x)**5",
+        5,
+        [
+            ("0", "1"),
+            ("x", "0"),
+            ("exp(-y)", "0"),
+            ("exp(y/2)*cos(sqrt(3)*y/2)", "0"),
+            ("exp(y/2)*sin(sqrt(3)*y/2)", "0"),
+        ],
+        f"{ALGA_LINEARIZATION}, Example 5.4",
+        "t = y, u = x maps it to u''' + u = 0",
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -24842,4 +24901,5 @@ CATALOG = (
     + POLYANIN_ZAITSEV_ODES
     + DRESNER_1999
     + ZWILLINGER_1997
+    + ALGA_ODES
 )

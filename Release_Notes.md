@@ -6,6 +6,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* Catalogue: Ibragimov-Meleshko linearization examples from Archives of ALGA vol. 1 ([#196](https://github.com/tapir442/delierium/issues/196))
 * Catalogue: Starrett's examples and Steeb's list of symmetry vector fields ([#197](https://github.com/tapir442/delierium/issues/197)); solvable Emden-Fowler equations and their generalizations from Polyanin-Zaitsev, Tables 21-26 ([#194](https://github.com/tapir442/delierium/issues/194))
 * Generators: Euler-type equations with a symbolic power of the variable no longer raise a TypeError ([#220](https://github.com/tapir442/delierium/issues/220))
 * Catalogue: 16 entries from Stephani's book, one erratum ([#193](https://github.com/tapir442/delierium/issues/193)); 11 linear PDEs from Polyanin-Nazaikinskii ([#195](https://github.com/tapir442/delierium/issues/195))
