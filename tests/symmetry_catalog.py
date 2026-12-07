@@ -20551,6 +20551,72 @@ DRESNER_1999 = [
 ]
 
 
+ZWILLINGER = "Zwillinger, Handbook of Differential Equations, 3rd ed. (Academic Press 1997)"
+# #197: Zwillinger, sections 82 and 109 (Lie groups)
+ZWILLINGER_1997 = [
+    ode(
+        "Zwillinger (82.13): linearizable y'' = (a y'**3 + b y'**2 + (1 + b**2/(3 a)) y' + b/(3 a) + b**3/(27 a**2))/x",
+        "D(y(x), (x, 2)) - (a*D(y(x), x)**3 + b*D(y(x), x)**2 + (1 + b**2/(3*a))*D(y(x), x) + b/(3*a) + b**3/(27*a**2))/x",
+        8,
+        [
+            ("0", "1"),
+            ("x", "y"),
+        ],
+        f"{ZWILLINGER}, Section 82, (82.13)",
+    ),
+    ode(
+        "Zwillinger Table 82.5: y'' = C exp(y')",
+        "D(y(x), (x, 2)) - C*exp(D(y(x), x))",
+        3,
+        [
+            ("1", "0"),
+            ("0", "1"),
+            ("x", "y - x"),
+        ],
+        f"{ZWILLINGER}, Table 82.5",
+        "erratum: the table prints x d/dx + (x + y) d/dy; x d/dx + (y - x) d/dy",
+    ),
+    ode(
+        "Zwillinger Table 82.5: y'' = C y**(-3)",
+        "D(y(x), (x, 2)) - C*y(x)**(-3)",
+        3,
+        [
+            ("1", "0"),
+            ("2*x", "y"),
+            ("x**2", "x*y"),
+        ],
+        f"{ZWILLINGER}, Table 82.5",
+    ),
+    pde(
+        "Zwillinger Section 109, note 9: KdV u_t = u_xxx + 6 u u_x",
+        "D(u(x, t), t) - D(u(x, t), (x, 3)) - 6*u(x, t)*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("-6*t", "0", "1"),
+            ("x", "3*t", "-2*u"),
+        ],
+        f"{ZWILLINGER}, Section 109, note 9",
+    ),
+    pde(
+        "Zwillinger Section 109, note 10: Burgers u_t - u u_x - u_xx = 0",
+        "D(u(x, t), t) - u(x, t)*D(u(x, t), x) - D(u(x, t), (x, 2))",
+        ("x", "t"),
+        5,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("t", "0", "-1"),
+            ("x", "2*t", "-u"),
+            ("t*x", "t**2", "-(x + t*u)"),
+        ],
+        f"{ZWILLINGER}, Section 109, note 10",
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -20607,4 +20673,5 @@ CATALOG = (
     + STEEB_2007
     + POLYANIN_ZAITSEV_ODES
     + DRESNER_1999
+    + ZWILLINGER_1997
 )
