@@ -1720,6 +1720,8 @@ Articles:
 - Samina et al., Symmetry 17 (2025) 355, subcase 2.1.1: dimension 8, not 9 (Y6 - Y9 is in the principal algebra).
 - Marquez, Bruzon, Symmetry 11 (2019) 840, case 6: `-(1 + e**(-f0))` for `-(1 - e**(-f0))`.
 - Plaatjie, Symmetry 18 (2026) 1598, (6): seven generators, the algebra is infinite.
+- Huang, Ivanova, math-ph/0702072, Table 4, case 7f: with f = e<sup>-2x+γe<sup>-x</sup></sup> the
+  generators need -γ for γ.
 - Levi, Sekera, Winternitz, arXiv:1712.09811, (15): Ŷ2 = x d/dy for x d/dx (= d/dt in (17)).
 - Gervang, Luesink, arXiv:2408.07426, Table 6: the Hunter-Saxton algebra is infinite
   (F(t) d/dx + F'(t) d/du for every F), not four-dimensional; dispersive Hunter-Saxton: v1 has
