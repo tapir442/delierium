@@ -12301,8 +12301,9 @@ MDPI_SYMMETRY += [
     for case, K, D, F, dimension, extra in _BEAM_CASES
 ]
 # Adeyemo, Khalique, Symmetry 14 (2022) 83, doi:10.3390/sym14010083 (variable coefficient KdV
-# with dual power law, u_t + Q(t) u**n u_x + S(t) u**(2 n) u_x (+ u) + u_xxx = 0): cases 1a, 2a,
-# 1b, 2b left out; the Janet basis does not finish in 15 minutes, even for n = 2.
+# with dual power law, u_t + Q(t) u**n u_x + S(t) u**(2 n) u_x (+ u) + u_xxx = 0): cases 1a,
+# 1b, 2b left out (the Janet basis did not finish in 15 minutes, even for n = 2; not retried
+# since #176: the paper's cases were not at hand); 2a and 5.1a are with the other MDPI entries.
 MDPI_SYMMETRY += [
     pde(
         "Samina et al. (2): Monge-Ampere equation w_xx w_yy - w_xy**2 + r (w + n)**(-4) = 0",
