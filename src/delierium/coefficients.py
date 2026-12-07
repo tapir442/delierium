@@ -1037,6 +1037,35 @@ def resultant(p: PolyElement, q: PolyElement, i: int) -> PolyElement:
     return ring.from_dict({tuple(map(int, m)): ring.domain(int(c)) for m, c in r.to_dict().items()})
 
 
+def _to_flint(ctx: Any, p: PolyElement) -> Any:
+    """p (integer coefficients) as a python-flint polynomial in ctx.
+
+    >>> from sympy.polys.rings import ring
+    >>> R, x, y = ring("x, y", ZZ)
+    >>> ctx = flint.fmpz_mpoly_ctx.get(("x", 2), "lex")
+    >>> _from_flint(R, _to_flint(ctx, 2 * x * y - 3)) == 2 * x * y - 3
+    True
+    """
+    if _FLINT_GROUND:
+        return ctx.from_dict(p)
+    return ctx.from_dict({m: int(c) for m, c in p.items()})
+
+
+def _from_flint(ring: Any, r: Any) -> PolyElement:
+    """The python-flint polynomial r in ring (over the integers): from its
+    monomials and coefficients, not from_dict, twice as fast (Painlevé VI,
+    #176); SymPy's integers are python-flint's unless another ground type
+    is chosen."""
+    p = ring.zero.copy()
+    monoms = [tuple(map(int, m)) for m in r.monoms()]
+    coeffs = r.coeffs() if _FLINT_GROUND else [ZZ(int(c)) for c in r.coeffs()]
+    p.update(zip(monoms, coeffs, strict=True))
+    return p
+
+
+_FLINT_GROUND = ZZ.dtype is flint.fmpz
+
+
 def cofactors(a: Coeff, b: Coeff) -> tuple[Coeff, Coeff]:
     """a/g and b/g, g the gcd of polynomials a and b (by python-flint); a and
     b unchanged unless both are nonconstant polynomials over the integers.
@@ -1059,15 +1088,13 @@ def cofactors(a: Coeff, b: Coeff) -> tuple[Coeff, Coeff]:
     ):
         return a, b
     ctx = flint.fmpz_mpoly_ctx.get(("x", ring.ngens), "lex")
-    p = ctx.from_dict({m: int(c) for m, c in f.numer.items()})
-    q = ctx.from_dict({m: int(c) for m, c in g.numer.items()})
+    p, q = _to_flint(ctx, f.numer), _to_flint(ctx, g.numer)
     d = p.gcd(q)
     if d.is_one():
         return a, b
 
     def back(r: Any) -> Coeff:
-        poly = ring.from_dict({tuple(map(int, m)): ZZ(int(c)) for m, c in r.to_dict().items()})
-        return Coeff._new(f=f.field.raw_new(poly, ring.one))
+        return Coeff._new(f=f.field.raw_new(_from_flint(ring, r), ring.one))
 
     return back(p / d), back(q / d)
 
@@ -1090,10 +1117,10 @@ def _field_mul(f: FracElement, g: FracElement) -> FracElement:
     ctx = flint.fmpz_mpoly_ctx.get(("x", ring.ngens), "lex")
 
     def to_flint(p: PolyElement) -> Any:
-        return ctx.from_dict({m: int(c) for m, c in p.items()})
+        return _to_flint(ctx, p)
 
     def back(r: Any) -> PolyElement:
-        return ring.from_dict({tuple(map(int, m)): ZZ(int(c)) for m, c in r.to_dict().items()})
+        return _from_flint(ring, r)
 
     # f and g are in lowest terms: after the cross gcds so is the product, no
     # cancel of the (large) product (Painlevé V: 37 s in this product)
@@ -1127,7 +1154,7 @@ def primitive(coeffs: Sequence[Coeff]) -> list[Coeff] | None:
     ctx = flint.fmpz_mpoly_ctx.get(("x", ring.ngens), "lex")
 
     def to_flint(p: PolyElement) -> Any:
-        return ctx.from_dict({m: int(c) for m, c in p.items()})
+        return _to_flint(ctx, p)
 
     numers = [to_flint(f.numer) for f in fs]
     denoms = [to_flint(f.denom) for f in fs]
@@ -1143,10 +1170,7 @@ def primitive(coeffs: Sequence[Coeff]) -> list[Coeff] | None:
             break
     if not content.is_one() and not content.is_zero():
         flint_nums = [n / content for n in flint_nums]
-    nums = [
-        ring.from_dict({tuple(map(int, m)): ZZ(int(c)) for m, c in n.to_dict().items()})
-        for n in flint_nums
-    ]
+    nums = [_from_flint(ring, n) for n in flint_nums]
     if ring.domain.is_negative(nums[0].LC):
         nums = [-n for n in nums]
     return [Coeff._new(f=field.raw_new(n, ring.one)) for n in nums]
