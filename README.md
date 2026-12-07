@@ -415,6 +415,18 @@ values of parameters or on singular lines, the Janet basis may differ.
     vector_fields([("1", "0"), ("x", "-y")], symbols("x y"), curves)
     animate_flow(("x", "-y"), symbols("x y"), curves) # in Jupyter: HTML(_.to_jshtml())
 
+For example, y'' + y = 1/y**3 (Ibragimov, Selected Works I, Example 21.12) with its three
+generators and some of its solution curves:
+
+    x = symbols("x")
+    y = Function("y")(x)
+    ode = y.diff(x, 2) + y - 1/y**3
+    box = (-2, 2, 0.2, 2.5)
+    vector_fields(lie_symmetries(ode, y, x).generators(), symbols("x y"),
+                  ode_solutions(ode, y, box=box), box=box)
+
+![Generators and solution curves of y'' + y = 1/y**3](visualization.png)
+
 A generator is a tuple of its components, the independent variables first: `("x", "-y")` is
 `x d/dx - y d/dy`. In 3 coordinates the panels are 3D (`axes=(0, 1, 2)`); with more,
 `projections` puts several 2D and 3D projections side by side, the other coordinates held
