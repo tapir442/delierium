@@ -25953,6 +25953,10 @@ ALGA_ODES = [
 ]
 
 
+IBRAGIMOV_SW1 = (
+    "Ibragimov, Group analysis of ODEs and the invariance principle in mathematical physics, "
+    "Selected Works, vol. I (ALGA Publications 2006), Paper 21"
+)
 ALGA_3_NONLOCAL = (
     "Ibragimov, The answer to the question put to me by L.V. Ovsyannikov 33 years ago, "
     "Archives of ALGA, vol. 3 (2006)"
@@ -25998,6 +26002,72 @@ ALGA_3_ODES = [
         ],
         f"{ALGA_3_NONLOCAL}, section 4",
         "(0, 0, 0, u): the KdV equation is self-adjoint, v = u solves the adjoint equation",
+    ),
+    # #196: Ibragimov, Selected Works I (ALGA Publications 2006), Paper 21
+    ode(
+        "Ibragimov, Selected Works I, Example 21.1: y' + y**2 - 2/x**2 = 0",
+        "D(y(x), x) + y(x)**2 - 2/x**2",
+        INFINITE,
+        [("x", "-y")],
+        f"{IBRAGIMOV_SW1}, Examples 21.1 and 21.2",
+        "every first order ODE has infinitely many point symmetries",
+    ),
+    ode(
+        "Ibragimov, Selected Works I, Example 21.10: linearizable y'' = f(y')/x",
+        "D(y(x), (x, 2)) - (a*D(y(x), x)**3 + b*D(y(x), x)**2 + (1 + b**2/(3*a))*D(y(x), x)"
+        " + b/(3*a) + b**3/(27*a**2))/x",
+        8,
+        [("0", "1"), ("x", "y")],
+        f"{IBRAGIMOV_SW1}, Example 21.10",
+        "linearizable for all a, b; the other six generators have 1/b and are left out",
+    ),
+    ode(
+        "Ibragimov, Selected Works I, Example 21.12: y'' + y = k y**(-3)",
+        "D(y(x), (x, 2)) + y(x) - k/y(x)**3",
+        3,
+        [("1", "0"), ("sin(2*x)", "y*cos(2*x)"), ("-cos(2*x)", "y*sin(2*x)")],
+        f"{IBRAGIMOV_SW1}, Example 21.12, (3.28)",
+    ),
+    pde(
+        "Ibragimov, Selected Works I, Example 21.22: telegraph equation u_xy + u = 0",
+        "D(u(x, y), x, y) + u(x, y)",
+        ("x", "y"),
+        INFINITE,
+        [("1", "0", "0"), ("0", "1", "0"), ("x", "-y", "0"), ("0", "0", "u")],
+        f"{IBRAGIMOV_SW1}, Examples 21.20 and 21.22, (5.25)",
+        "linear",
+    ),
+    pde(
+        "Ibragimov, Selected Works I, Example 21.23: Riemann's equation u_xy + l u/(x + y)**2 = 0",
+        "D(u(x, y), x, y) + l*u(x, y)/(x + y)**2",
+        ("x", "y"),
+        INFINITE,
+        [("1", "-1", "0"), ("x", "y", "0"), ("x**2", "-y**2", "0"), ("0", "0", "u")],
+        f"{IBRAGIMOV_SW1}, Examples 21.21 and 21.23, (5.29)",
+        "linear",
+    ),
+    pde(
+        "Ibragimov, Selected Works I, Example 21.24: u_xy + l u/(x + y) = 0",
+        "D(u(x, y), x, y) + l*u(x, y)/(x + y)",
+        ("x", "y"),
+        INFINITE,
+        [("1", "-1", "0"), ("0", "0", "u")],
+        f"{IBRAGIMOV_SW1}, Example 21.24",
+        "linear",
+    ),
+    pde(
+        "Ibragimov, Selected Works I, Example 21.25: u_xy - l (u_x + u_y)/(x + y) = 0",
+        "D(u(x, y), x, y) - l*(D(u(x, y), x) + D(u(x, y), y))/(x + y)",
+        ("x", "y"),
+        INFINITE,
+        [
+            ("1", "-1", "0"),
+            ("x", "y", "0"),
+            ("0", "0", "u"),
+            ("-x**2/l", "y**2/l", "u*(y - x)"),
+        ],
+        f"{IBRAGIMOV_SW1}, Example 21.25, (5.50)",
+        "linear; homogeneous case f = 0 of (5.50)",
     ),
 ]
 
