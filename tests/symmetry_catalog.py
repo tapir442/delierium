@@ -17208,6 +17208,114 @@ HUANG_ZHOU_SOURCE = (
 )
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
+    ode(
+        "Levi, Sekera, Winternitz: Cosgrove F-V (37)",
+        "D(y(x), (x, 4)) - (20*y(x)*D(y(x), (x, 2)) + 10*D(y(x), x)**2 - 40*y(x)**3 + al*y(x) + k*x + be)",
+        0,
+        [],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+        "al, k, be generic",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Cosgrove F-V (37), k = 0",
+        "D(y(x), (x, 4)) - (20*y(x)*D(y(x), (x, 2)) + 10*D(y(x), x)**2 - 40*y(x)**3 + al*y(x) + 0*x + be)",
+        1,
+        [
+            ("1", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Cosgrove F-V (37), al = be = k = 0",
+        "D(y(x), (x, 4)) - (20*y(x)*D(y(x), (x, 2)) + 10*D(y(x), x)**2 - 40*y(x)**3 + 0*y(x) + 0*x + 0)",
+        2,
+        [
+            ("1", "0"),
+            ("x", "-2*y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Cosgrove F-VI (38)",
+        "D(y(x), (x, 4)) - (18*y(x)*D(y(x), (x, 2)) + 9*D(y(x), x)**2 - 24*y(x)**3 + al*y(x)**2 + al**2*y(x)/9 + k*x + be)",
+        0,
+        [],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+        "al, k, be generic",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Cosgrove F-VI (38), k = 0",
+        "D(y(x), (x, 4)) - (18*y(x)*D(y(x), (x, 2)) + 9*D(y(x), x)**2 - 24*y(x)**3 + al*y(x)**2 + al**2*y(x)/9 + 0*x + be)",
+        1,
+        [
+            ("1", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Cosgrove F-VI (38), al = be = k = 0",
+        "D(y(x), (x, 4)) - (18*y(x)*D(y(x), (x, 2)) + 9*D(y(x), x)**2 - 24*y(x)**3 + 0*y(x)**2 + 0**2*y(x)/9 + 0*x + 0)",
+        2,
+        [
+            ("1", "0"),
+            ("x", "-2*y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Cosgrove F-XVII (39)",
+        "D(y(x), (x, 4)) - (10*y(x)**2*D(y(x), (x, 2)) + 10*y(x)*D(y(x), x)**2 - 6*y(x)**5 - 10*de*(D(y(x), (x, 2)) - 2*y(x)**3) + (la*x + mu)*y(x) + si)",
+        0,
+        [],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+        "generic parameters",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Cosgrove F-XVII (39), la = 0",
+        "D(y(x), (x, 4)) - (10*y(x)**2*D(y(x), (x, 2)) + 10*y(x)*D(y(x), x)**2 - 6*y(x)**5 - 10*de*(D(y(x), (x, 2)) - 2*y(x)**3) + (0*x + mu)*y(x) + si)",
+        1,
+        [
+            ("1", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Cosgrove F-XVII (39), la = mu = de = si = 0",
+        "D(y(x), (x, 4)) - (10*y(x)**2*D(y(x), (x, 2)) + 10*y(x)*D(y(x), x)**2 - 6*y(x)**5 - 10*0*(D(y(x), (x, 2)) - 2*y(x)**3) + (0*x + 0)*y(x) + 0)",
+        2,
+        [
+            ("1", "0"),
+            ("x", "-y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Cosgrove F-XVIII (40)",
+        "D(y(x), (x, 4)) - (-5*D(y(x), x)*D(y(x), (x, 2)) + 5*y(x)**2*D(y(x), (x, 2)) + 5*y(x)*D(y(x), x)**2 - y(x)**5 + (la*x + al)*y(x) + ga)",
+        0,
+        [],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+        "generic parameters",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Cosgrove F-XVIII (40), la = 0",
+        "D(y(x), (x, 4)) - (-5*D(y(x), x)*D(y(x), (x, 2)) + 5*y(x)**2*D(y(x), (x, 2)) + 5*y(x)*D(y(x), x)**2 - y(x)**5 + (0*x + al)*y(x) + ga)",
+        1,
+        [
+            ("1", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Cosgrove F-XVIII (40), al = la = ga = 0",
+        "D(y(x), (x, 4)) - (-5*D(y(x), x)*D(y(x), (x, 2)) + 5*y(x)**2*D(y(x), (x, 2)) + 5*y(x)*D(y(x), x)**2 - y(x)**5 + (0*x + 0)*y(x) + 0)",
+        2,
+        [
+            ("1", "0"),
+            ("x", "-y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+    ),
     pdes(
         "Voloshyn, Serov, Vaneeva Table 2.1: U_t = (Phi(u2) U_x)_x, Phi = [[1, 0, 0, lam]]",
         [
