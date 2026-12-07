@@ -66,6 +66,7 @@ from sympy.parsing.sympy_parser import parse_expr
 INFINITE = "infinite"
 
 ARRIGO = "Arrigo, Symmetry Analysis of Differential Equations (2015)"
+SCHWARZ = "Schwarz, Algorithmic Lie Theory (2008)"
 SCHWARZ_E = "Schwarz, Algorithmic Lie Theory (2008), Appendix E"
 HYDON = "Hydon, Symmetry Methods for Differential Equations (2000)"
 BAUMANN = "Baumann, Symmetry Analysis of Differential Equations with Mathematica (2000)"
@@ -656,6 +657,404 @@ FIRST_ORDER_ODES = [
         INFINITE,
         [("1", "y/x")],
         f"{ARRIGO}, Examples 2.2 and 2.9",
+    ),
+    # #178: Schwarz, canonical forms of third order equations, Examples 6.16-6.36
+    ode(
+        "Schwarz canonical form 6.16",
+        "-(u - 4)*D(v(u), u)**2*D(v(u), (u, 2)) + (2*u - 4)*D(v(u), u)**4 + D(v(u), u)**3 + D(v(u), u)*D(v(u), (u, 3)) - 3*D(v(u), (u, 2))**2",
+        1,
+        [
+            ("0", "1"),
+        ],
+        f"{SCHWARZ}, Example 6.16",
+        "canonical form of Example 5.27, symmetry class S^3_1",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.17",
+        "2*D(v(u), u)*D(v(u), (u, 2)) + D(v(u), (u, 3)) + 1",
+        2,
+        [
+            ("0", "1"),
+            ("1", "0"),
+        ],
+        f"{SCHWARZ}, Example 6.17",
+        "canonical form of Example 5.28, symmetry class S^3_{2,1}",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.18",
+        "u**2*D(v(u), (u, 3)) - 3*u**2*D(v(u), (u, 2))**2/D(v(u), u) - 5*u*D(v(u), (u, 2)) - D(v(u), u)**3 - 4*D(v(u), u)",
+        2,
+        [
+            ("0", "1"),
+            ("u", "v"),
+        ],
+        f"{SCHWARZ}, Example 6.18",
+        "canonical form of Example 5.29, symmetry class S^3_{2,2}",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.19",
+        "(u + 1 + D(v(u), (u, 2))**3/D(v(u), u)**3)*D(v(u), u) + D(v(u), (u, 3))",
+        2,
+        [
+            ("0", "1"),
+            ("0", "v"),
+        ],
+        f"{SCHWARZ}, Example 6.19",
+        "canonical form of Example 5.30, symmetry class S^3_{2,3}",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.20",
+        "u*D(v(u), (u, 2))**2 + D(v(u), (u, 2)) + D(v(u), (u, 3)) + 1",
+        2,
+        [
+            ("0", "1"),
+            ("0", "u"),
+        ],
+        f"{SCHWARZ}, Example 6.20",
+        "canonical form of Example 5.31, symmetry class S^3_{2,4}",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.21",
+        "D(v(u), (u, 3)) + 6*(D(v(u), u) + 1)*D(v(u), (u, 2))/(u - v(u)) + (((u - v(u))*D(v(u), (u, 2)) + 2*(D(v(u), u) + 1)*D(v(u), u))**2/D(v(u), u)**3 + 1)*D(v(u), u)**2/(u - v(u))**2 + 6*(D(v(u), u)**2 + 4*D(v(u), u) + 1)*D(v(u), u)/(u - v(u))**2",
+        3,
+        [
+            ("1", "1"),
+            ("u", "v"),
+            ("u**2", "v**2"),
+        ],
+        f"{SCHWARZ}, Example 6.21",
+        "canonical form of Example 5.32, symmetry class S^3_{3,1}",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.22",
+        "v(u)**5*D(v(u), (u, 3)) + 3*v(u)**4*D(v(u), u)*D(v(u), (u, 2)) + 2*v(u)**2*D(v(u), (u, 2)) + 1",
+        1,
+        [
+            ("1", "0"),
+        ],
+        f"{SCHWARZ}, Example 6.22",
+        "as printed; the symmetry class S^3_{3,2} needs 2 v'' v**3 for 2 v'' v**2",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.22, corrected",
+        "v(u)**5*D(v(u), (u, 3)) + 3*v(u)**4*D(v(u), u)*D(v(u), (u, 2)) + 2*v(u)**3*D(v(u), (u, 2)) + 1",
+        3,
+        [
+            ("1", "0"),
+            ("2*u", "v"),
+            ("u**2", "u*v"),
+        ],
+        f"{SCHWARZ}, Example 6.22",
+        "2 v'' v**3 for the printed 2 v'' v**2: symmetry class S^3_{3,2}",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.23",
+        "D(v(u), u)**3*D(v(u), (u, 3)) + 1",
+        3,
+        [
+            ("0", "1"),
+            ("1", "0"),
+            ("2*u/3", "v"),
+        ],
+        f"{SCHWARZ}, Example 6.23",
+        "canonical form of Example 5.34, symmetry class S^3_{3,3}(c)",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.24",
+        "D(v(u), (u, 2))**2 + D(v(u), (u, 3)) + exp(-2*D(v(u), u))",
+        3,
+        [
+            ("0", "1"),
+            ("1", "0"),
+            ("u", "u + v"),
+        ],
+        f"{SCHWARZ}, Example 6.24",
+        "canonical form of Example 5.35, symmetry class S^3_{3,4}",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.25",
+        "-2*D(v(u), u)**2 + D(v(u), u)*D(v(u), (u, 3)) + D(v(u), (u, 2))**2",
+        3,
+        [
+            ("0", "1"),
+            ("0", "v"),
+            ("1", "0"),
+        ],
+        f"{SCHWARZ}, Example 6.25",
+        "canonical form of Example 5.36",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.26 (a)",
+        "D(v(u), (u, 2))**2 + D(v(u), (u, 2))*D(v(u), (u, 3)) + 1",
+        3,
+        [
+            ("0", "1"),
+            ("0", "u"),
+            ("1", "0"),
+        ],
+        f"{SCHWARZ}, Example 6.26",
+        "canonical form z' z + z**2 + 1 = 0, z = v'', of Example 5.37",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.26 (b)",
+        "(v(u) - 2*D(v(u), u) + D(v(u), (u, 2)))**2 + (v(u) - 2*D(v(u), u) + D(v(u), (u, 2)))*(D(v(u), u) - 2*D(v(u), (u, 2)) + D(v(u), (u, 3))) + 1",
+        3,
+        [
+            ("1", "0"),
+            ("0", "exp(u)"),
+            ("0", "u*exp(u)"),
+        ],
+        f"{SCHWARZ}, Example 6.26",
+        "canonical form z' z + z**2 + 1 = 0, z = v'' - 2 v' + v, of Example 5.37",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.26 (c)",
+        "(-D(v(u), u) + D(v(u), (u, 2)))**2 + (-D(v(u), u) + D(v(u), (u, 2)))*(-D(v(u), (u, 2)) + D(v(u), (u, 3))) + 1",
+        3,
+        [
+            ("0", "1"),
+            ("1", "0"),
+            ("0", "exp(u)"),
+        ],
+        f"{SCHWARZ}, Example 6.26",
+        "canonical form z' z + z**2 + 1 = 0, z = v'' - v', of Example 5.37",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.26 (d)",
+        "(3*v(u) - 4*D(v(u), u) + D(v(u), (u, 2)))**2 + (3*v(u) - 4*D(v(u), u) + D(v(u), (u, 2)))*(3*D(v(u), u) - 4*D(v(u), (u, 2)) + D(v(u), (u, 3))) + 1",
+        3,
+        [
+            ("1", "0"),
+            ("0", "exp(u)"),
+            ("0", "exp(3*u)"),
+        ],
+        f"{SCHWARZ}, Example 6.26",
+        "canonical form z' z + z**2 + 1 = 0, z = v'' - 4 v' + 3 v, of Example 5.37",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.27",
+        "(D(v(u), u)**2 + 1)*D(v(u), (u, 2))**2 + D(v(u), u)*D(v(u), (u, 3))",
+        3,
+        [
+            ("0", "1"),
+            ("1", "0"),
+            ("u", "v"),
+        ],
+        f"{SCHWARZ}, Example 6.27",
+        "canonical form of Example 5.38, symmetry class S^3_{3,10}",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.28 (a)",
+        "D(v(u), u)*D(v(u), (u, 3)) - D(v(u), (u, 2))**2/2",
+        4,
+        [
+            ("0", "1"),
+            ("0", "v"),
+            ("1", "0"),
+            ("u", "0"),
+        ],
+        f"{SCHWARZ}, Example 6.28",
+        "canonical form of Example 5.39, symmetry class S^3_{4,1}",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.28 (b)",
+        "D(v(u), u)*D(v(u), (u, 3)) - 5*D(v(u), (u, 2))**2/2",
+        4,
+        [
+            ("0", "1"),
+            ("0", "v"),
+            ("1", "0"),
+            ("u", "0"),
+        ],
+        f"{SCHWARZ}, Example 6.28",
+        "canonical form of Example 5.39 with sigma and rho exchanged",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.29",
+        "D(v(u), (u, 2))**3 + D(v(u), (u, 3))",
+        4,
+        [
+            ("0", "1"),
+            ("0", "u"),
+            ("1", "0"),
+            ("2*u/3", "v"),
+        ],
+        f"{SCHWARZ}, Example 6.29",
+        "canonical form of Example 5.40",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form (6.80)",
+        "-8*u*D(v(u), u)/(2*u - 1) + D(v(u), (u, 3)) + 8*v(u)/(2*u - 1)",
+        4,
+        [
+            ("0", "u"),
+            ("0", "v"),
+            ("0", "exp(2*u)"),
+        ],
+        f"{SCHWARZ}, Example 6.32, (6.80)",
+        "canonical form of Examples 5.43-5.45; linear, one solution generator left out",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form (6.81)",
+        "D(v(u), (u, 3)) + 8*D(v(u), u)/(u**4*(u - 2)) - 8*v(u)/(u**5*(u - 2))",
+        4,
+        [
+            ("0", "u"),
+            ("0", "v"),
+        ],
+        f"{SCHWARZ}, Example 6.32, (6.81)",
+        "canonical form of Example 5.43; linear, two solution generators left out",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.35",
+        "-D(v(u), (u, 2)) + D(v(u), (u, 3))",
+        5,
+        [
+            ("0", "1"),
+            ("0", "u"),
+            ("0", "v"),
+            ("1", "0"),
+            ("0", "exp(u)"),
+        ],
+        f"{SCHWARZ}, Example 6.35",
+        "canonical form of Example 5.46",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.36",
+        "3*D(v(u), u) - 4*D(v(u), (u, 2)) + D(v(u), (u, 3))",
+        5,
+        [
+            ("0", "1"),
+            ("0", "v"),
+            ("1", "0"),
+            ("0", "exp(u)"),
+            ("0", "exp(3*u)"),
+        ],
+        f"{SCHWARZ}, Example 6.36",
+        "canonical form of Example 5.47, a = 3",
+        x="u",
+        y="v",
+    ),
+    # #178: Olver, Examples 2.58, 2.62, 2.65
+    ode(
+        "Olver 2.58: x**2 u'' + x u'**2 = u u'",
+        "x**2*D(u(x), (x, 2)) + x*D(u(x), x)**2 - u(x)*D(u(x), x)",
+        1,
+        [("x", "u")],
+        f"{OLVER}, Example 2.58, (2.95)",
+        "the scaling group is the only symmetry group (Olver, p. 144)",
+        y="u",
+    ),
+    ode(
+        "Olver 2.62: x**2 u'' = H(x u' - u)",
+        "x**2*D(u(x), (x, 2)) - H(x*D(u(x), x) - u(x))",
+        2,
+        [("0", "x"), ("x", "0")],
+        f"{OLVER}, Example 2.62, (2.108)",
+        "H arbitrary",
+        y="u",
+    ),
+    ode(
+        "Olver 2.65: u'**5 u''' = 3 u'**4 u''**2 + u''**3",
+        "D(u(x), x)**5*D(u(x), (x, 3)) - 3*D(u(x), x)**4*D(u(x), (x, 2))**2 - D(u(x), (x, 2))**3",
+        4,
+        [("0", "1"), ("1", "0"), ("u", "0"), ("3*x/2", "u")],
+        f"{OLVER}, Example 2.65, (2.111)",
+        "Olver uses the solvable three-dimensional subalgebra without the scaling",
+        y="u",
+    ),
+    # #178: Arrigo, Examples 2.3, 2.12-2.16
+    ode(
+        "Arrigo 2.3",
+        "D(y(x), x) - 2*y(x)**3*(x - y(x) - x*y(x))/(x*(x - y(x))**2)",
+        INFINITE,
+        [("x**2", "y**2")],
+        f"{ARRIGO}, Example 2.3, (2.10)",
+        "every first order ODE has infinitely many point symmetries",
+    ),
+    ode(
+        "Arrigo 2.12: linear",
+        "D(y(x), x) + y(x) - x",
+        INFINITE,
+        [("0", "exp(-x)")],
+        f"{ARRIGO}, Example 2.12, (2.57)",
+        "every first order ODE has infinitely many point symmetries",
+    ),
+    ode(
+        "Arrigo 2.13: Bernoulli",
+        "D(y(x), x) + y(x)/x - x*y(x)**3",
+        INFINITE,
+        [("0", "x**2*y**3")],
+        f"{ARRIGO}, Example 2.13, (2.60)",
+        "every first order ODE has infinitely many point symmetries",
+    ),
+    ode(
+        "Arrigo 2.14: homogeneous",
+        "D(y(x), x) - (y(x) + sqrt(x**2 + y(x)**2))/x",
+        INFINITE,
+        [("x", "y")],
+        f"{ARRIGO}, Example 2.14, (2.66)",
+        "every first order ODE has infinitely many point symmetries",
+    ),
+    ode(
+        "Arrigo 2.15: integrating factor",
+        "(2*x**4*y(x) + y(x)**4) + (x**5 - 2*x*y(x)**3)*D(y(x), x)",
+        INFINITE,
+        [("3*x", "4*y")],
+        f"{ARRIGO}, Example 2.15, (2.73)",
+        "every first order ODE has infinitely many point symmetries",
+    ),
+    ode(
+        "Arrigo 2.16: Riccati",
+        "D(y(x), x) - y(x)**2/exp(x) - 2*y(x) + 2*exp(x)",
+        INFINITE,
+        [("0", "(y - exp(x))**2*exp(-4*x)")],
+        f"{ARRIGO}, Example 2.16",
+        "from the particular solution y = exp(x) and the change of variables (2.79)",
     ),
     ode(
         "Baumann p. 136: u' = F(u, x)",
@@ -25503,6 +25902,54 @@ ALGA_ODES = [
 ]
 
 
+ALGA_3_NONLOCAL = (
+    "Ibragimov, The answer to the question put to me by L.V. Ovsyannikov 33 years ago, "
+    "Archives of ALGA, vol. 3 (2006)"
+)
+# #196: Archives of ALGA, vol. 3: equations together with their adjoint equations
+ALGA_3_ODES = [
+    pdes(
+        "Ibragimov (ALGA 3): heat equation and its adjoint, u_t = u_xx, v_t = -v_xx",
+        ["D(u(x, t), t) - D(u(x, t), (x, 2))", "D(v(x, t), t) + D(v(x, t), (x, 2))"],
+        ("x", "t"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "u", "0"),
+            ("0", "0", "0", "v"),
+            ("x/2", "t", "0", "0"),
+            ("2*t", "0", "-u*x", "v*x"),
+            ("-2*t*x", "-2*t**2", "u*(2*t + x**2)/2", "v*(2*t - x**2)/2"),
+        ],
+        f"{ALGA_3_NONLOCAL}, section 3.3, (3.35)",
+        "linear and uncoupled; (3.35) extends the Galilean generator of the heat equation to v",
+    ),
+    pdes(
+        "Ibragimov (ALGA 3): KdV equation and its adjoint, u_t = u_xxx + u u_x, v_t = v_xxx + u v_x",
+        [
+            "D(u(x, t), t) - D(u(x, t), (x, 3)) - u(x, t)*D(u(x, t), x)",
+            "D(v(x, t), t) - D(v(x, t), (x, 3)) - u(x, t)*D(v(x, t), x)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        8,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "0", "1"),
+            ("0", "0", "0", "u"),
+            ("0", "0", "0", "v"),
+            ("-t", "0", "1", "0"),
+            ("0", "0", "0", "t*u + x"),
+            ("-x/2", "-3*t/2", "u", "0"),
+        ],
+        f"{ALGA_3_NONLOCAL}, section 4",
+        "(0, 0, 0, u): the KdV equation is self-adjoint, v = u solves the adjoint equation",
+    ),
+]
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -25561,4 +26008,5 @@ CATALOG = (
     + DRESNER_1999
     + ZWILLINGER_1997
     + ALGA_ODES
+    + ALGA_3_ODES
 )

@@ -1701,6 +1701,8 @@ Books:
     rational: 4c²B = a2 c³c<sub>y</sub> + a3 c c<sub>x</sub> + c⁴a2<sub>y</sub> - c³a2<sub>x</sub> + c³a3<sub>y</sub> - c²a3<sub>x</sub> + c c<sub>xx</sub> - 2c<sub>x</sub>²
     (from the integrability of the system for R); counterexample: CRC Vol. 3, 8.2.2, L3;8 III,
     σ = x + y, ρ = y - x.
+  - Example 6.22: the canonical form v''' v⁵ + 3 v'' v' v⁴ + 2 v'' v² + 1 = 0 has only d/du; with
+    2 v'' v³ it has the algebra of `S^3_{3,2}`.
 - Zwillinger, Handbook of Differential Equations (3rd ed.), Table 82.5: for y'' = C exp(y') the generator
   x d/dx + (x + y) d/dy is no symmetry; x d/dx + (y - x) d/dy.
 - Steeb, Continuous Symmetries ... (2nd ed., 2007), Section 13.2, stochastic Fokker-Planck equation: the generators of
