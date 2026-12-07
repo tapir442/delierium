@@ -17209,6 +17209,60 @@ HUANG_ZHOU_SOURCE = (
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
     pdes(
+        "Ozemir, Gungor (3.30): i psi_t + psi_xx + g |psi|**2 psi + q |psi|**4 psi + h psi = 0, g = (g1 + i g2)/x, q = q1 + i q2, h = (h1 + i h2)/x**2",
+        [
+            "-D(w(x, t), t) + D(v(x, t), (x, 2)) + (g1/x)*v(x, t)*(v(x, t)**2 + w(x, t)**2) - (g2/x)*w(x, t)*(v(x, t)**2 + w(x, t)**2) + (q1)*v(x, t)*(v(x, t)**2 + w(x, t)**2)**2 - (q2)*w(x, t)*(v(x, t)**2 + w(x, t)**2)**2 + (h1/x**2)*v(x, t) - (h2/x**2)*w(x, t)",
+            "D(v(x, t), t) + D(w(x, t), (x, 2)) + (g1/x)*w(x, t)*(v(x, t)**2 + w(x, t)**2) + (g2/x)*v(x, t)*(v(x, t)**2 + w(x, t)**2) + (q1)*w(x, t)*(v(x, t)**2 + w(x, t)**2)**2 + (q2)*v(x, t)*(v(x, t)**2 + w(x, t)**2)**2 + (h1/x**2)*w(x, t) + (h2/x**2)*v(x, t)",
+        ],
+        ("x", "t"),
+        ("v", "w"),
+        4,
+        [
+            ("0", "1", "0", "0"),
+            ("x/2", "t", "-v/4", "-w/4"),
+            ("x*t", "t**2", "-t*v/2 - x**2*w/4", "-t*w/2 + x**2*v/4"),
+            ("0", "0", "-w", "v"),
+        ],
+        "Ozemir, Gungor, Symmetry classification of variable coefficient cubic-quintic nonlinear Schrodinger equations, arXiv:1201.4033, (3.30)",
+        "A3.3 + A1; psi = v + i w",
+    ),
+    pdes(
+        "Ozemir, Gungor (3.31): i psi_t + psi_xx + g |psi|**2 psi + q |psi|**4 psi + h psi = 0, g = (g1 + i g2) exp(-2 b t), q = (q1 + i q2) exp(-4 b t), h = 0",
+        [
+            "-D(w(x, t), t) + D(v(x, t), (x, 2)) + (g1*exp(-2*b*t))*v(x, t)*(v(x, t)**2 + w(x, t)**2) - (g2*exp(-2*b*t))*w(x, t)*(v(x, t)**2 + w(x, t)**2) + (q1*exp(-4*b*t))*v(x, t)*(v(x, t)**2 + w(x, t)**2)**2 - (q2*exp(-4*b*t))*w(x, t)*(v(x, t)**2 + w(x, t)**2)**2",
+            "D(v(x, t), t) + D(w(x, t), (x, 2)) + (g1*exp(-2*b*t))*w(x, t)*(v(x, t)**2 + w(x, t)**2) + (g2*exp(-2*b*t))*v(x, t)*(v(x, t)**2 + w(x, t)**2) + (q1*exp(-4*b*t))*w(x, t)*(v(x, t)**2 + w(x, t)**2)**2 + (q2*exp(-4*b*t))*v(x, t)*(v(x, t)**2 + w(x, t)**2)**2",
+        ],
+        ("x", "t"),
+        ("v", "w"),
+        4,
+        [
+            ("0", "0", "-w", "v"),
+            ("1", "0", "0", "0"),
+            ("0", "1", "b*v", "b*w"),
+            ("t", "0", "-x*w/2", "x*v/2"),
+        ],
+        "Ozemir, Gungor, Symmetry classification of variable coefficient cubic-quintic nonlinear Schrodinger equations, arXiv:1201.4033, (3.31)",
+        "A4.1; psi = v + i w",
+    ),
+    pdes(
+        "Ozemir, Gungor (3.32): i psi_t + psi_xx + g |psi|**2 psi + q |psi|**4 psi + h psi = 0, g = (g1 + i g2)/t**(1 + a), q = (q1 + i q2)/t**(1 + 2 a), h = 0",
+        [
+            "-D(w(x, t), t) + D(v(x, t), (x, 2)) + (g1/t**(1 + a))*v(x, t)*(v(x, t)**2 + w(x, t)**2) - (g2/t**(1 + a))*w(x, t)*(v(x, t)**2 + w(x, t)**2) + (q1/t**(1 + 2*a))*v(x, t)*(v(x, t)**2 + w(x, t)**2)**2 - (q2/t**(1 + 2*a))*w(x, t)*(v(x, t)**2 + w(x, t)**2)**2",
+            "D(v(x, t), t) + D(w(x, t), (x, 2)) + (g1/t**(1 + a))*w(x, t)*(v(x, t)**2 + w(x, t)**2) + (g2/t**(1 + a))*v(x, t)*(v(x, t)**2 + w(x, t)**2) + (q1/t**(1 + 2*a))*w(x, t)*(v(x, t)**2 + w(x, t)**2)**2 + (q2/t**(1 + 2*a))*v(x, t)*(v(x, t)**2 + w(x, t)**2)**2",
+        ],
+        ("x", "t"),
+        ("v", "w"),
+        4,
+        [
+            ("0", "0", "-w", "v"),
+            ("1", "0", "0", "0"),
+            ("2*t", "0", "-x*w", "x*v"),
+            ("x", "2*t", "a*v", "a*w"),
+        ],
+        "Ozemir, Gungor, Symmetry classification of variable coefficient cubic-quintic nonlinear Schrodinger equations, arXiv:1201.4033, (3.32)",
+        "A4.8; psi = v + i w",
+    ),
+    pdes(
         "Popovych, Kunzinger, Eshraghi 1.1: i psi_t + psi_xx + f psi + V psi = 0, f = |psi|**2 + |psi|**4, V = V(x)",
         [
             "-D(v(x, t), t) + D(u(x, t), (x, 2)) + ((u(x, t)**2 + v(x, t)**2) + (u(x, t)**2 + v(x, t)**2)**2 + Vr(x))*u(x, t) - (0 + Vi(x))*v(x, t)",
