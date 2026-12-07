@@ -53,10 +53,7 @@ XFAIL: dict[str, str] = {
     "CRC 2, 11.3.2: steady 2D convection": "#173: no orderly leaders, as for Navier-Stokes",
 }
 # Known problems of the Janet basis (dimension and its algebra; the generators are confirmed)
-XFAIL_DIMENSION: dict[str, str] = {
-    "Polyanin-Zaitsev 2.3.1.21: Emden-Fowler y'' = A x**(-20/7) y**(2)": "#214: wrong basis",
-    "Polyanin-Zaitsev 2.3.1.20: Emden-Fowler y'' = A x**(-15/7) y**(2)": "#214: wrong basis",
-}
+XFAIL_DIMENSION: dict[str, str] = {}
 # Dimension checks too slow for the catalogue run; the dimension was computed once.
 SLOW_DIMENSION: dict[str, str] = {}
 # Algebra checks too slow for the catalogue run (over 45 s each); the dimension

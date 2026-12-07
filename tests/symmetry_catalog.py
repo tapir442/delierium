@@ -20246,6 +20246,38 @@ STEEB_2007 = [
         ],
         f"{STEEB}, Section 13.2",
     ),
+    pde(
+        "Steeb: Fokker-Planck equation, case 3: u_t = -u - x u_x + u_xx/2",
+        "D(u(x, t), t) + u(x, t) + x*D(u(x, t), x) - D(u(x, t), (x, 2))/2",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "1", "0"),
+            ("0", "0", "u"),
+            ("exp(t)", "0", "0"),
+            ("exp(-t)", "0", "2*x*exp(-t)*u"),
+            ("x*exp(2*t)", "exp(2*t)", "-exp(2*t)*u"),
+            ("x*exp(-2*t)", "-exp(-2*t)", "2*x**2*exp(-2*t)*u"),
+        ],
+        f"{STEEB}, Section 13.2, Fokker-Planck case 3 (f = x, g = 1)",
+        "erratum: the book prints Z4 = exp(t) d/dt; exp(t) d/dx",
+    ),
+    pde(
+        "Steeb: Fokker-Planck equation, case 4: u_t = x u_x + x**2 u_xx/2",
+        "D(u(x, t), t) - x*D(u(x, t), x) - x**2*D(u(x, t), (x, 2))/2",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "1", "0"),
+            ("0", "0", "u"),
+            ("x", "0", "0"),
+            ("t*x", "0", "-(log(x) + t/2)*u"),
+            ("x*log(x)/2", "t", "-(log(x) + t/2)*u/4"),
+            ("t*x*log(x)", "t**2", "-(t*log(x) + log(x)**2 + t + t**2/4)*u/2"),
+        ],
+        f"{STEEB}, Section 13.2, Fokker-Planck case 4 (f = x, g = x)",
+        "erratum: the generators fit C = g**2/2, not the printed C = g/2; Z5 lacks the factor t: t x d/dx - (ln x + t/2) u d/du",
+    ),
 ]
 
 
@@ -20288,7 +20320,7 @@ POLYANIN_ZAITSEV_ODES = [
         "D(y(x), (x, 2)) - A*x**(-2)*y(x)**(-2)",
         1,
         [
-            ("x", "0*y"),
+            ("x", "0"),
         ],
         f"{POLYANIN_ZAITSEV}, Table 21 no. 9, 2.3.1.28",
         "solvable case, general solution in parametric form",
@@ -20298,7 +20330,7 @@ POLYANIN_ZAITSEV_ODES = [
         "D(y(x), (x, 2)) - A*x**1*y(x)**(-2)",
         1,
         [
-            ("x", "1*y"),
+            ("x", "y"),
         ],
         f"{POLYANIN_ZAITSEV}, Table 21 no. 10, 2.3.1.27",
         "solvable case, general solution in parametric form",
@@ -20409,7 +20441,7 @@ POLYANIN_ZAITSEV_ODES = [
         "D(y(x), (x, 2)) - A*x**(-2)*y(x)**(-1/2)",
         1,
         [
-            ("x", "0*y"),
+            ("x", "0"),
         ],
         f"{POLYANIN_ZAITSEV}, Table 21 no. 21, 2.3.1.26",
         "solvable case, general solution in parametric form",
@@ -20439,7 +20471,7 @@ POLYANIN_ZAITSEV_ODES = [
         "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-1/2)",
         1,
         [
-            ("x", "1*y"),
+            ("x", "y"),
         ],
         f"{POLYANIN_ZAITSEV}, Table 21 no. 24, 2.3.1.25",
         "solvable case, general solution in parametric form",
@@ -20468,22 +20500,1592 @@ POLYANIN_ZAITSEV_ODES = [
     ode(
         "Polyanin-Zaitsev 2.3.1.21: Emden-Fowler y'' = A x**(-20/7) y**(2)",
         "D(y(x), (x, 2)) - A*x**(-20/7)*y(x)**2",
-        1,
+        2,
         [
             ("x", "6/7*y"),
+            ("x**(8/7)", "4*x**(1/7)*y/7 - 12*x/(343*A)"),
         ],
         f"{POLYANIN_ZAITSEV}, Table 21 no. 27, 2.3.1.21",
-        "solvable case, general solution in parametric form",
+        "solvable case, general solution in parametric form; the exceptional case of the group classification of y'' = f(x) y**2 (#214)",
     ),
     ode(
         "Polyanin-Zaitsev 2.3.1.20: Emden-Fowler y'' = A x**(-15/7) y**(2)",
         "D(y(x), (x, 2)) - A*x**(-15/7)*y(x)**2",
-        1,
+        2,
         [
             ("x", "1/7*y"),
+            ("x**(6/7)", "3*x**(-1/7)*y/7 + 12/(343*A)"),
         ],
         f"{POLYANIN_ZAITSEV}, Table 21 no. 28, 2.3.1.20",
-        "solvable case, general solution in parametric form",
+        "solvable case, general solution in parametric form; the exceptional case of the group classification of y'' = f(x) y**2 (#214)",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.33: y'' = A x**(-5/2) y**(-1/2) y'**(1/2)",
+        "D(y(x), (x, 2)) - A*x**(-5/2)*y(x)**(-1/2)*D(y(x), x)**(1/2)",
+        1,
+        [
+            ("x", "-1*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 15, 2.5.2.33",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.83: y'' = A x**(-15/8) y**(1) y'**(1/2)",
+        "D(y(x), (x, 2)) - A*x**(-15/8)*y(x)**(1)*D(y(x), x)**(1/2)",
+        1,
+        [
+            ("x", "3/4*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 16, 2.5.2.83",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.86: y'' = A x**(-20/13) y**(1) y'**(1/2)",
+        "D(y(x), (x, 2)) - A*x**(-20/13)*y(x)**(1)*D(y(x), x)**(1/2)",
+        1,
+        [
+            ("x", "1/13*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 17, 2.5.2.86",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.80: y'' = A x**(-5/4) y**(1) y'**(1/2)",
+        "D(y(x), (x, 2)) - A*x**(-5/4)*y(x)**(1)*D(y(x), x)**(1/2)",
+        1,
+        [
+            ("x", "-1/2*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 18, 2.5.2.80",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.78: y'' = A x**(0) y**(1) y'**(1/2)",
+        "D(y(x), (x, 2)) - A*x**(0)*y(x)**(1)*D(y(x), x)**(1/2)",
+        2,
+        [
+            ("x", "-3*y"),
+            ("1", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 19, 2.5.2.78",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.53: y'' = A x**(-7/6) y**(-1/2) y'**(2/3)",
+        "D(y(x), (x, 2)) - A*x**(-7/6)*y(x)**(-1/2)*D(y(x), x)**(2/3)",
+        1,
+        [
+            ("x", "1/5*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 20, 2.5.2.53",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.76: y'' = A x**(-1/2) y**(-5/2) y'**(4/5)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-5/2)*D(y(x), x)**(4/5)",
+        1,
+        [
+            ("x", "7/27*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 21, 2.5.2.76",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.14: y'' = A x**(1) y**(-2) y'**(1)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-2)*D(y(x), x)**(1)",
+        1,
+        [
+            ("x", "y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 22, 2.5.2.14",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.8: y'' = A x**(-1) y**(-1) y'**(1)",
+        "D(y(x), (x, 2)) - A*x**(-1)*y(x)**(-1)*D(y(x), x)**(1)",
+        1,
+        [
+            ("x", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 23, 2.5.2.8",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.54: y'' = A x**(-3/4) y**(1) y'**(8/7)",
+        "D(y(x), (x, 2)) - A*x**(-3/4)*y(x)**(1)*D(y(x), x)**(8/7)",
+        1,
+        [
+            ("x", "-3/32*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 24, 2.5.2.54",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.52: y'' = A x**(-1/2) y**(1) y'**(8/7)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(1)*D(y(x), x)**(8/7)",
+        1,
+        [
+            ("x", "-5/16*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 25, 2.5.2.52",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.68: y'' = A x**(-2/3) y**(-1/2) y'**(6/5)",
+        "D(y(x), (x, 2)) - A*x**(-2/3)*y(x)**(-1/2)*D(y(x), x)**(6/5)",
+        1,
+        [
+            ("x", "4/9*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 26, 2.5.2.68",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.58: y'' = A x**(-1/2) y**(1) y'**(5/4)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(1)*D(y(x), x)**(5/4)",
+        1,
+        [
+            ("x", "-1/5*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 27, 2.5.2.58",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.56: y'' = A x**(0) y**(1) y'**(5/4)",
+        "D(y(x), (x, 2)) - A*x**(0)*y(x)**(1)*D(y(x), x)**(5/4)",
+        2,
+        [
+            ("x", "-3/5*y"),
+            ("1", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 28, 2.5.2.56",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.39: y'' = A x**(1) y**(-13/8) y'**(9/7)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-13/8)*D(y(x), x)**(9/7)",
+        1,
+        [
+            ("x", "32/25*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 29, 2.5.2.39",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.38: y'' = A x**(1) y**(-1/2) y'**(9/7)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-1/2)*D(y(x), x)**(9/7)",
+        1,
+        [
+            ("x", "8*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 30, 2.5.2.38",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.47: y'' = A x**(-5/2) y**(-5/2) y'**(13/10)",
+        "D(y(x), (x, 2)) - A*x**(-5/2)*y(x)**(-5/2)*D(y(x), x)**(13/10)",
+        1,
+        [
+            ("x", "-9/11*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 31, 2.5.2.47",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.72: y'' = A x**(-2/3) y**(-1/2) y'**(27/20)",
+        "D(y(x), (x, 2)) - A*x**(-2/3)*y(x)**(-1/2)*D(y(x), x)**(27/20)",
+        1,
+        [
+            ("x", "-1/9*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 32, 2.5.2.72",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.40: y'' = A x**(-7/2) y**(-5/2) y'**(18/13)",
+        "D(y(x), (x, 2)) - A*x**(-7/2)*y(x)**(-5/2)*D(y(x), x)**(18/13)",
+        1,
+        [
+            ("x", "-15/11*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 33, 2.5.2.40",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.18: y'' = A x**(1) y**(-7/4) y'**(7/5)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-7/4)*D(y(x), x)**(7/5)",
+        1,
+        [
+            ("x", "32/27*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 34, 2.5.2.18",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.46: y'' = A x**(1) y**(-10/7) y'**(7/5)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-10/7)*D(y(x), x)**(7/5)",
+        1,
+        [
+            ("x", "14/9*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 35, 2.5.2.46",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.32: y'' = A x**(1) y**(-2/3) y'**(7/5)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-2/3)*D(y(x), x)**(7/5)",
+        1,
+        [
+            ("x", "6*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 36, 2.5.2.32",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.17: y'' = A x**(1) y**(-1/2) y'**(7/5)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-1/2)*D(y(x), x)**(7/5)",
+        1,
+        [
+            ("x", "16*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 37, 2.5.2.17",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.89: y'' = A x**(0) y**(1) y'**(7/5)",
+        "D(y(x), (x, 2)) - A*x**(0)*y(x)**(1)*D(y(x), x)**(7/5)",
+        2,
+        [
+            ("x", "-3/7*y"),
+            ("1", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 38, 2.5.2.89",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.91: y'' = A x**(1) y**(1) y'**(7/5)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(1)*D(y(x), x)**(7/5)",
+        1,
+        [
+            ("x", "-8/7*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 39, 2.5.2.91",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.75: y'' = A x**(1) y**(5) y'**(7/5)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(5)*D(y(x), x)**(7/5)",
+        1,
+        [
+            ("x", "-8/27*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 40, 2.5.2.75",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.19: y'' = A x**(-5/2) y**(-1/2) y'**(10/7)",
+        "D(y(x), (x, 2)) - A*x**(-5/2)*y(x)**(-1/2)*D(y(x), x)**(10/7)",
+        1,
+        [
+            ("x", "-27*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 41, 2.5.2.19",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.70: y'' = A x**(-2/3) y**(-1/2) y'**(22/15)",
+        "D(y(x), (x, 2)) - A*x**(-2/3)*y(x)**(-1/2)*D(y(x), x)**(22/15)",
+        1,
+        [
+            ("x", "-4*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 42, 2.5.2.70",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.106: y'' = A x**(-1/2) y**(-2) y'**(3/2)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-2)*D(y(x), x)**(3/2)",
+        1,
+        [
+            ("x", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 43, 2.5.2.106",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.99: y'' = A x**(1) y**(-2) y'**(3/2)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-2)*D(y(x), x)**(3/2)",
+        1,
+        [
+            ("x", "y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 44, 2.5.2.99",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.100: y'' = A x**(-2) y**(-1/2) y'**(3/2)",
+        "D(y(x), (x, 2)) - A*x**(-2)*y(x)**(-1/2)*D(y(x), x)**(3/2)",
+        1,
+        [
+            ("0", "y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 45, 2.5.2.100",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.29: y'' = A x**(-1/2) y**(-1/2) y'**(3/2)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-1/2)*D(y(x), x)**(3/2)",
+        2,
+        [
+            ("x", "0"),
+            ("0", "y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 46, 2.5.2.29",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.98: y'' = A x**(1) y**(-1/2) y'**(3/2)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-1/2)*D(y(x), x)**(3/2)",
+        1,
+        [
+            ("0", "y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 47, 2.5.2.98",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.105: y'' = A x**(-2) y**(1) y'**(3/2)",
+        "D(y(x), (x, 2)) - A*x**(-2)*y(x)**(1)*D(y(x), x)**(3/2)",
+        1,
+        [
+            ("x", "y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 48, 2.5.2.105",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.103: y'' = A x**(-1/2) y**(1) y'**(3/2)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(1)*D(y(x), x)**(3/2)",
+        1,
+        [
+            ("x", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 49, 2.5.2.103",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.84: y'' = A x**(-1/2) y**(-2/3) y'**(23/15)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-2/3)*D(y(x), x)**(23/15)",
+        1,
+        [
+            ("x", "-1/4*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 50, 2.5.2.84",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.27: y'' = A x**(-1/2) y**(-5/2) y'**(11/7)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-5/2)*D(y(x), x)**(11/7)",
+        1,
+        [
+            ("x", "-1/27*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 51, 2.5.2.27",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.73: y'' = A x**(1) y**(0) y'**(8/5)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(0)*D(y(x), x)**(8/5)",
+        2,
+        [
+            ("x", "-7/3*y"),
+            ("0", "1"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 52, 2.5.2.73",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.26: y'' = A x**(-7/4) y**(1) y'**(8/5)",
+        "D(y(x), (x, 2)) - A*x**(-7/4)*y(x)**(1)*D(y(x), x)**(8/5)",
+        1,
+        [
+            ("x", "27/32*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 53, 2.5.2.26",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.48: y'' = A x**(-10/7) y**(1) y'**(8/5)",
+        "D(y(x), (x, 2)) - A*x**(-10/7)*y(x)**(1)*D(y(x), x)**(8/5)",
+        1,
+        [
+            ("x", "9/14*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 54, 2.5.2.48",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.35: y'' = A x**(-2/3) y**(1) y'**(8/5)",
+        "D(y(x), (x, 2)) - A*x**(-2/3)*y(x)**(1)*D(y(x), x)**(8/5)",
+        1,
+        [
+            ("x", "1/6*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 55, 2.5.2.35",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.24: y'' = A x**(-1/2) y**(1) y'**(8/5)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(1)*D(y(x), x)**(8/5)",
+        1,
+        [
+            ("x", "1/16*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 56, 2.5.2.24",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.74: y'' = A x**(1) y**(1) y'**(8/5)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(1)*D(y(x), x)**(8/5)",
+        1,
+        [
+            ("x", "-7/8*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 57, 2.5.2.74",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.94: y'' = A x**(5) y**(1) y'**(8/5)",
+        "D(y(x), (x, 2)) - A*x**(5)*y(x)**(1)*D(y(x), x)**(8/5)",
+        1,
+        [
+            ("x", "-27/8*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 58, 2.5.2.94",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.45: y'' = A x**(-1/2) y**(-7/2) y'**(21/13)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-7/2)*D(y(x), x)**(21/13)",
+        1,
+        [
+            ("x", "-1/25*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 59, 2.5.2.45",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.87: y'' = A x**(-1/2) y**(-2/3) y'**(33/20)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-2/3)*D(y(x), x)**(33/20)",
+        1,
+        [
+            ("x", "-9*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 60, 2.5.2.87",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.49: y'' = A x**(-1/2) y**(-5/2) y'**(17/10)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-5/2)*D(y(x), x)**(17/10)",
+        1,
+        [
+            ("x", "-1/9*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 61, 2.5.2.49",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.44: y'' = A x**(-13/8) y**(1) y'**(12/7)",
+        "D(y(x), (x, 2)) - A*x**(-13/8)*y(x)**(1)*D(y(x), x)**(12/7)",
+        1,
+        [
+            ("x", "25/32*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 62, 2.5.2.44",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.42: y'' = A x**(-1/2) y**(1) y'**(12/7)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(1)*D(y(x), x)**(12/7)",
+        1,
+        [
+            ("x", "1/8*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 63, 2.5.2.42",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.51: y'' = A x**(1) y**(-1/2) y'**(7/4)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-1/2)*D(y(x), x)**(7/4)",
+        1,
+        [
+            ("x", "-5*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 64, 2.5.2.51",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.50: y'' = A x**(1) y**(0) y'**(7/4)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(0)*D(y(x), x)**(7/4)",
+        2,
+        [
+            ("x", "-5/3*y"),
+            ("0", "1"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 65, 2.5.2.50",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.81: y'' = A x**(-1/2) y**(-2/3) y'**(9/5)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-2/3)*D(y(x), x)**(9/5)",
+        1,
+        [
+            ("x", "9/4*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 66, 2.5.2.81",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.65: y'' = A x**(1) y**(-3/4) y'**(13/7)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-3/4)*D(y(x), x)**(13/7)",
+        1,
+        [
+            ("x", "-32/3*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 67, 2.5.2.65",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.61: y'' = A x**(1) y**(-1/2) y'**(13/7)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-1/2)*D(y(x), x)**(13/7)",
+        1,
+        [
+            ("x", "-16/5*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 68, 2.5.2.61",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.7: y'' = A x**(-1) y**(-1) y'**(2)",
+        "D(y(x), (x, 2)) - A*x**(-1)*y(x)**(-1)*D(y(x), x)**(2)",
+        1,
+        [
+            ("0", "y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 69, 2.5.2.7",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.16: y'' = A x**(-2) y**(1) y'**(2)",
+        "D(y(x), (x, 2)) - A*x**(-2)*y(x)**(1)*D(y(x), x)**(2)",
+        1,
+        [
+            ("x", "y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 70, 2.5.2.16",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.95: y'' = A x**(-5/2) y**(-1/2) y'**(11/5)",
+        "D(y(x), (x, 2)) - A*x**(-5/2)*y(x)**(-1/2)*D(y(x), x)**(11/5)",
+        1,
+        [
+            ("x", "27/7*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 71, 2.5.2.95",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.64: y'' = A x**(-1/2) y**(-7/6) y'**(7/3)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-7/6)*D(y(x), x)**(7/3)",
+        1,
+        [
+            ("x", "5*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 72, 2.5.2.64",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.36: y'' = A x**(-1/2) y**(-5/2) y'**(5/2)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-5/2)*D(y(x), x)**(5/2)",
+        1,
+        [
+            ("x", "-1*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 73, 2.5.2.36",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.69: y'' = A x**(1) y**(-15/8) y'**(5/2)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-15/8)*D(y(x), x)**(5/2)",
+        1,
+        [
+            ("x", "4/3*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 74, 2.5.2.69",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.71: y'' = A x**(1) y**(-20/13) y'**(5/2)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-20/13)*D(y(x), x)**(5/2)",
+        1,
+        [
+            ("x", "13*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 75, 2.5.2.71",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.67: y'' = A x**(1) y**(-5/4) y'**(5/2)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-5/4)*D(y(x), x)**(5/2)",
+        1,
+        [
+            ("x", "-2*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 76, 2.5.2.67",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.66: y'' = A x**(1) y**(0) y'**(5/2)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(0)*D(y(x), x)**(5/2)",
+        2,
+        [
+            ("x", "-1/3*y"),
+            ("0", "1"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 77, 2.5.2.66",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.79: y'' = A x**(2) y**(-5) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(2)*y(x)**(-5)*D(y(x), x)**(3)",
+        2,
+        [
+            ("x", "1/3*y"),
+            ("x*y", "y**2"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 78, 2.5.2.79",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.31: y'' = A x**(-1/2) y**(-7/2) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-7/2)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "-1*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 79, 2.5.2.31",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.37: y'' = A x**(-5/3) y**(-10/3) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-5/3)*y(x)**(-10/3)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "-2*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 80, 2.5.2.37",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.85: y'' = A x**(2) y**(-20/7) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(2)*y(x)**(-20/7)*D(y(x), x)**(3)",
+        2,
+        [
+            ("x", "7/6*y"),
+            ("4*y**(1/7)*x/7 + 12*y/(343*A)", "y**(8/7)"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 81, 2.5.2.85",
+        "solvable generalized Emden-Fowler equation; the exceptional case of the group classification of y'' = f(x) y**2 (#214); hodograph image",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.22: y'' = A x**(-1/2) y**(-5/2) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-5/2)*D(y(x), x)**(3)",
+        2,
+        [
+            ("x", "-3*y"),
+            ("x*y", "y**2"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 82, 2.5.2.22",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.43: y'' = A x**(-7/5) y**(-13/5) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-7/5)*y(x)**(-13/5)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "-4*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 83, 2.5.2.43",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.25: y'' = A x**(-5/3) y**(-7/3) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-5/3)*y(x)**(-7/3)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "-8*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 84, 2.5.2.25",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.82: y'' = A x**(2) y**(-15/7) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(2)*y(x)**(-15/7)*D(y(x), x)**(3)",
+        2,
+        [
+            ("x", "7*y"),
+            ("3*y**(-1/7)*x/7 - 12/(343*A)", "y**(6/7)"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 85, 2.5.2.82",
+        "solvable generalized Emden-Fowler equation; the exceptional case of the group classification of y'' = f(x) y**2 (#214); hodograph image",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.104: y'' = A x**(-2) y**(-2) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-2)*y(x)**(-2)*D(y(x), x)**(3)",
+        1,
+        [
+            ("0", "y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 86, 2.5.2.104",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.15: y'' = A x**(-1) y**(-2) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-1)*y(x)**(-2)*D(y(x), x)**(3)",
+        2,
+        [
+            ("0", "y"),
+            ("x*y", "y**2"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 87, 2.5.2.15",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.101: y'' = A x**(-1/2) y**(-2) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-2)*D(y(x), x)**(3)",
+        1,
+        [
+            ("0", "y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 88, 2.5.2.101",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.28: y'' = A x**(1) y**(-2) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(1)*y(x)**(-2)*D(y(x), x)**(3)",
+        8,
+        [
+            ("x", "0"),
+            ("0", "y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 89, 2.5.2.28",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.59: y'' = A x**(-1/2) y**(-4/3) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-4/3)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "9/4*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 90, 2.5.2.59",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.60: y'' = A x**(-1/2) y**(-7/6) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-7/6)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "9/5*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 91, 2.5.2.60",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.93: y'' = A x**(-5/3) y**(-5/6) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-5/3)*y(x)**(-5/6)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "16/7*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 92, 2.5.2.93",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.90: y'' = A x**(-5/2) y**(-1/2) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-5/2)*y(x)**(-1/2)*D(y(x), x)**(3)",
+        2,
+        [
+            ("x", "7/3*y"),
+            ("x*y", "y**2"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 93, 2.5.2.90",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.92: y'' = A x**(-5/3) y**(-1/2) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-5/3)*y(x)**(-1/2)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "16/9*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 94, 2.5.2.92",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.55: y'' = A x**(-4) y**(0) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-4)*y(x)**(0)*D(y(x), x)**(3)",
+        2,
+        [
+            ("x", "5/2*y"),
+            ("0", "1"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 95, 2.5.2.55",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.88: y'' = A x**(-5/2) y**(0) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-5/2)*y(x)**(0)*D(y(x), x)**(3)",
+        2,
+        [
+            ("x", "7/4*y"),
+            ("0", "1"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 96, 2.5.2.88",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.20: y'' = A x**(-1/2) y**(0) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(0)*D(y(x), x)**(3)",
+        2,
+        [
+            ("x", "3/4*y"),
+            ("0", "1"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 97, 2.5.2.20",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.77: y'' = A x**(2) y**(0) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(2)*y(x)**(0)*D(y(x), x)**(3)",
+        2,
+        [
+            ("x", "-1/2*y"),
+            ("0", "1"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 98, 2.5.2.77",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.62: y'' = A x**(-7) y**(1) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-7)*y(x)**(1)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "8/3*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 99, 2.5.2.62",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.57: y'' = A x**(-4) y**(1) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-4)*y(x)**(1)*D(y(x), x)**(3)",
+        2,
+        [
+            ("x", "5/3*y"),
+            ("x*y", "y**2"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 100, 2.5.2.57",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.102: y'' = A x**(-2) y**(1) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-2)*y(x)**(1)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 101, 2.5.2.102",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.23: y'' = A x**(-5/3) y**(1) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-5/3)*y(x)**(1)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "8/9*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 102, 2.5.2.23",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.41: y'' = A x**(-7/5) y**(1) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-7/5)*y(x)**(1)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "4/5*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 103, 2.5.2.41",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.30: y'' = A x**(-1/2) y**(1) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(1)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "1/2*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 104, 2.5.2.30",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.21: y'' = A x**(0) y**(1) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(0)*y(x)**(1)*D(y(x), x)**(3)",
+        8,
+        [
+            ("x", "1/3*y"),
+            ("1", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 105, 2.5.2.21",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.34: y'' = A x**(-5/3) y**(2) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-5/3)*y(x)**(2)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "2/3*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 106, 2.5.2.34",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.5.2.63: y'' = A x**(-7) y**(3) y'**(3)",
+        "D(y(x), (x, 2)) - A*x**(-7)*y(x)**(3)*D(y(x), x)**(3)",
+        1,
+        [
+            ("x", "8/5*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 23 no. 107, 2.5.2.63",
+        "solvable generalized Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.1: x y'' - (n/2) y' = A x**(n + 1) y**(m)",
+        "x*D(y(x), (x, 2)) - (n/2)*D(y(x), x) - A*x**(n + 1)*y(x)**(m)",
+        2,
+        [
+            ("x", "((-n - 2)/(m - 1))*y"),
+            ("x**(-n/2)", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 1, 2.6.1.1",
+        "solvable modified Emden-Fowler equation; n != -2, m != -1",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.2: x y'' - (-(n+m+3)/(m+1)) y' = A x**(n + 1) y**(m)",
+        "x*D(y(x), (x, 2)) - (-(n+m+3)/(m+1))*D(y(x), x) - A*x**(n + 1)*y(x)**(m)",
+        2,
+        [
+            ("x", "((-n - 2)/(m - 1))*y"),
+            ("x**((m - n - 1)/(m + 1))", "((-n - 2)/(m + 1))*x**((-n - 2)/(m + 1))*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 2, 2.6.1.2",
+        "solvable modified Emden-Fowler equation; n != -2, m != -1",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.3: x y'' - ((2*n+m+3)/(1-m)) y' = A x**(n + 1) y**(m)",
+        "x*D(y(x), (x, 2)) - ((2*n+m+3)/(1-m))*D(y(x), x) - A*x**(n + 1)*y(x)**(m)",
+        1,
+        [
+            ("x", "((-n - 2)/(m - 1))*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 3, 2.6.1.3",
+        "solvable modified Emden-Fowler equation; n != -2, m != -1",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.6: x y'' - (-1) y' = A x**(-2 + 1) y**(m)",
+        "x*D(y(x), (x, 2)) - (-1)*D(y(x), x) - A*x**(-2 + 1)*y(x)**(m)",
+        2,
+        [
+            ("x", "0"),
+            ("x*log(x)", "-2/(m - 1)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 4, 2.6.1.6",
+        "solvable modified Emden-Fowler equation; m != -1",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.45: x y'' - ((n-1)/2) y' = A x**(n + 1) y**(-7)",
+        "x*D(y(x), (x, 2)) - ((n-1)/2)*D(y(x), x) - A*x**(n + 1)*y(x)**(-7)",
+        1,
+        [
+            ("x", "(n/8 + 1/4)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 5, 2.6.1.45",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.46: x y'' - ((n-3)/5) y' = A x**(n + 1) y**(-7)",
+        "x*D(y(x), (x, 2)) - ((n-3)/5)*D(y(x), x) - A*x**(n + 1)*y(x)**(-7)",
+        1,
+        [
+            ("x", "(n/8 + 1/4)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 6, 2.6.1.46",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.40: x y'' - (n/2) y' = A x**(n + 1) y**(-4)",
+        "x*D(y(x), (x, 2)) - (n/2)*D(y(x), x) - A*x**(n + 1)*y(x)**(-4)",
+        2,
+        [
+            ("x", "(n/5 + 2/5)*y"),
+            ("x**(-n/2)", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 7, 2.6.1.40",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.42: x y'' - ((n-1)/3) y' = A x**(n + 1) y**(-4)",
+        "x*D(y(x), (x, 2)) - ((n-1)/3)*D(y(x), x) - A*x**(n + 1)*y(x)**(-4)",
+        2,
+        [
+            ("x", "(n/5 + 2/5)*y"),
+            ("x**(n/3 + 5/3)", "(n/3 + 2/3)*x**(n/3 + 2/3)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 8, 2.6.1.42",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.41: x y'' - (-1) y' = A x**(-2 + 1) y**(-4)",
+        "x*D(y(x), (x, 2)) - (-1)*D(y(x), x) - A*x**(-2 + 1)*y(x)**(-4)",
+        2,
+        [
+            ("x", "0"),
+            ("x*log(x)", "2/5*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 9, 2.6.1.41",
+        "solvable modified Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.28: x y'' - ((n-1)/3) y' = A x**(n + 1) y**(-2)",
+        "x*D(y(x), (x, 2)) - ((n-1)/3)*D(y(x), x) - A*x**(n + 1)*y(x)**(-2)",
+        1,
+        [
+            ("x", "(n/3 + 2/3)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 10, 2.6.1.28",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.29: x y'' - (k) y' = A x**(-2 + 1) y**(-2)",
+        "x*D(y(x), (x, 2)) - (k)*D(y(x), x) - A*x**(-2 + 1)*y(x)**(-2)",
+        1,
+        [
+            ("x", "(0)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 11, 2.6.1.29",
+        "solvable modified Emden-Fowler equation; k != -1",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.35: x y'' - (n/2) y' = A x**(n + 1) y**(-5/2)",
+        "x*D(y(x), (x, 2)) - (n/2)*D(y(x), x) - A*x**(n + 1)*y(x)**(-5/2)",
+        2,
+        [
+            ("x", "(2*n/7 + 4/7)*y"),
+            ("x**(-n/2)", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 12, 2.6.1.35",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.37: x y'' - ((2*n+1)/3) y' = A x**(n + 1) y**(-5/2)",
+        "x*D(y(x), (x, 2)) - ((2*n+1)/3)*D(y(x), x) - A*x**(n + 1)*y(x)**(-5/2)",
+        2,
+        [
+            ("x", "(2*n/7 + 4/7)*y"),
+            ("x**(2*n/3 + 7/3)", "(2*n/3 + 4/3)*x**(2*n/3 + 4/3)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 13, 2.6.1.37",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.36: x y'' - (-1) y' = A x**(-2 + 1) y**(-5/2)",
+        "x*D(y(x), (x, 2)) - (-1)*D(y(x), x) - A*x**(-2 + 1)*y(x)**(-5/2)",
+        2,
+        [
+            ("x", "0"),
+            ("x*log(x)", "4/7*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 14, 2.6.1.36",
+        "solvable modified Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.14: x y'' - (-3*n-7) y' = A x**(n + 1) y**(-5/3)",
+        "x*D(y(x), (x, 2)) - (-3*n-7)*D(y(x), x) - A*x**(n + 1)*y(x)**(-5/3)",
+        1,
+        [
+            ("x", "(3*n/8 + 3/4)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 15, 2.6.1.14",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.8: x y'' - (n/2) y' = A x**(n + 1) y**(-5/3)",
+        "x*D(y(x), (x, 2)) - (n/2)*D(y(x), x) - A*x**(n + 1)*y(x)**(-5/3)",
+        2,
+        [
+            ("x", "(3*n/8 + 3/4)*y"),
+            ("x**(-n/2)", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 16, 2.6.1.8",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.9: x y'' - ((3*n+4)/2) y' = A x**(n + 1) y**(-5/3)",
+        "x*D(y(x), (x, 2)) - ((3*n+4)/2)*D(y(x), x) - A*x**(n + 1)*y(x)**(-5/3)",
+        2,
+        [
+            ("x", "(3*n/8 + 3/4)*y"),
+            ("x**(3*n/2 + 4)", "(3*n/2 + 3)*x**(3*n/2 + 3)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 17, 2.6.1.9",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.13: x y'' - ((n-1)/3) y' = A x**(n + 1) y**(-5/3)",
+        "x*D(y(x), (x, 2)) - ((n-1)/3)*D(y(x), x) - A*x**(n + 1)*y(x)**(-5/3)",
+        1,
+        [
+            ("x", "(3*n/8 + 3/4)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 18, 2.6.1.13",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.38: x y'' - ((2*n+1)/3) y' = A x**(n + 1) y**(-5/3)",
+        "x*D(y(x), (x, 2)) - ((2*n+1)/3)*D(y(x), x) - A*x**(n + 1)*y(x)**(-5/3)",
+        1,
+        [
+            ("x", "(3*n/8 + 3/4)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 19, 2.6.1.38",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.18: x y'' - ((n-2)/4) y' = A x**(n + 1) y**(-5/3)",
+        "x*D(y(x), (x, 2)) - ((n-2)/4)*D(y(x), x) - A*x**(n + 1)*y(x)**(-5/3)",
+        1,
+        [
+            ("x", "(3*n/8 + 3/4)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 20, 2.6.1.18",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.19: x y'' - (-(3*n+10)/4) y' = A x**(n + 1) y**(-5/3)",
+        "x*D(y(x), (x, 2)) - (-(3*n+10)/4)*D(y(x), x) - A*x**(n + 1)*y(x)**(-5/3)",
+        1,
+        [
+            ("x", "(3*n/8 + 3/4)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 21, 2.6.1.19",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.39: x y'' - ((6*n+5)/7) y' = A x**(n + 1) y**(-5/3)",
+        "x*D(y(x), (x, 2)) - ((6*n+5)/7)*D(y(x), x) - A*x**(n + 1)*y(x)**(-5/3)",
+        1,
+        [
+            ("x", "(3*n/8 + 3/4)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 22, 2.6.1.39",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.22: x y'' - (-1) y' = A x**(-2 + 1) y**(-5/3)",
+        "x*D(y(x), (x, 2)) - (-1)*D(y(x), x) - A*x**(-2 + 1)*y(x)**(-5/3)",
+        2,
+        [
+            ("x", "0"),
+            ("x*log(x)", "3/4*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 23, 2.6.1.22",
+        "solvable modified Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.24: x y'' - ((n-1)/3) y' = A x**(n + 1) y**(-7/5)",
+        "x*D(y(x), (x, 2)) - ((n-1)/3)*D(y(x), x) - A*x**(n + 1)*y(x)**(-7/5)",
+        1,
+        [
+            ("x", "(5*n/12 + 5/6)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 24, 2.6.1.24",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.25: x y'' - (-(5*n+13)/3) y' = A x**(n + 1) y**(-7/5)",
+        "x*D(y(x), (x, 2)) - (-(5*n+13)/3)*D(y(x), x) - A*x**(n + 1)*y(x)**(-7/5)",
+        1,
+        [
+            ("x", "(5*n/12 + 5/6)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 25, 2.6.1.25",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.5: x y'' - (n+1) y' = A x**(n + 1) y**(-1)",
+        "x*D(y(x), (x, 2)) - (n+1)*D(y(x), x) - A*x**(n + 1)*y(x)**(-1)",
+        1,
+        [
+            ("x", "(n/2 + 1)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 26, 2.6.1.5",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.4: x y'' - (n/2) y' = A x**(n + 1) y**(-1)",
+        "x*D(y(x), (x, 2)) - (n/2)*D(y(x), x) - A*x**(n + 1)*y(x)**(-1)",
+        2,
+        [
+            ("x", "(n/2 + 1)*y"),
+            ("x**(-n/2)", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 27, 2.6.1.4",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.7: x y'' - (k) y' = A x**(-2 + 1) y**(-1)",
+        "x*D(y(x), (x, 2)) - (k)*D(y(x), x) - A*x**(-2 + 1)*y(x)**(-1)",
+        2,
+        [
+            ("x", "(0)*y"),
+            ("x**(k + 2)", "(k + 1)*x**(k + 1)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 28, 2.6.1.7",
+        "solvable modified Emden-Fowler equation; k != -1",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.20: x y'' - (-1) y' = A x**(-2 + 1) y**(-1)",
+        "x*D(y(x), (x, 2)) - (-1)*D(y(x), x) - A*x**(-2 + 1)*y(x)**(-1)",
+        2,
+        [
+            ("x", "0"),
+            ("x*log(x)", "1*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 29, 2.6.1.20",
+        "solvable modified Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.12: x y'' - (-2*n-5) y' = A x**(n + 1) y**(-1/2)",
+        "x*D(y(x), (x, 2)) - (-2*n-5)*D(y(x), x) - A*x**(n + 1)*y(x)**(-1/2)",
+        2,
+        [
+            ("x", "(2*n/3 + 4/3)*y"),
+            ("x**(-2*n - 3)", "(-2*n - 4)*x**(-2*n - 4)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 30, 2.6.1.12",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.11: x y'' - (n/2) y' = A x**(n + 1) y**(-1/2)",
+        "x*D(y(x), (x, 2)) - (n/2)*D(y(x), x) - A*x**(n + 1)*y(x)**(-1/2)",
+        2,
+        [
+            ("x", "(2*n/3 + 4/3)*y"),
+            ("x**(-n/2)", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 31, 2.6.1.11",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.43: x y'' - ((3*n+4)/2) y' = A x**(n + 1) y**(-1/2)",
+        "x*D(y(x), (x, 2)) - ((3*n+4)/2)*D(y(x), x) - A*x**(n + 1)*y(x)**(-1/2)",
+        1,
+        [
+            ("x", "(2*n/3 + 4/3)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 32, 2.6.1.43",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.16: x y'' - ((n-1)/3) y' = A x**(n + 1) y**(-1/2)",
+        "x*D(y(x), (x, 2)) - ((n-1)/3)*D(y(x), x) - A*x**(n + 1)*y(x)**(-1/2)",
+        1,
+        [
+            ("x", "(2*n/3 + 4/3)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 33, 2.6.1.16",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.26: x y'' - ((2*n+1)/3) y' = A x**(n + 1) y**(-1/2)",
+        "x*D(y(x), (x, 2)) - ((2*n+1)/3)*D(y(x), x) - A*x**(n + 1)*y(x)**(-1/2)",
+        1,
+        [
+            ("x", "(2*n/3 + 4/3)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 34, 2.6.1.26",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.17: x y'' - (-(2*n+7)/5) y' = A x**(n + 1) y**(-1/2)",
+        "x*D(y(x), (x, 2)) - (-(2*n+7)/5)*D(y(x), x) - A*x**(n + 1)*y(x)**(-1/2)",
+        1,
+        [
+            ("x", "(2*n/3 + 4/3)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 35, 2.6.1.17",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.44: x y'' - ((6*n+7)/5) y' = A x**(n + 1) y**(-1/2)",
+        "x*D(y(x), (x, 2)) - ((6*n+7)/5)*D(y(x), x) - A*x**(n + 1)*y(x)**(-1/2)",
+        1,
+        [
+            ("x", "(2*n/3 + 4/3)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 36, 2.6.1.44",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.27: x y'' - (k) y' = A x**(-2 + 1) y**(-1/2)",
+        "x*D(y(x), (x, 2)) - (k)*D(y(x), x) - A*x**(-2 + 1)*y(x)**(-1/2)",
+        1,
+        [
+            ("x", "(0)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 37, 2.6.1.27",
+        "solvable modified Emden-Fowler equation; k != -1",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.21: x y'' - (-1) y' = A x**(-2 + 1) y**(-1/2)",
+        "x*D(y(x), (x, 2)) - (-1)*D(y(x), x) - A*x**(-2 + 1)*y(x)**(-1/2)",
+        2,
+        [
+            ("x", "0"),
+            ("x*log(x)", "4/3*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 38, 2.6.1.21",
+        "solvable modified Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.15: x y'' - (n/2) y' = A x**(n + 1) y**(1/2)",
+        "x*D(y(x), (x, 2)) - (n/2)*D(y(x), x) - A*x**(n + 1)*y(x)**(1/2)",
+        2,
+        [
+            ("x", "(2*n + 4)*y"),
+            ("x**(-n/2)", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 39, 2.6.1.15",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.10: x y'' - (-(2*n+7)/3) y' = A x**(n + 1) y**(1/2)",
+        "x*D(y(x), (x, 2)) - (-(2*n+7)/3)*D(y(x), x) - A*x**(n + 1)*y(x)**(1/2)",
+        2,
+        [
+            ("x", "(2*n + 4)*y"),
+            ("x**(-2*n/3 - 1/3)", "(-2*n/3 - 4/3)*x**(-2*n/3 - 4/3)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 40, 2.6.1.10",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.23: x y'' - (-1) y' = A x**(-2 + 1) y**(1/2)",
+        "x*D(y(x), (x, 2)) - (-1)*D(y(x), x) - A*x**(-2 + 1)*y(x)**(1/2)",
+        2,
+        [
+            ("x", "0"),
+            ("x*log(x)", "4*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 41, 2.6.1.23",
+        "solvable modified Emden-Fowler equation",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.33: x y'' - (-7*n-15) y' = A x**(n + 1) y**(2)",
+        "x*D(y(x), (x, 2)) - (-7*n-15)*D(y(x), x) - A*x**(n + 1)*y(x)**(2)",
+        2,
+        [
+            ("x", "(-n - 2)*y"),
+            ("x**(n + 3)", "-3*(n + 2)*x**(n + 2)*y - 12*(n + 2)**3/A"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 42, 2.6.1.33",
+        "solvable modified Emden-Fowler equation; n != -2; the exceptional case of the group classification of y'' = f(x) y**2 (#214); z = x**(k + 1)",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.30: x y'' - (n/2) y' = A x**(n + 1) y**(2)",
+        "x*D(y(x), (x, 2)) - (n/2)*D(y(x), x) - A*x**(n + 1)*y(x)**(2)",
+        2,
+        [
+            ("x", "(-n - 2)*y"),
+            ("x**(-n/2)", "0"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 43, 2.6.1.30",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.32: x y'' - (-(n+5)/3) y' = A x**(n + 1) y**(2)",
+        "x*D(y(x), (x, 2)) - (-(n+5)/3)*D(y(x), x) - A*x**(n + 1)*y(x)**(2)",
+        2,
+        [
+            ("x", "(-n - 2)*y"),
+            ("x**(1/3 - n/3)", "(-n/3 - 2/3)*x**(-n/3 - 2/3)*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 44, 2.6.1.32",
+        "solvable modified Emden-Fowler equation; n != -2",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.34: x y'' - (-(7*n+20)/6) y' = A x**(n + 1) y**(2)",
+        "x*D(y(x), (x, 2)) - (-(7*n+20)/6)*D(y(x), x) - A*x**(n + 1)*y(x)**(2)",
+        2,
+        [
+            ("x", "(-n - 2)*y"),
+            (
+                "x**((4 - n)/6)",
+                "-2*(n + 2)*x**(-(n + 2)/6)*y/3 + (n + 2)**3*x**(-7*(n + 2)/6)/(18*A)",
+            ),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 45, 2.6.1.34",
+        "solvable modified Emden-Fowler equation; n != -2; the exceptional case of the group classification of y'' = f(x) y**2 (#214); z = x**(k + 1)",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.6.1.31: x y'' - (-1) y' = A x**(-2 + 1) y**(2)",
+        "x*D(y(x), (x, 2)) - (-1)*D(y(x), x) - A*x**(-2 + 1)*y(x)**(2)",
+        2,
+        [
+            ("x", "0"),
+            ("x*log(x)", "-2*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 24 no. 46, 2.6.1.31",
+        "solvable modified Emden-Fowler equation",
+    ),
+]
+
+
+DRESNER = "Dresner, Applications of Lie's Theory of Ordinary and Partial Differential Equations (IOP 1999)"
+# #197: Dresner, problems for chapter 3
+DRESNER_1999 = [
+    ode(
+        "Dresner Problem 3.1: pursuit curve 1 + y'**2 = k**2 (a - x)**2 y''**2",
+        "1 + D(y(x), x)**2 - k**2*(a - x)**2*D(y(x), (x, 2))**2",
+        2,
+        [
+            ("0", "1"),
+            ("x - a", "y"),
+        ],
+        f"{DRESNER}, Problem 3.1",
+    ),
+    ode(
+        "Dresner Problem 3.2: Langmuir 3 y y'' + y'**2 = exp(x)",
+        "3*y(x)*D(y(x), (x, 2)) + D(y(x), x)**2 - exp(x)",
+        1,
+        [
+            ("1", "y/2"),
+        ],
+        f"{DRESNER}, Problem 3.2",
+    ),
+    ode(
+        "Dresner Problem 3.6: x y'' - y' + 4 x**2 y' y = 0",
+        "x*D(y(x), (x, 2)) - D(y(x), x) + 4*x**2*D(y(x), x)*y(x)",
+        2,
+        [
+            ("1/x", "0"),
+            ("x", "-2*y"),
+        ],
+        f"{DRESNER}, Problem 3.6",
+    ),
+    ode(
+        "Dresner Problem 3.8: (y**2 y')' + x y' = 0",
+        "y(x)**2*D(y(x), (x, 2)) + 2*y(x)*D(y(x), x)**2 + x*D(y(x), x)",
+        1,
+        [
+            ("x", "y"),
+        ],
+        f"{DRESNER}, Problem 3.8",
+    ),
+    ode(
+        "Dresner Problem 3.9: 3 y'' + x y' y - y**2 = 0",
+        "3*D(y(x), (x, 2)) + x*D(y(x), x)*y(x) - y(x)**2",
+        1,
+        [
+            ("x", "-2*y"),
+        ],
+        f"{DRESNER}, Problem 3.9",
+    ),
+    ode(
+        "Dresner Problem 3.13: x**2 y'' + x y' - 1 = 0",
+        "x**2*D(y(x), (x, 2)) + x*D(y(x), x) - 1",
+        8,
+        [
+            ("0", "1"),
+            ("0", "log(x)"),
+        ],
+        f"{DRESNER}, Problem 3.13",
+    ),
+]
+
+
+ZWILLINGER = "Zwillinger, Handbook of Differential Equations, 3rd ed. (Academic Press 1997)"
+# #197: Zwillinger, sections 82 and 109 (Lie groups)
+ZWILLINGER_1997 = [
+    ode(
+        "Zwillinger (82.13): linearizable y'' = (a y'**3 + b y'**2 + (1 + b**2/(3 a)) y' + b/(3 a) + b**3/(27 a**2))/x",
+        "D(y(x), (x, 2)) - (a*D(y(x), x)**3 + b*D(y(x), x)**2 + (1 + b**2/(3*a))*D(y(x), x) + b/(3*a) + b**3/(27*a**2))/x",
+        8,
+        [
+            ("0", "1"),
+            ("x", "y"),
+        ],
+        f"{ZWILLINGER}, Section 82, (82.13)",
+    ),
+    ode(
+        "Zwillinger Table 82.5: y'' = C exp(y')",
+        "D(y(x), (x, 2)) - C*exp(D(y(x), x))",
+        3,
+        [
+            ("1", "0"),
+            ("0", "1"),
+            ("x", "y - x"),
+        ],
+        f"{ZWILLINGER}, Table 82.5",
+        "erratum: the table prints x d/dx + (x + y) d/dy; x d/dx + (y - x) d/dy",
+    ),
+    ode(
+        "Zwillinger Table 82.5: y'' = C y**(-3)",
+        "D(y(x), (x, 2)) - C*y(x)**(-3)",
+        3,
+        [
+            ("1", "0"),
+            ("2*x", "y"),
+            ("x**2", "x*y"),
+        ],
+        f"{ZWILLINGER}, Table 82.5",
+    ),
+    pde(
+        "Zwillinger Section 109, note 9: KdV u_t = u_xxx + 6 u u_x",
+        "D(u(x, t), t) - D(u(x, t), (x, 3)) - 6*u(x, t)*D(u(x, t), x)",
+        ("x", "t"),
+        4,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("-6*t", "0", "1"),
+            ("x", "3*t", "-2*u"),
+        ],
+        f"{ZWILLINGER}, Section 109, note 9",
+    ),
+    pde(
+        "Zwillinger Section 109, note 10: Burgers u_t - u u_x - u_xx = 0",
+        "D(u(x, t), t) - u(x, t)*D(u(x, t), x) - D(u(x, t), (x, 2))",
+        ("x", "t"),
+        5,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("t", "0", "-1"),
+            ("x", "2*t", "-u"),
+            ("t*x", "t**2", "-(x + t*u)"),
+        ],
+        f"{ZWILLINGER}, Section 109, note 10",
     ),
 ]
 
@@ -20543,4 +22145,6 @@ CATALOG = (
     + STARRETT_2007
     + STEEB_2007
     + POLYANIN_ZAITSEV_ODES
+    + DRESNER_1999
+    + ZWILLINGER_1997
 )

@@ -1701,6 +1701,11 @@ Books:
     rational: 4c²B = a2 c³c<sub>y</sub> + a3 c c<sub>x</sub> + c⁴a2<sub>y</sub> - c³a2<sub>x</sub> + c³a3<sub>y</sub> - c²a3<sub>x</sub> + c c<sub>xx</sub> - 2c<sub>x</sub>²
     (from the integrability of the system for R); counterexample: CRC Vol. 3, 8.2.2, L3;8 III,
     σ = x + y, ρ = y - x.
+- Zwillinger, Handbook of Differential Equations (3rd ed.), Table 82.5: for y'' = C exp(y') the generator
+  x d/dx + (x + y) d/dy is no symmetry; x d/dx + (y - x) d/dy.
+- Steeb, Continuous Symmetries ... (2nd ed., 2007), Section 13.2, stochastic Fokker-Planck equation: the generators of
+  cases 3 and 4 fit C = g²/2, not the printed C = g/2; case 3: Z4 = e^t d/dx (printed e^t d/dt); case 4:
+  Z5 = t x d/dx - (ln x + t/2) u d/du (printed without the factor t).
 - Stephani (1989), Exercise 8.4.4, p. 79: X1 = y d/dx - x d/dy is no symmetry of y'' = 2(xy' - y)/x²;
   y d/dx + (x + 2y²/x) d/dy.
 - Bluman, Anco (2002), (3.264): four symmetries with d/dy; d/dy is none, three as at (3.194).
