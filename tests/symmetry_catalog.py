@@ -18067,6 +18067,10 @@ HUANG_IVANOVA_SOURCE = (
     "Huang, Ivanova, Group analysis and exact solutions of a class of variable coefficient "
     "nonlinear telegraph equations, J. Math. Phys. 48 (2007) 073507, math-ph/0702072, Table 1"
 )
+ABULOHA = (
+    "Abuloha, Aloqeili, Al-Dweik, Mahomed, Equivalence problem for non-linearizable third-order ODEs "
+    "with four-dimensional Lie symmetry subalgebras under point transformations, arXiv:2602.13317 (2026)"
+)
 FUSHCHYCH_SHTELEN_SEROV = (
     "Fushchych, Shtelen, Serov, Symmetry Analysis and Exact Solutions of Equations of "
     "Nonlinear Mathematical Physics (Kluwer 1993)"
@@ -18306,6 +18310,79 @@ PAPERS_188 = [
         f"{FUSHCHYCH_SHTELEN_SEROV}, 1.9, Theorem 1.9.1",
         "extended Poincare algebra AP~(1, 3)",
         u="u",
+    ),
+    # #187: Abuloha, Aloqeili, Al-Dweik, Mahomed, arXiv:2602.13317, Appendix, Table 2
+    ode(
+        "Abuloha et al. L4;2: u''' = alpha u''**2/u'",
+        "D(u(x), (x, 3)) - alpha*D(u(x), (x, 2))**2/D(u(x), x)",
+        4,
+        [("1", "0"), ("0", "1"), ("0", "u"), ("x", "0")],
+        f"{ABULOHA}, Table 2, L4;2",
+        "alpha != 0, 3/2, 3",
+        y="u",
+    ),
+    ode(
+        "Abuloha et al. L4;3: u''' = alpha u''**((b - 2)/(b - 1))",
+        "D(u(x), (x, 3)) - alpha*D(u(x), (x, 2))**((b - 2)/(b - 1))",
+        4,
+        [("0", "1"), ("1", "0"), ("0", "x"), ("x", "(1 + b)*u")],
+        f"{ABULOHA}, Table 2, L4;3",
+        "b != 1, 2, alpha != 0",
+        y="u",
+    ),
+    ode(
+        "Abuloha et al. L4;4: u''' = 3 u' u''**2/(1 + u'**2) + alpha u''**2/(1 + u'**2)",
+        "D(u(x), (x, 3)) - 3*D(u(x), x)*D(u(x), (x, 2))**2/(1 + D(u(x), x)**2)"
+        " - alpha*D(u(x), (x, 2))**2/(1 + D(u(x), x)**2)",
+        4,
+        [("0", "1"), ("1", "0"), ("x", "u"), ("u", "-x")],
+        f"{ABULOHA}, Table 2, L4;4",
+        "alpha != 0",
+        y="u",
+    ),
+    ode(
+        "Abuloha et al. L4;5: u''' = 3 u''**2/u' + alpha (2 x u'' + u')**(3/2)/(x**2 sqrt(u'))",
+        "D(u(x), (x, 3)) - 3*D(u(x), (x, 2))**2/D(u(x), x)"
+        " - alpha*(2*x*D(u(x), (x, 2)) + D(u(x), x))**(3/2)/(x**2*sqrt(D(u(x), x)))",
+        4,
+        [("0", "1"), ("x", "u"), ("x", "0"), ("2*x*u", "u**2")],
+        f"{ABULOHA}, Table 2, L4;5",
+        "alpha != 0",
+        y="u",
+    ),
+    ode(
+        "Abuloha et al. L4;6: u''' = alpha exp(-u'')",
+        "D(u(x), (x, 3)) - alpha*exp(-D(u(x), (x, 2)))",
+        4,
+        [("0", "1"), ("0", "x"), ("1", "0"), ("x", "2*u + x**2/2")],
+        f"{ABULOHA}, Tables 1 and 2, L4;6",
+        "alpha != 0; erratum: X4 is printed u d/dx + (2 u + x**2/2) d/du, correct is x d/dx + (2 u + x**2/2) d/du",
+        y="u",
+    ),
+    ode(
+        "Abuloha et al. L6;1: u''' = 3 u''**2/(2 u')",
+        "D(u(x), (x, 3)) - 3*D(u(x), (x, 2))**2/(2*D(u(x), x))",
+        6,
+        [("1", "0"), ("x", "0"), ("x**2", "0"), ("0", "1"), ("0", "u"), ("0", "u**2")],
+        f"{ABULOHA}, Table 2, L6;1",
+        "Schwarzian derivative of u equals 0",
+        y="u",
+    ),
+    ode(
+        "Abuloha et al. L6;2: u''' = 3 u' u''**2/(1 + u'**2)",
+        "D(u(x), (x, 3)) - 3*D(u(x), x)*D(u(x), (x, 2))**2/(1 + D(u(x), x)**2)",
+        6,
+        [
+            ("0", "1"),
+            ("1", "0"),
+            ("x", "u"),
+            ("u", "-x"),
+            ("x**2 - u**2", "2*x*u"),
+            ("2*x*u", "u**2 - x**2"),
+        ],
+        f"{ABULOHA}, Table 2, L6;2",
+        "circles; erratum: X5 is printed (x**2 - u**2) d/du + 2 x u d/du, correct is (x**2 - u**2) d/dx + 2 x u d/du",
+        y="u",
     ),
     # #187: Mugan-Jrad, Kudryashov and Cosgrove Fif-IV equations of arXiv:1712.09811
     ode(
