@@ -1732,6 +1732,10 @@ Articles:
 - Huang, Zhou, arXiv:1101.4755: Table 1, case 3, t d/dt + x d/dx for x d/dx; Table 3, case 2*, -qν for
   -pν; case 5, t d/dt for (2p + q) t d/dt.
 - Levi, Sekera, Winternitz, arXiv:1712.09811, (15): Ŷ2 = x d/dy for x d/dx (= d/dt in (17)).
+- Levi, Sekera, Winternitz, arXiv:1712.09811, section 3: (30), k2 = k3 = 0, only d/dx (y d/dy - x d/dx
+  does not leave k1 y'/y² invariant); (32), d/dx and y d/dy for k1 = 0, not k1 = 1; (34) is printed with
+  3 y'y''/y for 3 y'y'''/y, and with it x d/dx - 4 y d/dy needs β = 0, the δ case has only d/dx; (35),
+  α = β = δ = 0: x d/dx + 4 y d/dy for x d/dx + y d/dy; (36), α = γ = 0: x d/dx - y d/dy needs β = 0.
 - Gervang, Luesink, arXiv:2408.07426, Table 6: the Hunter-Saxton algebra is infinite
   (F(t) d/dx + F'(t) d/du for every F), not four-dimensional; dispersive Hunter-Saxton: v1 has
   (u + 1) d/du for (u - 1) d/du.

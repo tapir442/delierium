@@ -17316,6 +17316,285 @@ PAPERS_188 = [
         ],
         LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
     ),
+    # #187: Mugan-Jrad, Kudryashov and Cosgrove Fif-IV equations of arXiv:1712.09811
+    ode(
+        "Levi, Sekera, Winternitz: Mugan-Jrad 2.67 (30), generic parameters",
+        "D(y(x), (x, 3)) - (4*D(y(x), x)*D(y(x), (x, 2))/y(x) - 3*D(y(x), x)**3/y(x)**2 + y(x)**2*D(y(x), x) + (k3*x + k2)*D(y(x), x)/y(x) + k1*D(y(x), x)/y(x)**2 - (3/4)*k3*(k3*x + k2)*y(x)/k1 - k3)",
+        0,
+        [],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Mugan-Jrad equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Mugan-Jrad 2.67 (30), k3 = 0",
+        "D(y(x), (x, 3)) - (4*D(y(x), x)*D(y(x), (x, 2))/y(x) - 3*D(y(x), x)**3/y(x)**2 + y(x)**2*D(y(x), x) + (0*x + k2)*D(y(x), x)/y(x) + k1*D(y(x), x)/y(x)**2 - (3/4)*0*(0*x + k2)*y(x)/k1 - 0)",
+        1,
+        [
+            ("1", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Mugan-Jrad equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Mugan-Jrad 2.67 (30), k2 = k3 = 0",
+        "D(y(x), (x, 3)) - (4*D(y(x), x)*D(y(x), (x, 2))/y(x) - 3*D(y(x), x)**3/y(x)**2 + y(x)**2*D(y(x), x) + (0*x + 0)*D(y(x), x)/y(x) + k1*D(y(x), x)/y(x)**2 - (3/4)*0*(0*x + 0)*y(x)/k1 - 0)",
+        1,
+        [
+            ("1", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Mugan-Jrad equations"),
+        "the source adds y d/dy - x d/dx, which does not leave k1 y'/y**2 invariant (k1 != 0)",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Mugan-Jrad 2.106 (31), generic parameters",
+        "D(y(x), (x, 3)) - (D(y(x), x)*D(y(x), (x, 2))/y(x) - 2*y(x)*D(y(x), (x, 2)) + y(x)**2*D(y(x), x) + y(x)**4 + (k2*x + k3)*y(x)**2 + k2*(2*D(y(x), x)/y(x) + y(x)))",
+        0,
+        [],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Mugan-Jrad equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Mugan-Jrad 2.106 (31), k2 = 0",
+        "D(y(x), (x, 3)) - (D(y(x), x)*D(y(x), (x, 2))/y(x) - 2*y(x)*D(y(x), (x, 2)) + y(x)**2*D(y(x), x) + y(x)**4 + (0*x + k3)*y(x)**2 + 0*(2*D(y(x), x)/y(x) + y(x)))",
+        1,
+        [
+            ("1", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Mugan-Jrad equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Mugan-Jrad 2.106 (31), k2 = k3 = 0",
+        "D(y(x), (x, 3)) - (D(y(x), x)*D(y(x), (x, 2))/y(x) - 2*y(x)*D(y(x), (x, 2)) + y(x)**2*D(y(x), x) + y(x)**4 + (0*x + 0)*y(x)**2 + 0*(2*D(y(x), x)/y(x) + y(x)))",
+        2,
+        [
+            ("1", "0"),
+            ("-x", "y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Mugan-Jrad equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Mugan-Jrad 4.6 (32), generic parameters",
+        "D(y(x), (x, 3)) - (3*D(y(x), x)*D(y(x), (x, 2))/y(x) - (16/9)*D(y(x), x)**3/y(x)**2 + (k1*x + k2)*D(y(x), x) + k2*y(x))",
+        1,
+        [
+            ("0", "y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Mugan-Jrad equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Mugan-Jrad 4.6 (32), k1 = 0",
+        "D(y(x), (x, 3)) - (3*D(y(x), x)*D(y(x), (x, 2))/y(x) - (16/9)*D(y(x), x)**3/y(x)**2 + (0*x + k2)*D(y(x), x) + k2*y(x))",
+        2,
+        [
+            ("0", "y"),
+            ("1", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Mugan-Jrad equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Mugan-Jrad 4.6 (32), k1 = 1",
+        "D(y(x), (x, 3)) - (3*D(y(x), x)*D(y(x), (x, 2))/y(x) - (16/9)*D(y(x), x)**3/y(x)**2 + (1*x + k2)*D(y(x), x) + k2*y(x))",
+        1,
+        [
+            ("0", "y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Mugan-Jrad equations"),
+        "the source gives d/dx, y d/dy for k1 = 1; that is the case k1 = 0",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Mugan-Jrad 4.14 (33), generic parameters",
+        "D(y(x), (x, 3)) - (D(y(x), x)*D(y(x), (x, 2))/y(x) - 24*y(x)**2 + k1*y(x) + (k1**2*x/12 + k2)*D(y(x), x)/y(x) - k1**2/12)",
+        0,
+        [],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Mugan-Jrad equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Mugan-Jrad 4.14 (33), k1 = 0",
+        "D(y(x), (x, 3)) - (D(y(x), x)*D(y(x), (x, 2))/y(x) - 24*y(x)**2 + 0*y(x) + (0**2*x/12 + k2)*D(y(x), x)/y(x) - 0**2/12)",
+        1,
+        [
+            ("1", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Mugan-Jrad equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Mugan-Jrad 4.14 (33), k1 = k2 = 0",
+        "D(y(x), (x, 3)) - (D(y(x), x)*D(y(x), (x, 2))/y(x) - 24*y(x)**2 + 0*y(x) + (0**2*x/12 + 0)*D(y(x), x)/y(x) - 0**2/12)",
+        2,
+        [
+            ("1", "0"),
+            ("-x/3", "y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Mugan-Jrad equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 3.14 (34), generic parameters",
+        "D(y(x), (x, 4)) - 3*D(y(x), x)*D(y(x), (x, 2))/y(x) - (7/2)*D(y(x), (x, 2))**2/y(x) + (17/2)*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - (27/8)*D(y(x), x)**4/y(x)**3 + (be - 5*de/y(x))*D(y(x), (x, 2)) - (1/2)*(be/y(x) - 15*de/y(x)**3)*D(y(x), x)**2 + 2*ga*y(x)**2 - 2*al*x*y(x) + be*de/y(x) - 3*de**2/(2*y(x)**3)",
+        0,
+        [],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 3.14 (34), ga = de = 0",
+        "D(y(x), (x, 4)) - 3*D(y(x), x)*D(y(x), (x, 2))/y(x) - (7/2)*D(y(x), (x, 2))**2/y(x) + (17/2)*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - (27/8)*D(y(x), x)**4/y(x)**3 + (be - 5*0/y(x))*D(y(x), (x, 2)) - (1/2)*(be/y(x) - 15*0/y(x)**3)*D(y(x), x)**2 + 2*0*y(x)**2 - 2*al*x*y(x) + be*0/y(x) - 3*0**2/(2*y(x)**3)",
+        1,
+        [
+            ("0", "y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 3.14 (34), al = de = 0",
+        "D(y(x), (x, 4)) - 3*D(y(x), x)*D(y(x), (x, 2))/y(x) - (7/2)*D(y(x), (x, 2))**2/y(x) + (17/2)*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - (27/8)*D(y(x), x)**4/y(x)**3 + (be - 5*0/y(x))*D(y(x), (x, 2)) - (1/2)*(be/y(x) - 15*0/y(x)**3)*D(y(x), x)**2 + 2*ga*y(x)**2 - 2*0*x*y(x) + be*0/y(x) - 3*0**2/(2*y(x)**3)",
+        1,
+        [
+            ("1", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+        "as printed; the source gives d/dx, x d/dx - 4 y d/dy for be, ga != 0",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 3.14 (34), al = be = ga = 0",
+        "D(y(x), (x, 4)) - 3*D(y(x), x)*D(y(x), (x, 2))/y(x) - (7/2)*D(y(x), (x, 2))**2/y(x) + (17/2)*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - (27/8)*D(y(x), x)**4/y(x)**3 + (0 - 5*de/y(x))*D(y(x), (x, 2)) - (1/2)*(0/y(x) - 15*de/y(x)**3)*D(y(x), x)**2 + 2*0*y(x)**2 - 2*0*x*y(x) + 0*de/y(x) - 3*de**2/(2*y(x)**3)",
+        1,
+        [
+            ("1", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+        "as printed; the source gives d/dx, x d/dx + y d/dy for de != 0",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 3.14 (34), al = be = ga = de = 0",
+        "D(y(x), (x, 4)) - 3*D(y(x), x)*D(y(x), (x, 2))/y(x) - (7/2)*D(y(x), (x, 2))**2/y(x) + (17/2)*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - (27/8)*D(y(x), x)**4/y(x)**3 + (0 - 5*0/y(x))*D(y(x), (x, 2)) - (1/2)*(0/y(x) - 15*0/y(x)**3)*D(y(x), x)**2 + 2*0*y(x)**2 - 2*0*x*y(x) + 0*0/y(x) - 3*0**2/(2*y(x)**3)",
+        2,
+        [
+            ("0", "y"),
+            ("1", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+        "as printed, with 3 y'y''/y; the source gives d/dx, x d/dx, y d/dy, which needs 3 y'y'''/y",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 3.14 (34), al = be = ga = de = 0, corrected",
+        "D(y(x), (x, 4)) - 3*D(y(x), x)*D(y(x), (x, 3))/y(x) - (7/2)*D(y(x), (x, 2))**2/y(x) + (17/2)*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - (27/8)*D(y(x), x)**4/y(x)**3 + (0 - 5*0/y(x))*D(y(x), (x, 2)) - (1/2)*(0/y(x) - 15*0/y(x)**3)*D(y(x), x)**2 + 2*0*y(x)**2 - 2*0*x*y(x) + 0*0/y(x) - 3*0**2/(2*y(x)**3)",
+        3,
+        [
+            ("0", "y"),
+            ("1", "0"),
+            ("x", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+        "3 y'y'''/y for the printed 3 y'y''/y",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 3.28 (35), generic parameters",
+        "D(y(x), (x, 4)) - 4*D(y(x), x)*D(y(x), (x, 3))/y(x) - 3*D(y(x), (x, 2))**2/y(x) + (21/2)*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - (9/2)*D(y(x), x)**4/y(x)**3 - (2*al*x + 5*de/y(x)**2)*D(y(x), (x, 2)) + 2*(al*x/y(x) + 5*de/y(x)**3)*D(y(x), x)**2 + be*y(x)**2 - 2*al*D(y(x), x) + ga - 4*al*de*x/y(x) - 2*de**2/y(x)**3",
+        0,
+        [],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 3.28 (35), be = ga = de = 0",
+        "D(y(x), (x, 4)) - 4*D(y(x), x)*D(y(x), (x, 3))/y(x) - 3*D(y(x), (x, 2))**2/y(x) + (21/2)*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - (9/2)*D(y(x), x)**4/y(x)**3 - (2*al*x + 5*0/y(x)**2)*D(y(x), (x, 2)) + 2*(al*x/y(x) + 5*0/y(x)**3)*D(y(x), x)**2 + 0*y(x)**2 - 2*al*D(y(x), x) + 0 - 4*al*0*x/y(x) - 2*0**2/y(x)**3",
+        1,
+        [
+            ("0", "y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 3.28 (35), al = ga = de = 0",
+        "D(y(x), (x, 4)) - 4*D(y(x), x)*D(y(x), (x, 3))/y(x) - 3*D(y(x), (x, 2))**2/y(x) + (21/2)*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - (9/2)*D(y(x), x)**4/y(x)**3 - (2*0*x + 5*0/y(x)**2)*D(y(x), (x, 2)) + 2*(0*x/y(x) + 5*0/y(x)**3)*D(y(x), x)**2 + be*y(x)**2 - 2*0*D(y(x), x) + 0 - 4*0*0*x/y(x) - 2*0**2/y(x)**3",
+        2,
+        [
+            ("1", "0"),
+            ("-x/4", "y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 3.28 (35), al = be = de = 0",
+        "D(y(x), (x, 4)) - 4*D(y(x), x)*D(y(x), (x, 3))/y(x) - 3*D(y(x), (x, 2))**2/y(x) + (21/2)*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - (9/2)*D(y(x), x)**4/y(x)**3 - (2*0*x + 5*0/y(x)**2)*D(y(x), (x, 2)) + 2*(0*x/y(x) + 5*0/y(x)**3)*D(y(x), x)**2 + 0*y(x)**2 - 2*0*D(y(x), x) + ga - 4*0*0*x/y(x) - 2*0**2/y(x)**3",
+        2,
+        [
+            ("1", "0"),
+            ("x/4", "y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+        "the source gives x d/dx + y d/dy for x d/dx + 4 y d/dy",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 3.28 (35), al = be = ga = de = 0",
+        "D(y(x), (x, 4)) - 4*D(y(x), x)*D(y(x), (x, 3))/y(x) - 3*D(y(x), (x, 2))**2/y(x) + (21/2)*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - (9/2)*D(y(x), x)**4/y(x)**3 - (2*0*x + 5*0/y(x)**2)*D(y(x), (x, 2)) + 2*(0*x/y(x) + 5*0/y(x)**3)*D(y(x), x)**2 + 0*y(x)**2 - 2*0*D(y(x), x) + 0 - 4*0*0*x/y(x) - 2*0**2/y(x)**3",
+        3,
+        [
+            ("0", "y"),
+            ("1", "0"),
+            ("x", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 4.6 (36), generic parameters",
+        "D(y(x), (x, 4)) - 2*D(y(x), x)*D(y(x), (x, 3))/y(x) - 5*y(x)**2*D(y(x), (x, 2)) - (5/2)*y(x)*D(y(x), x)**2 - (3/2)*D(y(x), (x, 2))**2/y(x) + 2*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - 2*al*x*D(y(x), (x, 2))/y(x) + 2*al*x*D(y(x), x)**2/y(x)**2 - 2*al*D(y(x), x)/y(x) + (5/2)*y(x)**5 - be**2*y(x)**3 + 2*al*x*y(x)**2 + ga*y(x) - al**2*x**2/(2*y(x))",
+        0,
+        [],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 4.6 (36), al = 0",
+        "D(y(x), (x, 4)) - 2*D(y(x), x)*D(y(x), (x, 3))/y(x) - 5*y(x)**2*D(y(x), (x, 2)) - (5/2)*y(x)*D(y(x), x)**2 - (3/2)*D(y(x), (x, 2))**2/y(x) + 2*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - 2*0*x*D(y(x), (x, 2))/y(x) + 2*0*x*D(y(x), x)**2/y(x)**2 - 2*0*D(y(x), x)/y(x) + (5/2)*y(x)**5 - be**2*y(x)**3 + 2*0*x*y(x)**2 + ga*y(x) - 0**2*x**2/(2*y(x))",
+        1,
+        [
+            ("1", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 4.6 (36), al = ga = 0",
+        "D(y(x), (x, 4)) - 2*D(y(x), x)*D(y(x), (x, 3))/y(x) - 5*y(x)**2*D(y(x), (x, 2)) - (5/2)*y(x)*D(y(x), x)**2 - (3/2)*D(y(x), (x, 2))**2/y(x) + 2*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - 2*0*x*D(y(x), (x, 2))/y(x) + 2*0*x*D(y(x), x)**2/y(x)**2 - 2*0*D(y(x), x)/y(x) + (5/2)*y(x)**5 - be**2*y(x)**3 + 2*0*x*y(x)**2 + 0*y(x) - 0**2*x**2/(2*y(x))",
+        1,
+        [
+            ("1", "0"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+        "the source gives d/dx, x d/dx - y d/dy for be arbitrary; be**2 y**3 is not invariant",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Cosgrove Fif-IV (41), generic parameters",
+        "D(y(x), (x, 5)) - (18*y(x)*D(y(x), (x, 3)) + 36*D(y(x), x)*D(y(x), (x, 2)) - 72*y(x)**2*D(y(x), x) + 3*la*D(y(x), (x, 2)) + la*x*(5*D(y(x), (x, 3)) - 36*y(x)*D(y(x), x))/2 + (D(y(x), (x, 4)) - 18*y(x)*D(y(x), (x, 2)) - 9*D(y(x), x)**2 + 24*y(x)**3 - 3*la*D(y(x), x) + k)/x - la**2*x*(2*x*D(y(x), x) + y(x))/2)",
+        0,
+        [],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Cosgrove Fif-IV (41), la = k = 0",
+        "D(y(x), (x, 5)) - (18*y(x)*D(y(x), (x, 3)) + 36*D(y(x), x)*D(y(x), (x, 2)) - 72*y(x)**2*D(y(x), x) + 3*0*D(y(x), (x, 2)) + 0*x*(5*D(y(x), (x, 3)) - 36*y(x)*D(y(x), x))/2 + (D(y(x), (x, 4)) - 18*y(x)*D(y(x), (x, 2)) - 9*D(y(x), x)**2 + 24*y(x)**3 - 3*0*D(y(x), x) + 0)/x - 0**2*x*(2*x*D(y(x), x) + y(x))/2)",
+        1,
+        [
+            ("-x/2", "y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Cosgrove's equations"),
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 4.6 (36), al = be = ga = 0",
+        "D(y(x), (x, 4)) - 2*D(y(x), x)*D(y(x), (x, 3))/y(x) - 5*y(x)**2*D(y(x), (x, 2)) - (5/2)*y(x)*D(y(x), x)**2 - (3/2)*D(y(x), (x, 2))**2/y(x) + 2*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - 2*0*x*D(y(x), (x, 2))/y(x) + 2*0*x*D(y(x), x)**2/y(x)**2 - 2*0*D(y(x), x)/y(x) + (5/2)*y(x)**5 - 0**2*y(x)**3 + 2*0*x*y(x)**2 + 0*y(x) - 0**2*x**2/(2*y(x))",
+        2,
+        [
+            ("1", "0"),
+            ("-x", "y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+        "x d/dx - y d/dy, given in the source for be arbitrary",
+    ),
+    ode(
+        "Levi, Sekera, Winternitz: Kudryashov 3.14 (34), al = be = de = 0, corrected",
+        "D(y(x), (x, 4)) - 3*D(y(x), x)*D(y(x), (x, 3))/y(x) - (7/2)*D(y(x), (x, 2))**2/y(x) + (17/2)*D(y(x), x)**2*D(y(x), (x, 2))/y(x)**2 - (27/8)*D(y(x), x)**4/y(x)**3 + (0 - 5*0/y(x))*D(y(x), (x, 2)) - (1/2)*(0/y(x) - 15*0/y(x)**3)*D(y(x), x)**2 + 2*ga*y(x)**2 - 2*0*x*y(x) + 0*0/y(x) - 3*0**2/(2*y(x)**3)",
+        2,
+        [
+            ("1", "0"),
+            ("-x/4", "y"),
+        ],
+        LEVI_SEKERA_WINTERNITZ_SOURCE.replace("section 3", "section 3, Kudryashov equations"),
+        "3 y'y'''/y for the printed 3 y'y''/y; the source has be != 0, x d/dx - 4 y d/dy needs be = 0",
+    ),
     pdes(
         "Voloshyn, Serov, Vaneeva Table 2.1: U_t = (Phi(u2) U_x)_x, Phi = [[1, 0, 0, lam]]",
         [
