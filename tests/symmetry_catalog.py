@@ -18071,6 +18071,7 @@ ABULOHA = (
     "Abuloha, Aloqeili, Al-Dweik, Mahomed, Equivalence problem for non-linearizable third-order ODEs "
     "with four-dimensional Lie symmetry subalgebras under point transformations, arXiv:2602.13317 (2026)"
 )
+KOZLOV_KBE = "Kozlov, Symmetries of Kolmogorov backward equation, arXiv:2010.16128 (2020)"
 FUSHCHYCH_SHTELEN_SEROV = (
     "Fushchych, Shtelen, Serov, Symmetry Analysis and Exact Solutions of Equations of "
     "Nonlinear Mathematical Physics (Kluwer 1993)"
@@ -18383,6 +18384,37 @@ PAPERS_188 = [
         f"{ABULOHA}, Table 2, L6;2",
         "circles; erratum: X5 is printed (x**2 - u**2) d/du + 2 x u d/du, correct is (x**2 - u**2) d/dx + 2 x u d/du",
         y="u",
+    ),
+    # #187: Kozlov, Symmetries of Kolmogorov backward equation, arXiv:2010.16128, section 4.1.2
+    pde(
+        "Kozlov (4.14): Kolmogorov backward equation -u_t = A u_x/x + u_xx/2",
+        "D(u(t, x), t) + A*D(u(t, x), x)/x + D(u(t, x), (x, 2))/2",
+        ["t", "x"],
+        INFINITE,
+        [
+            ("1", "0", "0"),
+            ("2*t", "x", "0"),
+            ("2*t**2", "2*t*x", "(x**2 - (1 + 2*A)*t)*u"),
+            ("0", "0", "u"),
+        ],
+        f"{KOZLOV_KBE}, (4.12), (4.15)",
+        "linear; SDE dx = A/x dt + dW, A != 0, 1",
+    ),
+    pde(
+        "Kozlov (4.14), A = 1: Kolmogorov backward equation -u_t = u_x/x + u_xx/2",
+        "D(u(t, x), t) + D(u(t, x), x)/x + D(u(t, x), (x, 2))/2",
+        ["t", "x"],
+        INFINITE,
+        [
+            ("1", "0", "0"),
+            ("2*t", "x", "0"),
+            ("2*t**2", "2*t*x", "(x**2 - 3*t)*u"),
+            ("0", "t", "(x - t/x)*u"),
+            ("0", "1", "-u/x"),
+            ("0", "0", "u"),
+        ],
+        f"{KOZLOV_KBE}, (4.12), (4.15), (4.16)",
+        "linear; u = w/x maps it to -w_t = w_xx/2",
     ),
     # #187: Mugan-Jrad, Kudryashov and Cosgrove Fif-IV equations of arXiv:1712.09811
     ode(
