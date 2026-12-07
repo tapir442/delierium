@@ -17205,6 +17205,48 @@ SRC_2408_07426 = "Gervang, Luesink, Symmetry groups of geodesic equations with a
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
     pde(
+        "Anco, Leal da Silva, Freire (1): u_t - u_txx + a u**p u_x - b u**(p-1) u_x u_xx - c u**p u_xxx = 0",
+        "D(u(x, t), t) - D(u(x, t), t, (x, 2)) + a*u(x, t)**p*D(u(x, t), x) - b*u(x, t)**(p - 1)*D(u(x, t), x)*D(u(x, t), (x, 2)) - c*u(x, t)**p*D(u(x, t), (x, 3))",
+        ("x", "t"),
+        3,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "-p*t", "u"),
+        ],
+        "Anco, Leal da Silva, Freire, A family of wave-breaking equations generalizing the Camassa-Holm and Novikov equations, arXiv:1412.4415, Proposition A.1",
+        "p != 0, (a, b, c) != 0 generic",
+    ),
+    pde(
+        "Anco, Leal da Silva, Freire (142): p = 1, a = c",
+        "D(u(x, t), t) - D(u(x, t), t, (x, 2)) + c*u(x, t)**1*D(u(x, t), x) - b*u(x, t)**(1 - 1)*D(u(x, t), x)*D(u(x, t), (x, 2)) - c*u(x, t)**1*D(u(x, t), (x, 3))",
+        ("x", "t"),
+        4,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "-1*t", "u"),
+            ("c*t", "0", "1"),
+        ],
+        "Anco, Leal da Silva, Freire, A family of wave-breaking equations generalizing the Camassa-Holm and Novikov equations, arXiv:1412.4415, Proposition A.1",
+        "Galilean boost",
+    ),
+    pde(
+        "Anco, Leal da Silva, Freire (143): p = 2, a = 4c, b = 3c",
+        "D(u(x, t), t) - D(u(x, t), t, (x, 2)) + 4*c*u(x, t)**2*D(u(x, t), x) - 3*c*u(x, t)**(2 - 1)*D(u(x, t), x)*D(u(x, t), (x, 2)) - c*u(x, t)**2*D(u(x, t), (x, 3))",
+        ("x", "t"),
+        5,
+        [
+            ("0", "1", "0"),
+            ("1", "0", "0"),
+            ("0", "-2*t", "u"),
+            ("exp(2*x)", "0", "exp(2*x)*u"),
+            ("-exp(-2*x)", "0", "exp(-2*x)*u"),
+        ],
+        "Anco, Leal da Silva, Freire, A family of wave-breaking equations generalizing the Camassa-Holm and Novikov equations, arXiv:1412.4415, Proposition A.1",
+        "non-rigid dilations",
+    ),
+    pde(
         "Nadjafikhah, Shirvani-Sh (3): higher-order Camassa-Holm equation, k = 2",
         "D(u(x, t), t) - D(u(x, t), t, (x, 2)) + D(u(x, t), t, (x, 4)) + 3*u(x, t)*D(u(x, t), x) - 2*D(u(x, t), x)*D(u(x, t), (x, 2)) - u(x, t)*D(u(x, t), (x, 3)) + 2*D(u(x, t), x)*D(u(x, t), (x, 4)) + u(x, t)*D(u(x, t), (x, 5))",
         ("x", "t"),
