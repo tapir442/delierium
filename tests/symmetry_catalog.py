@@ -20249,6 +20249,245 @@ STEEB_2007 = [
 ]
 
 
+POLYANIN_ZAITSEV = "Polyanin, Zaitsev, Handbook of Exact Solutions for Ordinary Differential Equations, 2nd ed. (2003)"
+# #194: solvable Emden-Fowler equations, Table 21
+POLYANIN_ZAITSEV_ODES = [
+    ode(
+        "Polyanin-Zaitsev 2.3.1.15: Emden-Fowler y'' = A x**(1) y**(-7)",
+        "D(y(x), (x, 2)) - A*x**1*y(x)**(-7)",
+        1,
+        [
+            ("x", "3/8*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 6, 2.3.1.15",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.16: Emden-Fowler y'' = A x**(3) y**(-7)",
+        "D(y(x), (x, 2)) - A*x**3*y(x)**(-7)",
+        1,
+        [
+            ("x", "5/8*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 7, 2.3.1.16",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.22: Emden-Fowler y'' = A x**(-1/2) y**(-5/2)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-5/2)",
+        2,
+        [
+            ("x", "3/7*y"),
+            ("x**2", "x*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 8, 2.3.1.22",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.28: Emden-Fowler y'' = A x**(-2) y**(-2)",
+        "D(y(x), (x, 2)) - A*x**(-2)*y(x)**(-2)",
+        1,
+        [
+            ("x", "0*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 9, 2.3.1.28",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.27: Emden-Fowler y'' = A x**(1) y**(-2)",
+        "D(y(x), (x, 2)) - A*x**1*y(x)**(-2)",
+        1,
+        [
+            ("x", "1*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 10, 2.3.1.27",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.10: Emden-Fowler y'' = A x**(-10/3) y**(-5/3)",
+        "D(y(x), (x, 2)) - A*x**(-10/3)*y(x)**(-5/3)",
+        1,
+        [
+            ("x", "-1/2*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 11, 2.3.1.10",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.8: Emden-Fowler y'' = A x**(-7/3) y**(-5/3)",
+        "D(y(x), (x, 2)) - A*x**(-7/3)*y(x)**(-5/3)",
+        1,
+        [
+            ("x", "-1/8*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 12, 2.3.1.8",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.23: Emden-Fowler y'' = A x**(-5/6) y**(-5/3)",
+        "D(y(x), (x, 2)) - A*x**(-5/6)*y(x)**(-5/3)",
+        1,
+        [
+            ("x", "7/16*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 13, 2.3.1.23",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.24: Emden-Fowler y'' = A x**(-1/2) y**(-5/3)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-5/3)",
+        1,
+        [
+            ("x", "9/16*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 14, 2.3.1.24",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.7: Emden-Fowler y'' = A x**(1) y**(-5/3)",
+        "D(y(x), (x, 2)) - A*x**1*y(x)**(-5/3)",
+        1,
+        [
+            ("x", "9/8*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 15, 2.3.1.7",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.9: Emden-Fowler y'' = A x**(2) y**(-5/3)",
+        "D(y(x), (x, 2)) - A*x**2*y(x)**(-5/3)",
+        1,
+        [
+            ("x", "3/2*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 16, 2.3.1.9",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.14: Emden-Fowler y'' = A x**(-13/5) y**(-7/5)",
+        "D(y(x), (x, 2)) - A*x**(-13/5)*y(x)**(-7/5)",
+        1,
+        [
+            ("x", "-1/4*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 17, 2.3.1.14",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.13: Emden-Fowler y'' = A x**(1) y**(-7/5)",
+        "D(y(x), (x, 2)) - A*x**1*y(x)**(-7/5)",
+        1,
+        [
+            ("x", "5/4*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 18, 2.3.1.13",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.12: Emden-Fowler y'' = A x**(-7/2) y**(-1/2)",
+        "D(y(x), (x, 2)) - A*x**(-7/2)*y(x)**(-1/2)",
+        1,
+        [
+            ("x", "-1*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 19, 2.3.1.12",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.6: Emden-Fowler y'' = A x**(-5/2) y**(-1/2)",
+        "D(y(x), (x, 2)) - A*x**(-5/2)*y(x)**(-1/2)",
+        2,
+        [
+            ("x", "-1/3*y"),
+            ("x**2", "x*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 20, 2.3.1.6",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.26: Emden-Fowler y'' = A x**(-2) y**(-1/2)",
+        "D(y(x), (x, 2)) - A*x**(-2)*y(x)**(-1/2)",
+        1,
+        [
+            ("x", "0*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 21, 2.3.1.26",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.17: Emden-Fowler y'' = A x**(-4/3) y**(-1/2)",
+        "D(y(x), (x, 2)) - A*x**(-4/3)*y(x)**(-1/2)",
+        1,
+        [
+            ("x", "4/9*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 22, 2.3.1.17",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.18: Emden-Fowler y'' = A x**(-7/6) y**(-1/2)",
+        "D(y(x), (x, 2)) - A*x**(-7/6)*y(x)**(-1/2)",
+        1,
+        [
+            ("x", "5/9*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 23, 2.3.1.18",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.25: Emden-Fowler y'' = A x**(-1/2) y**(-1/2)",
+        "D(y(x), (x, 2)) - A*x**(-1/2)*y(x)**(-1/2)",
+        1,
+        [
+            ("x", "1*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 24, 2.3.1.25",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.11: Emden-Fowler y'' = A x**(1) y**(-1/2)",
+        "D(y(x), (x, 2)) - A*x**1*y(x)**(-1/2)",
+        1,
+        [
+            ("x", "2*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 25, 2.3.1.11",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.19: Emden-Fowler y'' = A x**(-5) y**(2)",
+        "D(y(x), (x, 2)) - A*x**(-5)*y(x)**2",
+        2,
+        [
+            ("x", "3*y"),
+            ("x**2", "x*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 26, 2.3.1.19",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.21: Emden-Fowler y'' = A x**(-20/7) y**(2)",
+        "D(y(x), (x, 2)) - A*x**(-20/7)*y(x)**2",
+        1,
+        [
+            ("x", "6/7*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 27, 2.3.1.21",
+        "solvable case, general solution in parametric form",
+    ),
+    ode(
+        "Polyanin-Zaitsev 2.3.1.20: Emden-Fowler y'' = A x**(-15/7) y**(2)",
+        "D(y(x), (x, 2)) - A*x**(-15/7)*y(x)**2",
+        1,
+        [
+            ("x", "1/7*y"),
+        ],
+        f"{POLYANIN_ZAITSEV}, Table 21 no. 28, 2.3.1.20",
+        "solvable case, general solution in parametric form",
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -20303,4 +20542,5 @@ CATALOG = (
     + POLYANIN_LINEAR_PDES
     + STARRETT_2007
     + STEEB_2007
+    + POLYANIN_ZAITSEV_ODES
 )
