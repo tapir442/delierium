@@ -119,12 +119,14 @@ def test_arguments():
         differential_invariants((1, 0), Function("y")(x), x, -1)
 
 
-# entries with a generator whose characteristic system takes a minute
+# entries with a generator whose characteristic system takes a minute or more
 SLOW = {
     "Hydon Example 2.17: y' = (y**3 + y - 3 x**2 y)/(3 x y**2 + x - x**3)",
     "CRC 1, 12.2: u_tt = (A x + B)**(2 C) u_xx",
     "Bluman-Anco (4.64): u_tt = c(x)**2 u_xx, c = (1 + x)**(1 + A/2) (1 - x)**(1 - A/2)",
     "Kahlmeyer et al. example10: y' = (t*log(y1), t*y0**2)",
+    # second generator x**((4 - n)/6) d/dx + ...: no result after five minutes
+    "Polyanin-Zaitsev 2.6.1.34: x y'' - (-(7*n+20)/6) y' = A x**(n + 1) y**(2)",
 }
 
 
