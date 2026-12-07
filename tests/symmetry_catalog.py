@@ -4590,9 +4590,9 @@ KO_KIM_LEE = [
 
 # EqWorld (Polyanin, Zhurov, Levitin), exact solutions of nonlinear PDEs:
 # eqworld.ipmnet.ru/en/solutions/npde, 64 pages. The Schrodinger equations
-# (complex: systems) are in PDE_SYSTEMS (#173). Left out: 3.2.1, 3.2.3, 3.2.4 and 4.2.3 (arbitrary
-# functions of x, y; the Janet basis did not finish in 3 min), 1.3.1 (Burgers,
-# the same as Gabel et al. 22). The pages give exact solutions and some their
+# (complex: systems) are in PDE_SYSTEMS (#173). Left out: 1.3.1 (Burgers,
+# the same as Gabel et al. 22). 3.2.1, 3.2.3, 3.2.4 and 4.2.3 (arbitrary functions,
+# also of x, y) since #176. The pages give exact solutions and some their
 # invariance (noted); dimensions and the other generators are delierium's.
 # The unknown is w as on the pages; lam, be, sig, mu, al stand for the Greek
 # letters.
@@ -4973,12 +4973,43 @@ EQWORLD = [
         u="w",
     ),
     pde(
+        "EqWorld 3.2.1: (a x**n w_x)_x + (b y**m w_y)_y = f(w). Anisotropic heat (diffusion) equation",
+        "D(a*x**n*D(w(x, y), x), x) + D(b*y**m*D(w(x, y), y), y) - f(w(x, y))",
+        ("x", "y"),
+        0,
+        [],
+        f"{EQWORLD_SOURCE}/npde3201.pdf",
+        "no point symmetries for generic f, n, m",
+        u="w",
+    ),
+    pde(
         "EqWorld 3.2.2: a w_xx + (b exp(mu y) w_y)_y = f(w). Anisotropic heat (diffusion) equation",
         "a*D(w(x, y), (x, 2)) + D(b*exp(mu*y)*D(w(x, y), y), y) - f(w(x, y))",
         ("x", "y"),
         1,
         [("1", "0", "0")],
         f"{EQWORLD_SOURCE}/npde3202.pdf",
+        u="w",
+    ),
+    pde(
+        "EqWorld 3.2.3: (a exp(be x) w_x)_x + (b exp(mu y) w_y)_y = f(w). Anisotropic heat (diffusion)"
+        " equation",
+        "D(a*exp(be*x)*D(w(x, y), x), x) + D(b*exp(mu*y)*D(w(x, y), y), y) - f(w(x, y))",
+        ("x", "y"),
+        0,
+        [],
+        f"{EQWORLD_SOURCE}/npde3203.pdf",
+        "no point symmetries for generic f",
+        u="w",
+    ),
+    pde(
+        "EqWorld 3.2.4: (f(x) w_x)_x + (g(y) w_y)_y = k w ln(w). Anisotropic heat (diffusion) equation",
+        "D(f(x)*D(w(x, y), x), x) + D(g(y)*D(w(x, y), y), y) - k*w(x, y)*log(w(x, y))",
+        ("x", "y"),
+        0,
+        [],
+        f"{EQWORLD_SOURCE}/npde3204.pdf",
+        "no point symmetries for generic f, g",
         u="w",
     ),
     pde(
@@ -5084,6 +5115,16 @@ EQWORLD = [
             ("x", "y", "2*w"),
         ],
         f"{EQWORLD_SOURCE}/npde4202.pdf",
+        u="w",
+    ),
+    pde(
+        "EqWorld 4.2.3: (w_xy)**2 - w_xx w_yy = F(x, y). Nonhomogeneous Monge-Ampere equation",
+        "D(w(x, y), x, y)**2 - D(w(x, y), (x, 2))*D(w(x, y), (y, 2)) - F(x, y)",
+        ("x", "y"),
+        3,
+        [("0", "0", "1"), ("0", "0", "x"), ("0", "0", "y")],
+        f"{EQWORLD_SOURCE}/npde4203.pdf",
+        "for generic F",
         u="w",
     ),
     pde(
