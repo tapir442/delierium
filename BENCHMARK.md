@@ -1722,6 +1722,8 @@ Articles:
 - Plaatjie, Symmetry 18 (2026) 1598, (6): seven generators, the algebra is infinite.
 - Huang, Ivanova, math-ph/0702072, Table 4, case 7f: with f = e<sup>-2x+γe<sup>-x</sup></sup> the
   generators need -γ for γ.
+- Huang, Zhou, arXiv:1101.4755: Table 1, case 3, t d/dt + x d/dx for x d/dx; Table 3, case 2*, -qν for
+  -pν; case 5, t d/dt for (2p + q) t d/dt.
 - Levi, Sekera, Winternitz, arXiv:1712.09811, (15): Ŷ2 = x d/dy for x d/dx (= d/dt in (17)).
 - Gervang, Luesink, arXiv:2408.07426, Table 6: the Hunter-Saxton algebra is infinite
   (F(t) d/dx + F'(t) d/du for every F), not four-dimensional; dispersive Hunter-Saxton: v1 has
