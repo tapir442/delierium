@@ -20246,6 +20246,38 @@ STEEB_2007 = [
         ],
         f"{STEEB}, Section 13.2",
     ),
+    pde(
+        "Steeb: Fokker-Planck equation, case 3: u_t = -u - x u_x + u_xx/2",
+        "D(u(x, t), t) + u(x, t) + x*D(u(x, t), x) - D(u(x, t), (x, 2))/2",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "1", "0"),
+            ("0", "0", "u"),
+            ("exp(t)", "0", "0"),
+            ("exp(-t)", "0", "2*x*exp(-t)*u"),
+            ("x*exp(2*t)", "exp(2*t)", "-exp(2*t)*u"),
+            ("x*exp(-2*t)", "-exp(-2*t)", "2*x**2*exp(-2*t)*u"),
+        ],
+        f"{STEEB}, Section 13.2, Fokker-Planck case 3 (f = x, g = 1)",
+        "erratum: the book prints Z4 = exp(t) d/dt; exp(t) d/dx",
+    ),
+    pde(
+        "Steeb: Fokker-Planck equation, case 4: u_t = x u_x + x**2 u_xx/2",
+        "D(u(x, t), t) - x*D(u(x, t), x) - x**2*D(u(x, t), (x, 2))/2",
+        ("x", "t"),
+        INFINITE,
+        [
+            ("0", "1", "0"),
+            ("0", "0", "u"),
+            ("x", "0", "0"),
+            ("t*x", "0", "-(log(x) + t/2)*u"),
+            ("x*log(x)/2", "t", "-(log(x) + t/2)*u/4"),
+            ("t*x*log(x)", "t**2", "-(t*log(x) + log(x)**2 + t + t**2/4)*u/2"),
+        ],
+        f"{STEEB}, Section 13.2, Fokker-Planck case 4 (f = x, g = x)",
+        "erratum: the generators fit C = g**2/2, not the printed C = g/2; Z5 lacks the factor t: t x d/dx - (ln x + t/2) u d/du",
+    ),
 ]
 
 
