@@ -6,6 +6,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* Janet basis: the incremental completion gives up earlier on coefficient growth; catalogue Janet bases about 10 % faster, CRC 2, 12.2.2 4.3 -> 1.5 s ([#176](https://github.com/tapir442/delierium/issues/176))
 * Systems of ODEs and PDEs: a solved form whose substitution never ends (CRC 2, 15.8) is rejected at once instead of hanging ([#176](https://github.com/tapir442/delierium/issues/176))
 
 ### 2.12.0
