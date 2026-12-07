@@ -8980,6 +8980,18 @@ PAINLEVE = [
         (),
         PAINLEVE_SOURCE,
         LIEPDE_AGREES,
+    ),    ode(
+        "Painlevé VI: y'' = (1/y + 1/(y - 1) + 1/(y - x)) y'**2/2 - (1/x + 1/(x - 1) + 1/(y - x)) y'"
+        " + y (y - 1) (y - x)/(x**2 (x - 1)**2) (a + b x/y**2 + c (x - 1)/(y - 1)**2"
+        " + d x (x - 1)/(y - x)**2)",
+        "D(y(x), (x, 2)) - (1/y(x) + 1/(y(x) - 1) + 1/(y(x) - x))*D(y(x), x)**2/2"
+        " + (1/x + 1/(x - 1) + 1/(y(x) - x))*D(y(x), x)"
+        " - y(x)*(y(x) - 1)*(y(x) - x)/(x**2*(x - 1)**2)"
+        "*(a + b*x/y(x)**2 + c*(x - 1)/(y(x) - 1)**2 + d*x*(x - 1)/(y(x) - x)**2)",
+        0,
+        (),
+        PAINLEVE_SOURCE,
+        f"{_DELIERIUM}; the Janet basis takes about 30 s (coefficients of over 10000 terms, #139, #176)",
     ),
 ]
 
