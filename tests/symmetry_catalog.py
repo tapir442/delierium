@@ -658,6 +658,57 @@ FIRST_ORDER_ODES = [
         [("1", "y/x")],
         f"{ARRIGO}, Examples 2.2 and 2.9",
     ),
+    # #178: Schwarz, canonical forms of second order equations, Examples 6.5-6.15
+    ode(
+        "Schwarz canonical form 6.5",
+        "D(v(u), (u, 2)) + u*(u + 5)*D(v(u), u)**3 - (u + 3)*D(v(u), u)**2 + D(v(u), u)/4",
+        1,
+        [("0", "1")],
+        f"{SCHWARZ}, Example 6.5",
+        "canonical form of Kamke 6.90, symmetry class S^2_1",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.6, (6.2)",
+        "D(v(u), (u, 2)) + 2*(2*u - 1)*D(v(u), u)**2 + D(v(u), u)",
+        1,
+        [("0", "1")],
+        f"{SCHWARZ}, Example 6.6, (6.2)",
+        "canonical form of Kamke 6.98, symmetry class S^2_1",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.7",
+        "D(v(u), (u, 2)) + (D(v(u), u)**3 + 5*D(v(u), u)**2 + 8*D(v(u), u) + 4)/D(v(u), u)",
+        2,
+        [("0", "1"), ("1", "0")],
+        f"{SCHWARZ}, Example 6.7",
+        "canonical form of Kamke 6.227, symmetry class S^2_{2,1}",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz canonical form 6.8",
+        "D(v(u), (u, 2)) + D(v(u), u)*(D(v(u), u) + 1)**2/(D(v(u), u) - 1)",
+        2,
+        [("0", "1"), ("1", "0")],
+        f"{SCHWARZ}, Example 6.8",
+        "second canonical form of Kamke 6.227, symmetry class S^2_{2,1}",
+        x="u",
+        y="v",
+    ),
+    ode(
+        "Schwarz Example 6.15: Kamke 6.124 after x -> y/x, y -> 1/x",
+        "D(y(x), (x, 2)) - D(y(x), x)**3/x + 3*D(y(x), x)**2*y(x)/x**2 - 3*D(y(x), x)**2/x"
+        " - 3*D(y(x), x)*y(x)**2/x**3 + 6*D(y(x), x)*y(x)/x**2 - 3*D(y(x), x)/x"
+        " + y(x)**3/x**4 - 3*y(x)**2/x**3 + 3*y(x)/x**2",
+        8,
+        [("0", "x"), ("x", "y")],
+        f"{SCHWARZ}, Example 6.15",
+        "symmetry class S^2_8; generators not complete",
+    ),
     # #178: Schwarz, canonical forms of third order equations, Examples 6.16-6.36
     ode(
         "Schwarz canonical form 6.16",
