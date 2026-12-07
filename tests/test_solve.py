@@ -213,6 +213,17 @@ def test_euler_ode_with_symbolic_exponents():
     assert ok and len(generators) == 8
 
 
+def test_euler_ode_with_symbolic_power_of_the_variable():
+    """Polyanin-Zaitsev 2.6.3.78, y'' = -A x y'**3/y**2 + A y'**2/y: Euler
+    equations with coefficients y**(A + k); factor_list could not sort them
+    (TypeError: truth value of A < 3)."""
+    x, A = symbols("x A")
+    y = Function("y")(x)
+    ode = diff(y, x, 2) + A * x * diff(y, x) ** 3 / y**2 - A * diff(y, x) ** 2 / y
+    ok, generators = complete_and_verified(ode, y, x)
+    assert ok and len(generators) == 8
+
+
 def test_solve_euler_ode_step():
     """x**2 g'' - 2 g = 0 for g(x, y): g = F1(y)/x + x**2 F2(y)."""
     x, y = symbols("x y")
