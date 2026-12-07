@@ -17203,6 +17203,22 @@ LEVI_SEKERA_WINTERNITZ_SOURCE = (
 )
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
+    pde(
+        "Koval, Popovych (2): fine Kolmogorov backward equation u_t + x u_y = x**2 u_xx",
+        "D(u(t, x, y), t) + x*D(u(t, x, y), y) - x**2*D(u(t, x, y), (x, 2))",
+        ("t", "x", "y"),
+        INFINITE,
+        [
+            ("0", "0", "1", "0"),
+            ("0", "x", "y", "0"),
+            ("0", "2*x*y", "y**2", "-x*u"),
+            ("1", "0", "0", "0"),
+            ("0", "0", "0", "u"),
+        ],
+        "Koval, Popovych, Extended symmetry analysis of (1+2)-dimensional fine Kolmogorov "
+        "backward equation, arXiv:2402.08822, section 2",
+        "five-dimensional essential algebra; the paper prints Z(f) = f d/dx for the superposition f d/du",
+    ),
     ode(
         "Levi, Sekera, Winternitz: Painleve III (a) al = be = ga = de = 0",
         "D(y(x), (x, 2)) - (D(y(x), x)**2/y(x) - D(y(x), x)/x + (0*y(x)**2 + 0)/x + 0*y(x)**3 + 0/y(x))",
