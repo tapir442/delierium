@@ -17208,6 +17208,314 @@ HUANG_ZHOU_SOURCE = (
 )
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
+    pdes(
+        "Popovych, Ivanova, Eshraghi 1.1: i psi_t + psi_xx + |psi|**gam psi + V psi = 0, V = i W(t)",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*u(x, t) - (W(t))*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*v(x, t) + (W(t))*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        3,
+        [
+            ("0", "0", "-v", "u"),
+            ("1", "0", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 1",
+        "W arbitrary; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 1.3: i psi_t + psi_xx + |psi|**gam psi + V psi = 0, V = i nu/t",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*u(x, t) - (nu/t)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*v(x, t) + (nu/t)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "0", "-v", "u"),
+            ("1", "0", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 1",
+        "nu != 0; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 2.0: i psi_t + psi_xx + |psi|**gam psi + V psi = 0, V = V(x)",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*u(x, t) + (Vr(x))*u(x, t) - (Vi(x))*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*v(x, t) + (Vr(x))*v(x, t) + (Vi(x))*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        2,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 2",
+        "Vr, Vi arbitrary, gam != 4; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 2.1: i psi_t + psi_xx + |psi|**gam psi + V psi = 0, V = (al + i be)/x**2",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*u(x, t) + (al/x**2)*u(x, t) - (be/x**2)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*v(x, t) + (al/x**2)*v(x, t) + (be/x**2)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        3,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 2",
+        "gam != 4; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 2.3: i psi_t + psi_xx + |psi|**gam psi + V psi = 0, V = i",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*u(x, t) - (1)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*v(x, t) + (1)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 2",
+        "gam != 4; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 2.4: i psi_t + psi_xx + |psi|**gam psi + V psi = 0, V = x + i nu",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*u(x, t) + (x)*u(x, t) - (nu)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*v(x, t) + (x)*v(x, t) + (nu)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 2",
+        "nu != 0, gam != 4; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 2.5: i psi_t + psi_xx + |psi|**gam psi + V psi = 0, V = -x**2 + i nu",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*u(x, t) + (-x**2)*u(x, t) - (nu)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*v(x, t) + (-x**2)*v(x, t) + (nu)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 2",
+        "gam != 4; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 2.6: i psi_t + psi_xx + |psi|**gam psi + V psi = 0, V = x**2 + i nu",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*u(x, t) + (x**2)*u(x, t) - (nu)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*v(x, t) + (x**2)*v(x, t) + (nu)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 2",
+        "nu != +-(4 - gam)/gam, gam != 4; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 2.7: i psi_t + psi_xx + |psi|**gam psi + V psi = 0, V = 0",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*u(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*v(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        5,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 2",
+        "gam != 4; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 2.8: i psi_t + psi_xx + |psi|**gam psi + V psi = 0, V = x",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*u(x, t) + (x)*u(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*v(x, t) + (x)*v(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        5,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 2",
+        "gam != 4; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 2.9: i psi_t + psi_xx + |psi|**gam psi + V psi = 0, V = x**2 + i (4 - gam)/gam",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*u(x, t) + (x**2)*u(x, t) - ((4 - gam)/gam)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**(gam/2)*v(x, t) + (x**2)*v(x, t) + ((4 - gam)/gam)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        5,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 2",
+        "gam != 4; psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 3.1: i psi_t + psi_xx + |psi|**4 psi + V psi = 0, V = (al + i be)/x**2",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*u(x, t) + (al/x**2)*u(x, t) - (be/x**2)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*v(x, t) + (al/x**2)*v(x, t) + (be/x**2)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 3",
+        "psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 3.2: i psi_t + psi_xx + |psi|**4 psi + V psi = 0, V = x**2 + (al + i be)/x**2",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*u(x, t) + (x**2 + al/x**2)*u(x, t) - (be/x**2)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*v(x, t) + (x**2 + al/x**2)*v(x, t) + (be/x**2)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 3",
+        "psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 3.3: i psi_t + psi_xx + |psi|**4 psi + V psi = 0, V = -x**2 + (al + i be)/x**2",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*u(x, t) + (-x**2 + al/x**2)*u(x, t) - (be/x**2)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*v(x, t) + (-x**2 + al/x**2)*v(x, t) + (be/x**2)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 3",
+        "psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 3.4: i psi_t + psi_xx + |psi|**4 psi + V psi = 0, V = i",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*u(x, t) - (1)*v(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*v(x, t) + (1)*u(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        4,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 3",
+        "psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 3.8: i psi_t + psi_xx + |psi|**4 psi + V psi = 0, V = 0",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*u(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*v(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        6,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+            ("1", "0", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 3",
+        "psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 3.9: i psi_t + psi_xx + |psi|**4 psi + V psi = 0, V = x",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*u(x, t) + (x)*u(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*v(x, t) + (x)*v(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        6,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 3",
+        "psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 3.10: i psi_t + psi_xx + |psi|**4 psi + V psi = 0, V = x**2",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*u(x, t) + (x**2)*u(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*v(x, t) + (x**2)*v(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        6,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 3",
+        "psi = u + i v",
+    ),
+    pdes(
+        "Popovych, Ivanova, Eshraghi 3.11: i psi_t + psi_xx + |psi|**4 psi + V psi = 0, V = -x**2",
+        [
+            "-D(v(x, t), t) + D(u(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*u(x, t) + (-x**2)*u(x, t)",
+            "D(u(x, t), t) + D(v(x, t), (x, 2)) + (u(x, t)**2 + v(x, t)**2)**2*v(x, t) + (-x**2)*v(x, t)",
+        ],
+        ("x", "t"),
+        ("u", "v"),
+        6,
+        [
+            ("0", "0", "-v", "u"),
+            ("0", "1", "0", "0"),
+        ],
+        "Popovych, Ivanova, Eshraghi, Group classification of (1+1)-dimensional Schrodinger equations with potentials and power nonlinearities, math-ph/0311039, Table 3",
+        "psi = u + i v",
+    ),
     odes(
         "Boyko, Popovych, Shapoval: x'' = J x, J = J(1, 1) + J(2, 1)",
         [
