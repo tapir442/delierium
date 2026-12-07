@@ -2026,7 +2026,7 @@ def _ode_system_reduction(
             if d.expr in rhs and d.derivative_count >= rhs[d.expr][0]
         ]
 
-    _check_termination(rhs, reducible)
+    _check_termination(rhs)
 
     def reduce_on_system(expr: Expr) -> Expr:
         while derivatives := reducible(expr):
@@ -2071,24 +2071,24 @@ def _solved_form(
     return rhs
 
 
-def _check_termination(
-    rhs: dict[Expr, tuple[Integer, Expr]], reducible: Callable[[Expr], list[Derivative]]
-) -> None:
+def _check_termination(rhs: dict[Expr, tuple[Integer, Expr]]) -> None:
     """For the reduction to terminate, there has to be an orderly ranking
-    (by order, then by the dependent variable) in which every reducible
-    derivative on the right-hand side of an equation is lower than its
-    leader: then every replacement brings in lower derivatives only, also
-    after differentiation.
+    (by order, then by the dependent variable) in which every derivative
+    on the right-hand side of an equation is lower than its leader: then
+    every replacement brings in lower derivatives only, also after
+    differentiation. Every derivative, not only those reducible as they
+    stand: x1' = x2', x2'' = x1'' would never end (#176).
 
     >>> from sympy import Function, symbols
     >>> t = symbols("t")
     >>> x1, x2 = Function("x1")(t), Function("x2")(t)
     >>> oscillator = [x1.diff(t) - x2, x2.diff(t) + x1]
-    >>> from sympy import Derivative
-    >>> def reducible(e):
-    ...     return list(e.atoms(Derivative))
-    >>> _check_termination({x1: (1, x2), x2: (1, -x1)}, reducible)
-    >>> _check_termination({x1: (1, x2.diff(t)), x2: (1, x1.diff(t))}, reducible)
+    >>> _check_termination({x1: (1, x2), x2: (1, -x1)})
+    >>> _check_termination({x1: (1, x2.diff(t)), x2: (1, x1.diff(t))})
+    Traceback (most recent call last):
+    ...
+    NotImplementedError: the reduction of the system by its equations may not terminate
+    >>> _check_termination({x1: (1, x2.diff(t)), x2: (2, x1.diff(t, 2))})
     Traceback (most recent call last):
     ...
     NotImplementedError: the reduction of the system by its equations may not terminate
@@ -2099,7 +2099,8 @@ def _check_termination(
         return all(
             (d.derivative_count, rank[d.expr]) < (n, rank[f])
             for f, (n, value) in rhs.items()
-            for d in reducible(value)
+            for d in value.atoms(Derivative)
+            if d.expr in rank
         )
 
     if not any(is_orderly_ranking(ranking) for ranking in permutations(rhs)):

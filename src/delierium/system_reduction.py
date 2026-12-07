@@ -114,10 +114,14 @@ def _leader_of(
 
 
 def _orderly(rhs: dict[Expr, tuple[tuple[int, ...], Expr]], indep: list[Symbol]) -> bool:
-    """Whether some ranking of the dependent variables puts every reducible
-    derivative in the values of rhs below the leader it is the value of
-    (order first, then the rank of the dependent variable), so that the
-    reduction terminates.
+    """Whether some orderly ranking puts every derivative in the values of
+    rhs below the leader it is the value of, so that the reduction
+    terminates. A ranking compares the order first, then the dependent
+    variables (by a rank) and the orders by each variable (in some order of
+    the variables), either one first; differentiation keeps it. All the
+    derivatives count, not only those reducible as they stand: a value
+    differentiated can contain derivatives of leaders (CRC 2, 15.8, F_x =
+    f(P_x, ...), P_xxx = g(F_xxx, ...) never ended, #176).
 
     >>> from sympy import Function, symbols
     >>> x, t = symbols("x t")
@@ -126,23 +130,30 @@ def _orderly(rhs: dict[Expr, tuple[tuple[int, ...], Expr]], indep: list[Symbol])
     True
     >>> _orderly({u: ((1, 0), v.diff(t)), v: ((0, 1), u.diff(x, 2))}, [x, t])
     False
+    >>> _orderly({u: ((1, 0), v.diff(x)), v: ((3, 0), u.diff(x, 3))}, [x, t])
+    False
     """
-
-    def key(f: Expr, counts: tuple[int, ...], rank: dict[Expr, int]) -> tuple[Any, ...]:
-        return (sum(counts), rank[f], counts)
-
-    reducible = [
-        (f, lead, d)
+    pairs = [
+        (f, lead, d.expr, _multi_index(d, indep))
         for f, (lead, value) in rhs.items()
         for d in value.atoms(Derivative)
-        if _leader_of(rhs, d, indep) is not None
+        if d.expr in rhs
     ]
+
+    def below(rank: dict[Expr, int], q: tuple[int, ...], function_first: bool) -> bool:
+        def key(f: Expr, counts: tuple[int, ...]) -> tuple[Any, ...]:
+            ordered = tuple(counts[i] for i in q)
+            if function_first:
+                return (sum(counts), rank[f], ordered)
+            return (sum(counts), ordered, rank[f])
+
+        return all(key(g, counts) < key(f, lead) for f, lead, g, counts in pairs)
+
     return any(
-        all(
-            key(d.expr, _multi_index(d, indep), rank) < key(f, lead, rank)
-            for f, lead, d in reducible
-        )
-        for rank in ({f: i for i, f in enumerate(p)} for p in permutations(rhs))
+        below({f: i for i, f in enumerate(p)}, q, function_first)
+        for p in permutations(rhs)
+        for q in permutations(range(len(indep)))
+        for function_first in (True, False)
     )
 
 
