@@ -19643,6 +19643,164 @@ PAPERS_188 = [
 ]
 
 
+STEPHANI = (
+    "Stephani, Differential Equations: Their Solution Using Symmetries (ed. MacCallum, CUP 1989)"
+)
+# #193: worked examples and exercises of Stephani's book
+STEPHANI_1989 = [
+    ode(
+        "Stephani (4.12): y'' = x**n y**2",
+        "D(y(x), (x, 2)) - x**n*y(x)**2",
+        1,
+        [
+            ("x", "-(n + 2)*y"),
+        ],
+        f"{STEPHANI}, Table 4.1",
+        "n != 0, -5, -15/7, -20/7",
+    ),
+    ode(
+        "Stephani (7.63): y'' = x**(-5) y**2",
+        "D(y(x), (x, 2)) - x**(-5)*y(x)**2",
+        2,
+        [
+            ("-x**2", "-x*y"),
+            ("-x", "-3*y"),
+        ],
+        f"{STEPHANI}, Table 4.1, (7.64)",
+    ),
+    ode(
+        "Stephani (4.20): y'' = (x - y) y'**3",
+        "D(y(x), (x, 2)) - (x - y(x))*D(y(x), x)**3",
+        8,
+        [
+            ("1", "1"),
+        ],
+        f"{STEPHANI}, (4.20), (7.51)",
+        "x <-> y gives y'' = x - y",
+    ),
+    ode(
+        "Stephani (4.30): y'' = x y + exp(y') + exp(-y')",
+        "D(y(x), (x, 2)) - (x*y(x) + exp(D(y(x), x)) + exp(-D(y(x), x)))",
+        0,
+        [],
+        f"{STEPHANI}, (4.30)",
+    ),
+    ode(
+        "Stephani (5.9): y' = 1 + tan(x - y)/x",
+        "D(y(x), x) - (1 + tan(x - y(x))/x)",
+        INFINITE,
+        [
+            ("0", "1/(x*cos(x - y))"),
+        ],
+        f"{STEPHANI}, Section 5.1",
+    ),
+    ode(
+        "Stephani (7.70): y'' = 2 y' - y + (y' - y)/x",
+        "D(y(x), (x, 2)) - (2*D(y(x), x) - y(x) + (D(y(x), x) - y(x))/x)",
+        8,
+        [
+            ("0", "exp(x)"),
+            ("1/(2*x)", "y/(2*x)"),
+        ],
+        f"{STEPHANI}, (7.70), (7.71)",
+        "linear",
+    ),
+    ode(
+        "Stephani Exercise 7.6.5: y'' = y + x**2",
+        "D(y(x), (x, 2)) - (y(x) + x**2)",
+        8,
+        [
+            ("0", "exp(x)"),
+            ("0", "exp(-x)"),
+        ],
+        f"{STEPHANI}, Exercise 7.6.5",
+    ),
+    ode(
+        "Stephani (8.11): y'' = 2 y'**2 cot(y) + sin(y) cos(y)",
+        "D(y(x), (x, 2)) - (2*D(y(x), x)**2*cot(y(x)) + sin(y(x))*cos(y(x)))",
+        8,
+        [
+            ("1", "0"),
+            ("cot(y)*cos(x)", "sin(x)"),
+            ("-cot(y)*sin(x)", "cos(x)"),
+        ],
+        f"{STEPHANI}, (8.11), (8.12)",
+        "geodesics on the sphere; the book lists the rotations, the equation is linearizable",
+    ),
+    ode(
+        "Stephani Exercise 8.4.2: 3 y y'' = 5 y'**2",
+        "3*y(x)*D(y(x), (x, 2)) - 5*D(y(x), x)**2",
+        8,
+        [
+            ("1", "0"),
+            ("x", "0"),
+            ("0", "y"),
+        ],
+        f"{STEPHANI}, Exercise 8.4.2",
+    ),
+    ode(
+        "Stephani Exercise 8.4.4: y'' = 2 (x y' - y)/x**2",
+        "D(y(x), (x, 2)) - 2*(x*D(y(x), x) - y(x))/x**2",
+        8,
+        [
+            ("y", "x + 2*y**2/x"),
+            ("-y/x", "x**2 - y**2/x**2"),
+            ("1 + x**2", "2*x*y + y/x"),
+        ],
+        f"{STEPHANI}, Exercise 8.4.4",
+        "erratum: the book prints X1 = y d/dx - x d/dy, no symmetry; y d/dx + (x + 2 y**2/x) d/dy (u = y/x gives u'' = 0)",
+    ),
+    ode(
+        "Stephani (9.28): y''' = y y'' - y'**2",
+        "D(y(x), (x, 3)) - (y(x)*D(y(x), (x, 2)) - D(y(x), x)**2)",
+        2,
+        [
+            ("1", "0"),
+            ("x", "-y"),
+        ],
+        f"{STEPHANI}, (9.28), (9.29)",
+    ),
+    ode(
+        "Stephani Exercise 9.6.4: 4 y**2 y''' - 18 y y' y'' + 15 y'**3 = 0",
+        "4*y(x)**2*D(y(x), (x, 3)) - 18*y(x)*D(y(x), x)*D(y(x), (x, 2)) + 15*D(y(x), x)**3",
+        7,
+        [
+            ("1", "0"),
+            ("x", "0"),
+            ("0", "y"),
+        ],
+        f"{STEPHANI}, Exercise 9.6.4",
+    ),
+    pdes(
+        "Stephani (16.30): gas dynamics u_y = v_x, u u_x + v_y = 0",
+        ["D(u(x, y), y) - D(v(x, y), x)", "u(x, y)*D(u(x, y), x) + D(v(x, y), y)"],
+        ("x", "y"),
+        ("u", "v"),
+        INFINITE,
+        [
+            ("x", "0", "2*u", "3*v"),
+            ("x", "y", "0", "0"),
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+        ],
+        f"{STEPHANI}, (16.30), (16.37)",
+    ),
+    pde(
+        "Stephani (16.70): Robinson-Trautman P (P_xx + P_yy) - (P_x**2 + P_y**2) + 3 sqrt(2) x = 0",
+        "P(x, y)*(D(P(x, y), (x, 2)) + D(P(x, y), (y, 2))) - (D(P(x, y), x)**2 + D(P(x, y), y)**2) + 3*sqrt(2)*x",
+        ("x", "y"),
+        3,
+        [
+            ("x", "y", "3*P/2"),
+            ("x*y", "(y**2 - x**2)/2", "3*y*P/2"),
+            ("0", "1", "0"),
+        ],
+        f"{STEPHANI}, (16.70), (18.28)",
+        u="P",
+    ),
+]
+
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -19693,4 +19851,5 @@ CATALOG = (
     + PAPERS_160
     + PAPERS_160B
     + PAPERS_188
+    + STEPHANI_1989
 )
