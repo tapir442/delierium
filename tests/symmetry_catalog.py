@@ -17205,6 +17205,22 @@ SRC_2408_07426 = "Gervang, Luesink, Symmetry groups of geodesic equations with a
 # #188: candidates from the papers of #187 (some_papers/sources-187)
 PAPERS_188 = [
     ode(
+        "Mancas (17): y'' = A x**(-(n + 3)/2) y**n",
+        "D(y(x), (x, 2)) - A*x**(-(n + 3)/2)*y(x)**n",
+        1,
+        [("2*x", "y")],
+        "Mancas, Two integrable classes of Emden-Fowler equations with applications in astrophysics and cosmology, arXiv:1604.04807, (17)",
+        "n != 1; the integral of Djukic (20) is no point symmetry",
+    ),
+    ode(
+        "Mancas (28): y'' = A x**(-(n + 3)) y**n",
+        "D(y(x), (x, 2)) - A*x**(-(n + 3))*y(x)**n",
+        2,
+        [("(n - 1)*x", "(n + 1)*y"), ("x**2", "x*y")],
+        "Mancas, Two integrable classes of Emden-Fowler equations with applications in astrophysics and cosmology, arXiv:1604.04807, (28)",
+        "n != 1; equivalent to w'' = A w**n (30)",
+    ),
+    ode(
         "Ndogmo (3.12a), p = 0: y'' = A(x) y' + F(y), A = 0, F = y**2",
         "D(y(x), (x, 2)) - (0)*D(y(x), x) - (y(x)**2)",
         2,
