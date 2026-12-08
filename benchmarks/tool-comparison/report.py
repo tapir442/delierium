@@ -1312,6 +1312,15 @@ def link_summary(text):
     return "\n".join(lines)
 
 
+def table_of_contents(text):
+    """A table of contents of the sections and subsections, before the summary."""
+    lines = ["## Contents", ""]
+    for level, title, anchor in github_anchors(text):
+        if 2 <= level <= 3:
+            lines.append(f"{'  ' * (level - 2)}- [{re.sub(r'<[^>]+>', '', title)}](#{anchor})")
+    return text.replace("## Summary", "\n".join(lines) + "\n\n\n## Summary", 1)
+
+
 def main():
     parts = {}
     parts["sympy"] = section_sympy()
@@ -1341,8 +1350,8 @@ def main():
     page = '---\n\n<div style="page-break-before: always"></div>\n\n'
     tools = [page + part for part in parts.values()]
     c = counts()
-    print(link_summary(markup("\n\n".join([HEADER.format(**c), summary(), section_performance(), *tools, page + JANET.format(**c),
-                                 TODAY.format(**c), ERRATA, REPRO]))))
+    print(table_of_contents(link_summary(markup("\n\n".join([HEADER.format(**c), summary(), section_performance(), *tools, page + JANET.format(**c),
+                                 TODAY.format(**c), ERRATA, REPRO])))))
 
 
 if __name__ == "__main__":

@@ -35,6 +35,37 @@ comparisons over the limits; such entries are counted in each tool's table but g
 paragraph.
 
 
+## Contents
+
+- [Summary](#summary)
+- [Performance](#performance)
+- [SymPy](#sympy)
+  - [Entries that differ (39)](#entries-that-differ-39)
+- [sympy-extras](#sympy-extras)
+  - [Wrong generators (0)](#wrong-generators-0)
+  - [Published generators rejected (66)](#published-generators-rejected-66)
+  - [Fewer generators than the dimension (350)](#fewer-generators-than-the-dimension-350)
+  - [Kamke chapters 1 and 2](#kamke-chapters-1-and-2)
+- [LIEPDE (REDUCE)](#liepde-reduce)
+  - [Entries that differ (75)](#entries-that-differ-75)
+- [ReLie (REDUCE)](#relie-reduce)
+  - [Entries that differ (51)](#entries-that-differ-51)
+- [DIMSYM (REDUCE)](#dimsym-reduce)
+  - [Entries that differ (12)](#entries-that-differ-12)
+- [SPDE (REDUCE)](#spde-reduce)
+  - [Entries that differ (256)](#entries-that-differ-256)
+- [MathLie (Mathematica)](#mathlie-mathematica)
+  - [Entries that differ (81)](#entries-that-differ-81)
+- [symmgrp2020 (Maxima)](#symmgrp2020-maxima)
+  - [Entries that differ (18)](#entries-that-differ-18)
+- [BLAD (DifferentialAlgebra)](#blad-differentialalgebra)
+  - [Entries that differ (0)](#entries-that-differ-0)
+- [Janet bases, Groebner bases, Lie algebras](#janet-bases-groebner-bases-lie-algebras)
+- [delierium alone](#delierium-alone)
+- [Errors in the sources](#errors-in-the-sources)
+- [Reproduction](#reproduction)
+
+
 ## Summary
 
 | tool | computes | entries compared | same as delierium | differ |
