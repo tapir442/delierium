@@ -6,6 +6,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* Code quality: `lists.py` with the Wolfram Language list functions missing from itertools/more-itertools; list handling by more-itertools idioms ([#231](https://github.com/tapir442/delierium/issues/231))
 * Catalogue: linear and first-order PDEs from EqWorld (Polyanin) ([#195](https://github.com/tapir442/delierium/issues/195))
 * Catalogue: 2D cubic Schroedinger system from LieNLSD; its claimed generators checked ([#174](https://github.com/tapir442/delierium/issues/174))
 * Catalogue: Schwarz canonical forms (Examples 6.5-6.36), Olver Examples 2.58, 2.62, 2.65, Arrigo Examples 2.3, 2.12-2.16, Bluman-Kumei Exercises 3.3-7.2 ([#178](https://github.com/tapir442/delierium/issues/178))
