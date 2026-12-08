@@ -26603,6 +26603,33 @@ ALGA_3_NONLOCAL = (
     "Ibragimov, The answer to the question put to me by L.V. Ovsyannikov 33 years ago, "
     "Archives of ALGA, vol. 3 (2006)"
 )
+ALGA_4 = "Archives of ALGA, vol. 4 (2007)"
+ALGA_4_SACHS = (
+    "Ibragimov, Wessels, Ellis, Group classification of the Sachs equations for a radiating "
+    f"axisymmetric, non-rotating, vacuum space-time, {ALGA_4}, pp. 1-18"
+)
+ALGA_4_FACTORS = f"Ibragimov, Khabirov, Existence of integrating factors for higher-order ODEs, {ALGA_4}, pp. 61-70"
+ALGA_4_RICCATI = (
+    "Ibragimov, Integration of second-order linear equations via linearization of Riccati's "
+    f"equations, {ALGA_4}, pp. 71-75"
+)
+ALGA_4_ORDER = (
+    "Ibragimov, Meleshko, Linearization of second-order ODEs by changing the order, "
+    f"{ALGA_4}, pp. 76-100"
+)
+ALGA_4_FOURTH = (
+    "Ibragimov, Meleshko, Suksern, Linearization of fourth-order ODEs by point transformations, "
+    f"{ALGA_4}, pp. 113-135"
+)
+ALGA_4_NONLOCAL = (
+    f"Ibragimov, Yasar, Non-local conservation laws in fluid dynamics, {ALGA_4}, pp. 136-150"
+)
+ALGA_9 = "Archives of ALGA, vol. 9 (2012)"
+ALGA_9_BUBBLES = f"Ibragimov, Karagozlu, Khamitova, Group analysis of acoustic waves in a fluid with bubbles, {ALGA_9}, pp. 73-78"
+ALGA_9_ZONAL = (
+    "Ibragimov, Ibragimov, Group analysis of a model of nonlinear atmospheric zonal flows "
+    f"in a thin rotating spherical shell, {ALGA_9}, pp. 27-38"
+)
 # #196: Archives of ALGA, vol. 3: equations together with their adjoint equations
 ALGA_3_ODES = [
     pdes(
@@ -26710,6 +26737,317 @@ ALGA_3_ODES = [
         ],
         f"{IBRAGIMOV_SW1}, Example 21.25, (5.50)",
         "linear; homogeneous case f = 0 of (5.50)",
+    ),
+    # #196: Archives of ALGA, vol. 4 (2007)
+    pdes(
+        "Ibragimov-Wessels-Ellis (4.12): Sachs equations with vanishing potential, q'' = 0, Q'' = 0",
+        ["D(q(r), (r, 2))", "D(Q(r), (r, 2))"],
+        ("r",),
+        ("q", "Q"),
+        15,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("0", "0", "1"),
+            ("r", "0", "0"),
+            ("q", "0", "0"),
+            ("Q", "0", "0"),
+            ("0", "r", "0"),
+            ("0", "q", "0"),
+            ("0", "Q", "0"),
+            ("0", "0", "r"),
+            ("0", "0", "q"),
+            ("0", "0", "Q"),
+            ("r**2", "r*q", "r*Q"),
+            ("r*q", "q**2", "q*Q"),
+            ("r*Q", "q*Q", "Q**2"),
+        ],
+        f"{ALGA_4_SACHS}, (4.12), (4.13)",
+        "",
+    ),
+    pdes(
+        "Ibragimov-Wessels-Ellis (2.1): Sachs equations, constant potential Psi = omega**2",
+        ["D(q(r), (r, 2)) + (omega**2)*q(r)", "D(Q(r), (r, 2)) - (omega**2)*Q(r)"],
+        ("r",),
+        ("q", "Q"),
+        7,
+        [
+            ("0", "q", "0"),
+            ("0", "0", "Q"),
+            ("1", "0", "0"),
+            ("0", "cos(omega*r)", "0"),
+            ("0", "sin(omega*r)", "0"),
+            ("0", "0", "exp(omega*r)"),
+            ("0", "0", "exp(-omega*r)"),
+        ],
+        f"{ALGA_4_SACHS}, (4.1), (4.4)",
+        "q'' + Psi(r) q = 0, Q'' - Psi(r) Q = 0; Psi_0 = Psi",
+    ),
+    pdes(
+        "Ibragimov-Wessels-Ellis (2.1): Sachs equations, Psi = C/r**2",
+        ["D(q(r), (r, 2)) + (C/r**2)*q(r)", "D(Q(r), (r, 2)) - (C/r**2)*Q(r)"],
+        ("r",),
+        ("q", "Q"),
+        7,
+        [
+            ("0", "q", "0"),
+            ("0", "0", "Q"),
+            ("r", "0", "0"),
+            ("0", "r**(1/2 - sqrt(1 - 4*C)/2)", "0"),
+            ("0", "r**(1/2 + sqrt(1 - 4*C)/2)", "0"),
+            ("0", "0", "r**(1/2 - sqrt(4*C + 1)/2)"),
+            ("0", "0", "r**(1/2 + sqrt(4*C + 1)/2)"),
+        ],
+        f"{ALGA_4_SACHS}, (4.5), (4.6)",
+        "C generic",
+    ),
+    pdes(
+        "Ibragimov-Wessels-Ellis (2.1): Sachs equations, Psi = C/(r**2 + 1)**2",
+        ["D(q(r), (r, 2)) + (C/(r**2 + 1)**2)*q(r)", "D(Q(r), (r, 2)) - (C/(r**2 + 1)**2)*Q(r)"],
+        ("r",),
+        ("q", "Q"),
+        7,
+        [
+            ("0", "q", "0"),
+            ("0", "0", "Q"),
+            ("r**2 + 1", "r*q", "r*Q"),
+        ],
+        f"{ALGA_4_SACHS}, (4.7), (4.8)",
+        "generators not complete: the four superposition generators k(r) d/dq, l(r) d/dQ are left out",
+    ),
+    pdes(
+        "Ibragimov-Wessels-Ellis (4.10): Sachs equations, Psi = omega**2/(a**2 r**2 - 2 a r + 1)**2",
+        [
+            "D(q(r), (r, 2)) + (omega**2/(a**2*r**2 - 2*a*r + 1)**2)*q(r)",
+            "D(Q(r), (r, 2)) - (omega**2/(a**2*r**2 - 2*a*r + 1)**2)*Q(r)",
+        ],
+        ("r",),
+        ("q", "Q"),
+        7,
+        [
+            ("0", "q", "0"),
+            ("0", "0", "Q"),
+            ("a**2*r**2 - 2*a*r + 1", "a**2*r*q", "a**2*r*Q"),
+        ],
+        f"{ALGA_4_SACHS}, Example, (4.10)",
+        "generators not complete: the superposition generators from the solutions (4.11) are left out",
+    ),
+    ode(
+        "Ibragimov-Khabirov (4.9): y'' + y'**2/y + 3 y'/x = 0",
+        "D(y(x), (x, 2)) + D(y(x), x)**2/y(x) + 3*D(y(x), x)/x",
+        8,
+        [
+            ("0", "y"),
+            ("x", "0"),
+            ("0", "1/y"),
+            ("x**3", "0"),
+            ("0", "1/(x**2*y)"),
+            ("x**3*y**2", "0"),
+            ("-1/x", "y/x**2"),
+            ("-x*y**2", "y**3"),
+        ],
+        f"{ALGA_4_FACTORS}, Example 4.2",
+        "integrating factors x y and x**3 y; u = y**2 linearizes it",
+    ),
+    ode(
+        "Ibragimov-Khabirov (4.14): y y'' - y'**2 - (x + x**2) y' + (2 x + 1) y = 0",
+        "y(x)*D(y(x), (x, 2)) - D(y(x), x)**2 - (x + x**2)*D(y(x), x) + (2*x + 1)*y(x)",
+        0,
+        [],
+        f"{ALGA_4_FACTORS}, Example 4.3",
+        "no point symmetries; integrated with the integrating factor 1/y**2",
+    ),
+    ode(
+        "Ibragimov (2.10): y'' + (1 - 2/x**2) y' - 2 y/x**2 = 0",
+        "D(y(x), (x, 2)) + (1 - 2/x**2)*D(y(x), x) - 2*y(x)/x**2",
+        8,
+        [
+            ("0", "y"),
+            ("0", "exp(-x)"),
+        ],
+        f"{ALGA_4_RICCATI}, Example 2.2",
+        "linear; generators not complete",
+    ),
+    ode(
+        "Ibragimov-Meleshko (4.93): y'' - 3 y'**2/y + x y**4 = 0",
+        "D(y(x), (x, 2)) - 3*D(y(x), x)**2/y(x) + x*y(x)**4",
+        1,
+        [
+            ("-x", "y"),
+        ],
+        f"{ALGA_4_ORDER}, Example 1",
+        "not linearizable by point transformations",
+    ),
+    ode(
+        "Ibragimov-Meleshko (4.94): y'' - 3 y'**2/y + k y**4 = 0",
+        "D(y(x), (x, 2)) - 3*D(y(x), x)**2/y(x) + k*y(x)**4",
+        2,
+        [
+            ("1", "0"),
+            ("-3*x/2", "y"),
+        ],
+        f"{ALGA_4_ORDER}, Example 2",
+        "linearizable by a contact transformation after the Riccati substitution",
+    ),
+    ode(
+        "Ibragimov-Meleshko (4.97): y'' - 3 y'**2/y + y**3 (x + 1) = 0",
+        "D(y(x), (x, 2)) - 3*D(y(x), x)**2/y(x) + y(x)**3*(x + 1)",
+        8,
+        [
+            ("0", "y**3"),
+            ("0", "x*y**3"),
+            ("1", "-x**2*y**3/2"),
+            ("x", "x**2*y**3*(-x - 2)/2"),
+            ("0", "-x**3*y**3/3 - x**2*y**3 + y"),
+            ("-2*x**2", "2*x**4*y**3/3 + x**3*y**3 + x*y"),
+        ],
+        f"{ALGA_4_ORDER}, Example 3",
+        "linearizable by a point transformation; generators not complete",
+    ),
+    ode(
+        "Ibragimov-Meleshko (4.97): y'' - 3 y'**2/y + y**2 (y**2 + 1) = 0",
+        "D(y(x), (x, 2)) - 3*D(y(x), x)**2/y(x) + y(x)**2*(y(x)**2 + 1)",
+        1,
+        [
+            ("1", "0"),
+        ],
+        f"{ALGA_4_ORDER}, Example 3",
+        "erratum: the paper calls it linearizable by a point transformation; Lie's test fails (with A2 = 3/y the y-free term must be a y + b y**3), dimension 1; y (y**2 + 1) instead of y**2 (y**2 + 1) gives dimension 8",
+    ),
+    ode(
+        "Ibragimov-Meleshko-Suksern (4.1): fourth-order ODE linearizable to u'''' + u = 0",
+        "x**2*y(x)*(2*D(y(x), (x, 4)) + y(x)) + 8*x**2*D(y(x), x)*D(y(x), (x, 3)) + 16*x*y(x)*D(y(x), (x, 3)) + 6*x**2*D(y(x), (x, 2))**2 + 48*x*D(y(x), x)*D(y(x), (x, 2)) + 24*y(x)*D(y(x), (x, 2)) + 24*D(y(x), x)**2",
+        6,
+        [
+            ("0", "y"),
+            ("1", "-y/x"),
+        ],
+        f"{ALGA_4_FOURTH}, Example 1",
+        "t = x, u = x**2 y**2 maps it to u'''' + u = 0; generators not complete",
+    ),
+    ode(
+        "Ibragimov-Meleshko-Suksern (4.5): third member of the Riccati hierarchy",
+        "D(y(x), (x, 3)) + 4*y(x)*D(y(x), (x, 2)) + 3*D(y(x), x)**2 + 6*y(x)**2*D(y(x), x) + 4*y(x)**4",
+        2,
+        [
+            ("1", "0"),
+            ("-x", "y"),
+        ],
+        f"{ALGA_4_FOURTH}, Example 2",
+        "",
+    ),
+    ode(
+        "Ibragimov-Meleshko-Suksern (4.6): Riccati hierarchy after y = a w'/w",
+        "y(x)**3*D(y(x), (x, 4)) + 4*(a - 1)*y(x)**2*D(y(x), x)*D(y(x), (x, 3)) + 3*(a - 1)*y(x)**2*D(y(x), (x, 2))**2 + 6*(a - 1)*(a - 2)*y(x)*D(y(x), x)**2*D(y(x), (x, 2)) + (a - 1)*(a - 2)*(a - 3)*D(y(x), x)**4",
+        8,
+        [
+            ("0", "y"),
+            ("1", "0"),
+            ("x", "0"),
+            ("0", "y**(1 - a)"),
+            ("0", "x*y**(1 - a)"),
+            ("0", "x**2*y**(1 - a)"),
+            ("0", "x**3*y**(1 - a)"),
+            ("a*x**2/3", "x*y"),
+        ],
+        f"{ALGA_4_FOURTH}, Example 2",
+        "w is written y; u = y**a maps it to u'''' = 0; a generic",
+    ),
+    ode(
+        "Ibragimov-Meleshko-Suksern (4.11): travelling waves of the Boussinesq equation",
+        "D(y(x), (x, 4)) + (y(x) + c**2)*D(y(x), (x, 2)) + D(y(x), x)**2",
+        2,
+        [
+            ("1", "0"),
+            ("-x/2", "c**2 + y"),
+        ],
+        f"{ALGA_4_FOURTH}, Example 3",
+        "D is written c; not linearizable",
+    ),
+    ode(
+        "Ibragimov-Meleshko-Suksern (4.13): fourth-order ODE linearizable to u'''' + u' + u = 0",
+        "D(y(x), (x, 4)) - 10/D(y(x), x)*D(y(x), (x, 2))*D(y(x), (x, 3)) + (15*D(y(x), (x, 2))**3 - x*D(y(x), x)**7 - D(y(x), x)**6)/D(y(x), x)**2",
+        6,
+        [
+            ("0", "1"),
+            ("x", "0"),
+        ],
+        f"{ALGA_4_FOURTH}, Example 4",
+        "t = y, u = x (hodograph) maps it to u'''' + u' + u = 0; generators not complete",
+    ),
+    pdes(
+        "Ibragimov-Yasar (3.8): one-dimensional polytropic gas dynamics, A = gamma p",
+        [
+            "D(rho(t, x), t) + u(t, x)*D(rho(t, x), x) + rho(t, x)*D(u(t, x), x)",
+            "rho(t, x)*(D(u(t, x), t) + u(t, x)*D(u(t, x), x)) + D(p(t, x), x)",
+            "D(p(t, x), t) + u(t, x)*D(p(t, x), x) + g*p(t, x)*D(u(t, x), x)",
+        ],
+        ("t", "x"),
+        ("u", "p", "rho"),
+        6,
+        [
+            ("1", "0", "0", "0", "0"),
+            ("0", "1", "0", "0", "0"),
+            ("t", "x", "0", "0", "0"),
+            ("0", "t", "1", "0", "0"),
+            ("t", "0", "-u", "0", "2*rho"),
+            ("0", "0", "0", "p", "rho"),
+        ],
+        f"{ALGA_4_NONLOCAL}, (3.13), (3.14)",
+        "gamma = g generic",
+    ),
+    # #196: Archives of ALGA, vol. 9 (2012)
+    pdes(
+        "Ibragimov-Karagozlu-Khamitova (1.2): acoustic waves in a fluid with bubbles",
+        [
+            "D(u(t, x), (x, 2)) - D(u(t, x), (t, 2))/c**2 + a*D(w(t, x), (t, 2)) + eps*D(u(t, x)**2, (t, 2))",
+            "D(w(t, x), (t, 2)) + b*w(t, x)*(1 - k*w(t, x)) + d*u(t, x)",
+        ],
+        ("t", "x"),
+        ("u", "w"),
+        2,
+        [("1", "0", "0", "0"), ("0", "1", "0", "0")],
+        f"{ALGA_9_BUBBLES}, (1.2), section 3",
+        "alpha = a, beta = b, gamma = k, delta = d, epsilon = eps",
+    ),
+    pde(
+        "Ibragimov-Karagozlu-Khamitova (1.1): acoustic waves in a fluid with bubbles, u eliminated",
+        "-b*(D(w(t, x)*(1 - k*w(t, x)), (x, 2)) - D(w(t, x)*(1 - k*w(t, x)), (t, 2))/c**2)/d + a*D(w(t, x), (t, 2))",
+        ("t", "x"),
+        3,
+        [("1", "0", "0"), ("0", "1", "0"), ("t", "x", "0")],
+        f"{ALGA_9_BUBBLES}, (1.1), (3.1)",
+        "the second equation of (1.1), b w (1 - k w) + d u = 0, is algebraic; "
+        "u = -b w (1 - k w)/d is substituted into the first; alpha = a, beta = b, gamma = k, delta = d",
+        u="w",
+    ),
+    pde(
+        "Ibragimov-Ibragimov (1.4): atmospheric zonal flows on a rotating sphere, F(theta) = theta",
+        "D(psi(t, theta, phi), t, theta)*cos(theta) + D(psi(t, theta, phi), t, (theta, 2))*sin(theta) + D(psi(t, theta, phi), t, (phi, 2))/sin(theta) + sin(theta)/R*D(psi(t, theta, phi), phi) + (cos(theta)/sin(theta)*D(psi(t, theta, phi), theta, phi) + D(psi(t, theta, phi), (theta, 2), phi) + D(psi(t, theta, phi), (phi, 3))/sin(theta)**2)*(theta + eps*D(psi(t, theta, phi), theta)) - (cos(theta)/sin(theta) - theta/sin(theta)**2)*D(psi(t, theta, phi), phi) - eps*(cos(theta)/sin(theta)*D(psi(t, theta, phi), (theta, 2)) + D(psi(t, theta, phi), (theta, 3)) + (D(psi(t, theta, phi), theta, (phi, 2)) - D(psi(t, theta, phi), theta))/sin(theta)**2 - 2*cos(theta)/sin(theta)**3*D(psi(t, theta, phi), (phi, 2)))*D(psi(t, theta, phi), phi)",
+        ("t", "theta", "phi"),
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("0", "0", "0", "exp(t)"),
+            ("2*R*eps*t", "0", "-eps*t", "cos(theta) - R*theta**2 - 2*eps*R*psi"),
+            (
+                "0",
+                "eps*sin(phi + t/(2*R))",
+                "eps*cos(theta)/sin(theta)*cos(phi + t/(2*R))",
+                "-(theta + sin(theta)/(2*R))*sin(phi + t/(2*R))",
+            ),
+            (
+                "0",
+                "eps*cos(phi + t/(2*R))",
+                "-eps*cos(theta)/sin(theta)*sin(phi + t/(2*R))",
+                "-(theta + sin(theta)/(2*R))*cos(phi + t/(2*R))",
+            ),
+        ],
+        f"{ALGA_9_ZONAL}, (1.4), (2.1)-(2.4)",
+        "arbitrary F(theta) in the paper, here F = theta (H = theta**2/2); R = R_0, eps = epsilon; "
+        "X3 = lambda(t) d/dpsi with lambda = exp(t); generators() misses X5 and X6, verify() confirms them",
+        u="psi",
     ),
 ]
 
