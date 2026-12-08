@@ -23,6 +23,7 @@ from contextlib import suppress
 from itertools import chain, combinations, islice, product
 from typing import Any
 
+from more_itertools import unique_everseen
 from sympy import (
     Abs,
     Basic,
@@ -297,7 +298,7 @@ def _solutions(ode: Eq, g: Expr) -> Iterator[list[Eq]]:
     hints: list[str] = ["default"]
     with suppress(NotImplementedError, ValueError, RecursionError):
         hints += matching_hints(ode, g, FAST_HINTS)
-    for hint in dict.fromkeys(hints):
+    for hint in unique_everseen(hints):
         try:
             solution = dsolve(ode, g, hint=hint)
         # KeyError, IndexError: raised inside SymPy (KeyError zoo in the
@@ -460,7 +461,7 @@ def differential_invariants(
                 if index and j < index[-1]:
                     continue
                 current[(*index, j)] = [derivative(f, j) for f in values]
-        result += [f for values in current.values() for f in values]
+        result += chain.from_iterable(current.values())
         previous = current
     return result
 

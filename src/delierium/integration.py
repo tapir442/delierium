@@ -59,7 +59,7 @@ import re
 from cmath import isfinite
 from collections.abc import Sequence
 from dataclasses import dataclass
-from itertools import count
+from itertools import count, pairwise
 from typing import Any
 
 from sympy import (
@@ -159,7 +159,7 @@ def _total(f: Expr, t: Symbol, w: Sequence[Symbol]) -> Expr:
     w0*w1 + w0*w2*x + w1**2*x
     """
     f = S(f)
-    return f.diff(t) + sum(w[i + 1] * f.diff(w[i]) for i in range(len(w) - 1))
+    return f.diff(t) + sum(b * f.diff(a) for a, b in pairwise(w))
 
 
 def _prolonged(

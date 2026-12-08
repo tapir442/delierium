@@ -9,6 +9,7 @@ import warnings
 from collections.abc import Iterable, Iterator, Sequence
 from typing import Any
 
+from more_itertools import first
 from sympy import Basic, Derivative, Expr, Function, Integer, S, cancel, diff, symbols
 from sympy.core.function import UndefinedFunction
 
@@ -65,7 +66,7 @@ def variational_derivative(L: Expr, u_in: Expr) -> Expr:
     2*Derivative(u(x), (x, 2))
     """
     if len(u_in.free_symbols) == 1:
-        x = next(iter(u_in.free_symbols))
+        x = first(u_in.free_symbols)
         u = Function(u_in.func.__name__)(x)  # pylint: disable=not-callable
     else:
         raise TypeError("Input function must have exactly one variable.")

@@ -8,6 +8,8 @@ from collections import namedtuple
 from collections.abc import Iterable, Sequence
 from typing import Any
 
+from more_itertools import map_reduce
+
 __all__ = [
     "JanetTree",
     "MultiplierClass",
@@ -219,9 +221,7 @@ class JanetTree:
         indices of the (equal) monomials."""
         if level == self.n:
             return indices
-        groups: dict[int, list[int]] = {}
-        for i in indices:
-            groups.setdefault(self.items[i][0][level], []).append(i)
+        groups = map_reduce(indices, keyfunc=lambda i: self.items[i][0][level])
         return [(d, self._build(groups[d], level + 1)) for d in sorted(groups)]
 
     def multipliers(self) -> dict[Any, list[int]]:

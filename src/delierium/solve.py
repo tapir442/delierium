@@ -86,6 +86,8 @@ from delierium.helpers import (
     matching_hints,
 )
 
+from .lists import contains_only
+
 __all__ = [
     "SolverState",
     "Step",
@@ -418,7 +420,7 @@ def ansatz_generators(  # pylint: disable=too-many-arguments,too-many-locals
     bases: dict[Expr, list[Expr]] = {}
     for f in infinitesimals:
         variables = [v for v in coordinates if v in f.args]
-        own = [g for g in functions if g.free_symbols & set(coordinates) <= set(variables)]
+        own = [g for g in functions if contains_only(g.free_symbols & set(coordinates), variables)]
         basis: list[Expr] = []
         for g in _monomials(own, function_degree):
             for m in _monomials(variables, degree):
@@ -1254,10 +1256,10 @@ def solve_algebraic(state: SolverState) -> bool:
                 continue
             # other unknowns in b only of arguments of g: g stays a function
             # of its arguments (F4(x, t) = q - 1 + 2 F1_t(x, t))
-            if any(b.has(f.func) and not set(f.args) <= set(g.args) for f in others):
+            if any(b.has(f.func) and not contains_only(f.args, g.args) for f in others):
                 continue
             solution = cancel(-b / a)
-            if not solution.free_symbols & set(state.coordinates) <= set(g.args):
+            if not contains_only(solution.free_symbols & set(state.coordinates), g.args):
                 continue
             state.log(f"  algebraic: {e} = 0  ->  {g} = {solution}")
             state.substitute(g, solution)
@@ -1295,7 +1297,7 @@ def integrate_known(state: SolverState) -> bool:
             if c == 0 or any(c.has(f.func) or b.has(f.func) for f in state.functions):
                 continue
             rhs = cancel(-b / c)
-            if not rhs.free_symbols & set(state.coordinates) <= set(g.args):
+            if not contains_only(rhs.free_symbols & set(state.coordinates), g.args):
                 continue
             integral: Basic = rhs
             for _ in range(k):

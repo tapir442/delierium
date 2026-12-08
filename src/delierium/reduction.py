@@ -16,6 +16,7 @@ import random
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from more_itertools import argmin
 from sympy import (
     Add,
     Basic,
@@ -400,7 +401,7 @@ def _without_common_powers(e: Expr, functions: list[Expr]) -> Expr:
             continue
         # the exponent that leaves the simplest ones
         costs = [sum((y - x).count_ops() for y in exponents) for x in exponents]
-        best = exponents[costs.index(min(costs))]
+        best = exponents[argmin(costs)]
         divisor *= base**best
     return powsimp(expand(e / divisor), force=True) if divisor != 1 else e
 
