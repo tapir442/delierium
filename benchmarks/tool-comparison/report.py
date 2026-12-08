@@ -16,6 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 
+import beautify  # noqa: E402  # the layout (benchmarks/tool-comparison/beautify.py)
 from sympy import Derivative, Function, Poly, Subs, Symbol, ode_order, sympify  # noqa: E402
 from sympy.core.function import AppliedUndef  # noqa: E402
 
@@ -841,12 +842,14 @@ def tool_counts():
     ]:
         rows = load(f"{tool}.jsonl")
         compared = [r for r in rows if r.get("status") in ("same dimension", "different dimension")]
-        same = sum(r["status"] == "same dimension" and not listed(r.get("wrong_generators")) for r in compared)
+        # an entry with a published generator outside the tool's span differs too
+        same = sum(r["status"] == "same dimension" and not listed(r.get("wrong_generators"))
+                   and not listed(r.get("catalogue_not_in_span")) for r in compared)
         out.append((label, what, len(compared), same, len(compared) - same))
     rows = [r for r in load("mathlie-compare.jsonl")
             if r.get("status") == "ok" and r.get("dimension") is not None]
     same = sum(str(r["dimension"]) == str(r["expected"]) and not listed(r.get("wrong_generators"))
-               for r in rows)
+               and not listed(r.get("catalogue_not_in_span")) for r in rows)
     out.append(("MathLie 3.0 (Mathematica 15.0)", "generators", len(rows), same, len(rows) - same))
     rows = load("symmgrp.jsonl")
     compared = [r for r in rows if r.get("status") in ("same dimension", "different dimension")]
@@ -1005,7 +1008,7 @@ benchmarks, each with the dimension of its symmetry algebra and the published ge
 Every difference between a tool and delierium was checked against delierium's determining
 equations: a generator is a symmetry if and only if it satisfies them, and the dimension is
 that of the Janet basis. Where a tool and delierium disagreed, delierium was right. For
-each catalogue entry where a tool differs there is a paragraph below: the
+each catalogue entry where a tool differs there is a row in the tool's file in `benchmarks/differences/`: the
 equation, the dimension, what the tool returned, the generators it got wrong or missed, and
 the cause. The dimension given is the catalogue's, the same as delierium's; *rejected*
 generators fail delierium's determining equations (no symmetries); *missing* are published
@@ -1077,7 +1080,7 @@ Books:
   - 10.8, p. 156, anisotropic diffusion: a1 x d/dx + a2 y d/dy - 2 d/du, the sign of 2 d/du is wrong.
   - 10.10, p. 164, both potential hyperbolic heat equations: U4 has 2l - n (2l - m) for l + n (l + m) and is no symmetry.
   - 10.11, p. 169: ν X d/dx for ν x d/dx.
-  - 11.8, p. 193: u-component of X4 -mu (x + gamma t) u/(3 beta) for +mu (x - gamma t) u/(3 beta).
+  - 11.8, p. 193: u-component of X4 -μ (x + γ t) u/(3 β) for +μ (x - γ t) u/(3 β).
   - 11.10, p. 196: X3 = t d/dt + 3x d/dx + 2u d/du is no symmetry; it is x d/dx + u d/du.
   - 12.4.1, p. 209: X5 = x d/dx - u d/du for x d/dx - u/2 d/du.
   - 12.4.2, p. 216: d/dx for x d/dx in Y5; 12.4.3, p. 215: d/dt for t d/dt in X6.
@@ -1098,7 +1101,7 @@ Books:
     sign (σ = x, Kamke 3.7 and 3.33; (6.75) for A and B is right).
   - Theorem 6.33 b), (6.91): ρ<sub>1</sub> = exp ∮ J1 dx + (J2 + σ<sub>yy</sub>/σ<sub>y</sub>) dy, printed with J2 dx
     (Example 6.39 has J1); Example 6.39: J4 = 6x/(y³(x - 1)) = -B1, printed with a minus sign.
-  - Theorem 6.13 b), (6.32): the second equation for ρ lacks the + before (a2 c1/2 - a3)ρ<sub>x</sub>.
+  - Theorem 6.13 b), (6.32): the second equation for ρ lacks the + before (a2 c<sub>1</sub>/2 - a3)ρ<sub>x</sub>.
   - Theorems 6.10 b), 6.11 b), 6.12 b), 6.13 b): for a J3,7 Janet basis the coefficients of
     the equation for ξ<sub>x</sub> are named a2 (of η) and a3 (of ξ), there is no a1; Appendix B
     does not say so.
@@ -1107,6 +1110,15 @@ Books:
     rational: 4c²B = a2 c³c<sub>y</sub> + a3 c c<sub>x</sub> + c⁴a2<sub>y</sub> - c³a2<sub>x</sub> + c³a3<sub>y</sub> - c²a3<sub>x</sub> + c c<sub>xx</sub> - 2c<sub>x</sub>²
     (from the integrability of the system for R); counterexample: CRC Vol. 3, 8.2.2, L3;8 III,
     σ = x + y, ρ = y - x.
+  - Example 6.22: the canonical form v''' v⁵ + 3 v'' v' v⁴ + 2 v'' v² + 1 = 0 has only d/du; with
+    2 v'' v³ it has the algebra of `S^3_{3,2}`.
+- Zwillinger, Handbook of Differential Equations (3rd ed.), Table 82.5: for y'' = C exp(y') the generator
+  x d/dx + (x + y) d/dy is no symmetry; x d/dx + (y - x) d/dy.
+- Steeb, Continuous Symmetries ... (2nd ed., 2007), Section 13.2, stochastic Fokker-Planck equation: the generators of
+  cases 3 and 4 fit C = g²/2, not the printed C = g/2; case 3: Z4 = e^t d/dx (printed e^t d/dt); case 4:
+  Z5 = t x d/dx - (ln x + t/2) u d/du (printed without the factor t).
+- Stephani (1989), Exercise 8.4.4, p. 79: X1 = y d/dx - x d/dy is no symmetry of y'' = 2(xy' - y)/x²;
+  y d/dx + (x + 2y²/x) d/dy.
 - Bluman, Anco (2002), (3.264): four symmetries with d/dy; d/dy is none, three as at (3.194).
 - Arrigo (2015), (2.155b): `+(x**2 + y**2)**2*T_y` for minus.
 
@@ -1117,15 +1129,31 @@ Articles:
 
 - Gabel, Quax, Gavves (2024), table A1: equations 13, 20 and 21, the printed generators do not
   solve the determining equations.
-- Ko, Kim, Lee, arXiv:2410.21853v2, appendix D.3: the nKdV generator exp(t/t0) d/dt for exp(-t/t0) d/dt.
-- Basarab-Horwath, Gungor, Lahno, arXiv:0802.0367: sigma misprinted on p. 48; 5.3-6, G garbled;
-  5.3-7 labelled ⟨t d_t, t u d_u⟩, but t u d_u is no symmetry.
+- Ko, Kim, Lee, arXiv:2410.21853v2, appendix D.3: the nKdV generator e<sup>t/t0</sup> d/dt for e<sup>-t/t0</sup> d/dt.
+- Basarab-Horwath, Gungor, Lahno, arXiv:0802.0367: σ misprinted on p. 48; 5.3-6, G garbled;
+  5.3-7 labelled ⟨t d<sub>t</sub>, t u d<sub>u</sub>⟩, but t u d<sub>u</sub> is no symmetry.
 - Hussain et al., Symmetry 17 (2025) 1717, (14): V1 and V6 do not solve the determining equations.
-- Halder, Paliathanasis, Seshadri, Leach, arXiv:2006.00846, Section 3: Gamma_5a needs the sign of
+- Halder, Paliathanasis, Seshadri, Leach, arXiv:2006.00846, Section 3: Γ<sub>5a</sub> needs the sign of
   its d/du part changed; a scaling and two families are missing.
 - Samina et al., Symmetry 17 (2025) 355, subcase 2.1.1: dimension 8, not 9 (Y6 - Y9 is in the principal algebra).
 - Marquez, Bruzon, Symmetry 11 (2019) 840, case 6: `-(1 + e**(-f0))` for `-(1 - e**(-f0))`.
 - Plaatjie, Symmetry 18 (2026) 1598, (6): seven generators, the algebra is infinite.
+- Huang, Ivanova, math-ph/0702072, Table 4, case 7f: with f = e<sup>-2x+γe<sup>-x</sup></sup> the
+  generators need -γ for γ.
+- Huang, Zhou, arXiv:1101.4755: Table 1, case 3, t d/dt + x d/dx for x d/dx; Table 3, case 2*, -qν for
+  -pν; case 5, t d/dt for (2p + q) t d/dt.
+- Levi, Sekera, Winternitz, arXiv:1712.09811, (15): Ŷ2 = x d/dy for x d/dx (= d/dt in (17)).
+- Levi, Sekera, Winternitz, arXiv:1712.09811, section 3: (30), k2 = k3 = 0, only d/dx (y d/dy - x d/dx
+  does not leave k1 y'/y² invariant); (32), d/dx and y d/dy for k1 = 0, not k1 = 1; (34) is printed with
+  3 y'y''/y for 3 y'y'''/y, and with it x d/dx - 4 y d/dy needs β = 0, the δ case has only d/dx; (35),
+  α = β = δ = 0: x d/dx + 4 y d/dy for x d/dx + y d/dy; (36), α = γ = 0: x d/dx - y d/dy needs β = 0.
+- Gervang, Luesink, arXiv:2408.07426, Table 6: the Hunter-Saxton algebra is infinite
+  (F(t) d/dx + F'(t) d/du for every F), not four-dimensional; dispersive Hunter-Saxton: v1 has
+  (u + 1) d/du for (u - 1) d/du.
+- Abuloha, Aloqeili, Al-Dweik, Mahomed, arXiv:2602.13317: L4;6 (Tables 1 and 2), X4 = x d/dx + (2u + x²/2) d/du,
+  printed with u d/dx; L6;2 (Table 2), X5 = (x² - u²) d/dx + 2xu d/du, printed with d/du twice.
+- Ibragimov, Meleshko, Archives of ALGA vol. 4, p. 96, (4.97): y'' - 3y'²/y + y²(y² + 1) = 0 is called linearizable
+  by a point transformation; Lie's test fails and the symmetry algebra has dimension 1 (y(y² + 1) would give 8).
 """
 
 
@@ -1272,8 +1300,11 @@ def main():
     page = '---\n\n<div style="page-break-before: always"></div>\n\n'
     tools = [page + part for part in parts.values()]
     c = counts()
-    print(markup("\n\n".join([HEADER.format(**c), summary(), section_performance(), *tools, page + JANET.format(**c),
-                                 TODAY.format(**c), ERRATA, REPRO])))
+    text = markup("\n\n".join([HEADER.format(**c), summary(), section_performance(), *tools, page + JANET.format(**c),
+                                 TODAY.format(**c), ERRATA, REPRO]))
+    text, files = beautify.beautify(text)  # links, contents, the differences in their files
+    print(text, end="")
+    beautify.write_files(files)
 
 
 if __name__ == "__main__":
