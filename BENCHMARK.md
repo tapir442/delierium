@@ -39,18 +39,18 @@ paragraph.
 
 | tool | computes | entries compared | same as delierium | differ |
 |---|---|---|---|---|
-| SymPy 1.14 | some generators of first order ODEs | first order ODEs only | see below | see below |
-| sympy-extras fbca643a | generators, polynomial ansatz of degree ≤ 2 | 1024 | 668 | 0 wrong; fewer by design |
-| LIEPDE (REDUCE) | generators (CRACK) | 1189 | 1117 | 72 |
-| ReLie 3.0 (REDUCE) | generators (CRACK) | 1258 | 1210 | 48 |
-| DIMSYM 2.3 (REDUCE) | generators | 1247 | 1240 | 7 |
-| SPDE 1986 (REDUCE) | generators | 1038 | 782 | 256 |
-| MathLie 3.0 (Mathematica 15.0) | generators | 996 | 923 | 73 |
-| symmgrp2020 (Maxima) | determining equations | 1157 | 1139 | 18 |
-| BLAD (DifferentialAlgebra) | Rosenfeld-Groebner, dimension | 792 | 792 | 0 |
-| CoCoA 5.4, Singular 4 | Janet bases of polynomial ideals | 207 systems | 207 | 0 |
-| Singular Plural | Groebner bases in the Weyl algebra | 199 systems | 199 | 0 |
-| GAP 4 | Lie algebra invariants | 770 algebras | 770 | 0 |
+| [SymPy 1.14](#sympy) | some generators of first order ODEs | first order ODEs only | see below | [see below](#entries-that-differ-39) |
+| [sympy-extras fbca643a](#sympy-extras) | generators, polynomial ansatz of degree ≤ 2 | 1024 | 668 | 0 wrong; fewer by design |
+| [LIEPDE (REDUCE)](#liepde-reduce) | generators (CRACK) | 1189 | 1117 | [72](#entries-that-differ-75) |
+| [ReLie 3.0 (REDUCE)](#relie-reduce) | generators (CRACK) | 1258 | 1210 | [48](#entries-that-differ-51) |
+| [DIMSYM 2.3 (REDUCE)](#dimsym-reduce) | generators | 1247 | 1240 | [7](#entries-that-differ-12) |
+| [SPDE 1986 (REDUCE)](#spde-reduce) | generators | 1038 | 782 | [256](#entries-that-differ-256) |
+| [MathLie 3.0 (Mathematica 15.0)](#mathlie-mathematica) | generators | 996 | 923 | [73](#entries-that-differ-81) |
+| [symmgrp2020 (Maxima)](#symmgrp2020-maxima) | determining equations | 1157 | 1139 | [18](#entries-that-differ-18) |
+| [BLAD (DifferentialAlgebra)](#blad-differentialalgebra) | Rosenfeld-Groebner, dimension | 792 | 792 | 0 |
+| [CoCoA 5.4, Singular 4](#janet-bases-groebner-bases-lie-algebras) | Janet bases of polynomial ideals | 207 systems | 207 | 0 |
+| [Singular Plural](#janet-bases-groebner-bases-lie-algebras) | Groebner bases in the Weyl algebra | 199 systems | 199 | 0 |
+| [GAP 4](#janet-bases-groebner-bases-lie-algebras) | Lie algebra invariants | 770 algebras | 770 | 0 |
 
 
 ## Performance

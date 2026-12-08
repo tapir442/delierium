@@ -1243,6 +1243,75 @@ def markup(text):
     return "`".join(parts)
 
 
+# the section of each tool of the summary table
+SUMMARY_SECTIONS = {
+    "SymPy 1.14": "SymPy",
+    EXTRAS: "sympy-extras",
+    "LIEPDE (REDUCE)": "LIEPDE (REDUCE)",
+    "ReLie 3.0 (REDUCE)": "ReLie (REDUCE)",
+    "DIMSYM 2.3 (REDUCE)": "DIMSYM (REDUCE)",
+    "SPDE 1986 (REDUCE)": "SPDE (REDUCE)",
+    "MathLie 3.0 (Mathematica 15.0)": "MathLie (Mathematica)",
+    "symmgrp2020 (Maxima)": "symmgrp2020 (Maxima)",
+    "BLAD (DifferentialAlgebra)": "BLAD (DifferentialAlgebra)",
+    "CoCoA 5.4, Singular 4": "Janet bases, Groebner bases, Lie algebras",
+    "Singular Plural": "Janet bases, Groebner bases, Lie algebras",
+    "GAP 4": "Janet bases, Groebner bases, Lie algebras",
+}
+
+
+def github_anchors(text):
+    """(level, title, anchor) of every heading, the anchors as GitHub makes them:
+    lower case, punctuation dropped, spaces as hyphens, -1, -2, ... for repeats."""
+    seen = collections.Counter()
+    out = []
+    fence = False
+    for line in text.splitlines():
+        if line.startswith("```"):
+            fence = not fence
+        m = None if fence else re.match(r"(#{1,6}) (.*)", line)
+        if not m:
+            continue
+        title = m.group(2).strip()
+        slug = re.sub(r"[^\w\- ]", "", re.sub(r"<[^>]+>", "", title).lower()).replace(" ", "-")
+        anchor = f"{slug}-{seen[slug]}" if seen[slug] else slug
+        seen[slug] += 1
+        out.append((len(m.group(1)), title, anchor))
+    return out
+
+
+def link_summary(text):
+    """In the summary table the tool links to its section and the number that differ to
+    the section's list of those entries."""
+    heads = github_anchors(text)
+
+    def targets(section):
+        k = next((i for i, h in enumerate(heads) if h[0] == 2 and h[1] == section), None)
+        if k is None:
+            return None, None
+        rest = heads[k + 1:]
+        end = next((i for i, h in enumerate(rest) if h[0] <= 2), len(rest))
+        differ = next((h[2] for h in rest[:end]
+                       if h[1].startswith(("Entries that differ", "Wrong generators"))), None)
+        return heads[k][2], differ
+
+    lines = text.split("\n")
+    start = lines.index("## Summary")
+    for i in range(start + 1, len(lines)):
+        if lines[i].startswith("## "):
+            break
+        cells = lines[i].split(" | ")
+        if not lines[i].startswith("| ") or cells[0][2:] not in SUMMARY_SECTIONS:
+            continue
+        section, differ = targets(SUMMARY_SECTIONS[cells[0][2:]])
+        if section:
+            cells[0] = f"| [{cells[0][2:]}](#{section})"
+        if differ and not cells[-1].startswith(("0 |", "0 wrong")):
+            cells[-1] = f"[{cells[-1][:-2]}](#{differ}) |"
+        lines[i] = " | ".join(cells)
+    return "\n".join(lines)
+
+
 def main():
     parts = {}
     parts["sympy"] = section_sympy()
@@ -1272,8 +1341,8 @@ def main():
     page = '---\n\n<div style="page-break-before: always"></div>\n\n'
     tools = [page + part for part in parts.values()]
     c = counts()
-    print(markup("\n\n".join([HEADER.format(**c), summary(), section_performance(), *tools, page + JANET.format(**c),
-                                 TODAY.format(**c), ERRATA, REPRO])))
+    print(link_summary(markup("\n\n".join([HEADER.format(**c), summary(), section_performance(), *tools, page + JANET.format(**c),
+                                 TODAY.format(**c), ERRATA, REPRO]))))
 
 
 if __name__ == "__main__":
