@@ -1152,6 +1152,8 @@ Articles:
   (u + 1) d/du for (u - 1) d/du.
 - Abuloha, Aloqeili, Al-Dweik, Mahomed, arXiv:2602.13317: L4;6 (Tables 1 and 2), X4 = x d/dx + (2u + x²/2) d/du,
   printed with u d/dx; L6;2 (Table 2), X5 = (x² - u²) d/dx + 2xu d/du, printed with d/du twice.
+- Ibragimov, Meleshko, Archives of ALGA vol. 4, p. 96, (4.97): y'' - 3y'²/y + y²(y² + 1) = 0 is called linearizable
+  by a point transformation; Lie's test fails and the symmetry algebra has dimension 1 (y(y² + 1) would give 8).
 """
 
 
