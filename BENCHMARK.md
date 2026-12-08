@@ -1741,6 +1741,8 @@ Articles:
 - Gervang, Luesink, arXiv:2408.07426, Table 6: the Hunter-Saxton algebra is infinite
   (F(t) d/dx + F'(t) d/du for every F), not four-dimensional; dispersive Hunter-Saxton: v1 has
   (u + 1) d/du for (u - 1) d/du.
+- Abuloha, Aloqeili, Al-Dweik, Mahomed, arXiv:2602.13317: L4;6 (Tables 1 and 2), X4 = x d/dx + (2u + x²/2) d/du,
+  printed with u d/dx; L6;2 (Table 2), X5 = (x² - u²) d/dx + 2xu d/du, printed with d/du twice.
 
 
 ## Reproduction

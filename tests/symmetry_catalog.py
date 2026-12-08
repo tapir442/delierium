@@ -18067,6 +18067,11 @@ HUANG_IVANOVA_SOURCE = (
     "Huang, Ivanova, Group analysis and exact solutions of a class of variable coefficient "
     "nonlinear telegraph equations, J. Math. Phys. 48 (2007) 073507, math-ph/0702072, Table 1"
 )
+ABULOHA = (
+    "Abuloha, Aloqeili, Al-Dweik, Mahomed, Equivalence problem for non-linearizable third-order ODEs "
+    "with four-dimensional Lie symmetry subalgebras under point transformations, arXiv:2602.13317 (2026)"
+)
+KOZLOV_KBE = "Kozlov, Symmetries of Kolmogorov backward equation, arXiv:2010.16128 (2020)"
 FUSHCHYCH_SHTELEN_SEROV = (
     "Fushchych, Shtelen, Serov, Symmetry Analysis and Exact Solutions of Equations of "
     "Nonlinear Mathematical Physics (Kluwer 1993)"
@@ -18306,6 +18311,223 @@ PAPERS_188 = [
         f"{FUSHCHYCH_SHTELEN_SEROV}, 1.9, Theorem 1.9.1",
         "extended Poincare algebra AP~(1, 3)",
         u="u",
+    ),
+    # #187: Abuloha, Aloqeili, Al-Dweik, Mahomed, arXiv:2602.13317, Appendix, Table 2
+    ode(
+        "Abuloha et al. L4;2: u''' = alpha u''**2/u'",
+        "D(u(x), (x, 3)) - alpha*D(u(x), (x, 2))**2/D(u(x), x)",
+        4,
+        [("1", "0"), ("0", "1"), ("0", "u"), ("x", "0")],
+        f"{ABULOHA}, Table 2, L4;2",
+        "alpha != 0, 3/2, 3",
+        y="u",
+    ),
+    ode(
+        "Abuloha et al. L4;3: u''' = alpha u''**((b - 2)/(b - 1))",
+        "D(u(x), (x, 3)) - alpha*D(u(x), (x, 2))**((b - 2)/(b - 1))",
+        4,
+        [("0", "1"), ("1", "0"), ("0", "x"), ("x", "(1 + b)*u")],
+        f"{ABULOHA}, Table 2, L4;3",
+        "b != 1, 2, alpha != 0",
+        y="u",
+    ),
+    ode(
+        "Abuloha et al. L4;4: u''' = 3 u' u''**2/(1 + u'**2) + alpha u''**2/(1 + u'**2)",
+        "D(u(x), (x, 3)) - 3*D(u(x), x)*D(u(x), (x, 2))**2/(1 + D(u(x), x)**2)"
+        " - alpha*D(u(x), (x, 2))**2/(1 + D(u(x), x)**2)",
+        4,
+        [("0", "1"), ("1", "0"), ("x", "u"), ("u", "-x")],
+        f"{ABULOHA}, Table 2, L4;4",
+        "alpha != 0",
+        y="u",
+    ),
+    ode(
+        "Abuloha et al. L4;5: u''' = 3 u''**2/u' + alpha (2 x u'' + u')**(3/2)/(x**2 sqrt(u'))",
+        "D(u(x), (x, 3)) - 3*D(u(x), (x, 2))**2/D(u(x), x)"
+        " - alpha*(2*x*D(u(x), (x, 2)) + D(u(x), x))**(3/2)/(x**2*sqrt(D(u(x), x)))",
+        4,
+        [("0", "1"), ("x", "u"), ("x", "0"), ("2*x*u", "u**2")],
+        f"{ABULOHA}, Table 2, L4;5",
+        "alpha != 0",
+        y="u",
+    ),
+    ode(
+        "Abuloha et al. L4;6: u''' = alpha exp(-u'')",
+        "D(u(x), (x, 3)) - alpha*exp(-D(u(x), (x, 2)))",
+        4,
+        [("0", "1"), ("0", "x"), ("1", "0"), ("x", "2*u + x**2/2")],
+        f"{ABULOHA}, Tables 1 and 2, L4;6",
+        "alpha != 0; erratum: X4 is printed u d/dx + (2 u + x**2/2) d/du, correct is x d/dx + (2 u + x**2/2) d/du",
+        y="u",
+    ),
+    ode(
+        "Abuloha et al. L6;1: u''' = 3 u''**2/(2 u')",
+        "D(u(x), (x, 3)) - 3*D(u(x), (x, 2))**2/(2*D(u(x), x))",
+        6,
+        [("1", "0"), ("x", "0"), ("x**2", "0"), ("0", "1"), ("0", "u"), ("0", "u**2")],
+        f"{ABULOHA}, Table 2, L6;1",
+        "Schwarzian derivative of u equals 0",
+        y="u",
+    ),
+    ode(
+        "Abuloha et al. L6;2: u''' = 3 u' u''**2/(1 + u'**2)",
+        "D(u(x), (x, 3)) - 3*D(u(x), x)*D(u(x), (x, 2))**2/(1 + D(u(x), x)**2)",
+        6,
+        [
+            ("0", "1"),
+            ("1", "0"),
+            ("x", "u"),
+            ("u", "-x"),
+            ("x**2 - u**2", "2*x*u"),
+            ("2*x*u", "u**2 - x**2"),
+        ],
+        f"{ABULOHA}, Table 2, L6;2",
+        "circles; erratum: X5 is printed (x**2 - u**2) d/du + 2 x u d/du, correct is (x**2 - u**2) d/dx + 2 x u d/du",
+        y="u",
+    ),
+    # #187: Fushchych, Shtelen, Serov, sections 1.10, 3.6, 3.7, 3.8
+    pde(
+        "Fushchych, Shtelen, Serov (1.10.1): Monge-Ampere equation det(u_ij) = 0 in three variables",
+        "D(u(x, y, z), (x, 2))*(D(u(x, y, z), (y, 2))*D(u(x, y, z), (z, 2)) - D(u(x, y, z), y, z)**2)"
+        " - D(u(x, y, z), x, y)*(D(u(x, y, z), x, y)*D(u(x, y, z), (z, 2)) - D(u(x, y, z), y, z)*D(u(x, y, z), x, z))"
+        " + D(u(x, y, z), x, z)*(D(u(x, y, z), x, y)*D(u(x, y, z), y, z) - D(u(x, y, z), (y, 2))*D(u(x, y, z), x, z))",
+        ["x", "y", "z"],
+        24,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("0", "0", "0", "1"),
+            ("u", "0", "0", "0"),
+            ("0", "0", "0", "x"),
+            ("x**2", "x*y", "x*z", "x*u"),
+            ("x*u", "y*u", "z*u", "u**2"),
+        ],
+        f"{FUSHCHYCH_SHTELEN_SEROV}, 1.10, Theorem 1.10.1",
+        "IGL(4, R) and the conformal generators K_A = x_A x_B d/dx_B (x_3 = u); generators not complete",
+    ),
+    pde(
+        "Fushchych, Shtelen, Serov (3.6.1): Hamilton-Jacobi equation u_t + u_x**2/(2 m) = 0",
+        "D(u(t, x), t) + D(u(t, x), x)**2/(2*m)",
+        ["t", "x"],
+        10,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("0", "0", "1"),
+            ("2*t", "x", "0"),
+            ("t", "0", "-u"),
+            ("0", "t", "m*x"),
+            ("m*x", "u", "0"),
+            ("2*t**2", "2*t*x", "m*x**2"),
+        ],
+        f"{FUSHCHYCH_SHTELEN_SEROV}, 3.6, Theorem 3.6.1 with one space variable",
+        "generators not complete",
+    ),
+    pde(
+        "Fushchych, Shtelen, Serov (3.6.1): Hamilton-Jacobi equation u_t + (u_x**2 + u_y**2)/(2 m) = 0",
+        "D(u(t, x, y), t) + (D(u(t, x, y), x)**2 + D(u(t, x, y), y)**2)/(2*m)",
+        ["t", "x", "y"],
+        15,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("0", "0", "0", "1"),
+            ("0", "-y", "x", "0"),
+            ("2*t", "x", "y", "0"),
+            ("0", "t", "0", "m*x"),
+            ("2*t**2", "2*t*x", "2*t*y", "m*(x**2 + y**2)"),
+        ],
+        f"{FUSHCHYCH_SHTELEN_SEROV}, 3.6, Theorem 3.6.1 with two space variables",
+        "the book has 21 for three space variables; generators not complete",
+    ),
+    pde(
+        "Fushchych, Shtelen, Serov (3.7.3): u_t = lambda u**k u_xx",
+        "D(u(t, x), t) - lam*u(t, x)**k*D(u(t, x), (x, 2))",
+        ["t", "x"],
+        4,
+        [("1", "0", "0"), ("0", "1", "0"), ("2*t", "x", "0"), ("k*t", "0", "-u")],
+        f"{FUSHCHYCH_SHTELEN_SEROV}, 3.7, Theorem 3.7.1, n = 1",
+        "k != 0, 4",
+    ),
+    pde(
+        "Fushchych, Shtelen, Serov (3.7.4): u_t = lambda u**4 u_xx",
+        "D(u(t, x), t) - lam*u(t, x)**4*D(u(t, x), (x, 2))",
+        ["t", "x"],
+        5,
+        [
+            ("1", "0", "0"),
+            ("0", "1", "0"),
+            ("2*t", "x", "0"),
+            ("4*t", "0", "-u"),
+            ("0", "x**2", "x*u"),
+        ],
+        f"{FUSHCHYCH_SHTELEN_SEROV}, 3.7, Theorem 3.7.1, n = 1, F = lambda u**(4/(2 - n))",
+    ),
+    pde(
+        "Fushchych, Shtelen, Serov (3.7.9): u_t = lambda exp(u) (u_xx + u_yy)",
+        "D(u(t, x, y), t) - lam*exp(u(t, x, y))*(D(u(t, x, y), (x, 2)) + D(u(t, x, y), (y, 2)))",
+        ["t", "x", "y"],
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "1", "0"),
+            ("t", "0", "0", "-1"),
+            ("0", "-y", "x", "0"),
+            ("2*t", "x", "y", "0"),
+            ("0", "x**2 - y**2", "2*x*y", "4*x"),
+        ],
+        f"{FUSHCHYCH_SHTELEN_SEROV}, 3.7, Theorem 3.7.1, F = lambda exp(u)",
+        "n = 2: f(x + i y) conformal maps of the plane; generators not complete",
+    ),
+    pde(
+        "Fushchych, Shtelen, Serov (3.8.25): free Kramers equation",
+        "D(u(t, x, y), t) + D(y*u(t, x, y), x) - c*D(y*u(t, x, y) + D(u(t, x, y), y), y)",
+        ["t", "x", "y"],
+        INFINITE,
+        [
+            ("1", "0", "0", "0"),
+            ("0", "1", "0", "0"),
+            ("0", "0", "0", "u"),
+            ("0", "t", "1", "-(y + c*x)*u/2"),
+            ("0", "exp(c*t)/c", "exp(c*t)", "-y*u*exp(c*t)"),
+            ("0", "exp(-c*t)/c", "-exp(-c*t)", "0"),
+        ],
+        f"{FUSHCHYCH_SHTELEN_SEROV}, 3.8, Theorem 3.8.2, (3.8.26)",
+        "linear; six generators besides superposition as in the book, with its I = -u d/du, gamma = c",
+    ),
+    # #187: Kozlov, Symmetries of Kolmogorov backward equation, arXiv:2010.16128, section 4.1.2
+    pde(
+        "Kozlov (4.14): Kolmogorov backward equation -u_t = A u_x/x + u_xx/2",
+        "D(u(t, x), t) + A*D(u(t, x), x)/x + D(u(t, x), (x, 2))/2",
+        ["t", "x"],
+        INFINITE,
+        [
+            ("1", "0", "0"),
+            ("2*t", "x", "0"),
+            ("2*t**2", "2*t*x", "(x**2 - (1 + 2*A)*t)*u"),
+            ("0", "0", "u"),
+        ],
+        f"{KOZLOV_KBE}, (4.12), (4.15)",
+        "linear; SDE dx = A/x dt + dW, A != 0, 1",
+    ),
+    pde(
+        "Kozlov (4.14), A = 1: Kolmogorov backward equation -u_t = u_x/x + u_xx/2",
+        "D(u(t, x), t) + D(u(t, x), x)/x + D(u(t, x), (x, 2))/2",
+        ["t", "x"],
+        INFINITE,
+        [
+            ("1", "0", "0"),
+            ("2*t", "x", "0"),
+            ("2*t**2", "2*t*x", "(x**2 - 3*t)*u"),
+            ("0", "t", "(x - t/x)*u"),
+            ("0", "1", "-u/x"),
+            ("0", "0", "u"),
+        ],
+        f"{KOZLOV_KBE}, (4.12), (4.15), (4.16)",
+        "linear; u = w/x maps it to -w_t = w_xx/2",
     ),
     # #187: Mugan-Jrad, Kudryashov and Cosgrove Fif-IV equations of arXiv:1712.09811
     ode(
