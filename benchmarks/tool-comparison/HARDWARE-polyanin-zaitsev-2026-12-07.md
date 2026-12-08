@@ -1,0 +1,16 @@
+# Polyanin-Zaitsev integrate_ode run (#216)
+
+```
+start: 2026-12-07T17:27:46+01:00
+CPU(s):                                  24
+Model name:                              AMD Ryzen 9 7900X 12-Core Processor
+CPU(s) scaling MHz:                      64%
+               total        used        free      shared  buff/cache   available
+Mem:            29Gi        18Gi       4.1Gi       519Mi       7.0Gi        11Gi
+Linux 7.0.0-44-generic
+3.14.7 sympy 1.14.0 delierium 2.12.0
+be518bf Merge pull request #215 from tapir442/catalogue-194
+run: 3 processes, nice 19, 4 GiB per child, timeout 20 s
+run conditions from 2026-12-07 evening: 1 process (PZ_PROCESSES=1), nice 19, ionice idle, CPUQuota=50%, MemoryMax=6G, timeout 60 s, branch rebased on main 346941a
+run conditions from 2026-12-08 07:37: 2 processes (PZ_PROCESSES=2), nice 19, ionice idle, CPUQuota=200%, MemoryMax=8G, timeout 20 s, from entry 1503 on
+```

@@ -6,6 +6,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* Tests: integrate_ode on the 6281 ODEs of Polyanin-Zaitsev's handbook; 332 of 5876 solved and verified, gaps in BENCHMARK.md ([#216](https://github.com/tapir442/delierium/issues/216))
 * Code quality: `lists.py` with the Wolfram Language list functions missing from itertools/more-itertools; list handling by more-itertools idioms ([#231](https://github.com/tapir442/delierium/issues/231))
 * Catalogue: linear and first-order PDEs from EqWorld (Polyanin) ([#195](https://github.com/tapir442/delierium/issues/195))
 * Catalogue: 2D cubic Schroedinger system from LieNLSD; its claimed generators checked ([#174](https://github.com/tapir442/delierium/issues/174))
