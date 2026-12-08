@@ -142,6 +142,11 @@ singular coefficients.
   `numerically_zero` (the one tolerance, `NUMERIC_TOLERANCE`, of all numeric zero tests),
   `commensurable_families`, `generic_case`; `PriorityQueue` (lowest key first, ties by
   arrival) for the incremental Janet basis.
+- **`lists.py`** (#231): the Wolfram Language list functions without a counterpart in
+  `itertools`, `more-itertools` or the builtins (`rotate_left`, `pad_left`, `differences`,
+  `positions`, `contains_only`, ...). List handling elsewhere uses these and
+  `more-itertools` (`map_reduce`, `unique_everseen`, `first`, `argmin`) instead of
+  hand-written loops.
 - **`derivative_operators.py`**: Euler operator, variational and Fréchet derivatives and
   the adjoint; used for variational problems, not on the symmetry path.
 - **`visualization.py`**: generator LaTeX, vector-field and flow plots in 2 or 3

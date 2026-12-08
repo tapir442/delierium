@@ -30,6 +30,8 @@ from sympy.polys.rings import PolyRing
 
 from delierium.coefficients import irreducible_factors, resultant
 
+from .lists import contains_only
+
 __all__ = ["SimpleSystem", "thomas_decomposition"]
 
 # a polynomial of the ring ZZ[variables] (sympy.polys.rings.PolyElement)
@@ -174,7 +176,7 @@ class _Ring:
         ValueError: x + z: symbols [z] are not among the variables
         """
         e = expand(S(e))
-        if not e.free_symbols <= set(self.rank):
+        if not contains_only(e.free_symbols, self.rank):
             unknown = sorted(e.free_symbols - set(self.rank), key=str)
             raise ValueError(f"{e}: symbols {unknown} are not among the variables")
         if self.ring is None:

@@ -17,7 +17,7 @@ not have to come from delierium (#9).
 import random
 from collections.abc import Iterable, Iterator, Sequence
 from functools import cache, cached_property, reduce
-from itertools import combinations_with_replacement, product
+from itertools import combinations, combinations_with_replacement, product
 from math import prod
 from typing import TYPE_CHECKING, Any
 
@@ -494,11 +494,10 @@ class LieAlgebra:
             return total
 
         c: list[list[list[Expr]]] = [[[sympify(0)] * r for _ in range(r)] for _ in range(r)]
-        for i in range(r):
-            for j in range(i + 1, r):
-                for k, (a, beta) in enumerate(keys):
-                    value = cancel(bracket_value(i, j, a, beta))
-                    c[i][j][k], c[j][i][k] = value, -value
+        for i, j in combinations(range(r), 2):
+            for k, (a, beta) in enumerate(keys):
+                value = cancel(bracket_value(i, j, a, beta))
+                c[i][j][k], c[j][i][k] = value, -value
         return cls.from_structure_constants(c)
 
     @cached_property
@@ -515,12 +514,11 @@ class LieAlgebra:
         """
         r = self.dimension
         c: list[list[list[Expr]]] = [[[sympify(0)] * r for _ in range(r)] for _ in range(r)]
-        for i in range(r):
-            for j in range(i + 1, r):
-                coeffs = self._coordinates_of(self.generators[i].commutator(self.generators[j]))
-                for k in range(r):
-                    c[i][j][k] = coeffs[k]
-                    c[j][i][k] = -coeffs[k]
+        for i, j in combinations(range(r), 2):
+            coeffs = self._coordinates_of(self.generators[i].commutator(self.generators[j]))
+            for k in range(r):
+                c[i][j][k] = coeffs[k]
+                c[j][i][k] = -coeffs[k]
         return c
 
     def _coordinates_of(self, v: VectorField) -> list[Expr]:

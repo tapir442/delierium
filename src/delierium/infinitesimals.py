@@ -11,9 +11,10 @@ from dataclasses import dataclass
 from functools import lru_cache, reduce
 from importlib import import_module
 from itertools import chain, combinations, combinations_with_replacement, permutations, product
-from operator import mul
+from operator import itemgetter, mul
 from typing import Any
 
+from more_itertools import map_reduce
 from sympy import (  # noqa: F401
     QQ,
     ZZ,
@@ -1175,10 +1176,8 @@ def _numerators_and_denominators(e: Expr) -> list[Expr]:
     >>> _numerators_and_denominators(x / y + 1 / y + x)
     [x, 1, x + 1, y]
     """
-    groups: dict[Expr, list[Expr]] = {}
-    for t in Add.make_args(e):
-        n, d = t.as_numer_denom()
-        groups.setdefault(d, []).append(n)
+    pairs = (t.as_numer_denom() for t in Add.make_args(e))
+    groups = map_reduce(pairs, keyfunc=itemgetter(1), valuefunc=itemgetter(0))
     return [p for d, ns in groups.items() for p in (Add(*ns), d)]
 
 

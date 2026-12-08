@@ -72,6 +72,7 @@ from math import comb, gcd, lcm
 from typing import Any
 
 import flint
+from more_itertools import first
 from sympy import (
     Basic,
     Derivative,
@@ -192,7 +193,7 @@ class _FieldState:
         roots = {key for key, _ in atoms if key[1] == 1 and key[0].is_Add} - set(self.keys)
         if roots and (len(roots) > 1 or self.root is not None):
             # sqrt(a) sqrt(b) could be in the field: one root only
-            raise _UnsupportedError(next(iter(roots))[0])
+            raise _UnsupportedError(first(roots)[0])
         changed = False
         # in a fixed order: the order of the generators is the variable order
         # of the polynomial ring, and the cost of the gcds depends on it (a

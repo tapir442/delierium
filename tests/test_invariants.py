@@ -130,6 +130,8 @@ SLOW = {
     # (-t, -r/a**2, t w/r) and its companion: no result after an hour (#195)
     "EqWorld linear PDEs 2.6: w_tt = a**2 (w_rr + 2 w_r/r). Wave equation with central symmetry",
     "EqWorld linear PDEs 1.3: w_t = a w_xx + b w_x + c w. Convective heat equation with a source",
+    # X5 (0, eps sin(phi + t/(2R)), ...): no result after 25 minutes (#228)
+    "Ibragimov-Ibragimov (1.4): atmospheric zonal flows on a rotating sphere, F(theta) = theta",
 }
 
 

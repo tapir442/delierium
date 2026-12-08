@@ -43,6 +43,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from more_itertools import unique_everseen
 from sympy import (
     Derivative,
     Dummy,
@@ -176,7 +177,7 @@ def _three_parameters(ode: Expr, y: Expr, s: "LieSymmetries", cls: str) -> Canon
     if cls == "S^2_{3,3}":
         c0 = s.algebra.type().parameters["c"]  # type: ignore[union-attr]
         s33 = _s33 if name == "J3,6" else _s33_j37
-        candidates = [(c, s33(coefficients, c, X, Y)) for c in dict.fromkeys([c0, 1 / c0])]
+        candidates = [(c, s33(coefficients, c, X, Y)) for c in unique_everseen([c0, 1 / c0])]
     else:
         candidates = [(None, (_s34 if name == "J3,6" else _s34_j37)(coefficients, X, Y))]
     for c, alternatives in candidates:
@@ -875,7 +876,7 @@ def _reduced_solutions(  # pylint: disable=too-many-arguments,too-many-positiona
     ):
         q = exp(_tidy(path_integral(-(al2 * t + be2), -(al3 * t + be3), x, y)))
         result.append(_tidy(path_integral(_tidy(t * q), _tidy(q), x, y)))
-    return [e for e in dict.fromkeys(result) if e.has(x, y) and not e.has(Integral)]
+    return [e for e in unique_everseen(result) if e.has(x, y) and not e.has(Integral)]
 
 
 def _cubic_coefficients(ode: Expr, y: Expr, ys: Symbol) -> list[Expr]:
@@ -1040,7 +1041,7 @@ def _seven(ode: Expr, y: Expr, ys: Symbol) -> CanonicalForm:
                 sigma.as_independent(x, ys, as_Add=False)[1],
                 rho.as_independent(x, ys, as_Add=False)[1],
             )
-            for pair in dict.fromkeys([stripped, (sigma, rho)]):
+            for pair in unique_everseen([stripped, (sigma, rho)]):
                 equation = transform_ode(ode, y, pair, v, ys)
                 if equation is not None and equation.subs(Derivative(v, (u, 3)), 0) == 0:
                     return CanonicalForm("S^3_7", pair[0], pair[1], equation)
@@ -1353,7 +1354,7 @@ def _cube_roots(t: Expr) -> list[Expr]:
     candidates = [root, -_tidy((-t) ** Rational(1, 3))]
     candidates += [root * exp(2 * k * pi * I / 3) for k in (1, 2)]
     candidates.sort(key=lambda d: d.has(I) or any(b.base == -1 for b in d.atoms(Pow)))
-    return list(dict.fromkeys(candidates))
+    return list(unique_everseen(candidates))
 
 
 def _linear_coefficients(ode: Expr, y: Expr) -> tuple[Expr, Expr, Expr, Expr]:

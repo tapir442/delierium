@@ -7,6 +7,8 @@ result; if the coefficients grow (#139) it gives up and the passes do it all.
 
 from collections.abc import Callable, Iterable, Sequence
 
+from more_itertools import map_reduce
+
 from delierium.helpers import PriorityQueue
 from delierium.lhdp import (
     LHDP,
@@ -174,9 +176,9 @@ class _InvolutiveCompletion:
         nonmultipliers not done yet of the elements of one function
         (marker), whose multipliers changed."""
         n = self.n
-        by_function: dict[tuple[int, ...], list[tuple[Sequence[int], LHDP]]] = {}
-        for g in self.T:
-            by_function.setdefault(g.comparison_vector[n:], []).append((g.order, g))
+        by_function = map_reduce(
+            self.T, keyfunc=lambda g: g.comparison_vector[n:], valuefunc=lambda g: (g.order, g)
+        )
         self.trees = {k: JanetTree(v) for k, v in by_function.items()}
         for g, multipliers in self.trees[marker].multipliers().items():
             done = self.prolonged[id(g)]

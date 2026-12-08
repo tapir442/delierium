@@ -70,6 +70,8 @@ from delierium.multipliers import (
     vec_multipliers,
 )
 
+from .lists import contains_all
+
 __all__ = [
     "LHDP",
     "SCHWARZ_TYPES",
@@ -165,7 +167,7 @@ def minimize(S: list[LHDP], context: Context) -> tuple[list[LHDP], list[LHDP]]:
             if not any(o != m and all(a >= b for a, b in zip(m, o, strict=True)) for o in orders)
         ]
         wanted = janet_completion(generators, n)
-        if not wanted <= set(orders):
+        if not contains_all(orders, wanted):
             return S, []
         kept += [by_order[m] for m in wanted]
     dropped = []

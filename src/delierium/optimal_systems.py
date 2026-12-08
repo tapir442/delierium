@@ -62,11 +62,12 @@ heat equation takes about 15 seconds).
 import random
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
-from itertools import combinations_with_replacement, pairwise
+from itertools import combinations, combinations_with_replacement, pairwise
 from typing import TYPE_CHECKING, Any
 
 import mpmath
 import numpy
+from more_itertools import quantify
 from sympy import (
     Expr,
     I,
@@ -638,7 +639,7 @@ class _Classifier:
         index = self.levels[k]
         above = [i for level in self.levels[:k] for i in level]
         candidates = self.normalize(f, index, stab)
-        candidates.sort(key=lambda g: sum(1 for i in index if g.a[i] != 0))
+        candidates.sort(key=lambda g: quantify(g.a[i] != 0 for i in index))
         candidates = self.merge(candidates, above + index)
         out = []
         for g in candidates:
@@ -951,13 +952,11 @@ class _Classifier:
         inverse = self.P.inv()
         vectors = [list(Matrix([f.a]) * inverse) for f in families]
         out = []
-        for i, p in enumerate(vectors):
-            for j in range(i + 1, len(vectors)):
-                q = vectors[j]
-                if any(not sympify(e).is_number for e in p + q):
-                    continue
-                if not any(self.separated_on(p, q, k) for k in range(len(self.levels))):
-                    out.append((i, j))
+        for (i, p), (j, q) in combinations(enumerate(vectors), 2):
+            if any(not sympify(e).is_number for e in p + q):
+                continue
+            if not any(self.separated_on(p, q, k) for k in range(len(self.levels))):
+                out.append((i, j))
         return out
 
     def separated_on(self, p: list[Expr], q: list[Expr], k: int) -> bool:
