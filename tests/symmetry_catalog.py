@@ -2630,8 +2630,9 @@ BLUMAN_KUMEI_EXAMPLES = [
             ("t", "0", "x + t**2", "0"),
             ("x + 3*t**2", "2*t", "6*x*t + 2*t**3", "-2*v"),
         ],
-        f"{BLUMAN_KUMEI}, Exercise 4.3-10, (4.163a,b)",
-        "from the cubic NLS i psi_t = -psi_xx + V(x) psi + |psi|**2 psi with psi = sqrt(v) exp(-i u/2)",
+        f"{BLUMAN_KUMEI}, Exercise 4.3-10, (4.163a,b); {BLUMAN_ANCO}, Exercise 4.3-10",
+        "from the cubic NLS i psi_t = -psi_xx + V(x) psi + |psi|**2 psi with psi = sqrt(v) exp(-i u/2) "
+        "(Baumann, Nonnenmacher 1987)",
     ),
     pde(
         "Bluman-Kumei Exercise 4.4-6: Euler-Poisson-Darboux equation u_xx - u_tt + lambda u_x/x = 0",
@@ -13974,27 +13975,6 @@ PDE_SYSTEMS = [
         f"{BLUMAN_KUMEI}, Exercise 4.3-9; {BLUMAN_ANCO}, Exercise 4.3-9",
         "Boisvert, Ames, Srivastava (1983): alpha_j(t), beta(t) arbitrary, here alpha_1 = t, t**2, "
         "beta = t",
-    ),
-    pdes(
-        "Bluman-Kumei Exercise 4.3-10: Madelung fluid, V(x) = -x",
-        [
-            "D(u(x, t), t) + D(u(x, t), x)**2/2 + 2*v(x, t) - 2*x"
-            " - 2*v(x, t)**(-Rational(1, 2))*D(sqrt(v(x, t)), (x, 2))",
-            "D(v(x, t), t) + D(v(x, t)*D(u(x, t), x), x)",
-        ],
-        ("x", "t"),
-        ("u", "v"),
-        5,
-        [
-            ("x + 3*t**2", "2*t", "6*x*t + 2*t**3", "-2*v"),
-            ("0", "1", "0", "0"),
-            ("t", "0", "x + t**2", "0"),
-            ("0", "0", "1", "0"),
-            ("1", "0", "2*t", "0"),
-        ],
-        f"{BLUMAN_KUMEI}, Exercise 4.3-10, (4.163); {BLUMAN_ANCO}, Exercise 4.3-10",
-        "the NLS i psi_t = -psi_xx + V psi + |psi|**2 psi with psi = sqrt(v) exp(-i u/2) "
-        "(Baumann, Nonnenmacher 1987); the dimension is delierium's",
     ),
     pdes(
         "Bluman-Anco Exercise 4.3-11: coupled 2D Schroedinger system, u = a + i b",
@@ -27051,6 +27031,134 @@ ALGA_3_ODES = [
     ),
 ]
 
+SYMPY_LIE_GROUP_SOURCE = "SymPy 1.14, sympy/solvers/ode/tests/test_lie_group.py"
+
+# #174: the first-order ODEs of SymPy's tests of its infinitesimals heuristics, with the
+# infinitesimals SymPy finds (the hint in the name; stated in the tests or asserted by
+# checkinfsol), all confirmed by delierium's determining equations. Infinite algebras.
+SYMPY_LIE_GROUP = [
+    ode(
+        "SymPy test_lie_group heuristic1 (abaco1_simple): -x**2*y(x) + D(y(x), x)",
+        "-x**2*y(x) + D(y(x), x)",
+        INFINITE,
+        [("0", "exp(x**3/3)"), ("0", "y"), ("x**(-2)", "0")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint abaco1_simple",
+    ),
+    ode(
+        "SymPy test_lie_group heuristic1 eq1: a*y(x) - c*exp(b*x) + D(y(x), x)",
+        "a*y(x) - c*exp(b*x) + D(y(x), x)",
+        INFINITE,
+        [("0", "exp(-a*x)")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint abaco1_simple",
+    ),
+    ode(
+        "SymPy test_lie_group heuristic1 eq2: 2*x*y(x) - x*exp(-x**2) + D(y(x), x)",
+        "2*x*y(x) - x*exp(-x**2) + D(y(x), x)",
+        INFINITE,
+        [("0", "exp(-x**2)")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint abaco1_simple",
+    ),
+    ode(
+        "SymPy test_lie_group heuristic1 eq3: (2*x + 1)*D(y(x), x) + 2 - 4*exp(-y(x))",
+        "(2*x + 1)*D(y(x), x) + 2 - 4*exp(-y(x))",
+        INFINITE,
+        [("2*x + 1", "0"), ("1/(exp(y) - 2)", "0")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint abaco1_simple",
+    ),
+    ode(
+        "SymPy test_lie_group heuristic1 eq4: D(y(x), x) - 1/sqrt(a0 + a1*x + a2*x**2 + a3*x**3 + a4*x**4)",
+        "D(y(x), x) - 1/sqrt(a0 + a1*x + a2*x**2 + a3*x**3 + a4*x**4)",
+        INFINITE,
+        [("0", "1"), ("sqrt(a0 + a1*x + a2*x**2 + a3*x**3 + a4*x**4)", "0")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint abaco1_simple",
+    ),
+    ode(
+        "SymPy test_lie_group heuristic1 eq5: x**2*exp(x - 1/x) + x**2*D(y(x), x) - y(x)",
+        "x**2*exp(x - 1/x) + x**2*D(y(x), x) - y(x)",
+        INFINITE,
+        [("0", "exp(-1/x)")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint abaco1_simple",
+    ),
+    ode(
+        "SymPy test_lie_group heuristic1 eq6 (abaco1_product): D(y(x), x) - (x*log(x**2/y(x)) + 2)*y(x)/x",
+        "D(y(x), x) - (x*log(x**2/y(x)) + 2)*y(x)/x",
+        INFINITE,
+        [("0", "y*exp(-x)")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint abaco1_product",
+    ),
+    ode(
+        "SymPy test_lie_group heuristic1 eq7 (chi): x*D(y(x), x) - y(x)**2 + 1",
+        "x*D(y(x), x) - y(x)**2 + 1",
+        INFINITE,
+        [("0", "1 - y**2")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint chi",
+    ),
+    ode(
+        "SymPy test_lie_group heuristic3 (bivariate): x**2*D(y(x), x) + x**2 + x*y(x) + y(x)**2",
+        "x**2*D(y(x), x) + x**2 + x*y(x) + y(x)**2",
+        INFINITE,
+        [("x", "y")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint bivariate",
+    ),
+    ode(
+        "SymPy test_lie_group heuristic3 eq2 (bivariate): -a*x**2*y(x) - a*x + x**2*(-y(x)**2 + D(y(x), x)) + 2",
+        "-a*x**2*y(x) - a*x + x**2*(-y(x)**2 + D(y(x), x)) + 2",
+        INFINITE,
+        [("x**2/a", "x**2*y + x + x**2*y**2/a - 2/a")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint bivariate",
+    ),
+    ode(
+        "SymPy test_lie_group function_sum: -x*(1 - 3*y(x))/y(x)**2 - (3*x**2/y(x)**2 + 3)*atan(y(x)/x) + D(y(x), x) - (1 - 2*y(x))/x",
+        "-x*(1 - 3*y(x))/y(x)**2 - (3*x**2/y(x)**2 + 3)*atan(y(x)/x) + D(y(x), x) - (1 - 2*y(x))/x",
+        INFINITE,
+        [("0", "y**(-2) + x**(-2)")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint function_sum",
+    ),
+    ode(
+        "SymPy test_lie_group abaco2_similar: -F(a*x + b*y(x)) + D(y(x), x)",
+        "-F(a*x + b*y(x)) + D(y(x), x)",
+        INFINITE,
+        [("1", "-a/b")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint abaco2_similar",
+    ),
+    ode(
+        "SymPy test_lie_group abaco2_similar eq2: D(y(x), x) - y(x)**2/(-x**2 + 2*x*y(x) - sin(x - y(x)))",
+        "D(y(x), x) - y(x)**2/(-x**2 + 2*x*y(x) - sin(x - y(x)))",
+        INFINITE,
+        [("y**2", "y**2")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint abaco2_similar",
+    ),
+    ode(
+        "SymPy test_lie_group abaco2_unique_unknown: -x**(a - 1)*F(y(x)**b/b + x**a/a)*y(x)**(1 - b) + D(y(x), x)",
+        "-x**(a - 1)*F(y(x)**b/b + x**a/a)*y(x)**(1 - b) + D(y(x), x)",
+        INFINITE,
+        [("x/x**a", "-y/y**b")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint abaco2_unique_unknown",
+        note="SymPy's checkinfsol does not confirm its own generator; delierium's determining equations do",
+    ),
+    ode(
+        "SymPy test_lie_group abaco2_unique_unknown eq2: tan(F(x**2 + y(x)**2) + atan(x/y(x))) + D(y(x), x)",
+        "tan(F(x**2 + y(x)**2) + atan(x/y(x))) + D(y(x), x)",
+        INFINITE,
+        [("-y", "x")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint abaco2_unique_unknown",
+    ),
+    ode(
+        "SymPy test_lie_group abaco2_unique_unknown eq3: -4*a - 4*x**2 - 4*x*y(x) + (x*D(y(x), x) + 2*x + y(x))**2",
+        "-4*a - 4*x**2 - 4*x*y(x) + (x*D(y(x), x) + 2*x + y(x))**2",
+        INFINITE,
+        [("1", "-(2*x + y)/x")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint abaco2_unique_unknown",
+    ),
+    ode(
+        "SymPy test_lie_group linear: -a*y(x)**n - b*x**(n*(m + 1)) + x**(-m + n*(m + 1))*D(y(x), x)",
+        "-a*y(x)**n - b*x**(n*(m + 1)) + x**(-m + n*(m + 1))*D(y(x), x)",
+        INFINITE,
+        [("x/(m + 1)", "y")],
+        f"{SYMPY_LIE_GROUP_SOURCE}, hint linear",
+    ),
+]
+
 CATALOG = (
     CLASSICAL_ODES
     + FIRST_ORDER_ODES
@@ -27098,6 +27206,7 @@ CATALOG = (
     + GUNGOR_REVIEW
     + SCAN_2026_12
     + WEB_CANDIDATES_174
+    + SYMPY_LIE_GROUP
     + PAPERS_160
     + PAPERS_160B
     + PAPERS_188
