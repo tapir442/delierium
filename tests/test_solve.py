@@ -73,6 +73,36 @@ def test_infinite_algebra_gives_a_part():
     assert all(s.verify(generators)) and len(generators) >= 6
 
 
+@pytest.mark.slow
+def test_infinite_algebra_without_function_search():
+    """The vacuum Maxwell equations (dimension oo): no families of functions
+    the system does not point to; generators() returned after 30 min (#227)."""
+    X = symbols("t x y z")
+    t, x, y, z = X
+    E1, E2, E3, B1, B2, B3 = fields = [
+        Function(n)(*X) for n in ("E1", "E2", "E3", "B1", "B2", "B3")
+    ]
+    equations = [
+        diff(B1, t) + diff(E3, y) - diff(E2, z),
+        diff(B2, t) + diff(E1, z) - diff(E3, x),
+        diff(B3, t) + diff(E2, x) - diff(E1, y),
+        diff(E1, t) - diff(B3, y) + diff(B2, z),
+        diff(E2, t) - diff(B1, z) + diff(B3, x),
+        diff(E3, t) - diff(B2, x) + diff(B1, y),
+    ]
+    s = lie_symmetries(equations, fields, list(X))
+    generators = s.generators(max_degree=1)
+    assert len(generators) == 34 and all(s.verify(generators))
+
+
+def test_linearly_independent_across_components():
+    """One random combination of the components per point (#227): (1, 1) is
+    the sum of the two before it, (x, 1) is not."""
+    x = symbols("x")
+    generators = [(1, 0), (0, 1), (1, 1), (x, 1), (2 * x, 2)]
+    assert linearly_independent(generators, [x]) == [(1, 0), (0, 1), (x, 1)]
+
+
 def test_ansatz_generators_linear_system():
     x, y = symbols("x y")
     X, Y = Function("X")(x, y), Function("Y")(x, y)
