@@ -16,6 +16,7 @@ from sympy import (
     log,
     nsolve,
     simplify,
+    solve,
     symbols,
 )
 
@@ -39,15 +40,19 @@ def residual(ode, relation, order, points=3):
         e = e.subs(Derivative(y, (x, k)), derivatives[k])
     e = e.subs(y, Y)
     c = sorted((s for s in F.free_symbols if s.name[0] == "C"), key=str)[-1]
+    explicit = solve(F, c) if e.has(c) else []
     rng = random.Random(0)
     checked = 0
     for _ in range(20):
         point = {
-            s: Rational(rng.randint(11, 97), 37) for s in (e.free_symbols | F.free_symbols) - {c}
+            s: Rational(rng.randint(11, 97), 37)
+            for s in sorted((e.free_symbols | F.free_symbols) - {c}, key=str)
         }
         try:
             # an additive constant drops out of the derivatives
-            if e.has(c):
+            if len(explicit) == 1:
+                point[c] = explicit[0].xreplace(point)
+            elif e.has(c):
                 point[c] = nsolve(F.xreplace(point), c, 1)
             value = complex(e.xreplace(point).evalf(30))
         except (ValueError, ZeroDivisionError, TypeError, NotImplementedError):

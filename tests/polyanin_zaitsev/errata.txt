@@ -1,0 +1,3 @@
+2.1.4.12 printed cos^n (likely cosh^n)
+2.1.4.34 printed tan^n (likely tanh^n)
+5.1.5.20: particular solution printed a sin x + sum, should be a cos x + sum (equation is with cos)

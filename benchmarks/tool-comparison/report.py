@@ -1062,6 +1062,10 @@ TODAY = """## delierium alone
   finite entries; every generator it returns is verified ({solver_errors} errors).
 - `integrate_ode` with the catalogue's generators: {integrate_ok} of the {integrate} ODEs solved
   ({integrate_unsolved} unsolved, {integrate_timeout} timeouts at 300 s, {integrate_error} errors).
+- `integrate_ode` on Polyanin-Zaitsev's handbook (#216): {pz_verified} of {pz} ODEs solved and
+  verified ({pz_unverified} solutions not verified, {pz_unsolved} unsolved, {pz_timeout} timeouts
+  at 20-60 s, {pz_error} errors, {pz_crash} crashes); the gaps by section in
+  [benchmarks/differences/polyanin-zaitsev.md](benchmarks/differences/polyanin-zaitsev.md).
 - Not supported: systems of PDEs (#21); Painleve VI and EqWorld ODE 3.11 (the Janet basis
   exceeds 6 GB).
 """
@@ -1197,7 +1201,52 @@ def counts():
         "weyl_differ": sum(r["status"] not in ("agree", "Plural timeout") for r in weyl),
         "gap": len(gap), "gap_agree": sum(r.get("status") == "agree" for r in gap),
         "gap_skip": sum(r.get("status") != "agree" for r in gap),
+        **polyanin_zaitsev_counts(),
     }
+
+
+PZ_STATUSES = ("verified", "unverified", "unsolved", "timeout", "error", "crash", "memory")
+
+
+def polyanin_zaitsev_counts():
+    """integrate_ode on the handbook of Polyanin and Zaitsev (#216)."""
+    c = collections.Counter(r["status"] for r in load("polyanin-zaitsev.jsonl"))
+    return {"pz": sum(c.values()), **{f"pz_{s}": c[s] for s in PZ_STATUSES}}
+
+
+def polyanin_zaitsev_gaps():
+    """benchmarks/differences/polyanin-zaitsev.md: per section of the handbook, how many
+    ODEs integrate_ode solves; the numbers of the others, by status."""
+    rows = load("polyanin-zaitsev.jsonl")
+    sections = {}
+    for r in rows:
+        sections.setdefault(".".join(r["number"].split(".")[:2]), []).append(r)
+    lines = [
+        "# Polyanin-Zaitsev: gaps of `integrate_ode`",
+        "",
+        "`integrate_ode` on the ODEs of A. D. Polyanin, V. F. Zaitsev, *Handbook of Ordinary",
+        "Differential Equations*, 3rd ed. (#216), those of numeric order; a solution counts as",
+        "verified when the residual of the ODE vanishes. Equations by their number in the book.",
+        "Run conditions: `benchmarks/tool-comparison/HARDWARE-polyanin-zaitsev-2026-12-07.md`.",
+        "",
+        "| Section | ODEs | " + " | ".join(PZ_STATUSES) + " |",
+        "|---|" + "---:|" * (len(PZ_STATUSES) + 1),
+    ]
+    for name, rs in sections.items():
+        c = collections.Counter(r["status"] for r in rs)
+        lines.append(f"| {name} | {len(rs)} | " + " | ".join(str(c[s]) for s in PZ_STATUSES) + " |")
+    lines.append("")
+    for name, rs in sections.items():
+        gaps = [r for r in rs if r["status"] != "verified"]
+        if not gaps:
+            continue
+        lines += ["<details>", f"<summary>{name}: {len(gaps)} not solved</summary>", ""]
+        for status in PZ_STATUSES[1:]:
+            numbers = [r["number"] for r in gaps if r["status"] == status]
+            if numbers:
+                lines += [f"- {status}: " + ", ".join(numbers), ""]
+        lines += ["</details>", ""]
+    return "\n".join(lines)
 
 
 def summary():
@@ -1304,6 +1353,7 @@ def main():
                                  TODAY.format(**c), ERRATA, REPRO]))
     text, files = beautify.beautify(text)  # links, contents, the differences in their files
     print(text, end="")
+    files[str(beautify.DIFFERENCES / "polyanin-zaitsev.md")] = polyanin_zaitsev_gaps()
     beautify.write_files(files)
 
 
