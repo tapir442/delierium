@@ -76,6 +76,13 @@ def test_schwarz_example_6_9():
     )
 
 
+def test_s22_without_c1_d2():
+    """Kamke 6.174, x d/dx and x log(x) d/dx + y d/dy (c1 = d2, (6.8)): rho = log(x),
+    not the constant rho1 * x = 1 (#217)."""
+    c = _canonical("Kamke 6.174")
+    assert (c.symmetry_class, str(c.sigma), str(c.rho)) == ("S^2_{2,2}", "y", "log(x)")
+
+
 def test_not_implemented():
     """The solver finds no solution of the linear system for w (_projective)."""
     with pytest.raises(NotImplementedError, match="v'' = 0"):

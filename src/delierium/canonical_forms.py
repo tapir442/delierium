@@ -156,6 +156,10 @@ def canonical_form(ode: Expr, y: Expr, symmetries: "LieSymmetries | None" = None
         sigma, rho = _s21(coefficients, X, Y)
     else:
         raise NotImplementedError(f"canonical form for {cls}")
+    # a degenerate pair is no change of coordinates (rho = 1 from (6.8) before
+    # #217): unsolved rather than a wrong solution
+    if simplify(sigma.diff(x) * rho.diff(ys) - sigma.diff(ys) * rho.diff(x)) == 0:
+        raise NotImplementedError(f"{cls}: sigma = {sigma}, rho = {rho} are not independent")
     u = Symbol("u")
     v = Function("v")(u)  # pylint: disable=not-callable
     # d/dv is a symmetry of the canonical forms of these classes
@@ -338,7 +342,9 @@ def _coefficients_23(janet: "JanetBasis", x: Symbol, y: Symbol) -> dict[str, Exp
 
 
 def _s22(c: dict[str, Expr], x: Symbol, y: Symbol) -> tuple[Expr, Expr]:
-    """sigma, rho of Theorem 6.9: (6.6), and (6.7) if c1 != d2, else (6.8)."""
+    """sigma, rho of Theorem 6.9: (6.6), and (6.7) if c1 != d2, else (6.8).
+    rho1 inside both path integrals: outside the first, Kamke 6.174
+    (x d/dx, x log(x) d/dx + y d/dy) got rho1 = 1/x times x = 1 for log(x) (#217)."""
     sigma = exp(path_integral(c["c1"] - c["d2"], c["b2"] - c["a1"], x, y))
     if simplify(c["c1"] - c["d2"]) != 0:
         q = (c["a1"] - c["b2"]) / (c["c1"] - c["d2"])
@@ -353,7 +359,7 @@ def _s22(c: dict[str, Expr], x: Symbol, y: Symbol) -> tuple[Expr, Expr]:
         denominator = c["a1"] - c["b2"]
         first = (c["a1"] / denominator, -c["b1"] / denominator)
         second = (c["b2"] / denominator, c["b1"] / denominator)
-    rho = rho1 * path_integral(*first, x, y) - sigma * path_integral(
+    rho = path_integral(rho1 * first[0], rho1 * first[1], x, y) - sigma * path_integral(
         rho1 / sigma * second[0], rho1 / sigma * second[1], x, y
     )
     return _tidy(sigma), _tidy(rho)
