@@ -107,7 +107,7 @@ needs it; many cite the catalogue entry or issue that forced it.
 
 | Function | Input it handles |
 | --- | --- |
-| `ansatz`, `ansatz_generators`, `candidate_functions` | Last step when the integration steps stall: monomials up to a degree, then log, sqrt, exp, sin/cos families |
+| `ansatz`, `ansatz_generators`, `candidate_functions` | Last step when the integration steps stall: monomials up to a degree, then log, sqrt, exp, sin/cos families (for an infinite algebra only those the system points to); `linearly_independent` keeps the solutions independent over the constants, by one random combination of the components at each random point |
 | `_characteristic_exponentials` | Constant-coefficient equations in several variables: exp(x + t) for F_tt = F_xx |
 | `_common_powers`, `_common_exponentials` | Symbolic exponents that SymPy merges: B^2 B^(c/a), exp(a x) |
 | `_sines` | sin(n t), cos(n t) expanded so sin and cos split independently |

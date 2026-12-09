@@ -6,6 +6,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 
 ### Not released yet
 
+* Performance: generators() of infinite algebras without the function families the system does not point to; linearly_independent on combined components (vacuum Maxwell: 30+ min to 55 s) ([#227](https://github.com/tapir442/delierium/issues/227))
 * Fixes: integrate_ode on Polyanin-Zaitsev 1.1.4, 1.1.6, 2.5.2.29, 2.6.1.1, 2.6.1.6 (SymPy solve/dsolve failures, SymEngine conversion); canonical coordinates of S^2_{2,2} with c1 = d2 (Kamke 6.78, 6.174) ([#217](https://github.com/tapir442/delierium/issues/217))
 * Tests: integrate_ode on the 6281 ODEs of Polyanin-Zaitsev's handbook; 332 of 5876 solved and verified, gaps in BENCHMARK.md ([#216](https://github.com/tapir442/delierium/issues/216))
 * Code quality: `lists.py` with the Wolfram Language list functions missing from itertools/more-itertools; list handling by more-itertools idioms ([#231](https://github.com/tapir442/delierium/issues/231))

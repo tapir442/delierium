@@ -483,7 +483,11 @@ def linearly_independent(
     before them, in their order: their values (to 60 digits) at random points
     of the coordinates, with random values of the parameters, as rows of a
     matrix, those that raise its rank. Functions with relations
-    (sin(x)**2 + cos(x)**2 = 1) make ansatz solutions dependent.
+    (sin(x)**2 + cos(x)**2 = 1) make ansatz solutions dependent. At each
+    point one random combination of the components: a nonzero generator
+    has a nonzero one, so len(generators) + 2 points still give the rank,
+    with rows as long as the points, not points times components (#227:
+    130 generators with 10 components).
 
     >>> from sympy import cos, sin, symbols
     >>> x, a = symbols("x a")
@@ -502,6 +506,8 @@ def linearly_independent(
         [parameters[v] if v in parameters else value() for v in symbols]
         for _ in range(len(candidates) + 2)
     ]
+    width = max((len(g) for g in candidates), default=0)
+    weights = [[value() for _ in range(width)] for _ in points]
     kept: list[tuple[Expr, ...]] = []
     with mpmath.workdps(60):
         tolerance = mpmath.mpf(10) ** -40
@@ -509,7 +515,10 @@ def linearly_independent(
         for g in candidates:
             try:
                 functions = [lambdify(symbols, c, "mpmath") for c in g]
-                row = [mpmath.mpc(f(*p)) for p in points for f in functions]
+                row = [
+                    mpmath.fsum(w * mpmath.mpc(f(*p)) for w, f in zip(ws, functions, strict=False))
+                    for p, ws in zip(points, weights, strict=True)
+                ]
             # not numeric (f(x), psi'(x) has no printer): keep it
             except (NameError, NotImplementedError, TypeError, ValueError):
                 kept.append(g)
@@ -527,7 +536,7 @@ def linearly_independent(
 
 
 def candidate_functions(
-    coordinates: Sequence[Basic], system: Sequence[Expr] = ()
+    coordinates: Sequence[Basic], system: Sequence[Expr] = (), pointed_only: bool = False
 ) -> list[list[Expr]]:
     """Families of functions that often occur in generators, for each
     coordinate v: [log v], [sqrt v, 1/v], [exp v, exp(-v)], [sin v, cos v];
@@ -537,12 +546,14 @@ def candidate_functions(
     which integrates 1/v), log(v), exp(c v), sin, cos; with exp(a v) in the
     system, a symbolic, also [exp(a v), exp(-a v)]. Denominators are cleared in the
     determining equations: 1/v shows as a power of v in some terms of an
-    equation but not in others.
+    equation but not in others. pointed_only: only those.
 
     >>> from sympy import exp, symbols
     >>> x, a = symbols("x a")
     >>> candidate_functions([x])
     [[log(x)], [sqrt(x), 1/x], [exp(x), exp(-x)], [sin(x), cos(x)]]
+    >>> candidate_functions([x], [exp(x)], pointed_only=True)
+    [[exp(x), exp(-x)]]
     >>> candidate_functions([x], [exp(a * x)])[0]
     [exp(a*x), exp(-a*x)]
     """
@@ -575,7 +586,11 @@ def candidate_functions(
         ]
     if exponentials := _characteristic_exponentials(coordinates, system):
         families.append((0, exponentials))
-    return [family for _, family in sorted(families, key=lambda f: f[0])]
+    return [
+        family
+        for priority, family in sorted(families, key=lambda f: f[0])
+        if not (pointed_only and priority)
+    ]
 
 
 def _characteristic_exponentials(
@@ -747,7 +762,9 @@ def _search_functions(  # pylint: disable=too-many-arguments,too-many-positional
     """
     out = _tracer(trace)
     helpful: list[Expr] = []
-    for family in candidate_functions(coordinates, system):
+    # an infinite algebra never reaches its dimension: only the families the
+    # system points to, not every family for every coordinate (#227)
+    for family in candidate_functions(coordinates, system, pointed_only=dimension == oo):
         more = found
         # an infinite algebra never stops early: only the highest degree
         for degree in range(1 if dimension != oo else max_degree, max_degree + 1):
