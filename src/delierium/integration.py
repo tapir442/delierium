@@ -214,7 +214,12 @@ def _solve(e: Expr | Eq, z: Basic) -> list[Expr]:
     3
     """
     e = e.lhs - e.rhs if isinstance(e, Eq) else e
-    solutions = solve(e, z)
+    try:
+        solutions = solve(e, z)
+    # SymPy's _tsolve recurses without end on some fractional powers and
+    # compares symbolic exponents (m/2 + 1/2 < m + 1) (#217)
+    except (RecursionError, TypeError) as error:
+        raise NotImplementedError(f"solve failed for {e} = 0") from error
     numerator = cancel(e).as_numer_denom()[0]
     if not numerator.is_polynomial(z) or all(_root(numerator, z, s) for s in solutions):
         return solutions
@@ -580,10 +585,13 @@ class _Integration:
                 solution = dsolve(ode, f, hint=hint)
             except (NotImplementedError, ValueError):
                 continue
+            solutions = solution if isinstance(solution, list) else [solution]
+            # 1st_exact may "solve" for f with f still on the right (#217)
+            if any(e.lhs == f and e.rhs.has(f) for e in solutions):
+                continue
             c = self.constant()
             return [
-                Eq(e.lhs.subs(f, w0), e.rhs.subs(f, w0)).subs(Symbol("C1"), c)
-                for e in (solution if isinstance(solution, list) else [solution])
+                Eq(e.lhs.subs(f, w0), e.rhs.subs(f, w0)).subs(Symbol("C1"), c) for e in solutions
             ]
         raise NotImplementedError(f"first order ODE without symmetries not solved: {ode}")
 

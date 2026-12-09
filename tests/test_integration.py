@@ -10,8 +10,10 @@ from sympy import (
     Dummy,
     Eq,
     Function,
+    Integral,
     Rational,
     Symbol,
+    checkodesol,
     exp,
     log,
     nsolve,
@@ -229,3 +231,85 @@ def test_arbitrary_function_named_f():
     for a clashing internal function f."""
     with pytest.raises(NotImplementedError):
         integrate_ode(y.diff(x, 2) - f(y) - y.diff(x), y, x, [(1, 0)])
+
+
+g, h = Function("g"), Function("h")
+
+
+@pytest.mark.parametrize(
+    "ode",
+    [
+        # Polyanin-Zaitsev 1.1.4: dsolve's 1st_exact left y on the right (#217)
+        pytest.param(g(x) * y.diff(x) - f(x) * y - h(x), marks=pytest.mark.slow),
+        # 1.1.6: SymEngine's Derivative(f(y/x), y/x) does not convert back (#217)
+        y.diff(x) - f(y / x),
+    ],
+)
+def test_first_order_arbitrary_functions(ode):
+    solutions = integrate_ode(ode, y, x)
+    assert solutions
+    for s in solutions:
+        assert checkodesol(ode, s, y) == (True, 0), s
+
+
+def numeric_parametric_residual(ode, curve, order):
+    """parametric_residual at random points; an antiderivative evaluated at
+    p becomes the integral from 1 to p (the constants absorb the shift)."""
+
+    def definite(e):
+        return e.replace(
+            lambda i: isinstance(i, Integral) and len(i.limits[0]) == 2,
+            lambda i: Integral(i.function, (i.limits[0][0], 1, i.limits[0][1])),
+        )
+
+    curve = ParametricSolution(curve.parameter, definite(curve.x), definite(curve.y))
+    p = curve.parameter
+    derivatives = [curve.y]
+    for _ in range(order):
+        derivatives.append(derivatives[-1].diff(p) / curve.x.diff(p))
+    replacement = {Derivative(y, (x, k)): derivatives[k] for k in range(1, order + 1)}
+    replacement[y] = curve.y
+    e = ode.xreplace(replacement).xreplace({x: curve.x})
+    rng = random.Random(1)
+    values = []
+    for _ in range(3):
+        point = {s: Rational(rng.randint(11, 97), 37) for s in sorted(e.free_symbols, key=str)}
+        values.append(abs(complex(e.xreplace(point).evalf(30))))
+    return max(values)
+
+
+A, m = symbols("A m")
+
+
+@pytest.mark.slow
+def test_recursion_in_solve():
+    """Polyanin-Zaitsev 2.5.2.29: SymPy's solve recursed without end (#217)."""
+    root = Rational(1, 2)
+    ode = y.diff(x, 2) - A * x**-root * y**-root * y.diff(x) ** (3 * root)
+    generators = [(x, 0), (0, y_)]
+    solutions = integrate_ode(ode, y, x, generators)
+    assert solutions
+    for s in solutions:
+        assert isinstance(s, ParametricSolution)
+        assert numeric_parametric_residual(ode, s, 2) < 1e-10, s
+
+
+@pytest.mark.slow
+def test_symbolic_exponent():
+    """Polyanin-Zaitsev 2.6.1.6, y_tt = A y**m in t = log(x): solve compared
+    m/2 + 1/2 < m + 1, and the canonical form had rho = 1 (#217). On the
+    curves the first integral y_t**2 - 2 A y**(m + 1)/(m + 1) is constant;
+    y_t = x dy/dx = (dy/dp) x/(dx/dp), free of the integral in x(p)."""
+    ode = x * y.diff(x, 2) + y.diff(x) - A * y**m / x
+    solutions = integrate_ode(ode, y, x, [(x, 0), (x * log(x), -2 * y_ / (m - 1))])
+    assert solutions
+    for s in solutions:
+        assert isinstance(s, ParametricSolution)
+        p = s.parameter
+        y_t = s.y.diff(p) / (s.x.diff(p) / s.x)
+        first_integral = (y_t**2 - 2 * A * s.y ** (m + 1) / (m + 1)).diff(p)
+        assert len(constants(s.x + s.y)) == 2, s
+        for values in ({m: 3, A: 2}, {m: Rational(5, 2), A: Rational(1, 3)}):
+            for value in (Rational(3, 2), Rational(13, 5)):
+                point = {c: Rational(7, 10) for c in constants(s.x + s.y)} | values | {p: value}
+                assert abs(complex(first_integral.xreplace(point).evalf(30))) < 1e-20

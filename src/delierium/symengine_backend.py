@@ -53,7 +53,7 @@ def in_symengine(e: Expr, operation: str) -> Expr | None:
         else:
             result = symengine.expand(se_e.as_numer_denom()[0])
         return sympify(result).xreplace(back)
-    except (RuntimeError, TypeError, NotImplementedError, SympifyError):
+    except (RuntimeError, TypeError, ValueError, NotImplementedError, SympifyError):
         return None
 
 
@@ -80,5 +80,5 @@ def substituted(e: Expr, components: dict[Expr, Expr], derivatives: dict[Any, An
             replacements[symengine.sympify(d)] = derivatives[key]
         se_e = symengine.sympify(e).xreplace(replacements).xreplace(se_components)
         return sympify(symengine.expand(se_e))
-    except (RuntimeError, TypeError, NotImplementedError, SympifyError):
+    except (RuntimeError, TypeError, ValueError, NotImplementedError, SympifyError):
         return None
