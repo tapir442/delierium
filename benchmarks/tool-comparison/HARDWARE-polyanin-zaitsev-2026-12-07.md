@@ -13,4 +13,5 @@ be518bf Merge pull request #215 from tapir442/catalogue-194
 run: 3 processes, nice 19, 4 GiB per child, timeout 20 s
 run conditions from 2026-12-07 evening: 1 process (PZ_PROCESSES=1), nice 19, ionice idle, CPUQuota=50%, MemoryMax=6G, timeout 60 s, branch rebased on main 346941a
 run conditions from 2026-12-08 07:37: 2 processes (PZ_PROCESSES=2), nice 19, ionice idle, CPUQuota=200%, MemoryMax=8G, timeout 20 s, from entry 1503 on
+rerun 2026-12-09 (#218): the 309 Riccati equations of chapter 1 only, 3 processes, nice 19, MemoryMax=13G, timeout 60 s, branch pz-218 on main 909e05c
 ```
