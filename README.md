@@ -48,6 +48,47 @@ From the sources, with [uv](https://docs.astral.sh/uv/):
     uv sync                          # the package and the development tools
     uv sync --group notebooks        # also JupyterLab and matplotlib, for the notebooks
 
+# Two examples
+
+**A hanging chain.** The catenary, the shape of a chain hanging under gravity, satisfies
+y'' = sqrt(1 + y'²)/a. Its symmetries are the two translations; `integrate_ode` reduces the
+order by them and integrates back (SymPy's `dsolve` needs minutes for it):
+
+    >>> from sympy import Function, Symbol, diff, sqrt
+    >>> from delierium import integrate_ode, lie_symmetries
+    >>> x, a = Symbol("x"), Symbol("a", positive=True)
+    >>> y = Function("y")(x)
+    >>> chain = diff(y, x, 2) - sqrt(1 + diff(y, x) ** 2) / a
+    >>> print(lie_symmetries(chain, y, x).generators())
+    [(0, 1), (1, 0)]
+    >>> print(integrate_ode(chain, y, x))
+    [Eq(y(x), C2 + a*cosh((C1 - x)/a))]
+
+**Heat conduction.** The heat equation u_t = u_xx has a 6-dimensional symmetry algebra, and
+the superposition of solutions. Generators are written (ξ_x, ξ_t, η):
+
+    >>> t = Symbol("t")
+    >>> u = Function("u")(x, t)
+    >>> heat = diff(u, t) - diff(u, x, 2)
+    >>> generators = lie_symmetries(heat, u, [x, t]).generators()
+    >>> print(generators[1], generators[5])
+    (0, 0, u) (x/2, t, 0)
+
+The scaling x/2 ∂x + t ∂t, combined with -u/2 ∂u, keeps the total heat ∫u dx fixed. Its
+invariant solutions u = F(ζ)/√t, ζ = x/√t, satisfy an ODE, and `integrate_ode` solves it:
+
+    >>> from delierium import similarity_reduction
+    >>> u_ = generators[1][2]
+    >>> reduction = similarity_reduction(heat, (x / 2, t, -u_ / 2), u, [x, t])
+    >>> print(reduction.ansatz)
+    [Eq(u(x, t), F(x/sqrt(t))/sqrt(t))]
+    >>> F, zeta = Function("F"), Symbol("zeta")
+    >>> print(integrate_ode(reduction.equations[0], F(zeta), zeta))
+    [Eq(F(zeta), C1*exp(-zeta**2/4) + sqrt(pi)*C2*exp(-zeta**2/4)*erfi(zeta/2))]
+
+With C2 = 0 and C1 = 1/√(4π) this is the heat kernel u = exp(-x²/4t)/√(4πt): the
+temperature after a unit of heat is put in at x = 0.
+
 # How to use
 
 ### The determining equations of an ODE
