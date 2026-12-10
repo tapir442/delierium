@@ -18,4 +18,5 @@ rerun 2026-12-10 (#218): the 253 Abel equations (1.3, 1.4.1) and 6 Abel equation
 rerun 2026-12-10 (#218): the 57 generalized Emden-Fowler equations with a chain of discrete transformations, 3 processes, nice 19, MemoryMax=5G, timeout 60 s, branch pz-discrete-218 on main d716ccd; only verified and unverified results merged
 rerun 2026-12-10 (#218): the 906 linear equations of second order (2.1), 1 process (PZ_PROCESSES=1) from entry 391 on (3 before), nice 19, MemoryMax=5G, timeout 20 s, branch pz-linear-218 on main 008ebe5; only verified and unverified results merged
 rerun 2026-12-10 (#218): the 1029 unsolved linear equations of order 3 and higher, 1 process (PZ_PROCESSES=1), nice 19, MemoryMax=5G, timeout 20 s, branch pz-linear3-218 on main 5d1f2ad; only verified and unverified results merged
+rerun 2026-12-10 (#218): the 123 errors, crashes and memory failures, 1 process (PZ_PROCESSES=1), nice 19, MemoryMax=5G, timeout 20 s, main 019fa85; results other than errors merged
 ```
