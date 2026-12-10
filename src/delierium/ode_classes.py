@@ -34,7 +34,10 @@ Linear equations y'' + P y' + Q y = R (handbook 0.2, 2.1): w = y'/y turns
 the homogeneous equation into the Riccati equation w' = -w**2 - P w - Q;
 its particular solution w0 gives y1 = exp(int w0 dx), reduction of order
 y2 = y1 int E/y1**2 dx with E = exp(-int P dx), and variation of
-parameters the particular solution for R.
+parameters the particular solution for R. Order n > 2: an exponential
+solution y1 = exp(int w dx), w = k b with b from the coefficients as for
+Riccati equations, and y = y1 u turns the equation into a linear one of
+order n - 1 in u' (reduction of order), solved the same way.
 """
 
 import random
@@ -54,6 +57,7 @@ from sympy import (
     S,
     Symbol,
     atan,
+    binomial,
     cancel,
     exp,
     expand,
@@ -62,6 +66,7 @@ from sympy import (
     log,
     powdenest,
     powsimp,
+    roots,
     simplify,
     solve,
     sqrt,
@@ -635,30 +640,6 @@ def curve_satisfies(ode: Expr, curve: Curve, x: Symbol, y: Expr, order: int) -> 
     return False
 
 
-def linear_second_coefficients(rhs: Expr, w0: Symbol, w1: Symbol) -> tuple[Expr, Expr, Expr] | None:
-    """P, Q, R of a linear equation y'' = -P y' - Q y + R (rhs in the jet
-    symbols w0 = y, w1 = y'), or None if rhs is not linear in y and y'.
-
-    >>> from sympy import symbols
-    >>> x, w0, w1 = symbols("x w0 w1")
-    >>> linear_second_coefficients(-w1 / x + x * w0 + 1, w0, w1)
-    (1/x, -x, 1)
-    >>> linear_second_coefficients(w0**2, w0, w1) is None
-    True
-    """
-    try:
-        polynomial = Poly(expand(rhs), w0, w1)
-    except PolynomialError:
-        return None
-    if polynomial.total_degree() > 1:
-        return None
-    return (
-        -polynomial.coeff_monomial(w1),
-        -polynomial.coeff_monomial(w0),
-        polynomial.coeff_monomial(1),
-    )
-
-
 def linear_second_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     coefficients: tuple[Expr, Expr, Expr],
     x: Symbol,
@@ -692,3 +673,158 @@ def linear_second_solution(  # pylint: disable=too-many-arguments,too-many-posit
             simplify(y2 * R / E), x
         )
     return Eq(y, solution)
+
+
+def linear_coefficients(rhs: Expr, w: Sequence[Symbol]) -> tuple[list[Expr], Expr] | None:
+    """a_0 ... a_(n-1) and R of a linear equation y^(n) + sum a_k y^(k) = R,
+    y^(n) = rhs in the jet symbols w = (y, y', ..., y^(n-1)), or None if rhs
+    is not linear in them.
+
+    >>> from sympy import symbols
+    >>> x, w0, w1, w2 = symbols("x w0 w1 w2")
+    >>> linear_coefficients(-x * w2 + w0 + 1, [w0, w1, w2])
+    ([-1, 0, x], 1)
+    """
+    try:
+        polynomial = Poly(expand(rhs), *w)
+    except PolynomialError:
+        return None
+    if polynomial.total_degree() > 1:
+        return None
+    return [-polynomial.coeff_monomial(v) for v in w], polynomial.coeff_monomial(1)
+
+
+def _logarithmic_derivatives(w: Expr, n: int, t: Symbol) -> list[Expr]:
+    """y^(k)/y for k = 0 ... n, y = exp(int w dt): B_0 = 1, B_(k+1) = B_k' +
+    w B_k.
+
+    >>> from sympy import symbols
+    >>> t, k = symbols("t k")
+    >>> _logarithmic_derivatives(k, 2, t)
+    [1, k, k**2]
+    """
+    result = [S.One]
+    for _ in range(n):
+        result.append(expand(result[-1].diff(t) + w * result[-1]))
+    return result
+
+
+def _linear_bases(a: Sequence[Expr], t: Symbol) -> list[Expr]:
+    """The functions b of the ansatz w = k b: 1, t, 1/t, the terms of the
+    coefficients and of their ratios and their reciprocals, simplest first."""
+    found = {S.One, t, 1 / t}
+    sources = list(a) + [a[k] / a[k + 1] for k in range(len(a) - 1) if a[k + 1] != 0]
+    for source in sources:
+        for term in Add.make_args(expand(powsimp(source))):
+            _, b = term.as_independent(t, as_Add=False)
+            if b.has(t):
+                found |= {b, 1 / b}
+    return sorted(found, key=lambda b: (b.count_ops(), str(b)))
+
+
+def _common_roots(e: Expr, k: Symbol, t: Symbol) -> list[Expr]:
+    """Candidates for the constants k with e(k, t) = 0 for all t: the roots
+    of the k-polynomial at the t-dependent factor of lowest degree in k of
+    the numerator of e (each such factor must vanish)."""
+    numerator = expand(together(e).as_numer_denom()[0])
+    groups: dict[Expr, Expr] = {}
+    for term in Add.make_args(numerator):
+        c, phi = term.as_independent(t, as_Add=False)
+        groups[phi] = groups.get(phi, S.Zero) + c
+    polynomials = []
+    for g in groups.values():
+        if g == 0:
+            continue
+        if not g.has(k):
+            return []
+        try:
+            polynomials.append(Poly(g, k))
+        except PolynomialError:
+            continue
+    if not polynomials:
+        return []
+    return list(roots(min(polynomials, key=lambda p: p.degree())))
+
+
+def exponential_solution(a: Sequence[Expr], x: Symbol) -> Expr | None:
+    """w with y = exp(int w dx) a solution of y^(n) + sum a_k y^(k) = 0, w =
+    k b (see the module), or None.
+
+    >>> from sympy import symbols
+    >>> x = symbols("x")
+    >>> exponential_solution([-2 / x**3, 2 / x**2, -2 / x], x)
+    1/x
+    """
+    n = len(a)
+    t = Dummy("x", positive=True)
+    k = Dummy("k")
+    coefficients = [c.subs(x, t) for c in a]
+    for b in _linear_bases(coefficients, t):
+        B = _logarithmic_derivatives(k * b, n, t)
+        residual = B[n] + Add(*(c * B[j] for j, c in enumerate(coefficients)))
+        for root in _common_roots(residual, k, t):
+            if (root != 0 or b == 1) and _vanishes([residual.subs(k, root)]):
+                return simplify(root * b.subs(t, x))
+    return None
+
+
+def _reduced_order(a: Sequence[Expr], w: Expr, x: Symbol) -> list[Expr]:
+    """The coefficients of the equation in v = u' for y = y1 u, y1 = exp(int w
+    dx) a solution: v^(n-1) + sum c_i v^(i-1) = R/y1, c_i = sum_(j >= i)
+    a_j binomial(j, i) B_(j-i).
+
+    >>> from sympy import symbols
+    >>> x = symbols("x")
+    >>> _reduced_order([S.Zero, S.Zero], S.Zero, x)
+    [0]
+    """
+    n = len(a)
+    full = [*a, S.One]
+    B = _logarithmic_derivatives(w, n, x)
+    return [
+        cancel(Add(*(full[j] * binomial(j, i) * B[j - i] for j in range(i, n + 1))))
+        for i in range(1, n)
+    ]
+
+
+def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    a: Sequence[Expr],
+    R: Expr,
+    x: Symbol,
+    y: Expr,
+    constants: Sequence[Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Eq | None:
+    """The general solution of y^(n) + sum a_k y^(k) = R by exponential
+    solutions and reduction of order (see the module), else None; constants
+    C1 ... Cn.
+
+    >>> from sympy import Function, integrate, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> c = symbols("C1:4")
+    >>> linear_solution([S.Zero, S.Zero, S.Zero], S.Zero, x, y, c, integrate)
+    Eq(y(x), C1*x + C2*x**2/2 + C3)
+    """
+    n = len(a)
+    if n == 1:
+        E = _exp_integral(-a[0], x, quadrature)
+        return Eq(y, E * (constants[0] + quadrature(simplify(R / E), x)))
+    if n == 2:
+        return linear_second_solution((a[1], a[0], R), x, y, tuple(constants[:2]), quadrature)
+    w = exponential_solution(a, x)
+    if w is None:
+        return None
+    y1 = _exp_integral(w, x, quadrature)
+    reduced = linear_solution(
+        _reduced_order(a, w, x), simplify(R / y1), x, y, constants[: n - 1], quadrature
+    )
+    if reduced is None:
+        return None
+    v = expand(reduced.rhs)
+    parts = [v.coeff(c) for c in constants[: n - 1]]
+    rest = v - Add(*(c * p for c, p in zip(constants[: n - 1], parts, strict=True)))
+    integral = Add(*(c * quadrature(p, x) for c, p in zip(constants[: n - 1], parts, strict=True)))
+    if rest != 0:
+        integral += quadrature(rest, x)
+    return Eq(y, y1 * (constants[n - 1] + integral))

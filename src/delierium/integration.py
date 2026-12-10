@@ -88,6 +88,7 @@ from sympy import (
     symbols,
 )
 from sympy.core.function import AppliedUndef
+from sympy.polys.polyerrors import BasePolynomialError
 
 from delierium.canonical_forms import canonical_form
 from delierium.helpers import (
@@ -109,8 +110,8 @@ from delierium.ode_classes import (
     emden_fowler_image,
     emden_fowler_parameters,
     emden_fowler_path,
-    linear_second_coefficients,
-    linear_second_solution,
+    linear_coefficients,
+    linear_solution,
     riccati_coefficients,
     riccati_solution,
 )
@@ -691,8 +692,9 @@ def _quadrature(f: Expr, t: Symbol, upper: Expr) -> Expr:
     for options, integrand in attempts:
         try:
             F = _generic(integrate(integrand, local, **options))
-        except (NotImplementedError, TypeError):
-            # TypeError: integrate compares None with 0 on some integrands (CRC 3, 8.2.2, L3;8 III)
+        except (NotImplementedError, TypeError, AttributeError):
+            # TypeError: integrate compares None with 0 on some integrands (CRC 3, 8.2.2, L3;8 III);
+            # AttributeError: a lazy exception message of SymPy (PZ 3.1.2.152)
             continue
         # integrate's manual method may return nan
         if not F.has(Integral, S.NaN, S.ComplexInfinity):
@@ -972,7 +974,7 @@ def integrate_ode(
     ):
         return first_order
     if generators is None and (
-        transformed := _second_order_linear(ode, dependent, independent)
+        transformed := _linear(ode, dependent, independent)
         or _second_order_by_emden_fowler(ode, dependent, independent)
     ):
         return transformed
@@ -1062,30 +1064,36 @@ def _first_order_by_class(ode: Expr | Eq, dependent: Expr, independent: Symbol) 
     return [] if solution is None else [solution]
 
 
-def _second_order_linear(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
-    """A linear second-order ODE by a particular solution of its Riccati
-    equation (ode_classes.linear_second_solution, #218); [] if it is no such
-    ODE or none is found.
+def _linear(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """A linear ODE of order >= 2 by exponential solutions and reduction of
+    order (ode_classes.linear_solution; order 2: a particular solution of its
+    Riccati equation, #218); [] if it is no such ODE or none is found.
 
     >>> from sympy import Function, symbols
     >>> x = symbols("x")
     >>> y = Function("y")(x)
-    >>> _second_order_linear(x**2 * y.diff(x, 2) - 2 * x * y.diff(x) + 2 * y, y, x)
+    >>> _linear(x**2 * y.diff(x, 2) - 2 * x * y.diff(x) + 2 * y, y, x)
     [Eq(y(x), C1*x + C2*x**2)]
     """
     try:
         _, w, branches = _solved(ode, dependent, independent)
     except (NotImplementedError, ValueError):
         return []
-    if len(w) != 3 or len(branches) != 1:
+    if len(w) < 3 or len(branches) != 1:
         return []
-    coefficients = linear_second_coefficients(branches[0], w[0], w[1])
-    if coefficients is None:
+    found = linear_coefficients(branches[0], w[:-1])
+    if found is None:
         return []
-    c1, c2 = symbols(_fresh(_equation(ode), ["C1", "C2"]))
-    solution = linear_second_solution(
-        coefficients, independent, dependent, (c1, c2), lambda f, t: _quadrature(f, t, t)
-    )
+    a, R = found
+    n = len(a)
+    constants = symbols(_fresh(_equation(ode), [f"C{k}" for k in range(1, n + 1)]))
+    try:
+        solution = linear_solution(
+            a, R, independent, dependent, constants, lambda f, t: _quadrature(f, t, t)
+        )
+    # simplify's polynomial division may fail on large algebraic numbers (PZ 4.1.2.2)
+    except BasePolynomialError:
+        return []
     return [] if solution is None else [solution]
 
 
