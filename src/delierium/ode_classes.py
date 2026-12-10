@@ -21,11 +21,20 @@ Abel equations (handbook 0.1.4-4/5, 1.3, 1.4.1) by their invariants: y = u z
 + f1 y + f0 to w w' - w = Phi(xi). Phi constant separates, Phi linear in xi
 (second kind) makes the equation homogeneous. Whether Phi is constant or
 linear follows from the coefficients without a quadrature.
+
+Generalized Emden-Fowler equations y'' = A x**n y**m y'**l (handbook 2.3,
+2.5.2) by discrete transformations: the swap x <-> y, x = 1/t with y = w/t
+(l = 0) and the Bäcklund transformation of order 3 (Zaitsev, Polyanin;
+X = y'**(1 - l), Y = x**(n + 1)) map the class to itself. A chain of them
+to an autonomous or y-free equation, which integrate_ode solves, gives the
+solutions as parametric curves. These transformations are no Lie symmetries:
+the Bäcklund transformation is not a point transformation.
 """
 
 import random
 from collections.abc import Callable, Sequence
 
+import mpmath
 from sympy import (
     Add,
     Dummy,
@@ -43,6 +52,7 @@ from sympy import (
     exp,
     expand,
     fraction,
+    lambdify,
     log,
     powdenest,
     powsimp,
@@ -440,3 +450,180 @@ def abel_second_solution(  # pylint: disable=too-many-arguments,too-many-positio
         return Eq(z / E - phi * log(z / E + phi), xi + constant)
     xi = simplify(F0 / (k * E * F1))
     return Eq(_homogeneous_integral(v, k).subs(v, z / (E * xi)) - log(xi), constant)
+
+
+type EmdenFowler = tuple[Expr, Expr, Expr, Expr]
+type Curve = tuple[Symbol, Expr, Expr]
+
+
+def emden_fowler_parameters(rhs: Expr, x: Symbol, w0: Symbol, w1: Symbol) -> EmdenFowler | None:
+    """A, n, m, l of a generalized Emden-Fowler equation y'' = A x**n y**m
+    y'**l (rhs in the jet symbols w0 = y, w1 = y'), A != 0 free of x, y,
+    y'; None if rhs is no such monomial.
+
+    >>> from sympy import symbols
+    >>> x, w0, w1, a = symbols("x w0 w1 a")
+    >>> emden_fowler_parameters(a * x**2 * w1**3 / w0, x, w0, w1)
+    (a, 2, -1, 3)
+    >>> emden_fowler_parameters(w0 + x, x, w0, w1) is None
+    True
+    """
+    if rhs == 0:
+        return None
+    factor, monomial = powsimp(rhs).as_independent(x, w0, w1, as_Add=False)
+    powers = monomial.as_powers_dict()
+    if set(powers) - {x, w0, w1} or any(e.has(x, w0, w1) for e in powers.values()):
+        return None
+    return factor, powers.get(x, S.Zero), powers.get(w0, S.Zero), powers.get(w1, S.Zero)
+
+
+def _swap(p: EmdenFowler) -> EmdenFowler:
+    """x <-> y: x'' = -A t**m x**n x'**(3 - l) in t = y."""
+    A, n, m, l = p
+    return -A, m, n, 3 - l
+
+
+def _projective(p: EmdenFowler) -> EmdenFowler | None:
+    """x = 1/t, y = w/t for l = 0: w'' = A t**(-n - m - 3) w**m."""
+    A, n, m, l = p
+    return (A, cancel(-n - m - 3), m, l) if l == 0 else None
+
+
+def _backlund_constant(p: EmdenFowler) -> Expr:
+    A, n, _, l = p
+    return (n + 1) / ((1 - l) * A)
+
+
+def _backlund(p: EmdenFowler) -> EmdenFowler | None:
+    """The Bäcklund transformation of order 3 (Zaitsev, Polyanin): X = y'**(1
+    - l), Y = x**(n + 1), then Y' = c y**(-m), c = (n + 1)/((1 - l) A), and
+    Y'' = A' X**(1/(1 - l)) Y**(-n/(n + 1)) Y'**((2 m + 1)/m)."""
+    A, n, m, l = p
+    if n == -1 or l == 1 or m == 0:
+        return None
+    c = _backlund_constant(p)
+    new = -m * (n + 1) / (A**2 * (1 - l) ** 2) * c ** (-(2 * m + 1) / m)
+    return new, cancel(1 / (1 - l)), cancel(-n / (n + 1)), cancel((2 * m + 1) / m)
+
+
+_MAPS: dict[str, Callable[[EmdenFowler], EmdenFowler | None]] = {
+    "S": _swap,
+    "P": _projective,
+    "B": _backlund,
+}
+
+
+def emden_fowler_path(p: EmdenFowler, depth: int = 8) -> list[tuple[str, EmdenFowler]] | None:
+    """The shortest chain of discrete transformations (handbook 2.3, 2.5.2:
+    the swap x <-> y, x = 1/t with y = w/t, and the Bäcklund transformation of
+    order 3) from y'' = A x**n y**m y'**l to an autonomous (n = 0) or
+    y-free (m = 0) equation: the steps with the parameters before each step.
+    None if the equation is one already, or no chain of at most depth steps
+    reaches one.
+
+    >>> from sympy import symbols
+    >>> A = symbols("A")
+    >>> [s for s, _ in emden_fowler_path((A, S(1), Rational(-5, 3), S.Zero))]
+    ['B', 'B', 'P']
+    """
+
+    def simple(q: EmdenFowler) -> bool:
+        return q[1] == 0 or q[2] == 0
+
+    if simple(p):
+        return None
+    frontier: list[tuple[EmdenFowler, list[tuple[str, EmdenFowler]]]] = [(p, [])]
+    seen = {p[1:]}
+    for _ in range(depth):
+        following = []
+        for q, path in frontier:
+            for name, step in _MAPS.items():
+                r = step(q)
+                if r is None or r[1:] in seen:
+                    continue
+                if simple(r):
+                    return [*path, (name, q)]
+                seen.add(r[1:])
+                following.append((r, [*path, (name, q)]))
+        frontier = following
+    return None
+
+
+def emden_fowler_image(p: EmdenFowler, path: Sequence[tuple[str, EmdenFowler]]) -> EmdenFowler:
+    """The parameters at the end of the path.
+
+    >>> from sympy import symbols
+    >>> A = symbols("A")
+    >>> emden_fowler_image((A, S(-5), S(2), S.Zero), [("P", (A, S(-5), S(2), S.Zero))])
+    (A, 0, 2, 0)
+    """
+    for name, q in path:
+        result = _MAPS[name](q)
+        assert result is not None
+        p = result
+    return p
+
+
+def emden_fowler_back(curve: Curve, path: Sequence[tuple[str, EmdenFowler]]) -> Curve:
+    """A solution curve (parameter, x, y) of the image equation mapped back
+    along the path to one of the original equation.
+
+    >>> from sympy import symbols
+    >>> A, t = symbols("A t")
+    >>> emden_fowler_back((t, t**2, t), [("S", (A, S(1), S(2), S.Zero))])
+    (t, t, t**2)
+    """
+    tau, X, Y = curve
+    for name, q in reversed(path):
+        if name == "S":
+            X, Y = Y, X
+        elif name == "P":
+            X, Y = 1 / X, Y / X
+        else:
+            _, n, m, _ = q
+            slope = Y.diff(tau) / X.diff(tau)
+            X, Y = Y ** (1 / (n + 1)), (slope / _backlund_constant(q)) ** (-1 / m)
+    return tau, X, Y
+
+
+def curve_satisfies(ode: Expr, curve: Curve, x: Symbol, y: Expr, order: int) -> bool:
+    """Whether the curve (parameter, x, y) satisfies ode = 0 (in x and the
+    function y) at random points: the derivatives of y as quotients of
+    derivatives by the parameter, antiderivatives (Integral) as free values.
+    True if it vanishes at two of twenty points: the fractional powers of a
+    back transformation hold on one branch, y = s**2 solves an equation in
+    sqrt(y) = s only where s > 0, and a wrong curve vanishes at none.
+
+    >>> from sympy import Function, symbols
+    >>> X = symbols("X")
+    >>> y = Function("y")(X)
+    >>> t = symbols("t")
+    >>> curve_satisfies(y.diff(X, 2) - 2, (t, t, t**2), X, y, 2)
+    True
+    >>> curve_satisfies(y.diff(X, 2) + 2, (t, t, t**2), X, y, 2)
+    False
+    """
+    p, X, Y = curve
+    derivatives = [Y]
+    for _ in range(order):
+        derivatives.append(derivatives[-1].diff(p) / X.diff(p))
+    e = ode.xreplace({y.diff(x, k): derivatives[k] for k in range(1, order + 1)})
+    e = e.xreplace({y: Y}).xreplace({x: X})
+    e = e.xreplace({i: Dummy("J") for i in e.atoms(Integral)})
+    variables = sorted(e.free_symbols, key=str)
+    # lambdify: evalf on the large expressions of several Bäcklund steps is slow
+    f = lambdify(variables, e, modules="mpmath")
+    rng = random.Random(1)
+    hits = 0
+    with mpmath.workdps(30):
+        for _ in range(20):
+            point = [mpmath.mpf(rng.randint(31, 169)) / 100 for _ in variables]
+            try:
+                value = complex(f(*point))
+            except (ZeroDivisionError, ValueError, TypeError, OverflowError):
+                continue
+            if numerically_zero(value, 1):
+                hits += 1
+                if hits == 2:
+                    return True
+    return False

@@ -1,8 +1,9 @@
 """ODE classes solved by transformations (#218): Riccati equations by a
-particular solution, Abel equations with a constant or linear invariant."""
+particular solution, Abel equations with a constant or linear invariant,
+generalized Emden-Fowler equations by discrete transformations."""
 
 import pytest
-from sympy import Function, S, exp, integrate, symbols
+from sympy import Function, Rational, S, exp, integrate, symbols
 
 from delierium import integrate_ode
 from delierium.ode_classes import (
@@ -10,6 +11,9 @@ from delierium.ode_classes import (
     abel_first_solution,
     abel_second_coefficients,
     abel_second_solution,
+    emden_fowler_image,
+    emden_fowler_parameters,
+    emden_fowler_path,
     riccati_coefficients,
     riccati_particular,
     riccati_solution,
@@ -113,3 +117,38 @@ def test_abel_first_constant_invariant():
     solution = abel_first_solution(coefficients, x, y, C1, integrate)
     assert solution is not None
     assert residual(y.diff(x) - y**3 - y - exp(3 * x), solution, 1)
+
+
+def test_emden_fowler_parameters():
+    w0, w1 = symbols("w0 w1")
+    assert emden_fowler_parameters(a * x**n * w0**m * w1**3, x, w0, w1) == (a, n, m, 3)
+    assert emden_fowler_parameters(w0 + w1, x, w0, w1) is None
+    assert emden_fowler_parameters(w0**x, x, w0, w1) is None
+
+
+def test_backlund_has_order_three():
+    # B**3 = id on (n, m, l): the path back to an equation is never longer
+    p = (a, Rational(-4, 3), Rational(-1, 2), S.Zero)
+    q = emden_fowler_image(p, [("B", p)])
+    r = emden_fowler_image(q, [("B", q)])
+    assert emden_fowler_image(r, [("B", r)])[1:] == p[1:]
+
+
+def test_emden_fowler_path():
+    A = symbols("A")
+    # 2.3.1.17 to y'' = a y**(-4) by the Bäcklund and the projective map
+    path = emden_fowler_path((A, Rational(-4, 3), Rational(-1, 2), S.Zero))
+    assert [step for step, _ in path] == ["B", "P"]
+    # autonomous already, or no chain: None
+    assert emden_fowler_path((A, S.Zero, m, S.Zero)) is None
+    assert emden_fowler_path((A, S.One, S.One, S.Zero)) is None
+
+
+@pytest.mark.parametrize("number", ["2.3.1.17", "2.5.2.14", "2.5.2.16"])
+def test_integrate_ode_emden_fowler(number):
+    ode = BY_NUMBER[number].parsed()
+    solutions = integrate_ode(ode, y, x)
+    assert solutions
+    for solution in solutions:
+        assert len(constants(solution)) == 2
+        assert residual(ode, solution, 2)
