@@ -29,6 +29,12 @@ X = y'**(1 - l), Y = x**(n + 1)) map the class to itself. A chain of them
 to an autonomous or y-free equation, which integrate_ode solves, gives the
 solutions as parametric curves. These transformations are no Lie symmetries:
 the Bäcklund transformation is not a point transformation.
+
+Linear equations y'' + P y' + Q y = R (handbook 0.2, 2.1): w = y'/y turns
+the homogeneous equation into the Riccati equation w' = -w**2 - P w - Q;
+its particular solution w0 gives y1 = exp(int w0 dx), reduction of order
+y2 = y1 int E/y1**2 dx with E = exp(-int P dx), and variation of
+parameters the particular solution for R.
 """
 
 import random
@@ -627,3 +633,62 @@ def curve_satisfies(ode: Expr, curve: Curve, x: Symbol, y: Expr, order: int) -> 
                 if hits == 2:
                     return True
     return False
+
+
+def linear_second_coefficients(rhs: Expr, w0: Symbol, w1: Symbol) -> tuple[Expr, Expr, Expr] | None:
+    """P, Q, R of a linear equation y'' = -P y' - Q y + R (rhs in the jet
+    symbols w0 = y, w1 = y'), or None if rhs is not linear in y and y'.
+
+    >>> from sympy import symbols
+    >>> x, w0, w1 = symbols("x w0 w1")
+    >>> linear_second_coefficients(-w1 / x + x * w0 + 1, w0, w1)
+    (1/x, -x, 1)
+    >>> linear_second_coefficients(w0**2, w0, w1) is None
+    True
+    """
+    try:
+        polynomial = Poly(expand(rhs), w0, w1)
+    except PolynomialError:
+        return None
+    if polynomial.total_degree() > 1:
+        return None
+    return (
+        -polynomial.coeff_monomial(w1),
+        -polynomial.coeff_monomial(w0),
+        polynomial.coeff_monomial(1),
+    )
+
+
+def linear_second_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    coefficients: tuple[Expr, Expr, Expr],
+    x: Symbol,
+    y: Expr,
+    constants: tuple[Symbol, Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Eq | None:
+    """The general solution of y'' + P y' + Q y = R (handbook 2.1) by a
+    particular solution w0 of the Riccati equation w' = -w**2 - P w - Q of
+    w = y'/y (riccati_particular), else None: y1 = exp(int w0 dx), y2 = y1
+    int E/y1**2 dx with E = exp(-int P dx) (reduction of order, E is the
+    Wronskian), and for R != 0 variation of the constants.
+
+    >>> from sympy import Function, integrate, symbols
+    >>> x, c1, c2 = symbols("x C1 C2")
+    >>> y = Function("y")(x)
+    >>> linear_second_solution((-2 / x, 2 / x**2, S.Zero), x, y, (c1, c2), integrate)
+    Eq(y(x), C1*x + C2*x**2)
+    """
+    P, Q, R = coefficients
+    w0 = riccati_particular(-S.One, -P, -Q, x)
+    if w0 is None:
+        return None
+    y1 = _exp_integral(w0, x, quadrature)
+    E = _exp_integral(-P, x, quadrature)
+    y2 = y1 * quadrature(simplify(E / y1**2), x)
+    c1, c2 = constants
+    solution = c1 * y1 + c2 * y2
+    if R != 0:
+        solution += y2 * quadrature(simplify(y1 * R / E), x) - y1 * quadrature(
+            simplify(y2 * R / E), x
+        )
+    return Eq(y, solution)

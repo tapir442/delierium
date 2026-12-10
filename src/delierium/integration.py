@@ -109,6 +109,8 @@ from delierium.ode_classes import (
     emden_fowler_image,
     emden_fowler_parameters,
     emden_fowler_path,
+    linear_second_coefficients,
+    linear_second_solution,
     riccati_coefficients,
     riccati_solution,
 )
@@ -970,7 +972,8 @@ def integrate_ode(
     ):
         return first_order
     if generators is None and (
-        transformed := _second_order_by_emden_fowler(ode, dependent, independent)
+        transformed := _second_order_linear(ode, dependent, independent)
+        or _second_order_by_emden_fowler(ode, dependent, independent)
     ):
         return transformed
     symmetries = None
@@ -1056,6 +1059,33 @@ def _first_order_by_class(ode: Expr | Eq, dependent: Expr, independent: Symbol) 
         solution = abel_first_solution(first, independent, dependent, constant, quadrature)
     elif (second := abel_second_coefficients(rhs, w[0])) is not None:
         solution = abel_second_solution(second, independent, dependent, constant, quadrature)
+    return [] if solution is None else [solution]
+
+
+def _second_order_linear(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """A linear second-order ODE by a particular solution of its Riccati
+    equation (ode_classes.linear_second_solution, #218); [] if it is no such
+    ODE or none is found.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _second_order_linear(x**2 * y.diff(x, 2) - 2 * x * y.diff(x) + 2 * y, y, x)
+    [Eq(y(x), C1*x + C2*x**2)]
+    """
+    try:
+        _, w, branches = _solved(ode, dependent, independent)
+    except (NotImplementedError, ValueError):
+        return []
+    if len(w) != 3 or len(branches) != 1:
+        return []
+    coefficients = linear_second_coefficients(branches[0], w[0], w[1])
+    if coefficients is None:
+        return []
+    c1, c2 = symbols(_fresh(_equation(ode), ["C1", "C2"]))
+    solution = linear_second_solution(
+        coefficients, independent, dependent, (c1, c2), lambda f, t: _quadrature(f, t, t)
+    )
     return [] if solution is None else [solution]
 
 
