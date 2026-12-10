@@ -28,19 +28,49 @@ x, y_ = symbols("x y")
 y = Function("y")(x)
 
 
+def _antiderivatives(F):
+    """F with each antiderivative Integral(f, (r, x)) replaced by a function
+    J_k(x), and the rules J_k'(x) -> f(x); in f too (nested integrals)."""
+    functions, replacement, rules = {}, {}, {}
+
+    def replaced(e):
+        found = [i for i in e.atoms(Integral) if i.limits == ((i.variables[0], x),)]
+        for integral in sorted(found, key=str):
+            (r,) = integral.variables
+            # constant factors out: Integral(a f) and a Integral(f) are one J
+            factor, f = integral.function.as_independent(r, as_Add=False)
+            key = Integral(f, (r, x))
+            if key not in functions:
+                functions[key] = J = Function(f"J{len(functions)}")(x)
+                rules[J.diff(x)] = replaced(f.subs(r, x))
+            replacement[integral] = factor * functions[key]
+        return e.xreplace(replacement)
+
+    return replaced(F), rules
+
+
 def residual(ode, relation, order, points=3):
     """The ODE holds on the family of curves relation = 0 at random points:
-    y', y'', ... by implicit differentiation, a constant solved for."""
+    y', y'', ... by implicit differentiation, a constant solved for. An
+    antiderivative Integral(f, (r, x)) is a function J(x) with J' = f in the
+    derivatives, then a free symbol like the constant (#218)."""
     Y = Dummy("Y")
     F = (relation.lhs - relation.rhs).subs(y, Y)
-    first = -F.diff(x) / F.diff(Y)
+    F, rules = _antiderivatives(F)
+
+    def dx(e):
+        return e.diff(x).subs(rules)
+
+    first = -dx(F) / F.diff(Y)
     derivatives = [Y, first]
     for _ in range(2, order + 1):
-        derivatives.append(derivatives[-1].diff(x) + derivatives[-1].diff(Y) * first)
+        derivatives.append(dx(derivatives[-1]) + derivatives[-1].diff(Y) * first)
     e = ode
     for k in range(order, 0, -1):
         e = e.subs(Derivative(y, (x, k)), derivatives[k])
     e = e.subs(y, Y)
+    values = {J.args[0]: Dummy(J.args[0].name) for J in rules}
+    e, F = e.xreplace(values), F.xreplace(values)
     c = sorted((s for s in F.free_symbols if s.name[0] == "C"), key=str)[-1]
     explicit = solve(F, c) if e.has(c) else []
     rng = random.Random(0)

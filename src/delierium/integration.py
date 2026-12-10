@@ -99,6 +99,7 @@ from delierium.helpers import (
 )
 from delierium.invariants import FAST_HINTS, canonical_coordinates
 from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField
+from delierium.ode_classes import riccati_coefficients, riccati_solution
 
 __all__ = ["OrderReduction", "ParametricSolution", "integrate_ode", "lie_solve", "reduce_order"]
 
@@ -653,7 +654,8 @@ def _quadrature(f: Expr, t: Symbol, upper: Expr) -> Expr:
     """int f dt at t = upper; an unevaluated integral if integrate fails.
     Rational functions by integrate, others by its manual and its risch
     method, all its methods only for small integrands, none for large ones
-    (they may not end).
+    and none for integrands holding an unevaluated integral (they may not
+    end).
 
     >>> from sympy import symbols
     >>> r, x = symbols("r x")
@@ -663,7 +665,10 @@ def _quadrature(f: Expr, t: Symbol, upper: Expr) -> Expr:
     local = Dummy(str(t), positive=True)
     g = f.subs(t, local)
     attempts: list[tuple[dict[str, bool], Expr]] = []
-    if g.is_rational_function(local):
+    if g.has(Integral):
+        # an integral that failed inside: integrate may not end (#218)
+        pass
+    elif g.is_rational_function(local):
         attempts = [] if _hard_denominator(g, local) else [({}, g)]
     elif (g := simplify(g)).count_ops() <= _LARGE:
         attempts = [({"manual": True}, g), ({"risch": True}, g)]
@@ -948,6 +953,7 @@ def integrate_ode(
     """
     if generators is None and (
         first_order := _first_order_by_translation(ode, dependent, independent)
+        or _first_order_by_class(ode, dependent, independent)
         or _first_order_by_inherited(ode, dependent, independent)
     ):
         return first_order
@@ -1001,6 +1007,37 @@ def _first_order_by_translation(
             except NotImplementedError:
                 return []
     return []
+
+
+def _first_order_by_class(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """A first-order ODE of a class solved by a transformation (#218,
+    ode_classes): a Riccati equation by a particular solution. [] if it is of
+    higher order, of no such class, or the transformation fails.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _first_order_by_class(y.diff(x) - y**2 + 2 / x**2, y, x)
+    [Eq(y(x), -2/x + 1/(x**4*(C1 + 1/(3*x**3))))]
+    """
+    try:
+        _, w, branches = _solved(ode, dependent, independent)
+    except (NotImplementedError, ValueError):
+        return []
+    if len(w) != 2 or len(branches) != 1:
+        return []
+    coefficients = riccati_coefficients(branches[0], w[0])
+    if coefficients is None:
+        return []
+    (constant,) = symbols(_fresh(_equation(ode), ["C1"]))
+    solution = riccati_solution(
+        *coefficients,
+        independent,
+        dependent,
+        constant,
+        lambda f, t: _quadrature(f, t, t),
+    )
+    return [] if solution is None else [solution]
 
 
 def _first_order_by_inherited(
