@@ -528,10 +528,11 @@ None.
   finite entries; every generator it returns is verified (4 errors).
 - `integrate_ode` with the catalogue's generators: 174 of the 261 ODEs solved
   (68 unsolved, 16 timeouts at 300 s, 3 errors).
-- `integrate_ode` on Polyanin-Zaitsev's handbook (#216): 482 of 5876 ODEs solved and
-  verified (243 solutions not verified, 2918 unsolved, 2104 timeouts
-  at 20-60 s, 123 errors, 5 crashes; the 309 Riccati equations of chapter 1 rerun with
-  #218: 150 verified); the gaps by section in
+- `integrate_ode` on Polyanin-Zaitsev's handbook (#216): 506 of 5876 ODEs solved and
+  verified (243 solutions not verified, 2912 unsolved, 2087 timeouts
+  at 20-60 s, 123 errors, 4 crashes, 1 out of memory; the 309 Riccati equations of
+  chapter 1 rerun with #218: 150 verified; the 253 Abel equations (1.3, 1.4.1) rerun:
+  24 more verified, only improved results kept); the gaps by section in
   [benchmarks/differences/polyanin-zaitsev.md](benchmarks/differences/polyanin-zaitsev.md).
 - Not supported: systems of PDEs (#21); Painleve VI and EqWorld ODE 3.11 (the Janet basis
   exceeds 6 GB).

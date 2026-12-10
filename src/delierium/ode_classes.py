@@ -14,6 +14,13 @@ and the square roots of the terms of R/P; k a
 constant solving the residual. The symmetry search of a Riccati equation
 (an infinite algebra) is slow and often does not finish; the ansatz is
 cheap.
+
+Abel equations (handbook 0.1.4-4/5, 1.3, 1.4.1) by their invariants: y = u z
+- s, xi = int f3 u**2 dx take y' = f3 y**3 + f2 y**2 + f1 y + f0 to z' = z**3
++ Phi(xi), and z = y + g, z = E w, xi = int F1/E dx take (y + g) y' = f2 y**2
++ f1 y + f0 to w w' - w = Phi(xi). Phi constant separates, Phi linear in xi
+(second kind) makes the equation homogeneous. Whether Phi is constant or
+linear follows from the coefficients without a quadrature.
 """
 
 import random
@@ -24,20 +31,25 @@ from sympy import (
     Dummy,
     Eq,
     Expr,
+    Integral,
     Mul,
     Poly,
     PolynomialError,
     Rational,
     S,
     Symbol,
+    atan,
     cancel,
     exp,
     expand,
+    fraction,
+    log,
     powdenest,
     powsimp,
     simplify,
     solve,
     sqrt,
+    together,
 )
 from sympy.core.function import AppliedUndef
 
@@ -238,9 +250,193 @@ def riccati_solution(  # pylint: disable=too-many-arguments,too-many-positional-
     y0 = riccati_particular(P, Q, R, x)
     if y0 is None:
         return None
-    # term by term: -2/x has an integral where the sum has none
-    terms = Add.make_args(expand(simplify(2 * P * y0 + Q)))
-    exponent = expand(Add(*(quadrature(term, x) for term in terms)))
-    # exp of each term: exp(m log(x)) = x**m, which integrate needs in P mu
-    mu = Mul(*(powdenest(exp(term)) for term in Add.make_args(exponent)))
+    mu = _exp_integral(2 * P * y0 + Q, x, quadrature)
     return Eq(y, y0 + mu / (constant - quadrature(simplify(P * mu), x)))
+
+
+def _exp_integral(f: Expr, x: Symbol, quadrature: Callable[[Expr, Symbol], Expr]) -> Expr:
+    """exp(int f dx), the integral term by term (-2/x has an integral where
+    the sum has none) and exp of each term: exp(m log(x)) = x**m, which
+    integrate needs in later quadratures.
+
+    >>> from sympy import integrate, symbols
+    >>> x = symbols("x")
+    >>> _exp_integral(2 / x + 1, x, integrate)
+    x**2*exp(x)
+    """
+    terms = Add.make_args(expand(simplify(f)))
+    exponent = expand(Add(*(quadrature(term, x) for term in terms)))
+    return Mul(*(powdenest(exp(term)) for term in Add.make_args(exponent)))
+
+
+def abel_first_coefficients(rhs: Expr, w: Symbol) -> tuple[Expr, Expr, Expr, Expr] | None:
+    """f3, f2, f1, f0 of an Abel equation of the first kind, rhs = f3 w**3 +
+    f2 w**2 + f1 w + f0 with f3 != 0, or None.
+
+    >>> from sympy import symbols
+    >>> x, w = symbols("x w")
+    >>> abel_first_coefficients(x * w**3 + 1, w)
+    (x, 0, 0, 1)
+    """
+    try:
+        polynomial = Poly(expand(rhs), w)
+    except PolynomialError:
+        return None
+    if polynomial.degree() != 3:
+        return None
+    f3, f2, f1, f0 = polynomial.all_coeffs()
+    return f3, f2, f1, f0
+
+
+def abel_second_coefficients(rhs: Expr, w: Symbol) -> tuple[Expr, Expr, Expr, Expr] | None:
+    """g, f2, f1, f0 of an Abel equation of the second kind, rhs = (f2 w**2 +
+    f1 w + f0)/(w + g), or None.
+
+    >>> from sympy import symbols
+    >>> x, w = symbols("x w")
+    >>> abel_second_coefficients((w + x) / w, w)
+    (0, 0, 1, x)
+    """
+    numerator, denominator = fraction(together(rhs))
+    try:
+        top, bottom = Poly(expand(numerator), w), Poly(expand(denominator), w)
+    except PolynomialError:
+        return None
+    if bottom.degree() != 1 or top.degree() > 2:
+        return None
+    d1, d0 = bottom.all_coeffs()
+    f2, f1, f0 = ([S.Zero] * 3 + [c / d1 for c in top.all_coeffs()])[-3:]
+    return d0 / d1, f2, f1, f0
+
+
+def _cubic_integral(v: Symbol, phi: Expr) -> Expr:
+    """int dv/(v**3 + phi), phi a constant.
+
+    >>> from sympy import symbols
+    >>> v = symbols("v")
+    >>> _cubic_integral(v, S.Zero)
+    -1/(2*v**2)
+    >>> e = _cubic_integral(v, S(8))
+    >>> simplify(e.diff(v) - 1 / (v**3 + 8))
+    0
+    """
+    if phi == 0:
+        return -1 / (2 * v**2)
+    c = phi ** Rational(1, 3)
+    return (
+        2 * log(v + c) - log(v**2 - c * v + c**2) + 2 * sqrt(3) * atan((2 * v - c) / (sqrt(3) * c))
+    ) / (6 * c**2)
+
+
+def _homogeneous_integral(v: Symbol, k: Expr) -> Expr:
+    """int v dv/(k + v - v**2), k a constant.
+
+    >>> from sympy import symbols
+    >>> v = symbols("v")
+    >>> all(
+    ...     simplify(_homogeneous_integral(v, k).diff(v) - v / (k + v - v**2)) == 0
+    ...     for k in (S(2), -S(1) / 4)
+    ... )
+    True
+    """
+    if _vanishes([4 * k, S.One]):
+        r = S.Half
+        return -log(v - r) + r / (v - r)
+    root = sqrt(1 + 4 * k)
+    r1, r2 = (1 + root) / 2, (1 - root) / 2
+    return -(r1 * log(v - r1) - r2 * log(v - r2)) / root
+
+
+def _constant_value(e: Expr, x: Symbol) -> Expr | None:
+    """e, which is to be constant in x, in closed form; None if it is not
+    constant or no closed form is found."""
+    if e.has(Integral):
+        return None
+    t = Dummy("x", positive=True)
+    et = e.subs(x, t)
+    if not _independent(et, t):
+        return None
+    return _value(et, t)
+
+
+def abel_first_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    coefficients: tuple[Expr, Expr, Expr, Expr],
+    x: Symbol,
+    y: Expr,
+    constant: Symbol,
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Eq | None:
+    """The general solution of y' = f3 y**3 + f2 y**2 + f1 y + f0 if its
+    invariant is constant (handbook 1.4.1, 0.1.4-4), else None: y = u z - s
+    with s = f2/(3 f3), u = exp(int (f1 - f2**2/(3 f3)) dx) and xi = int f3
+    u**2 dx give the canonical form z' = z**3 + Phi, Phi = (f0 - f1 s + f2 s**2
+    - f3 s**3 + s')/(f3 u**3); for Phi constant it separates.
+
+    >>> from sympy import Function, integrate, symbols
+    >>> x, c = symbols("x C1")
+    >>> y = Function("y")(x)
+    >>> abel_first_solution((S.One, S.Zero, S.Zero, S.Zero), x, y, c, integrate)
+    Eq(-1/(2*y(x)**2), C1 + x)
+    """
+    f3, f2, f1, f0 = coefficients
+    s = f2 / (3 * f3)
+    a = f1 - f2**2 / (3 * f3)
+    c0 = f0 - f1 * s + f2 * s**2 - f3 * s**3 + s.diff(x)
+    phi: Expr | None = S.Zero
+    if not _vanishes([c0]):
+        # Phi' = 0 without u
+        if not _vanishes([c0.diff(x) * f3, -c0 * f3.diff(x), -3 * c0 * f3 * a]):
+            return None
+        phi = None
+    u = _exp_integral(a, x, quadrature)
+    if phi is None and (phi := _constant_value(simplify(c0 / (f3 * u**3)), x)) is None:
+        return None
+    v = Dummy("v")
+    xi = quadrature(simplify(f3 * u**2), x)
+    return Eq(_cubic_integral(v, phi).subs(v, (y + s) / u), xi + constant)
+
+
+def abel_second_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    coefficients: tuple[Expr, Expr, Expr, Expr],
+    x: Symbol,
+    y: Expr,
+    constant: Symbol,
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Eq | None:
+    """The general solution of (y + g) y' = f2 y**2 + f1 y + f0 if its
+    invariant is constant or linear (handbook 1.3, 0.1.4-5), else None: z = y +
+    g gives z z' = f2 z**2 + F1 z + F0, F1 = f1 - 2 f2 g + g', F0 = f2 g**2 -
+    f1 g + f0. For F1 = 0 it is linear in z**2. Else z = E w, E = exp(int f2
+    dx), and xi = int F1/E dx give the canonical form w w' - w = Phi, Phi =
+    F0/(E F1). It separates if Phi is constant, and is homogeneous if Phi is
+    linear in xi: dPhi/dxi = F0 (F0'/F0 - f2 - F1'/F1)/F1**2 = k constant,
+    xi = Phi/k.
+
+    >>> from sympy import Function, integrate, symbols
+    >>> x, c = symbols("x C1")
+    >>> y = Function("y")(x)
+    >>> abel_second_solution((S.Zero, S.Zero, S.One, S.One), x, y, c, integrate)
+    Eq(y(x) - log(y(x) + 1), C1 + x)
+    """
+    g, f2, f1, f0 = coefficients
+    F1 = f1 - 2 * f2 * g + g.diff(x)
+    F0 = f2 * g**2 - f1 * g + f0
+    z = y + g
+    if _vanishes([F1]):
+        E2 = _exp_integral(2 * f2, x, quadrature)
+        return Eq(z**2, E2 * (constant + quadrature(simplify(2 * F0 / E2), x)))
+    k = _constant_value((F0.diff(x) - F0 * f2 - F0 * F1.diff(x) / F1) / F1**2, x)
+    if k is None:
+        return None
+    E = _exp_integral(f2, x, quadrature)
+    v = Dummy("v")
+    if k == 0:
+        phi = S.Zero if _vanishes([F0]) else _constant_value(simplify(F0 / (E * F1)), x)
+        if phi is None:
+            return None
+        xi = quadrature(simplify(F1 / E), x)
+        if phi == 0:
+            return Eq(y, E * (xi + constant) - g)
+        return Eq(z / E - phi * log(z / E + phi), xi + constant)
+    xi = simplify(F0 / (k * E * F1))
+    return Eq(_homogeneous_integral(v, k).subs(v, z / (E * xi)) - log(xi), constant)
