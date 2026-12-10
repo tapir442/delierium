@@ -4,7 +4,7 @@ generalized Emden-Fowler equations by discrete transformations, linear
 second-order equations by a particular solution of their Riccati equation."""
 
 import pytest
-from sympy import Function, Rational, S, exp, integrate, symbols
+from sympy import Function, Rational, S, exp, integrate, ode_order, symbols
 
 from delierium import integrate_ode
 from delierium.ode_classes import (
@@ -15,8 +15,10 @@ from delierium.ode_classes import (
     emden_fowler_image,
     emden_fowler_parameters,
     emden_fowler_path,
-    linear_second_coefficients,
+    exponential_solution,
+    linear_coefficients,
     linear_second_solution,
+    linear_solution,
     riccati_coefficients,
     riccati_particular,
     riccati_solution,
@@ -157,10 +159,27 @@ def test_integrate_ode_emden_fowler(number):
         assert residual(ode, solution, 2)
 
 
-def test_linear_second_coefficients():
-    w0, w1 = symbols("w0 w1")
-    assert linear_second_coefficients(-a * w1 - x * w0 + exp(x), w0, w1) == (a, x, exp(x))
-    assert linear_second_coefficients(w0 * w1, w0, w1) is None
+def test_linear_coefficients():
+    w0, w1, w2 = symbols("w0 w1 w2")
+    assert linear_coefficients(-a * w1 - x * w0 + exp(x), [w0, w1]) == ([x, a], exp(x))
+    assert linear_coefficients(-w2 + w0, [w0, w1, w2]) == ([-1, 0, 1], 0)
+    assert linear_coefficients(w0 * w1, [w0, w1]) is None
+
+
+def test_exponential_solution():
+    # y(3) - a**3 y = 0: y = exp(a x); y(3) = x y has none (Airy type)
+    assert exponential_solution([-(a**3), S.Zero, S.Zero], x) == a
+    assert exponential_solution([-x, S.Zero, S.Zero], x) is None
+
+
+def test_linear_third_order_inhomogeneous():
+    # y(3) - y(1) = x: reduction of order carries the right-hand side
+    C = symbols("C1:4")
+    ode = y.diff(x, 3) - y.diff(x) - x
+    solution = linear_solution([S.Zero, -S.One, S.Zero], x, x, y, C, integrate)
+    assert solution is not None
+    assert len(constants(solution)) == 3
+    assert residual(ode, solution, 3)
 
 
 def test_linear_second_inhomogeneous():
@@ -184,3 +203,12 @@ def test_integrate_ode_linear(number):
     (solution,) = integrate_ode(ode, y, x)
     assert len(constants(solution)) == 2
     assert residual(ode, solution, 2)
+
+
+@pytest.mark.parametrize("number", ["3.1.2.1", "3.1.9.34", "3.1.9.62", "4.1.2.31", "4.1.6.42"])
+def test_integrate_ode_linear_higher(number):
+    ode = BY_NUMBER[number].parsed()
+    order = ode_order(ode, y)
+    (solution,) = integrate_ode(ode, y, x)
+    assert len(constants(solution)) == order
+    assert residual(ode, solution, order)
