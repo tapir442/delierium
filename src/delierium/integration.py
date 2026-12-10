@@ -57,7 +57,7 @@ tried.
 import random
 import re
 from cmath import isfinite
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from itertools import count, pairwise
 from typing import Any
@@ -104,6 +104,7 @@ from delierium.ode_classes import (
     abel_first_coefficients,
     abel_first_solution,
     abel_second_coefficients,
+    abel_second_curves,
     abel_second_solution,
     curve_satisfies,
     emden_fowler_back,
@@ -1079,7 +1080,25 @@ def _first_order_by_class(ode: Expr | Eq, dependent: Expr, independent: Symbol) 
         solution = abel_first_solution(first, independent, dependent, constant, quadrature)
     elif (second := abel_second_coefficients(rhs, w[0])) is not None:
         solution = abel_second_solution(second, independent, dependent, constant, quadrature)
+        if solution is None:
+            solution = _abel_by_table(ode, second, (independent, dependent, constant), quadrature)
     return [] if solution is None else [solution]
+
+
+def _abel_by_table(
+    ode: Expr | Eq,
+    coefficients: tuple[Expr, Expr, Expr, Expr],
+    names: tuple[Symbol, Expr, Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> ParametricSolution | None:
+    """An Abel equation of the second kind by the handbook's table of
+    canonical forms (abel_second_curves): the first curve that satisfies the
+    ODE, None if none does."""
+    independent, dependent, constant = names
+    for curve in abel_second_curves(coefficients, independent, constant, quadrature):
+        if curve_satisfies(_equation(ode), curve, independent, dependent, 1):
+            return ParametricSolution(*curve)
+    return None
 
 
 def _linear(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:

@@ -20,7 +20,9 @@ Abel equations (handbook 0.1.4-4/5, 1.3, 1.4.1) by their invariants: y = u z
 + Phi(xi), and z = y + g, z = E w, xi = int F1/E dx take (y + g) y' = f2 y**2
 + f1 y + f0 to w w' - w = Phi(xi). Phi constant separates, Phi linear in xi
 (second kind) makes the equation homogeneous. Whether Phi is constant or
-linear follows from the coefficients without a quadrature.
+linear follows from the coefficients without a quadrature. Other Phi: the handbook's
+table of solvable canonical forms (abel_table), the parameters of an entry
+from the coefficients, its parametric solution mapped back.
 
 Generalized Emden-Fowler equations y'' = A x**n y**m y'**l (handbook 2.3,
 2.5.2) by discrete transformations: the swap x <-> y, x = 1/t with y = w/t
@@ -41,7 +43,8 @@ order n - 1 in u' (reduction of order), solved the same way.
 """
 
 import random
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from functools import cache
 
 import mpmath
 from sympy import (
@@ -56,6 +59,7 @@ from sympy import (
     Rational,
     S,
     Symbol,
+    Wild,
     atan,
     binomial,
     cancel,
@@ -66,6 +70,7 @@ from sympy import (
     log,
     powdenest,
     powsimp,
+    preorder_traversal,
     roots,
     simplify,
     solve,
@@ -74,6 +79,8 @@ from sympy import (
 )
 from sympy.core.function import AppliedUndef
 
+from delierium import abel_table as table
+from delierium.abel_table import TABLE
 from delierium.helpers import numeric_value, numerically_zero
 
 
@@ -828,3 +835,288 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
     if rest != 0:
         integral += quadrature(rest, x)
     return Eq(y, y1 * (constants[n - 1] + integral))
+
+
+def _exponents(e: Expr, t: Symbol) -> set[Expr]:
+    """The exponents k of the powers t**k in the terms of e."""
+    found = set()
+    for term in Add.make_args(expand(e)):
+        for factor in Mul.make_args(term):
+            base, k = factor.as_base_exp()
+            if base == t:
+                found.add(k)
+    return found
+
+
+def _shape(e: Expr, t: Symbol, unknowns: Sequence[Symbol]) -> set:
+    """The kinds of t-dependent parts of e: functions by name, powers by
+    whether the base is t and by the exponent (an exponent holding an
+    unknown is any). Equal shapes are needed for f = phi; the comparison is
+    cheap, solving for the unknowns is not."""
+    kinds: set = set()
+    for part in preorder_traversal(e):
+        if not getattr(part, "has", None) or not part.has(t) or part == t:
+            continue
+        if part.is_Pow and not part.exp.is_Integer:
+            # sqrt(u) and 1/sqrt(u) alike: a sum may be one fraction
+            exponent = "any" if part.exp.has(*unknowns) else abs(part.exp)
+            kinds.add(("pow", part.base == t, exponent))
+        elif part.is_Function:
+            kinds.add(type(part).__name__)
+    return kinds
+
+
+def _eliminated(equations: list[Expr], unknowns: list[Symbol]) -> list[dict]:
+    """Solutions of a small polynomial system by elimination: an equation
+    linear in an unknown gives it, else an equation in one unknown gives its
+    roots; solve on the whole system (Groebner bases over the equation's
+    parameters) is slow.
+
+    >>> from sympy import symbols
+    >>> u, v, c = symbols("u v c")
+    >>> _eliminated([u * (v + 2) - c, v**2 - 4], [u, v])
+    [{u: c/4, v: 2}]
+    """
+    equations = [e for e in (expand(e) for e in equations) if e != 0]
+    if not unknowns:
+        return [{}] if not equations else []
+    for e in equations:
+        for u in unknowns:
+            if e.has(u) and Poly(e, u).degree() == 1 and not (c := e.coeff(u)).has(*unknowns):
+                value = -e.subs(u, 0) / c
+                rest = [v for v in unknowns if v != u]
+                return [
+                    {**s, u: value.subs(s)}
+                    for s in _eliminated([q.subs(u, value) for q in equations if q != e], rest)
+                ]
+    for e in equations:
+        inside = [u for u in unknowns if e.has(u)]
+        if len(inside) == 1:
+            u = inside[0]
+            rest = [v for v in unknowns if v != u]
+            found = []
+            for root in solve(e, u):
+                found += [
+                    {**s, u: root}
+                    for s in _eliminated([q.subs(u, root) for q in equations if q != e], rest)
+                ]
+            return found
+    return []
+
+
+def _growth(e: Expr, t: Symbol) -> tuple[Expr, complex | None] | None:
+    """e ~ c t**k for large t: k (rounded to a quarter) and c, c only where
+    it does not depend on the other symbols (two random choices agree);
+    None where e cannot be evaluated. A cheap test before solving for
+    unknowns inside roots.
+
+    >>> from sympy import symbols
+    >>> t, a = symbols("t a")
+    >>> _growth(3 * t / 8 + sqrt(t**2 + a**2), t)[0], _growth(a / sqrt(t**2 + a), t)
+    (1, (-1, None))
+    """
+    found: list[tuple[Rational, complex]] = []
+    for seed in (4, 5):
+        rng = random.Random(seed)
+        values = {
+            v: Rational(rng.randint(31, 169), 100) for v in sorted(e.free_symbols - {t}, key=str)
+        }
+        try:
+            f = lambdify([t], e.subs(values), modules="mpmath")
+            with mpmath.workdps(30):
+                near, far = (complex(f(mpmath.mpf(10) ** k)) for k in (6, 12))
+        except (ZeroDivisionError, ValueError, TypeError, OverflowError):
+            return None
+        if not (mpmath.isfinite(near) and mpmath.isfinite(far)) or near == 0 or far == 0:
+            return None
+        k = Rational(round(4 * mpmath.log(abs(far) / abs(near)) / mpmath.log(10**6)), 4)
+        found.append((k, far / 10 ** (12 * float(k))))
+    (k, c), (k2, c2) = found[0], found[1]
+    if k != k2:
+        return None
+    return k, c if abs(c - c2) <= 1e-6 * abs(c) else None
+
+
+def _growths_differ(phi: Expr, g: Expr, t: Symbol) -> bool:
+    """Whether phi and g grow differently for large t (_growth)."""
+    p, q = _growth(phi, t), _growth(g, t)
+    if p is None or q is None:
+        return False
+    if p[0] != q[0]:
+        return True
+    return p[1] is not None and q[1] is not None and abs(p[1] - q[1]) > 1e-6 * abs(p[1])
+
+
+def _by_coefficients(phi: Expr, g: Expr, rest: Sequence[Symbol], t: Symbol) -> list[dict]:
+    """The unknowns from the coefficients of the t-dependent factors of the
+    numerator of phi - g; where a factor holds an unknown (sqrt(t**2 + a**2))
+    by match, else from phi = g at t = 1, 2, ..."""
+    groups: dict[Expr, Expr] = {}
+    for term in Add.make_args(expand(together(phi - g).as_numer_denom()[0])):
+        c, factor = term.as_independent(t, as_Add=False)
+        groups[factor] = groups.get(factor, S.Zero) + c
+    if not any(factor.has(*rest) for factor in groups):
+        # the coefficients decide
+        return _eliminated([e for e in groups.values() if e != 0], list(rest))
+    attempts: list[Callable[[], list[dict]]] = []
+    wilds = {u: Wild(str(u), exclude=[t]) for u in rest}
+
+    def matched() -> list[dict]:
+        found = phi.match(g.xreplace(wilds))
+        return [{u: found[w] for u, w in wilds.items() if w in found}] if found else []
+
+    attempts.append(matched)
+    if rest and not _growths_differ(phi, g, t):
+        points = [(phi - g).subs(t, k + 1) for k in range(len(rest))]
+        attempts.append(lambda: solve(points, rest, dict=True))
+    for attempt in attempts:
+        try:
+            if solutions := attempt():
+                return solutions
+        except NotImplementedError:
+            continue
+    return []
+
+
+def _table_parameters(phi: Expr, f: Expr, unknowns: Sequence[Symbol], t: Symbol) -> list[dict]:
+    """The values of the unknowns with f = phi for all t: an exponent
+    parameter (m) from the exponents of phi, the others by _by_coefficients;
+    [] if the shapes differ."""
+    template = _shape(f, t, unknowns)
+    fixed = {k for k in template if "any" not in k}
+    given = _shape(phi, t, [])
+    if (fixed != given) if fixed == template else not fixed <= given:
+        return []
+    exponent = [u for u in unknowns if any(u in k.free_symbols for k in _exponents(f, t))]
+    choices: list[dict] = [{}]
+    if exponent:
+        choices = [{exponent[0]: k} for k in _exponents(phi, t)]
+    found = []
+    for choice in choices:
+        rest = [u for u in unknowns if u not in choice]
+        for solution in _by_coefficients(phi, f.subs(choice), rest, t):
+            values = {**choice, **solution}
+            if set(values) >= set(unknowns) and _vanishes([phi, -f.subs(values)]):
+                found.append(values)
+    return found
+
+
+def abel_table_curves(phi: Expr, t: Symbol, constant: Symbol) -> Iterator[Curve]:
+    """Candidate solution curves (tau, X, W) of the canonical Abel equation
+    w w' - w = phi(t) from the handbook's table (abel_table); the caller
+    checks them (curve_satisfies): signs and branches are tried, not
+    decided.
+
+    >>> from sympy import symbols
+    >>> t, c = symbols("t C1")
+    >>> next(abel_table_curves(-2 / t**2 / 3, t, c), None) is not None
+    True
+    """
+    seen = set()
+    for index, entry in enumerate(TABLE):
+        fresh = _fresh_names(index)
+        matches = []
+        for sign in (1, -1):
+            f = entry.f.xreplace(fresh).subs({table.s: sign, table.x: t})
+            parameters = [fresh[p] for p in entry.parameters]
+            matches += [(sign, v) for v in _table_parameters(phi, f, parameters, t)]
+        if not matches:
+            continue
+        for a, X, Y, relation in _parametrizations(index):
+            for curve in _entry_curves(fresh, matches, constant, (a, X, Y, relation)):
+                if curve[1:] not in seen:
+                    seen.add(curve[1:])
+                    yield curve
+
+
+_TAU = Dummy("tau")
+
+
+@cache
+def _fresh_names(index: int) -> dict[Symbol, Dummy]:
+    """The names of table entry index (A, a, ...) as dummies: they may be
+    names of the equation."""
+    entry = TABLE[index]
+    return {p: Dummy(str(p)) for p in {*entry.parameters, table.a}}
+
+
+@cache
+def _parametrizations(index: int) -> list[tuple[Symbol, Expr, Expr, Expr | None]]:
+    """(a, X, Y, relation) of table entry index as written and, where the
+    relation holds a, with a = b**2: A = -sqrt(a) fixes the sign of sqrt(a) =
+    b, not a."""
+    entry, fresh = TABLE[index], _fresh_names(index)
+    a = fresh[table.a]
+    X, Y = (e.xreplace(fresh).xreplace({table.tau: _TAU}) for e in (entry.X, entry.Y))
+    relation = None if entry.relation is None else entry.relation.xreplace(fresh)
+    result = [(a, X, Y, relation)]
+    if relation is not None and relation.has(a):
+        b = Dummy("b")
+        result.append((b, *(powdenest(e.subs(a, b**2), force=True) for e in (X, Y, relation))))
+    return result
+
+
+def _entry_curves(
+    fresh: dict[Symbol, Dummy],
+    matches: list[tuple[int, dict]],
+    constant: Symbol,
+    parametrization: tuple[Symbol, Expr, Expr, Expr | None],
+) -> list[Curve]:
+    """The candidate curves of one entry with its matched parameters (sign,
+    values) in one parametrization (a, or b with a = b**2)."""
+    a, X, Y, relation = parametrization
+    curves: list[Curve] = []
+    for sign, values in matches:
+        choices = [values]
+        if relation is not None and fresh[table.a] not in values:
+            try:
+                choices = [
+                    {**values, a: root}
+                    for root in solve(relation.subs({table.s: sign, **values}), a)
+                ]
+            except NotImplementedError:
+                continue
+        for choice in choices:
+            substitution = {table.s: sign, table.C: constant, **choice}
+            curves.append((_TAU, X.subs(substitution), Y.subs(substitution)))
+    return curves
+
+
+def abel_second_curves(
+    coefficients: tuple[Expr, Expr, Expr, Expr],
+    x: Symbol,
+    constant: Symbol,
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Iterator[Curve]:
+    """Candidate solution curves (tau, x, y) of (y + g) y' = f2 y**2 + f1 y +
+    f0 from the table of canonical forms (abel_table_curves): z = y + g = E w,
+    xi = int F1/E dx (abel_second_solution) give w w' - w = Phi(xi), Phi =
+    F0/(E F1) in xi where xi(x) can be inverted; the curves are mapped back.
+    The caller checks them.
+
+    >>> from sympy import symbols, integrate
+    >>> x, c = symbols("x C1")
+    >>> next(
+    ...     abel_second_curves((S.Zero, S.Zero, S.One, -2 / x**2 / 3), x, c, integrate), None
+    ... ) is not None
+    True
+    """
+    g, f2, f1, f0 = coefficients
+    F1 = f1 - 2 * f2 * g + g.diff(x)
+    F0 = f2 * g**2 - f1 * g + f0
+    if _vanishes([F1]):
+        return
+    E = _exp_integral(f2, x, quadrature)
+    xi = quadrature(simplify(F1 / E), x)
+    if xi.has(Integral):
+        return
+    t = Dummy("t")
+    inverses = [S(t)] if xi == x else solve(xi - t, x)
+    for inverse in inverses:
+        # expanded: simplify writes one fraction, x**(3/2)/sqrt(x) and so on
+        phi = expand(powsimp(simplify(F0 / (E * F1)).subs(x, inverse)))
+        if phi.has(x):
+            continue
+        for tau, X, W in abel_table_curves(phi, t, constant):
+            at = inverse.subs(t, X)
+            yield tau, at, (E * W - g).subs(x, at).subs(t, X)
