@@ -1324,20 +1324,20 @@
 {"number": "1.8.2.8", "order": 1, "status": "unsolved", "message": "multiple generators [_w1, f(_w1)]\nNo algorithms are implemented to solve equation _w0 - _w1*x - a*x**2 - f(_w1)", "time": 0.1}
 {"number": "2.1.2.1", "order": 2, "status": "verified", "solutions": ["Eq(y(x), (-C1*exp(2*I*sqrt(a)*x) + 1)*exp(-I*sqrt(a)*x)/C2)"], "time": 1.9}
 {"number": "2.1.2.2", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r*a + b - f(_r)**2)", "time": 7.5}
-{"number": "2.1.2.3", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**2*a**2 + a - f(_r)**2)", "time": 8.7}
+{"number": "2.1.2.3", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x**2/2) - sqrt(pi)*C2*exp(a*x**2/2)*erfi(a*x/sqrt(-a))/(2*sqrt(-a)))"], "time": 0.2}
 {"number": "2.1.2.4", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**2*a + b - f(_r)**2)", "time": 8.8}
 {"number": "2.1.2.5", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**2*a**4 - 2*_r*a**3 - f(_r)**2)", "time": 8.8}
 {"number": "2.1.2.6", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**2*a + _r*b + c - f(_r)**2)", "time": 18.7}
 {"number": "2.1.2.7", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**n*a - f(_r)**2)", "time": 8.6}
-{"number": "2.1.2.8", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**(2*n)*a**2 + _r**(n - 1)*a*n - f(_r)**2)", "time": 15.6}
+{"number": "2.1.2.8", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x**(n + 1)/(n + 1)) + C2*exp(a*x**(n + 1)/(n + 1))*gamma(1/(n + 1))*lowergamma(1/(n + 1), 2*a*x*x**n/polar_lift(n + 1))*polar_lift(n + 1)**(1/(n + 1))/(2**(1/(n + 1))*a**(1/(n + 1))*n**2*gamma(1 + 1/(n + 1)) + 2*2**(1/(n + 1))*a**(1/(n + 1))*n*gamma(1 + 1/(n + 1)) + 2**(1/(n + 1))*"], "time": 0.9}
 {"number": "2.1.2.9", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**(n - 2)*a*n + _r**(n - 2)*a + _r**(2*n - 2)*a**2 - f(_r)**2)", "time": 18.0}
 {"number": "2.1.2.10", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**(2*n)*a - _r**(n - 1)*b - f(_r)**2)", "time": 13.8}
-{"number": "2.1.2.11", "status": "timeout", "time": 60.0}
+{"number": "2.1.2.11", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x/2)*exp(-x*sqrt(a**2 - 4*b)/2) + C2*exp(-a*x/2)*exp(x*sqrt(a**2 - 4*b)/2)/sqrt(a**2 - 4*b))"], "time": 0.2}
 {"number": "2.1.2.12", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r*b - a*f(_r) - c - f(_r)**2)", "time": 10.6}
 {"number": "2.1.2.13", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**2*b - a*f(_r) + c - f(_r)**2)", "time": 13.7}
-{"number": "2.1.2.14", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**2*b**2 - _r*a*b - a*f(_r) - b - f(_r)**2)", "time": 21.2}
-{"number": "2.1.2.15", "status": "timeout", "time": 60.1}
-{"number": "2.1.2.16", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**(2*n)*b**2 - _r**n*a*b - _r**(n - 1)*b*n - a*f(_r) - f(_r)**2)", "time": 21.5}
+{"number": "2.1.2.14", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*x**2/2) + C2*exp(-b*x**2/2)*Integral(exp(_rho*(_rho*b - a)), (_rho, x)))"], "time": 0.3}
+{"number": "2.1.2.15", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*x**3/3) + C2*exp(-b*x**3/3)*Integral(exp(_rho*(2*_rho**2*b/3 - a)), (_rho, x)))"], "time": 0.4}
+{"number": "2.1.2.16", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*x**(n + 1)/(n + 1)) + C2*exp(-b*x**(n + 1)/(n + 1))*Integral(exp(2*_rho**(n + 1)*b/(n + 1) - _rho*a), (_rho, x)))"], "time": 0.7}
 {"number": "2.1.2.17", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**(2*n)*b**2 + _r**n*a*b - _r**(n - 1)*b*n - a*f(_r) - f(_r)**2)", "time": 21.3}
 {"number": "2.1.2.18", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r*f(_r) - n - f(_r)**2 - 1)", "time": 8.9}
 {"number": "2.1.2.19", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), 2*_r*f(_r) - 2*n - f(_r)**2)", "time": 8.9}
@@ -1345,17 +1345,17 @@
 {"number": "2.1.2.21", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r*a*f(_r) - _r*b - f(_r)**2)", "time": 10.6}
 {"number": "2.1.2.22", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r*a*f(_r) - _r*b - c - f(_r)**2)", "time": 12.3}
 {"number": "2.1.2.23", "status": "timeout", "time": 60.0}
-{"number": "2.1.2.24", "order": 2, "status": "unverified", "solutions": ["Eq(exp(-x*(a*x + 2*b)/2)*Integral(exp(a*x**2/2)*exp(b*x), x)/y(x), -C1*exp(-x*(a*x + 2*b)/2)/y(x) + C2)"], "time": 13.8}
+{"number": "2.1.2.24", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**2/2)*exp(-b*x) + C2*exp(-a*x**2/2)*exp(-b*x)*Integral(exp(_rho*(_rho*a + 2*b)/2), (_rho, x)))"], "time": 0.3}
 {"number": "2.1.2.25", "order": 2, "status": "verified", "solutions": ["Eq(a*y(x)/(a*x + b), C2 + Integral(C1*exp(-_rho**2*a/2 - _rho*b)/(_rho*a + b)**2, (_rho, x)))"], "time": 23.8}
-{"number": "2.1.2.26", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r*a*c - _r*a*f(_r) - b*c - b*f(_r) + c**2 - f(_r)**2)", "time": 20.8}
+{"number": "2.1.2.26", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(_rho*(-_rho*a - 2*b + 4*c)/2), (_rho, x)))"], "time": 0.4}
 {"number": "2.1.2.27", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r*a*b - _r*a*f(_r) + a - b**2 - 2*b*f(_r) - f(_r)**2)", "time": 15.8}
 {"number": "2.1.2.28", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r*a*f(_r) - _r*c - b*f(_r) - d - f(_r)**2)", "time": 16.7}
-{"number": "2.1.2.29", "status": "timeout", "time": 60.0}
+{"number": "2.1.2.29", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x**2/2) + C2*exp(-c*x**2/2)*Integral(exp(_rho*(-_rho*a + 2*_rho*c - 2*b)/2), (_rho, x)))"], "time": 0.4}
 {"number": "2.1.2.30", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.31", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**2*al - _r*a*f(_r) - _r*be - b*f(_r) - ga - f(_r)**2)", "time": 49.8}
-{"number": "2.1.2.32", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**(2*n)*c**2 - _r**n*b*c - _r**(n - 1)*c*n - _r**(n + 1)*a*c - _r*a*f(_r) - b*f(_r) - f(_r)**2)", "time": 35.3}
+{"number": "2.1.2.32", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x**(n + 1)/(n + 1)) + C2*exp(-c*x**(n + 1)/(n + 1))*Integral(exp(2*_rho**(n + 1)*c/(n + 1) - _rho**2*a/2 - _rho*b), (_rho, x)))"], "time": 0.7}
 {"number": "2.1.2.33", "order": 2, "status": "verified", "solutions": ["Eq(-y(x)/(b - x), C2 + Integral(C1*exp(-_rho**3*a/3 + _rho*a*b**2)/(_rho - b)**2, (_rho, x)))"], "time": 28.3}
-{"number": "2.1.2.34", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**2*a*c - _r**2*a*f(_r) - b*c - b*f(_r) + c**2 - f(_r)**2)", "time": 27.4}
+{"number": "2.1.2.34", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(_rho*(-_rho**2*a - 3*b + 6*c)/3), (_rho, x)))"], "time": 0.4}
 {"number": "2.1.2.35", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**2*a*b - _r**2*a*f(_r) + _r*a - b**2 - 2*b*f(_r) - f(_r)**2)", "time": 31.0}
 {"number": "2.1.2.36", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.37", "status": "timeout", "time": 60.0}
@@ -1365,60 +1365,60 @@
 {"number": "2.1.2.41", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.42", "order": 2, "status": "unverified", "solutions": ["Eq(x*exp(-x**2*(a*x**2 + 2*b)/4)*Integral(exp(a*x**4/4)*exp(b*x**2/2)/x**2, x)/y(x), -C1*x*exp(-x**2*(a*x**2 + 2*b)/4)/y(x) + C2)"], "time": 24.0}
 {"number": "2.1.2.43", "status": "timeout", "time": 60.0}
-{"number": "2.1.2.44", "order": 2, "status": "error", "message": "RecursionError: maximum recursion depth exceeded", "time": 59.4}
+{"number": "2.1.2.44", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1 + C2*gamma(1/(n + 1))*lowergamma(1/(n + 1), a*x*x**n/polar_lift(n + 1))*polar_lift(n + 1)**(1/(n + 1))/(a**(1/(n + 1))*n**2*gamma(1 + 1/(n + 1)) + 2*a**(1/(n + 1))*n*gamma(1 + 1/(n + 1)) + a**(1/(n + 1))*gamma(1 + 1/(n + 1))))"], "time": 0.6}
 {"number": "2.1.2.45", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**n*a*f(_r) - _r**(n - 1)*b - f(_r)**2)", "time": 20.4}
-{"number": "2.1.2.46", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**(2*n)*a**2 - 2*_r**n*a*f(_r) - _r**(n - 1)*a*n - f(_r)**2)", "time": 21.4}
+{"number": "2.1.2.46", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(n + 1)/(n + 1)) + C2*x*exp(-a*x**(n + 1)/(n + 1)))"], "time": 0.3}
 {"number": "2.1.2.47", "status": "timeout", "time": 60.0}
-{"number": "2.1.2.48", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**(2*m)*b**2 - _r**n*a*f(_r) + _r**(m - 1)*b*m + _r**(m + n)*a*b - f(_r)**2)", "time": 36.4}
+{"number": "2.1.2.48", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(b*x**(m + 1)/(m + 1)) + C2*exp(b*x**(m + 1)/(m + 1))*Integral(exp(-2*_rho**(m + 1)*b/(m + 1) - _rho**(n + 1)*a/(n + 1)), (_rho, x)))"], "time": 1.6}
 {"number": "2.1.2.49", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**(2*m)*b - _r**(2*n)*a**2 - 2*_r**n*a*f(_r) - _r**(m - 1)*c - _r**(n - 1)*a*n - f(_r)**2)", "time": 32.8}
-{"number": "2.1.2.50", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**n*a*c - _r**n*a*f(_r) - b*c - b*f(_r) + c**2 - f(_r)**2)", "time": 34.0}
+{"number": "2.1.2.50", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(-_rho**(n + 1)*a/(n + 1) - _rho*b + 2*_rho*c), (_rho, x)))"], "time": 1.0}
 {"number": "2.1.2.51", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.52", "status": "timeout", "time": 60.0}
 {"number": "2.1.2.53", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**n*a**2*b - _r**n*a*b*f(_r) - _r**(n - 1)*a*b - 2*_r**(n - 1)*b*f(_r) + _r*a**3 + _r*a**2*f(_r) - f(_r)**2)", "time": 59.6}
 {"number": "2.1.2.54", "status": "timeout", "time": 60.1}
-{"number": "2.1.2.55", "status": "timeout", "time": 60.0}
-{"number": "2.1.2.56", "status": "timeout", "time": 60.1}
+{"number": "2.1.2.55", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-_rho**(m + 1)*b/(m + 1) - _rho**(n + 1)*a/(n + 1))/_rho**2, (_rho, x)))"], "time": 13.8}
+{"number": "2.1.2.56", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(n + 1)/(n + 1))*exp(-b*x**(m + 1)/(m + 1)) + C2*exp(-a*x**(n + 1)/(n + 1))*exp(-b*x**(m + 1)/(m + 1))*Integral(exp(_rho**(m + 1)*b/(m + 1) + _rho**(n + 1)*a/(n + 1)), (_rho, x)))"], "time": 2.0}
 {"number": "2.1.2.57", "status": "timeout", "time": 60.0}
-{"number": "2.1.2.58", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**m*b*c - _r**m*b*f(_r) - _r**n*a*c - _r**n*a*f(_r) + c**2 - f(_r)**2)", "time": 50.6}
+{"number": "2.1.2.58", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(-_rho**(m + 1)*b/(m + 1) - _rho**(n + 1)*a/(n + 1) + 2*_rho*c), (_rho, x)))"], "time": 4.4}
 {"number": "2.1.2.59", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**m*b*f(_r) - _r**n*a*f(_r) - _r**(m - 1)*b*m - _r**(m - 1)*b - _r**(m + n)*a*b + _r**(n - 1)*a - f(_r)**2)", "time": 46.6}
 {"number": "2.1.2.60", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.61", "order": 2, "status": "verified", "solutions": ["Eq(2*sqrt(x), C2 + Integral(-sqrt(-1/(a*(_rho**2 - C1**2))), (_rho, y(x))))", "Eq(2*sqrt(x), C2 + Integral(sqrt(-1/(a*(_rho**2 - C1**2))), (_rho, y(x))))"], "time": 11.6}
 {"number": "2.1.2.62", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r*f(_r)**2 - a*f(_r) - b)/_r)", "time": 10.6}
 {"number": "2.1.2.63", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -b - f(_r)**2 - a*f(_r)/_r)", "time": 10.6}
 {"number": "2.1.2.64", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r*(-b - f(_r)**2) - a*f(_r) - c)/_r)", "time": 13.0}
-{"number": "2.1.2.65", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -f(_r)**2 - n*f(_r)/_r - b/_r**(2*n))", "time": 14.9}
+{"number": "2.1.2.65", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-x**(1 - n)*sqrt(-b)/(1 - n)) + C2*exp(-x**(1 - n)*sqrt(-b)/(1 - n))*exp(-2*x**(1 - n)*sqrt(-b)/(n - 1))/(2*sqrt(-b)))"], "time": 0.5}
 {"number": "2.1.2.66", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r**(2*n - 1)*a**2*n**2 - _r*f(_r)**2 + 3*n*f(_r) - f(_r))/_r)", "time": 17.2}
 {"number": "2.1.2.67", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*b - _r*f(_r)**2 - a*f(_r))/_r)", "time": 14.3}
-{"number": "2.1.2.68", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*a*b - _r**n*b*n + _r**(2*n + 1)*b**2 - _r*f(_r)**2 - a*f(_r))/_r)", "time": 24.4}
-{"number": "2.1.2.69", "status": "timeout", "time": 60.0}
+{"number": "2.1.2.68", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*x**(n + 1)/(n + 1)) + C2*(-2**(a/(n + 1))*a*b**(a/(n + 1) - 1/(n + 1))*exp(-I*pi/(n + 1))*exp(I*pi*a/(n + 1))*gamma(-a/(n + 1) + 1/(n + 1))*lowergamma(-a/(n + 1) + 1/(n + 1), 2*b*x*x**n*exp_polar(I*pi)/polar_lift(n + 1))*polar_lift(n + 1)**(-a/(n + 1) + 1/(n + 1))/(2**(1/(n + 1))*"], "time": 2.2}
+{"number": "2.1.2.69", "order": 2, "status": "verified", "solutions": ["Eq(y(x), (C1*x + a*x*Ei(a*x) - exp(a*x))*exp(-a*x)/C2)"], "time": 9.9}
 {"number": "2.1.2.70", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r*(1 - f(_r))*f(_r) + a - b*f(_r))/_r)", "time": 13.5}
-{"number": "2.1.2.71", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r*(-a*c - a*f(_r) + c**2 - f(_r)**2) - b*c - b*f(_r))/_r)", "time": 28.1}
-{"number": "2.1.2.72", "status": "timeout", "time": 60.0}
+{"number": "2.1.2.71", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*(x*(a - 2*c))**b*exp(-c*x)*uppergamma(1 - b, x*(a - 2*c))/(x**b*(-a + 2*c)))"], "time": 0.3}
+{"number": "2.1.2.72", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x) + C2*x**(1 - b)*exp(-a*x)/(1 - b))"], "time": 0.2}
 {"number": "2.1.2.73", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r*(-a*b - a*f(_r) - b*f(_r) - f(_r)**2) - a*n - b*m - m*f(_r) - n*f(_r))/_r)", "time": 35.0}
 {"number": "2.1.2.74", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r*(-a*f(_r) - c - f(_r)**2) - b*f(_r) - d)/_r)", "time": 18.3}
-{"number": "2.1.2.75", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**2*b**2 + _r*a*b + a*f(_r) - f(_r)**2 + f(_r)/_r)", "time": 15.9}
+{"number": "2.1.2.75", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*x**2/2) + C2*exp(-b*x**2/2)*Integral(_rho*exp(_rho*(_rho*b + a)), (_rho, x)))"], "time": 0.6}
 {"number": "2.1.2.76", "status": "timeout", "time": 60.0}
-{"number": "2.1.2.77", "status": "timeout", "time": 60.0}
-{"number": "2.1.2.78", "order": 2, "status": "error", "message": "RecursionError: maximum recursion depth exceeded", "time": 45.4}
+{"number": "2.1.2.77", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x**2/2) + C2*exp(-c*x**2/2)*Integral(exp(_rho*(_rho*c - a))/_rho**b, (_rho, x)))"], "time": 1.0}
+{"number": "2.1.2.78", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x**2/2)*exp(-x**2*sqrt(a**2 - b)/2) + C2*exp(a*x**2/2)*exp(x**2*sqrt(a**2 - b)/2)/(2*sqrt(a**2 - b)))"], "time": 0.4}
 {"number": "2.1.2.79", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r*(-2*_r**2*a**2*b + 4*_r**2*a**2 - _r*a*b*f(_r) - f(_r)**2) - b*f(_r) + 5*f(_r))/_r)", "time": 21.8}
 {"number": "2.1.2.80", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.81", "order": 2, "status": "verified", "solutions": ["Eq(b*x*y(x)/(a*x + b), C2 + Integral(C1*exp(-_rho**2*a/2 - _rho*b)/(_rho*a + b)**2, (_rho, x)))"], "time": 26.6}
 {"number": "2.1.2.82", "status": "timeout", "time": 60.0}
-{"number": "2.1.2.83", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r*(-_r*a*f(_r) - a*c + a - b*f(_r) - f(_r)**2) - b*c + b - c*f(_r))/_r)", "time": 25.0}
+{"number": "2.1.2.83", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x/x**c + C2*x*Integral(_rho**(c - 2)*exp(-_rho*(_rho*a/2 + b)), (_rho, x))/x**c)"], "time": 14.0}
 {"number": "2.1.2.84", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.85", "status": "timeout", "time": 60.0}
-{"number": "2.1.2.86", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**2*a*f(_r) - _r*a*b + _r*a - f(_r)**2 - b*f(_r)/_r)", "time": 16.5}
+{"number": "2.1.2.86", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x/x**b + C2*x*(3**(2/3)*3**(b/3)*a**(1/3 - b/3)*b*gamma(b/3 - 1/3)*lowergamma(b/3 - 1/3, a*x**3/3)/(27*gamma(b/3 + 2/3)) - 3**(2/3)*3**(b/3)*a**(1/3 - b/3)*gamma(b/3 - 1/3)*lowergamma(b/3 - 1/3, a*x**3/3)/(27*gamma(b/3 + 2/3)))/x**b)"], "time": 2.1}
 {"number": "2.1.2.87", "status": "timeout", "time": 60.0}
 {"number": "2.1.2.88", "order": 2, "status": "verified", "solutions": ["Eq(b*x*y(x)/(a*x + b), C2 + Integral(C1*exp(-_rho**3*a/3 - _rho**2*b/2)/(_rho*a + b)**2, (_rho, x)))"], "time": 26.9}
 {"number": "2.1.2.89", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**2*a**2*b - _r**2*a*b*f(_r) - _r*b*f(_r) - a*f(_r) - f(_r)**2 + f(_r)/_r)", "time": 23.8}
 {"number": "2.1.2.90", "status": "timeout", "time": 60.0}
 {"number": "2.1.2.91", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*a*b - _r**n*a*f(_r) + _r**(n - 1)*a + _r*b**2 - _r*f(_r)**2 - 2*b)/_r)", "time": 50.5}
 {"number": "2.1.2.92", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*n**(-1 + 1/n)*lowergamma(1/n, a*x**n/n)/(a**(1/n)*x) + C2/x)"], "time": 19.0}
-{"number": "2.1.2.93", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*f(_r) - _r**(2*n - 1)*b - _r*f(_r)**2 + n*f(_r) - f(_r))/_r)", "time": 23.8}
+{"number": "2.1.2.93", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-x**n/(2*n))*exp(-x**n*sqrt(1 - 4*b)/(2*n)) + C2*exp(-x**n/(2*n))*exp(x**n*sqrt(1 - 4*b)/(2*n))/sqrt(1 - 4*b))"], "time": 1.2}
 {"number": "2.1.2.94", "order": 2, "status": "unsolved", "message": "no canonical coordinate s found for _w0*x*D(x) + _w0**2*(-a*x**n - b + 1)*D(_w0)", "time": 26.2}
-{"number": "2.1.2.95", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*a*f(_r) - _r**(n - 1)*a*b + _r**(n - 1)*a - _r*f(_r)**2 - b*f(_r))/_r)", "time": 26.9}
-{"number": "2.1.2.96", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*a*f(_r) - _r**(n - 1)*a*b - _r**(n - 1)*a*n + _r**(n - 1)*a - _r*f(_r)**2 - b*f(_r))/_r)", "time": 26.9}
-{"number": "2.1.2.97", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*a*c - _r**n*a*f(_r) + _r*c**2 - _r*f(_r)**2 - b*c - b*f(_r))/_r)", "time": 43.6}
+{"number": "2.1.2.95", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x/x**b + C2*x*(a**(-b/n + 1/n)*b*n**(b/n - 1 - 1/n)*gamma(b/n - 1/n)*lowergamma(b/n - 1/n, a*x**n/n)/(n*gamma(b/n + 1 - 1/n)) - a**(-b/n + 1/n)*n**(b/n - 1 - 1/n)*gamma(b/n - 1/n)*lowergamma(b/n - 1/n, a*x**n/n)/(n*gamma(b/n + 1 - 1/n)))/x**b)"], "time": 3.6}
+{"number": "2.1.2.96", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**n/n) + C2*(-a**(b/n - 1/n)*b*n**(-b/n - 1 + 1/n)*exp(-I*pi/n)*exp(I*pi*b/n)*gamma(-b/n + 1/n)*lowergamma(-b/n + 1/n, a*x**n*exp_polar(I*pi)/n)/(n*gamma(-b/n + 1 + 1/n)) + a**(b/n - 1/n)*n**(-b/n - 1 + 1/n)*exp(-I*pi/n)*exp(I*pi*b/n)*gamma(-b/n + 1/n)*lowergamma(-b/n + 1/n, a*x*"], "time": 1.4}
+{"number": "2.1.2.97", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(-_rho**n*a/n + 2*_rho*c)/_rho**b, (_rho, x)))"], "time": 1.3}
 {"number": "2.1.2.98", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.99", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*a*f(_r) - _r**(n - 1)*d - _r**(2*n - 1)*c - _r*f(_r)**2 - b*f(_r))/_r)", "time": 33.5}
 {"number": "2.1.2.100", "order": 2, "status": "verified", "solutions": ["Eq(b*x*y(x)/(a*x + b), C2 + Integral(exp((-_rho**n*b*n - _rho**(n + 1)*a*n + _rho**(n + 1)*a + _rho*C1*n**2 - _rho*C1*n - 2*_rho*n**2*log((_rho*a + b)/a) + 2*_rho*n*log((_rho*a + b)/a))/(_rho*n*(n - 1))), (_rho, x)))"], "time": 45.9}
@@ -1431,7 +1431,7 @@
 {"number": "2.1.2.107", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.108", "status": "timeout", "time": 60.0}
 {"number": "2.1.2.109", "status": "timeout", "time": 60.1}
-{"number": "2.1.2.110", "status": "timeout", "time": 60.0}
+{"number": "2.1.2.110", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sqrt(x)/x**(sqrt(1 - 4*a)/2) + C2*sqrt(x)*x**(sqrt(1 - 4*a)/2)/sqrt(1 - 4*a))"], "time": 0.2}
 {"number": "2.1.2.111", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -f(_r)**2 - a/_r - b/_r**2)", "time": 8.1}
 {"number": "2.1.2.112", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*(a**2 + f(_r)**2) + n**2 + n)/_r**2)", "time": 22.3}
 {"number": "2.1.2.113", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r**2*(a**2 - f(_r)**2) + n**2 + n)/_r**2)", "time": 23.1}
@@ -1444,7 +1444,7 @@
 {"number": "2.1.2.120", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**(2*n)*a - _r**n*b - _r**2*f(_r)**2 - c)/_r**2)", "time": 15.4}
 {"number": "2.1.2.121", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**(3*n)*a - _r**(2*n)*b - _r**2*f(_r)**2 + n**2/4 - 1/4)/_r**2)", "time": 18.1}
 {"number": "2.1.2.122", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**(2*n)*a*(_r**n*b + c)**m - _r**2*f(_r)**2 + n**2/4 - 1/4)/_r**2)", "time": 24.4}
-{"number": "2.1.2.123", "status": "timeout", "time": 60.0}
+{"number": "2.1.2.123", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sqrt(x)/(x**(a/2)*x**(sqrt(a**2 - 2*a - 4*b + 1)/2)) + C2*sqrt(x)*x**(sqrt(a**2 - 2*a - 4*b + 1)/2)/(x**(a/2)*sqrt(a**2 - 2*a - 4*b + 1)))"], "time": 0.3}
 {"number": "2.1.2.124", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - _r**2 - _r*f(_r) + n**2 + n + 1/4)/_r**2)", "time": 13.6}
 {"number": "2.1.2.125", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 + _r**2 - _r*f(_r) + n**2 + n + 1/4)/_r**2)", "time": 29.1}
 {"number": "2.1.2.126", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -f(_r)**2 - 1 - f(_r)/_r + nu**2/_r**2)", "time": 9.3}
@@ -1457,8 +1457,8 @@
 {"number": "2.1.2.133", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**(2*n)*b - _r**n*c - _r**2*f(_r)**2 - _r*a*f(_r))/_r**2)", "time": 18.6}
 {"number": "2.1.2.134", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - _r*a*f(_r) - b*f(_r) - c)/_r**2)", "time": 16.5}
 {"number": "2.1.2.135", "status": "timeout", "time": 60.1}
-{"number": "2.1.2.136", "status": "timeout", "time": 60.1}
-{"number": "2.1.2.137", "order": 2, "status": "unsolved", "message": "no canonical coordinate s found for _w0*D(x) + _w0**2*(-a*x - b)/x*D(_w0)", "time": 14.6}
+{"number": "2.1.2.136", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(-_rho*a + 2*_rho*c + b/_rho), (_rho, x)))"], "time": 0.6}
+{"number": "2.1.2.137", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x)/x**b + C2*exp(-a*x)*uppergamma(b + 1, -a*x)/(a*(-a*x)**b))"], "time": 0.3}
 {"number": "2.1.2.138", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.139", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.140", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*(a + f(_r))*f(_r) + _r*(-a**2*b - a*b*f(_r) + f(_r)) - b*f(_r))/_r**2)", "time": 23.8}
@@ -1466,14 +1466,14 @@
 {"number": "2.1.2.142", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.143", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.144", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*a*f(_r) - _r**(2*m + n)*a*b + _r**(4*m + 2)*b**2 - _r**(n - 1)*a*m - _r**2*f(_r)**2 + m**2 + m)/_r**2)", "time": 45.9}
-{"number": "2.1.2.145", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*a*b - _r**(n + 1)*a*f(_r) - _r**2*f(_r)**2 - _r*b*f(_r) + b)/_r**2)", "time": 26.3}
+{"number": "2.1.2.145", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**b + C2*(a**(-b/n - 1/n)*b*n**(b/n - 1 + 1/n)*gamma(b/n + 1/n)*lowergamma(b/n + 1/n, a*x**n/n)/(n*gamma(b/n + 1 + 1/n)) + a**(-b/n - 1/n)*n**(b/n - 1 + 1/n)*gamma(b/n + 1/n)*lowergamma(b/n + 1/n, a*x**n/n)/(n*gamma(b/n + 1 + 1/n)))/x**b)"], "time": 0.9}
 {"number": "2.1.2.146", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.147", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**(2*m)*al - _r**m*be - _r**(2*n)*a**2 - _r**n*a*b - _r**n*a*n + _r**n*a - 2*_r**(n + 1)*a*f(_r) - _r**2*f(_r)**2 - _r*b*f(_r) - ga)/_r**2)", "time": 48.4}
 {"number": "2.1.2.148", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -(_r**(n + 2)*a*n + _r**3*(_r**n*a + b + f(_r))*f(_r) + _r*c*(_r**n*a + b + f(_r)))/_r**3)", "time": 40.2}
 {"number": "2.1.2.149", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 + n**2 - n + f(_r)**2)/(_r**2 - 1))", "time": 14.8}
 {"number": "2.1.2.150", "status": "timeout", "time": 60.1}
-{"number": "2.1.2.151", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - _r*f(_r) - a + f(_r)**2)/(_r**2 - 1))", "time": 20.7}
-{"number": "2.1.2.152", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - _r*f(_r) + n**2 + f(_r)**2)/(_r**2 - 1))", "time": 21.7}
+{"number": "2.1.2.151", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(-a/(_rho**2 - 1)), (_rho, x))) + C2*exp(Integral(-sqrt(-a/(_rho**2 - 1)), (_rho, x)))*Integral(exp(2*Integral(sqrt(-a/(_rho**2 - 1)), (_rho, _rho)))/sqrt(_rho**2 - 1), (_rho, x)))"], "time": 0.8}
+{"number": "2.1.2.152", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(n**2/(_rho**2 - 1)), (_rho, x))) + C2*exp(Integral(-sqrt(n**2/(_rho**2 - 1)), (_rho, x)))*Integral(exp(2*Integral(sqrt(n**2/(_rho**2 - 1)), (_rho, _rho)))/sqrt(_rho**2 - 1), (_rho, x)))"], "time": 0.8}
 {"number": "2.1.2.153", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - 2*_r*f(_r) + n**2 + n + f(_r)**2)/(_r**2 - 1))", "time": 26.5}
 {"number": "2.1.2.154", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - 2*_r*f(_r) + nu**2 + nu + f(_r)**2)/(_r**2 - 1))", "time": 26.6}
 {"number": "2.1.2.155", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - 3*_r*f(_r) + n**2 + 2*n + f(_r)**2)/(_r**2 - 1))", "time": 27.6}
@@ -1483,22 +1483,22 @@
 {"number": "2.1.2.159", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 + 2*_r*a*f(_r) - 3*_r*f(_r) + 2*a*n + 2*a + n**2 + f(_r)**2 - 1)/(_r**2 - 1))", "time": 44.8}
 {"number": "2.1.2.160", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.161", "status": "timeout", "time": 60.0}
-{"number": "2.1.2.162", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*a*f(_r)**2 - _r*a*f(_r) - b*f(_r)**2 - c)/(_r**2*a + b))", "time": 33.5}
-{"number": "2.1.2.163", "status": "timeout", "time": 60.0}
+{"number": "2.1.2.162", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/(2*sqrt(a)*sqrt(a*x**2 + b) + 2*a*x)**(sqrt(-c)/sqrt(a)) + C2*(2*sqrt(a)*sqrt(a*x**2 + b) + 2*a*x)**(sqrt(-c)/sqrt(a))/(2*sqrt(-c)))"], "time": 0.4}
+{"number": "2.1.2.163", "order": 2, "status": "unverified", "solutions": ["Eq(y(x), C1*(a + x**2)/(a + x**2)**b + C2*a**(b - 2)*x*(a + x**2)*hyper((1/2, 2 - b), (3/2,), x**2*exp_polar(I*pi)/a)/(a + x**2)**b)"], "time": 1.1}
 {"number": "2.1.2.164", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.165", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.166", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*a*f(_r)**2 - 2*_r*a*n*f(_r) - _r*a*f(_r) - b*f(_r)**2 - c)/(_r**2*a + b))", "time": 52.3}
 {"number": "2.1.2.167", "status": "timeout", "time": 60.0}
 {"number": "2.1.2.168", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 + _r*a*f(_r) + b*f(_r) + c + f(_r)**2)/(_r**2 - 1))", "time": 46.9}
-{"number": "2.1.2.169", "status": "timeout", "time": 60.1}
+{"number": "2.1.2.169", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-lam*x) + C2*exp(-lam*x)*Integral((_rho + a*sqrt(-b/a**3))**(c*sqrt(-b/a**3)/2)*(_rho - b*sqrt(-1/(a*b)))**(d*sqrt(-1/(a*b))/2)*exp(_rho*(2*lam - c/a))/((_rho - a*sqrt(-b/a**3))**(c*sqrt(-b/a**3)/2)*(_rho + b*sqrt(-1/(a*b)))**(d*sqrt(-1/(a*b))/2)), (_rho, x)))"], "time": 1.8}
 {"number": "2.1.2.170", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.171", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - _r*al*f(_r) - _r*be*f(_r) + _r*f(_r)**2 - _r*f(_r) - al*be + ga*f(_r))/(_r*(_r - 1)))", "time": 58.6}
 {"number": "2.1.2.172", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - _r*a*f(_r)**2 - _r*b*f(_r) - c*f(_r) - d)/(_r*(_r + a)))", "time": 54.6}
 {"number": "2.1.2.173", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - _r*a/2 + _r*f(_r)**2 - _r*f(_r) - b/2 + f(_r)/2)/(_r*(_r - 1)))", "time": 29.0}
-{"number": "2.1.2.174", "status": "timeout", "time": 60.0}
+{"number": "2.1.2.174", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/(2*a + 2*x + 2*sqrt(2*a*x + b + x**2))**m + C2*Integral((2*_rho + 2*a + 2*sqrt(_rho**2 + 2*_rho*a + b))**(2*m)*(_rho - a**2/sqrt(a**2 - b) + a + b/sqrt(a**2 - b))**(a/(2*sqrt(a**2 - b)) - 1/2)*(_rho + a**2/sqrt(a**2 - b) + a - b/sqrt(a**2 - b))**(-a/(2*sqrt(a**2 - b)) - 1/2)*(_rho + a**2"], "time": 0.7}
 {"number": "2.1.2.175", "status": "timeout", "time": 60.1}
-{"number": "2.1.2.176", "status": "timeout", "time": 60.0}
-{"number": "2.1.2.177", "status": "timeout", "time": 60.0}
+{"number": "2.1.2.176", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(d + k*x) + C2*(d + k*x)*Integral(exp(-d*(-sqrt(-1/(4*a*c - b**2))*log(_rho + (-4*a*c*sqrt(-1/(4*a*c - b**2)) + b**2*sqrt(-1/(4*a*c - b**2)) + b)/(2*a)) + sqrt(-1/(4*a*c - b**2))*log(_rho + (4*a*c*sqrt(-1/(4*a*c - b**2)) - b**2*sqrt(-1/(4*a*c - b**2)) + b)/(2*a))) - k*((-b*sqrt(-4*a*c + "], "time": 5.2}
+{"number": "2.1.2.177", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/(2*sqrt(a)*sqrt(a*x**2 + 2*b*x + c) + 2*a*x + 2*b)**(sqrt(-d)/sqrt(a)) + C2*Integral((2*_rho*a + 2*sqrt(a)*sqrt(_rho**2*a + 2*_rho*b + c) + 2*b)**(2*sqrt(-d)/sqrt(a))*exp(-a*((-b*sqrt(-a*c + b**2)/(2*a*(a*c - b**2)) + 1/(2*a))*log(_rho + (-2*a*c*(-b*sqrt(-a*c + b**2)/(2*a*(a*c - b**2)) +"], "time": 2.1}
 {"number": "2.1.2.178", "status": "timeout", "time": 60.1}
 {"number": "2.1.2.179", "status": "timeout", "time": 20.0}
 {"number": "2.1.2.180", "status": "timeout", "time": 20.1}
@@ -1523,7 +1523,7 @@
 {"number": "2.1.2.199", "status": "timeout", "time": 20.0}
 {"number": "2.1.2.200", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.201", "status": "timeout", "time": 20.0}
-{"number": "2.1.2.202", "status": "timeout", "time": 20.1}
+{"number": "2.1.2.202", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(2)*sqrt(-_rho*lam/(_rho**2*a + _rho*b + c))/2, (_rho, x))) + C2*exp(Integral(-sqrt(2)*sqrt(-_rho*lam/(_rho**2*a + _rho*b + c))/2, (_rho, x)))*Integral(exp(-a*((-b*sqrt(-4*a*c + b**2)/(2*a*(4*a*c - b**2)) + 1/(2*a))*log(_rho + (-4*a*c*(-b*sqrt(-4*a*c + b**2)/(2*a*(4*a*c"], "time": 8.1}
 {"number": "2.1.2.203", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.204", "status": "timeout", "time": 20.0}
 {"number": "2.1.2.205", "status": "timeout", "time": 20.1}
@@ -1531,12 +1531,12 @@
 {"number": "2.1.2.207", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.208", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.209", "status": "timeout", "time": 20.0}
-{"number": "2.1.2.210", "status": "timeout", "time": 20.0}
+{"number": "2.1.2.210", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(2)*sqrt(-_rho**k*lam/(_rho**2*a + _rho*b + c))/2, (_rho, x))) + C2*exp(Integral(-sqrt(2)*sqrt(-_rho**k*lam/(_rho**2*a + _rho*b + c))/2, (_rho, x)))*Integral(exp(a*k*((-b*sqrt(-4*a*c + b**2)/(2*a*(4*a*c - b**2)) + 1/(2*a))*log(_rho + (-4*a*c*(-b*sqrt(-4*a*c + b**2)/(2*a"], "time": 3.4}
 {"number": "2.1.2.211", "order": 2, "status": "verified", "solutions": ["ParametricSolution(parameter=_p, x=1/_p, y=(-C1*exp(2*_p*I*sqrt(a)) + 1)*exp(-_p*I*sqrt(a))/(_p*C2))"], "time": 1.0}
 {"number": "2.1.2.212", "status": "timeout", "time": 20.0}
 {"number": "2.1.2.213", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.215", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*a*f(_r) + _r**(n - 2)*a*b + _r**(n - 1)*a - _r**4*f(_r)**2 + b**2)/_r**4)", "time": 14.5}
-{"number": "2.1.2.214", "status": "timeout", "time": 20.1}
+{"number": "2.1.2.214", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a/x)*exp(sqrt(a**2 - b)/x) + C2*exp(a/x)*exp(-sqrt(a**2 - b)/x)/(2*sqrt(a**2 - b)))"], "time": 0.4}
 {"number": "2.1.2.216", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.217", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.218", "status": "timeout", "time": 20.1}
@@ -1546,68 +1546,68 @@
 {"number": "2.1.2.222a", "order": 2, "status": "verified", "solutions": ["Eq(atan(x/a)/a, C2 + Integral(-sqrt(-1/((_rho - C1)*(_rho + C1)*(a**2 + b**2))), (_rho, y(x)/sqrt(a**2 + x**2))))", "Eq(atan(x/a)/a, C2 + Integral(sqrt(-1/((_rho - C1)*(_rho + C1)*(a**2 + b**2))), (_rho, y(x)/sqrt(a**2 + x**2))))"], "time": 13.5}
 {"number": "2.1.2.222b", "order": 2, "status": "verified", "solutions": ["Eq((log(-a + x) - log(a + x))/(2*a), C2 + Integral(-sqrt(1/((_rho - C1)*(_rho + C1)*(a - b)*(a + b))), (_rho, y(x)/sqrt(-a**2 + x**2))))", "Eq((log(-a + x) - log(a + x))/(2*a), C2 + Integral(sqrt(1/((_rho - C1)*(_rho + C1)*(a - b)*(a + b))), (_rho, y(x)/sqrt(-a**2 + x**2))))"], "time": 13.4}
 {"number": "2.1.2.223", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-4*_r**4*f(_r)**2 - _r**2*a - 8*_r**2*f(_r)**2 - a - 4*f(_r)**2 + 3)/(4*(_r**4 + 2*_r**2 + 1)))", "time": 16.0}
-{"number": "2.1.2.224", "status": "timeout", "time": 20.0}
+{"number": "2.1.2.224", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(-c)/sqrt(_rho**4*a**2 + 2*_rho**2*a*b + b**2), (_rho, x))) + C2*exp(Integral(-sqrt(-c)/sqrt(_rho**4*a**2 + 2*_rho**2*a*b + b**2), (_rho, x)))*Integral(exp(2*sqrt(-c)*Integral(1/sqrt(_rho**4*a**2 + 2*_rho**2*a*b + b**2), (_rho, _rho)))/(_rho**2*a + b), (_rho, x)))"], "time": 0.7}
 {"number": "2.1.2.225", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.226", "status": "timeout", "time": 20.0}
 {"number": "2.1.2.227", "status": "timeout", "time": 20.1}
-{"number": "2.1.2.228", "status": "timeout", "time": 20.1}
-{"number": "2.1.2.229", "status": "timeout", "time": 20.0}
-{"number": "2.1.2.230", "status": "timeout", "time": 20.1}
-{"number": "2.1.2.231", "status": "timeout", "time": 20.1}
+{"number": "2.1.2.228", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(-b*sqrt(-1/(a*b)) + x)**(c*sqrt(-1/(a*b))/4)*(-b*sqrt(-1/(a*b)) + x)**(sqrt(-1/(a*b))*sqrt(c**2 - 4*k)/4)/((b*sqrt(-1/(a*b)) + x)**(c*sqrt(-1/(a*b))/4)*(b*sqrt(-1/(a*b)) + x)**(sqrt(-1/(a*b))*sqrt(c**2 - 4*k)/4)) + C2*(-b*sqrt(-1/(a*b)) + x)**(c*sqrt(-1/(a*b))/4)*(-b*sqrt(-1/(a*b)) + x)"], "time": 3.7}
+{"number": "2.1.2.229", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*sqrt(-b/a**3) + x)**(c*sqrt(-b/a**3)/2)*(-b*sqrt(-1/(a*b)) + x)**(d*sqrt(-1/(a*b))/2)*exp(-c*x/a)/((-a*sqrt(-b/a**3) + x)**(c*sqrt(-b/a**3)/2)*(b*sqrt(-1/(a*b)) + x)**(d*sqrt(-1/(a*b))/2)) + C2*(a*sqrt(-b/a**3) + x)**(c*sqrt(-b/a**3)/2)*(-b*sqrt(-1/(a*b)) + x)**(d*sqrt(-1/(a*b))/2)*ex"], "time": 1.3}
+{"number": "2.1.2.230", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sqrt(a + x**2) + C2*sqrt(a + x**2)*Integral(exp(-b*(a*Integral(_rho**n/(_rho**2 + a)**2, (_rho, _rho)) + Integral(_rho**(n + 2)/(_rho**2 + a)**2, (_rho, _rho))))/(_rho**2 + a), (_rho, x)))"], "time": 10.8}
+{"number": "2.1.2.231", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(_rho*m*sqrt(a**2 + 2*a + 1)/(a*sqrt(_rho**4 + 2*_rho**2*a + a**2) + sqrt(_rho**4 + 2*_rho**2*a + a**2)), (_rho, x))) + C2*exp(Integral(_rho*m*sqrt(a**2 + 2*a + 1)/(a*sqrt(_rho**4 + 2*_rho**2*a + a**2) + sqrt(_rho**4 + 2*_rho**2*a + a**2)), (_rho, x)))*Integral(exp(-a*b*Integ"], "time": 10.1}
 {"number": "2.1.2.232", "status": "timeout", "time": 20.1}
-{"number": "2.1.2.233", "status": "timeout", "time": 20.1}
+{"number": "2.1.2.233", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a**2/(2*a - 2*b) - a*b/(a - b) - a/2 + b**2/(2*a - 2*b) - b/2 + x)**(a/(2*a - 2*b))*(a**2/(2*a - 2*b) - a*b/(a - b) - a/2 + b**2/(2*a - 2*b) - b/2 + x)**(b/(2*a - 2*b))*(a**2/(2*a - 2*b) - a*b/(a - b) - a/2 + b**2/(2*a - 2*b) - b/2 + x)**(lam/(2*a - 2*b))*(a**2/(2*a - 2*b) - a*b/(a - b)"], "time": 4.3}
 {"number": "2.1.2.234", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.235", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.236", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.238", "order": 2, "status": "verified", "solutions": ["Eq(-1/x**2, C2 + Integral(-2*sqrt(-1/(a*(_rho**2 - C1**2))), (_rho, y(x)/x**2)))", "Eq(-1/x**2, C2 + Integral(2*sqrt(-1/(a*(_rho**2 - C1**2))), (_rho, y(x)/x**2)))"], "time": 7.8}
-{"number": "2.1.2.237", "status": "timeout", "time": 20.1}
-{"number": "2.1.2.239", "status": "timeout", "time": 20.1}
+{"number": "2.1.2.237", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(b/(2*_rho**2*a + 2*_rho*b + 2*c), (_rho, x)))*exp(Integral(-k/(2*_rho**2*a + 2*_rho*b + 2*c), (_rho, x)))*exp(Integral(-sqrt(b**2 - 2*b*k + k**2 - 4*m)/(2*_rho**2*a + 2*_rho*b + 2*c), (_rho, x))) + C2*exp(Integral(b/(2*_rho**2*a + 2*_rho*b + 2*c), (_rho, x)))*exp(Integral(-k"], "time": 12.0}
+{"number": "2.1.2.239", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a/(4*x**2))*exp(sqrt(a**2 - 4*b)/(4*x**2)) + C2*exp(a/(4*x**2))*exp(-sqrt(a**2 - 4*b)/(4*x**2))/sqrt(a**2 - 4*b))"], "time": 0.5}
 {"number": "2.1.2.240", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.241", "status": "timeout", "time": 20.0}
 {"number": "2.1.2.242", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**(-n - 1)*(2*_r**n*b + _r**(n + 1)*(b**2 - f(_r)**2) + _r*a*(_r*b - _r*f(_r) + 1)))", "time": 15.5}
 {"number": "2.1.2.244", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*f(_r)**2 - _r**(n - 1)*a*f(_r) - _r*b*f(_r) - a*b + b)/_r**n)", "time": 18.9}
 {"number": "2.1.2.243", "order": 2, "status": "verified", "solutions": ["Eq(a*y(x)/(a*x + b), C2 + Integral(exp((_rho**n*C1*n**2 - 3*_rho**n*C1*n + 2*_rho**n*C1 - 2*_rho**n*n**2*log((_rho*a + b)/a) + 6*_rho**n*n*log((_rho*a + b)/a) - 4*_rho**n*log((_rho*a + b)/a) + _rho**2*a*n - _rho**2*a + _rho*b*n - 2*_rho*b)/(_rho**n*(n - 2)*(n - 1))), (_rho, x)))"], "time": 19.8}
-{"number": "2.1.2.246", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r**n*(-a*c - a*f(_r) + c**2 - f(_r)**2) - b*c - b*f(_r))/_r**n)", "time": 18.2}
+{"number": "2.1.2.246", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(_rho**(1 - n)*b/(n - 1) - _rho*a + 2*_rho*c), (_rho, x)))"], "time": 9.0}
 {"number": "2.1.2.245", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.247", "status": "timeout", "time": 20.0}
-{"number": "2.1.2.248", "status": "timeout", "time": 20.0}
+{"number": "2.1.2.248", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(m + 1)/(m + 1)) + C2*exp(-a*x**(m + 1)/(m + 1))*Integral(exp(_rho**(1 - n)/(n - 1) + _rho**(m + 1)*a/(m + 1)), (_rho, x)))"], "time": 17.1}
 {"number": "2.1.2.249", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.250", "status": "timeout", "time": 20.1}
-{"number": "2.1.2.251", "status": "timeout", "time": 20.1}
-{"number": "2.1.2.252", "status": "timeout", "time": 20.1}
+{"number": "2.1.2.251", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(x**n + 1)**(b/n) + C2*(x**n + 1)**(b/n)*Integral(2*_rho**n*(2*_rho**n + 2)**((a - n)/n)/(2**(a/n)*(_rho**n + 1)**((a + b)/n)*(_rho**n)**(a/n)), (_rho, x)))"], "time": 4.6}
+{"number": "2.1.2.252", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/(2*x**n + 2*sqrt(a + x**(2*n)))**(b/n) + C2*Integral(2**(1/2 - 1/(2*n))*(-_rho**(2*n))**((n - 1)/(2*n))*(2*_rho**n + 2*sqrt(_rho**(2*n) + a))**(2*b/n)*(2*_rho**(2*n) + 2*a)**((1 - n)/(2*n))/(_rho**(2*n) + a)**(1/(2*n)), (_rho, x))/(2*x**n + 2*sqrt(a + x**(2*n)))**(b/n))"], "time": 5.1}
 {"number": "2.1.2.253", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.254", "status": "timeout", "time": 20.1}
-{"number": "2.1.2.255", "status": "timeout", "time": 20.1}
+{"number": "2.1.2.255", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a + x**n)**(a*b*sqrt(a**2 + 2*a + 1)/(a*n*sqrt(a**2 + 2*a*x**n + x**(2*n)) + n*sqrt(a**2 + 2*a*x**n + x**(2*n))))*(a + x**n)**(b*x**n*sqrt(a**2 + 2*a + 1)/(a*n*sqrt(a**2 + 2*a*x**n + x**(2*n)) + n*sqrt(a**2 + 2*a*x**n + x**(2*n)))) + C2*(a + x**n)**(a*b*sqrt(a**2 + 2*a + 1)/(a*n*sqrt(a*"], "time": 7.0}
 {"number": "2.1.2.256", "status": "timeout", "time": 20.1}
-{"number": "2.1.2.257", "status": "timeout", "time": 20.1}
-{"number": "2.1.2.258", "status": "timeout", "time": 20.1}
-{"number": "2.1.2.259", "status": "timeout", "time": 20.1}
+{"number": "2.1.2.257", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a + x**n)**(1/n) + C2*(a + x**n)**(1/n)*Integral(exp(-b*(a*Integral(_rho**m/(_rho**n + a)**2, (_rho, _rho)) + Integral(_rho**(m + n)/(_rho**n + a)**2, (_rho, _rho))))/(_rho**n + a)**(2/n), (_rho, x)))"], "time": 13.9}
+{"number": "2.1.2.258", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(a**2 + 2*a*b + b**2)/(a*sqrt(_rho**(2*n)*a**2 + 2*_rho**n*a*b + b**2) + b*sqrt(_rho**(2*n)*a**2 + 2*_rho**n*a*b + b**2)), (_rho, x))) + C2*exp(Integral(-sqrt(a**2 + 2*a*b + b**2)/(a*sqrt(_rho**(2*n)*a**2 + 2*_rho**n*a*b + b**2) + b*sqrt(_rho**(2*n)*a**2 + 2*_rho**n*a*b"], "time": 4.0}
+{"number": "2.1.2.259", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(2*b*sqrt(a**2 + 2*a*b + b**2)/(2*a*sqrt(_rho**2*_rho**(2*n)*a**2 + 2*_rho**2*_rho**n*a*b + _rho**2*b**2) + 2*b*sqrt(_rho**2*_rho**(2*n)*a**2 + 2*_rho**2*_rho**n*a*b + _rho**2*b**2)), (_rho, x)))*exp(Integral(-sqrt(a**2 + 2*a*b + b**2)*sqrt(b**2*n**2 + 4*b**2*n + 4*b**2 - 4*c"], "time": 12.2}
 {"number": "2.1.2.260", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.261", "status": "timeout", "time": 20.1}
 {"number": "2.1.2.262", "status": "timeout", "time": 20.1}
-{"number": "2.1.2.263", "status": "timeout", "time": 20.1}
-{"number": "2.1.2.264", "status": "timeout", "time": 20.1}
+{"number": "2.1.2.263", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(2)*sqrt(-d)/(2*sqrt(_rho**m*b + _rho**n*a + c)), (_rho, x))) + C2*exp(Integral(-sqrt(2)*sqrt(-d)/(2*sqrt(_rho**m*b + _rho**n*a + c)), (_rho, x)))*Integral(exp(-a*n*Integral(_rho**(n - 1)/(_rho**m*b + _rho**n*a + c), (_rho, _rho))/2 - b*m*Integral(_rho**(m - 1)/(_rho**m"], "time": 3.9}
+{"number": "2.1.2.264", "order": 2, "status": "unverified", "solutions": ["Eq(y(x), C1*exp(-x*gamma(1/n)*hyper((m, 1/n), (1 + 1/n,), a*x**n*exp_polar(I*pi)/b)/(b**m*n*gamma(1 + 1/n))) + C2*exp(-x*gamma(1/n)*hyper((m, 1/n), (1 + 1/n,), a*x**n*exp_polar(I*pi)/b)/(b**m*n*gamma(1 + 1/n)))*Integral(exp(_rho*hyper((m, 1/n), (1 + 1/n,), _rho**n*a*exp_polar(I*pi)/b)/b**m), (_rho, "], "time": 5.5}
 {"number": "2.1.3.1", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*exp(_r*lam) - f(_r)**2)", "time": 4.1}
 {"number": "2.1.3.2", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*exp(_r) + b - f(_r)**2)", "time": 4.1}
-{"number": "2.1.3.3", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2*exp(2*_r*lam) - a*lam*exp(_r*lam) - f(_r)**2)", "time": 6.4}
+{"number": "2.1.3.3", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*exp(lam*x)/lam) + C2*exp(-a*exp(lam*x)/lam)*Ei(2*a*exp(lam*x)/lam)/lam)"], "time": 0.3}
 {"number": "2.1.2.265", "status": "timeout", "time": 20.0}
 {"number": "2.1.3.4", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2*exp(2*_r) + 2*a*b*exp(_r) + a*exp(_r) + b**2 - f(_r)**2)", "time": 7.0}
 {"number": "2.1.3.5", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a*exp(2*_r*lam) + b*exp(_r*lam) + c - f(_r)**2)", "time": 6.9}
 {"number": "2.1.3.6", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*exp(4*_r*lam) - b*exp(3*_r*lam) - c*exp(2*_r*lam) + lam**2/4 - f(_r)**2)", "time": 8.9}
 {"number": "2.1.3.7", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*(b*exp(_r*lam) + c)**n*exp(2*_r*lam) + lam**2/4 - f(_r)**2)", "time": 9.8}
 {"number": "2.1.3.8", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*f(_r) - b*exp(2*_r*a) - f(_r)**2)", "time": 5.8}
-{"number": "2.1.3.9", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a*f(_r) - b*exp(2*_r*a) - f(_r)**2)", "time": 5.8}
+{"number": "2.1.3.9", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-sqrt(-b)*exp(a*x)/a) + C2*exp(-sqrt(-b)*exp(a*x)/a)*Integral(exp(_rho*a + 2*sqrt(-b)*exp(_rho*a)/a), (_rho, x)))"], "time": 0.5}
 {"number": "2.1.3.10", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*f(_r) - b*exp(_r*lam) - c - f(_r)**2)", "time": 7.2}
 {"number": "2.1.3.11", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*exp(3*_r*lam) - b*exp(2*_r*lam) + lam**2/4 - f(_r)**2 + f(_r) - 1/4)", "time": 8.9}
 {"number": "2.1.3.12", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*(b*exp(_r*lam) + c)**n*exp(2*_r*lam) + lam**2/4 - f(_r)**2 + f(_r) - 1/4)", "time": 12.9}
 {"number": "2.1.3.13", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C2*(C1 + a*x)*exp(-a*exp(lam*x)/lam))"], "time": 12.1}
-{"number": "2.1.3.14", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*b*exp(2*_r*lam) - a*lam*exp(_r*lam) - a*f(_r)*exp(_r*lam) - b*f(_r)*exp(_r*lam) - f(_r)**2)", "time": 13.2}
-{"number": "2.1.3.15", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a*b*exp(_r*(lam + mu)) - a*f(_r)*exp(_r*lam) + b**2*exp(2*_r*mu) + b*mu*exp(_r*mu) - f(_r)**2)", "time": 16.4}
+{"number": "2.1.3.14", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*exp(lam*x)/lam) + C2*exp(-a*exp(lam*x)/lam)*Ei((a/lam - b/lam)*exp(lam*x))/lam)"], "time": 0.5}
+{"number": "2.1.3.15", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(b*exp(mu*x)/mu) + C2*exp(b*exp(mu*x)/mu)*Integral(exp(-a*exp(_rho*lam)/lam - 2*b*exp(_rho*mu)/mu), (_rho, x)))"], "time": 0.7}
 {"number": "2.1.3.16", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*exp(2*_r*lam) - b*exp(_r*lam) - c - k**2*exp(2*_r*mu) - k*mu*exp(_r*mu) - 2*k*f(_r)*exp(_r*mu) - f(_r)**2)", "time": 16.1}
 {"number": "2.1.3.17", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C2*(C1*a - exp(a*x))*exp(b*exp(a*x)/a))"], "time": 13.9}
 {"number": "2.1.3.18", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a*lam*exp(2*_r*lam) - a*f(_r)*exp(2*_r*lam) - lam*f(_r) - f(_r)**2)", "time": 9.8}
-{"number": "2.1.3.20", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*c*exp(_r*lam) - a*f(_r)*exp(_r*lam) - b*c - b*f(_r) + c**2 - f(_r)**2)", "time": 14.6}
-{"number": "2.1.3.19", "status": "timeout", "time": 20.0}
+{"number": "2.1.3.20", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(-_rho*b + 2*_rho*c - a*exp(_rho*lam)/lam), (_rho, x)))"], "time": 0.5}
+{"number": "2.1.3.19", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*exp(lam*x)/(2*lam))*exp(-sqrt(a**2 - 4*b)*exp(lam*x)/(2*lam)) + C2*exp(-a*exp(lam*x)/(2*lam))*exp(-sqrt(a**2 - 4*b)*exp(lam*x)/(2*lam))*Integral(exp(_rho*lam + sqrt(a**2 - 4*b)*exp(_rho*lam)/lam), (_rho, x)))"], "time": 0.8}
 {"number": "2.1.3.21", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*lam - a*f(_r) + b*lam*exp(2*_r*lam) - b*f(_r)*exp(2*_r*lam) + lam**2 - f(_r)**2)", "time": 13.1}
 {"number": "2.1.3.22", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a**2*b*lam*exp(2*_r*lam) + a**2*lam**2*exp(2*_r*lam) - a*b*f(_r)*exp(_r*lam) - b*f(_r) + 3*lam*f(_r) - f(_r)**2)", "time": 17.4}
 {"number": "2.1.3.23", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a**2*exp(2*_r*lam) - 2*a*f(_r)*exp(_r*lam) - c*exp(_r*mu) + lam*f(_r) - f(_r)**2)", "time": 14.1}
@@ -1617,39 +1617,39 @@
 {"number": "2.1.3.27", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*f(_r)*exp(_r*lam) - al*exp(2*_r*lam) - b*f(_r) - be*exp(_r*lam) - ga - f(_r)**2)", "time": 15.5}
 {"number": "2.1.3.28", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a**2*exp(2*_r*lam) - 2*a*f(_r)*exp(_r*lam) - b*exp(2*_r*mu) - c*exp(_r*mu) - k + lam*f(_r) - f(_r)**2)", "time": 18.2}
 {"number": "2.1.3.29", "status": "timeout", "time": 20.0}
-{"number": "2.1.3.30", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*b*exp(_r*(lam + mu)) - a*lam*exp(_r*lam) - a*f(_r)*exp(_r*lam) - b*f(_r)*exp(_r*mu) - f(_r)**2)", "time": 17.1}
+{"number": "2.1.3.30", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*exp(lam*x)/lam) + C2*exp(-a*exp(lam*x)/lam)*Integral(exp(a*exp(_rho*lam)/lam - b*exp(_rho*mu)/mu), (_rho, x)))"], "time": 0.7}
 {"number": "2.1.3.31", "status": "timeout", "time": 20.0}
-{"number": "2.1.3.32", "status": "timeout", "time": 20.1}
+{"number": "2.1.3.32", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x)*exp(-a*exp(lam*x)/lam)*exp(-b*exp(mu*x)/mu) + C2*exp(-c*x)*exp(-a*exp(lam*x)/lam)*exp(-b*exp(mu*x)/mu)*Integral(exp(_rho*c + a*exp(_rho*lam)/lam + b*exp(_rho*mu)/mu), (_rho, x)))"], "time": 1.0}
 {"number": "2.1.3.33", "status": "timeout", "time": 20.1}
 {"number": "2.1.3.34", "status": "timeout", "time": 20.1}
 {"number": "2.1.3.35", "status": "timeout", "time": 20.0}
-{"number": "2.1.3.36", "status": "timeout", "time": 20.1}
+{"number": "2.1.3.36", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(2*_rho*c - a*exp(-I*pi/n)*lowergamma(1/n, _rho**n*b*exp_polar(I*pi))/(b**(1/n)*n)), (_rho, x)))"], "time": 15.7}
 {"number": "2.1.3.37", "order": 2, "status": "verified", "solutions": ["Eq(y(x), (-C2*a*b**2*exp(lam*x) - C2*b**3 + a**3*lam*x*exp(lam*x) - a**3*exp(lam*x)*log(exp(lam*x) + b/a) + a**2*b*lam*x - a**2*b*log(exp(lam*x) + b/a) + a**2*b)/(C1*a*b**2*lam))"], "time": 16.4}
-{"number": "2.1.3.38", "status": "timeout", "time": 20.1}
-{"number": "2.1.3.39", "status": "timeout", "time": 20.0}
-{"number": "2.1.3.40", "status": "timeout", "time": 20.0}
+{"number": "2.1.3.38", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/(2*a**2*exp(lam*x) + 2*sqrt(a**2*exp(2*lam*x) + b)*sqrt(a**2))**(a*k/sqrt(a**2)) + C2*Integral(sqrt(a**2*exp(2*_rho*lam))*(2*a**2*exp(_rho*lam) + 2*sqrt(a**2*exp(2*_rho*lam) + b)*sqrt(a**2))**(2*a*k/sqrt(a**2))/sqrt(a**2*exp(2*_rho*lam) + b), (_rho, x))/(2*a**2*exp(lam*x) + 2*sqrt(a**2*e"], "time": 2.2}
+{"number": "2.1.3.39", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-sqrt(2)*sqrt(-c)*atan(sqrt(a*exp(lam*x) + b)/sqrt(-b))/(lam*sqrt(-b))) + C2*exp(sqrt(2)*sqrt(-c)*atan(sqrt(a*exp(lam*x) + b)/sqrt(-b))/(lam*sqrt(-b)))/(2*sqrt(-c)))"], "time": 1.9}
+{"number": "2.1.3.40", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-k*x) + C2*exp(-k*x)*Integral((a*exp(_rho*lam) + b)**((d/b - c/a)/lam)*exp(2*_rho*k)/(a*exp(_rho*lam))**(d/(b*lam)), (_rho, x)))"], "time": 5.0}
 {"number": "2.1.3.41", "status": "timeout", "time": 20.1}
 {"number": "2.1.3.42", "status": "timeout", "time": 20.1}
-{"number": "2.1.3.43", "status": "timeout", "time": 20.1}
-{"number": "2.1.3.44", "status": "timeout", "time": 20.0}
-{"number": "2.1.3.45", "status": "timeout", "time": 20.0}
-{"number": "2.1.3.46", "status": "timeout", "time": 20.1}
+{"number": "2.1.3.43", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/((exp(lam*x) + b/a)**(b*c*sqrt(a**2 + 2*a*b + b**2)/(a**2*lam*sqrt(a**2*exp(2*lam*x) + 2*a*b*exp(lam*x) + b**2) + a*b*lam*sqrt(a**2*exp(2*lam*x) + 2*a*b*exp(lam*x) + b**2)))*(exp(lam*x) + b/a)**(c*sqrt(a**2 + 2*a*b + b**2)*exp(lam*x)/(a*lam*sqrt(a**2*exp(2*lam*x) + 2*a*b*exp(lam*x) + b**"], "time": 7.8}
+{"number": "2.1.3.44", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/((exp(lam*x) + b/a)**(b*c*sqrt(a**2 + 2*a*b + b**2)/(a**2*lam*sqrt(a**2*exp(2*lam*x) + 2*a*b*exp(lam*x) + b**2) + a*b*lam*sqrt(a**2*exp(2*lam*x) + 2*a*b*exp(lam*x) + b**2)))*(exp(lam*x) + b/a)**(c*sqrt(a**2 + 2*a*b + b**2)*exp(lam*x)/(a*lam*sqrt(a**2*exp(2*lam*x) + 2*a*b*exp(lam*x) + b**"], "time": 15.4}
+{"number": "2.1.3.45", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-c*sqrt(a**2*exp(2*lam) + 2*a*b*exp(lam) + b**2)/(2*a*sqrt(a**2*exp(2*_rho*lam) + 2*a*b*exp(_rho*lam) + b**2)*exp(lam) + 2*b*sqrt(a**2*exp(2*_rho*lam) + 2*a*b*exp(_rho*lam) + b**2)), (_rho, x)))*exp(Integral(-sqrt(c**2 - 4*m)*sqrt(a**2*exp(2*lam) + 2*a*b*exp(lam) + b**2)/(2*"], "time": 4.0}
+{"number": "2.1.3.46", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/((exp(lam*x) + b/a)**(b*c*sqrt(a**2 + 2*a*b + b**2)/(a**2*lam*sqrt(a**2*exp(2*lam*x) + 2*a*b*exp(lam*x) + b**2) + a*b*lam*sqrt(a**2*exp(2*lam*x) + 2*a*b*exp(lam*x) + b**2)))*(exp(lam*x) + b/a)**(c*sqrt(a**2 + 2*a*b + b**2)*exp(lam*x)/(a*lam*sqrt(a**2*exp(2*lam*x) + 2*a*b*exp(lam*x) + b**"], "time": 7.2}
 {"number": "2.1.3.47", "status": "timeout", "time": 20.1}
-{"number": "2.1.3.48", "status": "timeout", "time": 20.1}
+{"number": "2.1.3.48", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*x**(n + 1)/(n + 1)) + C2*exp(-b*x**(n + 1)/(n + 1))*Integral(exp(2*_rho**(n + 1)*b/(n + 1) - a*exp(_rho*lam)/lam), (_rho, x)))"], "time": 1.2}
 {"number": "2.1.3.49", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**(2*n)*b - _r**(n - 1)*c - a**2*exp(2*_r*lam) - a*lam*exp(_r*lam) - 2*a*f(_r)*exp(_r*lam) - f(_r)**2)", "time": 17.2}
 {"number": "2.1.3.51", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r*a*b*exp(_r*lam) - _r*a*f(_r)*exp(_r*lam) + a*exp(_r*lam) - b**2 - 2*b*f(_r) - f(_r)**2)", "time": 14.7}
 {"number": "2.1.3.50", "status": "timeout", "time": 20.0}
-{"number": "2.1.3.52", "status": "timeout", "time": 20.1}
-{"number": "2.1.3.53", "status": "timeout", "time": 20.1}
+{"number": "2.1.3.52", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-_rho*a*exp(_rho*lam)/lam - _rho*b*exp(_rho*mu)/mu + a*exp(_rho*lam)/lam**2 + b*exp(_rho*mu)/mu**2)/_rho**2, (_rho, x)))"], "time": 7.8}
+{"number": "2.1.3.53", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(n + 1)/(n + 1)) + C2*exp(-a*x**(n + 1)/(n + 1))*Integral(exp(_rho**(n + 1)*a/(n + 1) - b*exp(_rho*lam)/lam), (_rho, x)))"], "time": 1.1}
 {"number": "2.1.3.54", "status": "timeout", "time": 20.0}
 {"number": "2.1.3.55", "status": "timeout", "time": 20.1}
 {"number": "2.1.3.56", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -4*_r**2*b*exp(2*_r**2*lam) + 2*_r*a*f(_r) - f(_r)**2 + f(_r)/_r)", "time": 7.6}
 {"number": "2.1.3.57", "order": 2, "status": "unverified", "solutions": ["Eq(x*exp(-a*exp(lam*x)/lam)*Integral(exp(a*exp(lam*x)/lam)/x**2, x)/y(x), -C1*x*exp(-a*exp(lam*x)/lam)/y(x) + C2)"], "time": 10.6}
 {"number": "2.1.3.58", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r*(a*b*exp(_r*lam) - a*f(_r)*exp(_r*lam) + b**2 - f(_r)**2) + a*exp(_r*lam) + 2*b)/_r)", "time": 13.7}
-{"number": "2.1.3.59", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r*a*f(_r)*exp(_r*lam) - _r*f(_r)**2 - a*b*exp(_r*lam) + a*exp(_r*lam) - b*f(_r))/_r)", "time": 13.8}
+{"number": "2.1.3.59", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x/x**b + C2*x*Integral(_rho**(b - 2)*exp(-a*exp(_rho*lam)/lam), (_rho, x))/x**b)"], "time": 2.1}
 {"number": "2.1.3.60", "status": "timeout", "time": 20.0}
 {"number": "2.1.3.61", "status": "timeout", "time": 20.1}
-{"number": "2.1.3.62", "status": "timeout", "time": 20.1}
+{"number": "2.1.3.62", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**n/n) + C2*exp(-a*x**n/n)*Integral(exp(_rho**n*a/n - b*Ei(_rho*lam)), (_rho, x)))"], "time": 1.2}
 {"number": "2.1.3.63", "status": "timeout", "time": 20.1}
 {"number": "2.1.3.64", "status": "timeout", "time": 20.1}
 {"number": "2.1.3.65", "status": "timeout", "time": 20.1}
@@ -1657,102 +1657,102 @@
 {"number": "2.1.3.67", "status": "timeout", "time": 20.0}
 {"number": "2.1.3.69", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r**2*(-b**2*c**2*exp(2*_r*c) + c**2*nu**2 - f(_r)**2) - 2*_r*a*f(_r) + a*(1 - a))/_r**2)", "time": 13.8}
 {"number": "2.1.3.68", "status": "timeout", "time": 20.1}
-{"number": "2.1.3.70", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - _r*a*f(_r)*exp(_r*lam) - a*b*exp(_r*lam) + b**2 + b)/_r**2)", "time": 12.5}
+{"number": "2.1.3.70", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**b + C2*Integral(_rho**(2*b)*exp(-a*Ei(_rho*lam)), (_rho, x))/x**b)"], "time": 1.0}
 {"number": "2.1.3.72", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**4*f(_r)**2 + nu**2 - exp(2/_r))/_r**4)", "time": 5.0}
 {"number": "2.1.3.71", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r**2*c**2 - _r**2*f(_r)**2 - _r*a*c*exp(_r*lam) - _r*a*f(_r)*exp(_r*lam) - 2*_r*b*f(_r) - a*b*exp(_r*lam) - b**2 + b)/_r**2)", "time": 18.2}
 {"number": "2.1.3.73", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**4*f(_r)**2 - a*exp(2*lam/_r) - b*exp(lam/_r) - c)/_r**4)", "time": 6.7}
 {"number": "2.1.3.74", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**4*f(_r)**2 - _r**2*a*f(_r)*exp(_r*lam) + _r*a*exp(_r*lam) - a*b*exp(_r*lam) + b**2)/_r**4)", "time": 13.1}
-{"number": "2.1.3.75", "status": "timeout", "time": 20.0}
-{"number": "2.1.3.76", "status": "timeout", "time": 20.1}
-{"number": "2.1.3.77", "status": "timeout", "time": 20.1}
+{"number": "2.1.3.75", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sqrt(a + x**2) + C2*sqrt(a + x**2)*Integral(exp(-b*Integral(exp(_rho*lam)/(_rho**2 + a), (_rho, _rho)))/(_rho**2 + a), (_rho, x)))"], "time": 3.7}
+{"number": "2.1.3.76", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a + x**n)**(1/n) + C2*(a + x**n)**(1/n)*Integral(exp(-b*Integral(exp(_rho*lam)/(_rho**n + a), (_rho, _rho)))/(_rho**n + a)**(2/n), (_rho, x)))"], "time": 14.9}
+{"number": "2.1.3.77", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(a**2 + 2*a*b + b**2)/(a*sqrt(_rho**(2*n)*a**2 + 2*_rho**n*a*b + b**2) + b*sqrt(_rho**(2*n)*a**2 + 2*_rho**n*a*b + b**2)), (_rho, x))) + C2*exp(Integral(-sqrt(a**2 + 2*a*b + b**2)/(a*sqrt(_rho**(2*n)*a**2 + 2*_rho**n*a*b + b**2) + b*sqrt(_rho**(2*n)*a**2 + 2*_rho**n*a*b"], "time": 2.7}
 {"number": "2.1.3.78", "status": "timeout", "time": 20.1}
 {"number": "2.1.4.1", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*sinh(_r)**2 - b - f(_r)**2)", "time": 5.8}
 {"number": "2.1.3.79", "status": "timeout", "time": 20.1}
-{"number": "2.1.4.2", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*b*sinh(_r*lam) - a*f(_r)*sinh(_r*lam) + b**2 - f(_r)**2)", "time": 13.7}
+{"number": "2.1.4.2", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*x) + C2*exp(-b*x)*Integral(exp(2*_rho*b - a*cosh(_rho*lam)/lam), (_rho, x)))"], "time": 0.9}
 {"number": "2.1.4.3", "status": "timeout", "time": 20.0}
-{"number": "2.1.4.4", "status": "timeout", "time": 20.1}
+{"number": "2.1.4.4", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x + b) + C2*(a*x + b)*Integral(exp(-a*Integral(_rho*sinh(_rho*lam)**n, (_rho, _rho)) - b*Integral(sinh(_rho*lam)**n, (_rho, _rho)))/(_rho*a + b)**2, (_rho, x)))"], "time": 5.9}
 {"number": "2.1.4.6", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), b/sinh(_r*a)**2 - f(_r)**2)", "time": 5.8}
-{"number": "2.1.4.5", "status": "timeout", "time": 20.0}
+{"number": "2.1.4.5", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*x**(m + 1)/(m + 1)) + C2*exp(-b*x**(m + 1)/(m + 1))*Integral(exp(_rho**(m + 1)*b/(m + 1) - a*Integral(sinh(_rho)**n/_rho, (_rho, _rho))), (_rho, x)))"], "time": 2.1}
 {"number": "2.1.4.7", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2 + n**2/sinh(_r)**2 - n/sinh(_r)**2 - f(_r)**2)", "time": 9.3}
 {"number": "2.1.4.9", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a - 2*q*cosh(2*_r) - f(_r)**2)", "time": 7.0}
 {"number": "2.1.4.10", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*cosh(_r)**2 - b - f(_r)**2)", "time": 5.8}
 {"number": "2.1.4.8", "status": "timeout", "time": 20.1}
-{"number": "2.1.4.11", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*b*cosh(_r*lam) - a*f(_r)*cosh(_r*lam) + b**2 - f(_r)**2)", "time": 14.2}
+{"number": "2.1.4.11", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*x) + C2*exp(-b*x)*Integral(exp(2*_rho*b - a*sinh(_rho*lam)/lam), (_rho, x)))"], "time": 0.9}
 {"number": "2.1.4.12", "status": "timeout", "time": 20.0}
-{"number": "2.1.4.13", "status": "timeout", "time": 20.1}
-{"number": "2.1.4.14", "status": "timeout", "time": 20.1}
+{"number": "2.1.4.13", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x + b) + C2*(a*x + b)*Integral(exp(-a*Integral(_rho*cosh(_rho*lam)**n, (_rho, _rho)) - b*Integral(cosh(_rho*lam)**n, (_rho, _rho)))/(_rho*a + b)**2, (_rho, x)))"], "time": 2.8}
+{"number": "2.1.4.14", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-a*Integral(_rho**n*cosh(_rho*lam)**m, (_rho, _rho)))/_rho**2, (_rho, x)))"], "time": 10.9}
 {"number": "2.1.4.15", "status": "timeout", "time": 20.0}
-{"number": "2.1.4.16", "status": "timeout", "time": 20.1}
+{"number": "2.1.4.16", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x/x**b + C2*x*Integral(_rho**(b - 2)*exp(-a*Integral(cosh(_rho*lam)**n, (_rho, _rho))), (_rho, x))/x**b)"], "time": 1.3}
 {"number": "2.1.4.17", "status": "timeout", "time": 20.1}
-{"number": "2.1.4.18", "status": "timeout", "time": 20.1}
+{"number": "2.1.4.18", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**b + C2*Integral(_rho**(2*b)*exp(-a*Integral(cosh(_rho*lam)**n/_rho, (_rho, _rho))), (_rho, x))/x**b)"], "time": 1.5}
 {"number": "2.1.4.20", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), b/cosh(_r*a)**2 - f(_r)**2)", "time": 5.5}
-{"number": "2.1.4.19", "status": "timeout", "time": 20.1}
+{"number": "2.1.4.19", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-lam*x) + C2*exp(-lam*x)*Integral((sqrt(-(a + b)/(a - b)) + tanh(_rho/2))**((d - b*c/a)/(sqrt(-(a + b)/(a - b))*(a - b)))*exp(_rho*(-a*c + 2*a*lam*(a - b) + b*c)/(a*(a - b)))/(-sqrt(-(a + b)/(a - b)) + tanh(_rho/2))**((d - b*c/a)/(sqrt(-(a + b)/(a - b))*(a - b))), (_rho, x)))"], "time": 17.0}
 {"number": "2.1.4.22", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*tanh(_r*lam) - b - f(_r)**2)", "time": 7.5}
 {"number": "2.1.4.23", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), 4*a**2*tanh(3*_r*a)**2 - f(_r)**2)", "time": 7.9}
 {"number": "2.1.4.21", "status": "timeout", "time": 20.0}
 {"number": "2.1.4.24", "order": 2, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -_w0*a*(-a + a/cosh(lam*x)**2 + lam/cosh(lam*x)**2)", "time": 11.2}
 {"number": "2.1.4.25", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2*tanh(_r*lam)**2 + a*lam*tanh(_r*lam)**2 - 3*a*lam + lam**2 - f(_r)**2)", "time": 13.4}
-{"number": "2.1.4.26", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a*lam*tanh(_r*lam) - a*f(_r) + lam**2 - f(_r)**2)", "time": 8.8}
+{"number": "2.1.4.26", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cosh(lam*x) + C2*cosh(lam*x)*Integral(exp(-_rho*a)/cosh(_rho*lam)**2, (_rho, x)))"], "time": 0.8}
 {"number": "2.1.4.27", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a - f(_r)**2 - 2*f(_r)*tanh(_r))", "time": 10.7}
-{"number": "2.1.4.28", "status": "timeout", "time": 20.0}
+{"number": "2.1.4.28", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*x) + C2*exp(-b*x)*Integral(exp(2*_rho*b)/cosh(_rho*lam)**(a/lam), (_rho, x)))"], "time": 1.2}
 {"number": "2.1.4.29", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**2*a - _r*b - c - f(_r)**2 - 2*f(_r)*tanh(_r))", "time": 15.5}
 {"number": "2.1.4.30", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r**n*a - f(_r)**2 - 2*f(_r)*tanh(_r) - 1)", "time": 14.1}
 {"number": "2.1.4.31", "status": "timeout", "time": 20.0}
 {"number": "2.1.4.32", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*f(_r) - a*tanh(_r) - b - f(_r)**2 - 2*f(_r)*tanh(_r))", "time": 16.9}
-{"number": "2.1.4.33", "status": "timeout", "time": 20.0}
+{"number": "2.1.4.33", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cosh(lam*x) + C2*cosh(lam*x)*Integral(exp(-a*Integral(tanh(_rho*lam)**n, (_rho, _rho)))/cosh(_rho*lam)**2, (_rho, x)))"], "time": 1.5}
 {"number": "2.1.4.34", "status": "timeout", "time": 20.1}
-{"number": "2.1.4.35", "status": "timeout", "time": 20.1}
-{"number": "2.1.4.36", "status": "timeout", "time": 20.0}
+{"number": "2.1.4.35", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x + b) + C2*(a*x + b)*Integral(exp(-a*Integral(_rho*tanh(_rho*lam)**n, (_rho, _rho)) - b*Integral(tanh(_rho*lam)**n, (_rho, _rho)))/(_rho*a + b)**2, (_rho, x)))"], "time": 1.8}
+{"number": "2.1.4.36", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-a*Integral(_rho**n*tanh(_rho*lam)**m, (_rho, _rho)))/_rho**2, (_rho, x)))"], "time": 1.2}
 {"number": "2.1.4.37", "status": "timeout", "time": 20.0}
-{"number": "2.1.4.38", "status": "timeout", "time": 20.1}
+{"number": "2.1.4.38", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x/x**b + C2*x*Integral(_rho**(b - 2)*exp(-a*Integral(tanh(_rho*lam)**n, (_rho, _rho))), (_rho, x))/x**b)"], "time": 1.0}
 {"number": "2.1.4.39", "status": "timeout", "time": 20.1}
-{"number": "2.1.4.40", "status": "timeout", "time": 20.1}
-{"number": "2.1.4.41", "status": "timeout", "time": 20.1}
-{"number": "2.1.4.42", "status": "timeout", "time": 20.1}
+{"number": "2.1.4.40", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*x**(m + 1)/(m + 1)) + C2*exp(-b*x**(m + 1)/(m + 1))*Integral(exp(_rho**(m + 1)*b/(m + 1) - a*Integral(tanh(_rho)**n/_rho, (_rho, _rho))), (_rho, x)))"], "time": 1.6}
+{"number": "2.1.4.41", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**b + C2*Integral(_rho**(2*b)*exp(-a*Integral(tanh(_rho*lam)**n/_rho, (_rho, _rho))), (_rho, x))/x**b)"], "time": 1.0}
+{"number": "2.1.4.42", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-lam*x) + C2*exp(-lam*x)*Integral((a*tanh(_rho) + b)**(b*c/(a**2 - b**2))*(tanh(_rho) - 1)**(c/(2*(a + b)))*(tanh(_rho) + 1)**(a*d/(a**2 - b**2) - c/(2*(a - b)))*exp(_rho*(-a*d/(a**2 - b**2) + b*d/(a**2 - b**2) + 2*lam))/(tanh(_rho) + b/a)**(a*d/(a**2 - b**2)), (_rho, x)))"], "time": 9.5}
 {"number": "2.1.4.44", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*coth(_r*lam) - b - f(_r)**2)", "time": 7.2}
 {"number": "2.1.4.43", "status": "timeout", "time": 20.1}
 {"number": "2.1.4.45", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), 4*a**2/tanh(3*_r*a)**2 - f(_r)**2)", "time": 7.7}
 {"number": "2.1.4.46", "order": 2, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: _w0*a*(a + a/sinh(lam*x)**2 + lam/sinh(lam*x)**2)", "time": 10.8}
 {"number": "2.1.4.47", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2*coth(_r*lam)**2 + a*lam*coth(_r*lam)**2 - 3*a*lam + lam**2 - f(_r)**2)", "time": 13.4}
 {"number": "2.1.4.49", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*b*(1/tanh(_r*lam))**n - a*(1/tanh(_r*lam))**n*f(_r) - c*f(_r) - f(_r)**2)", "time": 4.9}
-{"number": "2.1.4.48", "status": "timeout", "time": 20.0}
-{"number": "2.1.4.50", "status": "timeout", "time": 20.1}
+{"number": "2.1.4.48", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*x) + C2*exp(-b*x)*Integral(exp(2*_rho*b)/sinh(_rho*lam)**(a/lam), (_rho, x)))"], "time": 1.3}
+{"number": "2.1.4.50", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x + b) + C2*(a*x + b)*Integral(exp(-a*Integral(_rho*coth(_rho*lam)**n, (_rho, _rho)) - b*Integral(coth(_rho*lam)**n, (_rho, _rho)))/(_rho*a + b)**2, (_rho, x)))"], "time": 3.5}
 {"number": "2.1.4.51", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2 - n**2 - 2*n*f(_r)*coth(_r) - f(_r)**2)", "time": 14.2}
-{"number": "2.1.4.53", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2*cosh(_r*b)**2 + a*b*sinh(_r*b) - f(_r)**2)", "time": 10.6}
+{"number": "2.1.4.53", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*sinh(b*x)/b) + C2*exp(a*sinh(b*x)/b)*Integral(exp(-2*a*sinh(_rho*b)/b), (_rho, x)))"], "time": 0.9}
 {"number": "2.1.4.52", "status": "timeout", "time": 20.0}
-{"number": "2.1.4.54", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2*sinh(_r*b)**2 + a*b*cosh(_r*b) - f(_r)**2)", "time": 10.4}
+{"number": "2.1.4.54", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*cosh(b*x)/b) + C2*exp(a*cosh(b*x)/b)*Integral(exp(-2*a*cosh(_rho*b)/b), (_rho, x)))"], "time": 1.1}
 {"number": "2.1.4.55", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*cosh(_r)**2 - b*sinh(_r)**2 - c - f(_r)**2)", "time": 7.7}
 {"number": "2.1.4.56", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*f(_r)*sinh(_r*lam) + lam**2 + lam*cosh(_r*lam) - f(_r)**2)", "time": 13.0}
 {"number": "2.1.4.57", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*f(_r)*cosh(_r*lam) + lam**2 + lam*sinh(_r*lam) - f(_r)**2)", "time": 13.7}
-{"number": "2.1.4.58", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2*cosh(_r*lam)**2 + lam*f(_r)*tanh(_r*lam) - f(_r)**2)", "time": 16.8}
+{"number": "2.1.4.58", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-sqrt(a**2*cosh(lam)**4)*sinh(lam*x)/(lam*cosh(lam)**2)) + C2*exp(sqrt(a**2*cosh(lam)**4)*sinh(lam*x)/(lam*cosh(lam)**2))*cosh(lam)**2/(2*sqrt(a**2*cosh(lam)**4)))"], "time": 1.5}
 {"number": "2.1.4.59", "status": "timeout", "time": 20.1}
 {"number": "2.1.4.60", "status": "timeout", "time": 20.0}
 {"number": "2.1.5.1", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**2*a**2*log(_r)**2 + a*log(_r) + a - f(_r)**2)", "time": 5.8}
 {"number": "2.1.4.61", "status": "timeout", "time": 20.1}
-{"number": "2.1.5.3", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2*log(_r)**2 - f(_r)**2 + a/_r)", "time": 4.9}
+{"number": "2.1.5.3", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x**(a*x)*exp(-a*x) + C2*x**(a*x)*exp(-a*x)*Integral(exp(2*_rho*a)/_rho**(2*_rho*a), (_rho, x)))"], "time": 0.8}
 {"number": "2.1.5.2", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**(2*n)*a**2*log(_r)**2 + _r**(n - 1)*a*n*log(_r) + _r**(n - 1)*a - f(_r)**2)", "time": 14.7}
 {"number": "2.1.5.5", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - a*log(_r) - b)/_r**2)", "time": 4.4}
-{"number": "2.1.5.4", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2*log(_r*b)**(2*n) - f(_r)**2 + a*n*log(_r*b)**(n - 1)/_r)", "time": 14.3}
+{"number": "2.1.5.4", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(a*log(_rho*b)**n, (_rho, x))) + C2*exp(Integral(a*log(_rho*b)**n, (_rho, x)))*Integral(exp(-2*a*Integral(log(_rho*b)**n, (_rho, _rho))), (_rho, x)))"], "time": 1.1}
 {"number": "2.1.5.6", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - a*log(_r)**2 - b*log(_r) - c)/_r**2)", "time": 5.8}
 {"number": "2.1.5.8", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -f(_r)**2 - 1/(_r**2*log(_r*a)))", "time": 3.7}
 {"number": "2.1.5.7", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - a*(b*log(_r) + c)**n - 1/4)/_r**2)", "time": 8.7}
 {"number": "2.1.5.9", "status": "timeout", "time": 20.0}
 {"number": "2.1.5.10", "status": "timeout", "time": 20.0}
-{"number": "2.1.5.11", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*c*log(_r*b)**n - a*f(_r)*log(_r*b)**n + c**2 - f(_r)**2)", "time": 16.2}
-{"number": "2.1.5.12", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*c*log(_r*b)**n - a*f(_r)*log(_r*b)**n - c*f(_r) - f(_r)**2)", "time": 17.8}
-{"number": "2.1.5.13", "status": "timeout", "time": 20.0}
-{"number": "2.1.5.14", "status": "timeout", "time": 20.1}
-{"number": "2.1.5.16", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r*a*f(_r)*log(_r) - _r*f(_r)**2 - a*b*log(_r) - a - b*f(_r))/_r)", "time": 9.4}
+{"number": "2.1.5.11", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(2*_rho*c - a*Integral(log(_rho*b)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.9}
+{"number": "2.1.5.12", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(_rho*c - a*Integral(log(_rho*b)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.9}
+{"number": "2.1.5.13", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x + b) + C2*(a*x + b)*Integral(exp(-a*Integral(_rho*log(_rho*c)**n, (_rho, _rho)) - b*Integral(log(_rho*c)**n, (_rho, _rho)))/(_rho*a + b)**2, (_rho, x)))"], "time": 2.9}
+{"number": "2.1.5.14", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-a*Integral(_rho**n*log(_rho*b)**m, (_rho, _rho)))/_rho**2, (_rho, x)))"], "time": 4.6}
+{"number": "2.1.5.16", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x)/x**(a*x) + C2*exp(a*x)*Integral(_rho**(_rho*a - b)*exp(-_rho*a), (_rho, x))/x**(a*x))"], "time": 9.6}
 {"number": "2.1.5.15", "status": "timeout", "time": 20.0}
-{"number": "2.1.5.17", "order": 2, "status": "error", "message": "ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit", "time": 11.1}
-{"number": "2.1.5.18", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r*a*f(_r)*log(_r) - _r*f(_r)**2 - a*b*log(_r)**2 - a - b*f(_r)*log(_r))/_r)", "time": 10.8}
-{"number": "2.1.5.19", "status": "timeout", "time": 20.0}
+{"number": "2.1.5.17", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x)/x**(a*x) + C2*exp(a*x)*log(x)/x**(a*x))"], "time": 0.4}
+{"number": "2.1.5.18", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x)/x**(a*x) + C2*exp(a*x)*Integral(_rho**(_rho*a)*exp(-_rho*a - b*log(_rho)**2/2), (_rho, x))/x**(a*x))"], "time": 6.4}
+{"number": "2.1.5.19", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-a*log(_rho*b)**n, (_rho, x))) + C2*exp(Integral(-a*log(_rho*b)**n, (_rho, x)))*Integral(exp(a*(2*Integral(log(_rho*b)**n, (_rho, _rho)) - Integral(log(_rho*b)**n, (_rho, _rho)))), (_rho, x)))"], "time": 1.7}
 {"number": "2.1.5.20", "status": "timeout", "time": 20.1}
 {"number": "2.1.5.21", "status": "timeout", "time": 20.1}
 {"number": "2.1.5.22", "status": "timeout", "time": 20.0}
 {"number": "2.1.5.23", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r*a*f(_r)*log(_r)**n - _r*f(_r)**2 - a*b*log(_r)**n + a*log(_r)**n - b*f(_r))/_r)", "time": 17.3}
 {"number": "2.1.5.24", "status": "timeout", "time": 20.0}
-{"number": "2.1.5.25", "status": "timeout", "time": 20.0}
+{"number": "2.1.5.25", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**n/n) + C2*exp(-a*x**n/n)*Integral(exp(_rho**n*a/n - b*log(_rho)**(m + 1)/(m + 1)), (_rho, x)))"], "time": 0.8}
 {"number": "2.1.5.27", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -f(_r)**2 - f(_r)/_r - a*log(_r*b)**n/_r**2)", "time": 5.5}
 {"number": "2.1.5.26", "status": "timeout", "time": 20.1}
 {"number": "2.1.5.28", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - _r*f(_r) - a*log(_r)**(2*n) - b*log(_r)**(n - 1))/_r**2)", "time": 8.0}
@@ -1760,35 +1760,35 @@
 {"number": "2.1.5.31", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*b - _r**2*f(_r)**2 - _r*a*f(_r) - 2*_r*f(_r)*log(_r) - a*log(_r) - c - log(_r)**2 + log(_r))/_r**2)", "time": 13.7}
 {"number": "2.1.5.30", "status": "timeout", "time": 20.1}
 {"number": "2.1.5.32", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - _r*a*f(_r)*log(_r*b)**n - a*c*log(_r*b)**n + c**2 + c)/_r**2)", "time": 18.6}
-{"number": "2.1.5.33", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*a*b*log(_r) - _r**(n + 1)*a*f(_r) - _r**2*f(_r)**2 - _r*b*f(_r)*log(_r) + b*log(_r) - b)/_r**2)", "time": 17.3}
+{"number": "2.1.5.33", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*log(x)**2/2) + C2*exp(-b*log(x)**2/2)*Integral(exp(-_rho**n*a/n + b*log(_rho)**2/2), (_rho, x)))"], "time": 1.7}
 {"number": "2.1.5.35", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**4*f(_r)**2 - _r**2*a*f(_r)*log(_r*b)**n + _r*a*log(_r*b)**n - a*c*log(_r*b)**n + c**2)/_r**4)", "time": 18.6}
 {"number": "2.1.5.34", "status": "timeout", "time": 20.1}
 {"number": "2.1.5.37", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2*log(_r)**(2*n + 3)/log(_r)**3 - f(_r)**2 + n*f(_r)/(_r*log(_r)))", "time": 9.4}
-{"number": "2.1.5.36", "status": "timeout", "time": 20.0}
-{"number": "2.1.5.38", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**(2*n + 2)*b**2*log(_r*a)**(2*m + 2)/(_r**2*log(_r*a)**2) - f(_r)**2 + m*f(_r)/(_r*log(_r*a)) + n*f(_r)/_r)", "time": 18.2}
+{"number": "2.1.5.36", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-lam*x) + C2*exp(-lam*x)*Integral(exp(2*_rho*lam - c*Integral(log(_rho)/(a*log(_rho) + b), (_rho, _rho)) - d*Integral(1/(a*log(_rho) + b), (_rho, _rho))), (_rho, x)))"], "time": 0.9}
+{"number": "2.1.5.38", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-_rho**n*sqrt(b**2)*sqrt(log(_rho*a)**(2*m)), (_rho, x))) + C2*exp(Integral(-_rho**n*sqrt(b**2)*sqrt(log(_rho*a)**(2*m)), (_rho, x)))*Integral(_rho**n*exp(2*sqrt(b**2)*Integral(_rho**n*sqrt(log(_rho*a)**(2*m)), (_rho, _rho)))*log(_rho*a)**m, (_rho, x)))"], "time": 1.0}
 {"number": "2.1.5.39", "status": "timeout", "time": 20.1}
 {"number": "2.1.6.1", "order": 2, "status": "verified", "solutions": ["Eq(y(x), (C1*a**2 - C1*lam**2 + C2*a**2*exp(2*I*a*x) - C2*lam**2*exp(2*I*a*x) + b*exp(I*a*x)*sin(lam*x))*exp(-I*a*x)/(a**2 - lam**2))"], "time": 1.1}
 {"number": "2.1.5.40", "status": "timeout", "time": 20.1}
 {"number": "2.1.6.3", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*sin(_r)**2 - b - f(_r)**2)", "time": 6.7}
 {"number": "2.1.6.2", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*sin(_r*lam) - b - f(_r)**2)", "time": 15.2}
-{"number": "2.1.6.4", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.5", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.6", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.7", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.8", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.9", "status": "timeout", "time": 20.1}
+{"number": "2.1.6.4", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x**(n + 1)/(n + 1)) + C2*exp(-c*x**(n + 1)/(n + 1))*Integral(exp(2*_rho**(n + 1)*c/(n + 1) + a*cos(_rho*b)/b), (_rho, x)))"], "time": 1.2}
+{"number": "2.1.6.5", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(2*_rho*c - a*Integral(sin(_rho*b)**n, (_rho, _rho))), (_rho, x)))"], "time": 1.0}
+{"number": "2.1.6.6", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(_rho*c - a*Integral(sin(_rho*b)**n, (_rho, _rho))), (_rho, x)))"], "time": 1.2}
+{"number": "2.1.6.7", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x + b) + C2*(a*x + b)*Integral(exp(-a*Integral(_rho*sin(_rho*c)**n, (_rho, _rho)) - b*Integral(sin(_rho*c)**n, (_rho, _rho)))/(_rho*a + b)**2, (_rho, x)))"], "time": 3.8}
+{"number": "2.1.6.8", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-a*Integral(_rho**n*sin(_rho*b)**m, (_rho, _rho)))/_rho**2, (_rho, x)))"], "time": 8.1}
+{"number": "2.1.6.9", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x**(k + 1)/(k + 1)) + C2*exp(-c*x**(k + 1)/(k + 1))*Integral(exp(2*_rho**(k + 1)*c/(k + 1) - a*Integral(_rho**n*sin(_rho*b)**m, (_rho, _rho))), (_rho, x)))"], "time": 11.3}
 {"number": "2.1.6.10", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.11", "status": "timeout", "time": 20.1}
+{"number": "2.1.6.11", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(n + 1)/(n + 1)) + C2*exp(-a*x**(n + 1)/(n + 1))*Integral(exp(_rho**(n + 1)*a/(n + 1) - b*Integral(sin(_rho)**m/_rho, (_rho, _rho))), (_rho, x)))"], "time": 1.5}
 {"number": "2.1.6.12", "status": "timeout", "time": 20.1}
 {"number": "2.1.6.13", "status": "timeout", "time": 20.1}
 {"number": "2.1.6.14", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.15", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.16", "status": "timeout", "time": 20.1}
+{"number": "2.1.6.15", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**b + C2*Integral(_rho**(2*b - 1)*exp(-a*Integral(sin(_rho)**n/_rho, (_rho, _rho))), (_rho, x))/x**b)"], "time": 1.1}
+{"number": "2.1.6.16", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**b + C2*Integral(_rho**b*exp(-a*Integral(sin(_rho)**n/_rho, (_rho, _rho))), (_rho, x))/x**b)"], "time": 1.1}
 {"number": "2.1.6.17", "status": "timeout", "time": 20.1}
 {"number": "2.1.6.18", "status": "timeout", "time": 20.1}
 {"number": "2.1.6.19", "status": "timeout", "time": 20.1}
 {"number": "2.1.6.21", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a/sin(_r)**2 - f(_r)**2)", "time": 5.8}
-{"number": "2.1.6.20", "status": "timeout", "time": 20.1}
+{"number": "2.1.6.20", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(-a**2*tan(_rho))*sqrt(a**2)/a, (_rho, x))) + C2*exp(Integral(-sqrt(-a**2*tan(_rho))*sqrt(a**2)/a, (_rho, x)))*Integral(2**(3/4)*(cos(2*_rho) - 1)**(1/4)*exp(2*sqrt(a**2)*Integral(sqrt(-a**2*tan(_rho)), (_rho, _rho))/a)/(2*(cos(_rho)**2)**(1/4)), (_rho, x)))"], "time": 1.3}
 {"number": "2.1.6.22", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a + n**2/sin(_r)**2 - n/sin(_r)**2 - f(_r)**2)", "time": 14.2}
 {"number": "2.1.6.23", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a - b/sin(_r)**2 - f(_r)**2)", "time": 11.0}
 {"number": "2.1.6.24", "status": "timeout", "time": 20.1}
@@ -1796,122 +1796,122 @@
 {"number": "2.1.6.26", "status": "timeout", "time": 20.1}
 {"number": "2.1.6.28", "order": 2, "status": "verified", "solutions": ["Eq(y(x), (C1*a**2 - C1*lam**2 + C2*a**2*exp(2*I*a*x) - C2*lam**2*exp(2*I*a*x) + b*exp(I*a*x)*cos(lam*x))*exp(-I*a*x)/(a**2 - lam**2))"], "time": 1.1}
 {"number": "2.1.6.29", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a + 2*q*cos(2*_r) - f(_r)**2)", "time": 7.4}
-{"number": "2.1.6.27", "status": "timeout", "time": 20.1}
+{"number": "2.1.6.27", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-lam*x) + C2*exp(-lam*x)*Integral(exp(2*_rho*lam - c*Integral(sin(_rho)**n/(a*sin(_rho)**n + b), (_rho, _rho)) - d*Integral(1/(a*sin(_rho)**n + b), (_rho, _rho))), (_rho, x)))"], "time": 3.2}
 {"number": "2.1.6.30", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*cos(_r)**2 - b - f(_r)**2)", "time": 7.5}
-{"number": "2.1.6.31", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.32", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.33", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.34", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.35", "status": "timeout", "time": 20.1}
+{"number": "2.1.6.31", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(2*_rho*c - a*Integral(cos(_rho*b)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.9}
+{"number": "2.1.6.32", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(_rho*c - a*Integral(cos(_rho*b)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.9}
+{"number": "2.1.6.33", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x + b) + C2*(a*x + b)*Integral(exp(-a*Integral(_rho*cos(_rho*c)**n, (_rho, _rho)) - b*Integral(cos(_rho*c)**n, (_rho, _rho)))/(_rho*a + b)**2, (_rho, x)))"], "time": 2.2}
+{"number": "2.1.6.34", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-a*Integral(_rho**n*cos(_rho*b)**m, (_rho, _rho)))/_rho**2, (_rho, x)))"], "time": 8.9}
+{"number": "2.1.6.35", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x**(k + 1)/(k + 1)) + C2*exp(-c*x**(k + 1)/(k + 1))*Integral(exp(2*_rho**(k + 1)*c/(k + 1) - a*Integral(_rho**n*cos(_rho*b)**m, (_rho, _rho))), (_rho, x)))"], "time": 9.3}
 {"number": "2.1.6.36", "status": "timeout", "time": 20.1}
 {"number": "2.1.6.37", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.38", "status": "timeout", "time": 20.1}
+{"number": "2.1.6.38", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(n + 1)/(n + 1)) + C2*exp(-a*x**(n + 1)/(n + 1))*Integral(exp(_rho**(n + 1)*a/(n + 1) - b*Integral(cos(_rho)**m/_rho, (_rho, _rho))), (_rho, x)))"], "time": 2.8}
 {"number": "2.1.6.39", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.40", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.41", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.42", "status": "timeout", "time": 20.1}
+{"number": "2.1.6.41", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**b + C2*Integral(_rho**(2*b - 1)*exp(-a*Integral(cos(_rho)**n/_rho, (_rho, _rho))), (_rho, x))/x**b)"], "time": 2.5}
+{"number": "2.1.6.42", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**b + C2*Integral(_rho**b*exp(-a*Integral(cos(_rho)**n/_rho, (_rho, _rho))), (_rho, x))/x**b)"], "time": 2.5}
 {"number": "2.1.6.43", "status": "timeout", "time": 20.1}
 {"number": "2.1.6.44", "status": "timeout", "time": 20.1}
 {"number": "2.1.6.45", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a + n**2/cos(_r)**2 - n/cos(_r)**2 - f(_r)**2)", "time": 13.3}
 {"number": "2.1.6.46", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a - b/cos(_r)**2 - f(_r)**2)", "time": 10.5}
 {"number": "2.1.6.47", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.48", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.50", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2*tan(_r*lam)**2 - a*lam*tan(_r*lam)**2 - a*lam - f(_r)**2)", "time": 15.2}
-{"number": "2.1.6.49", "status": "timeout", "time": 20.1}
+{"number": "2.1.6.50", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(lam*x)**(a/lam) + C2*cos(lam*x)**(a/lam)*Integral(cos(_rho*lam)**(-2*a/lam), (_rho, x)))"], "time": 1.0}
+{"number": "2.1.6.49", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-lam*x) + C2*exp(-lam*x)*Integral(exp(2*_rho*lam - c*Integral(cos(_rho)**n/(a*cos(_rho)**n + b), (_rho, _rho)) - d*Integral(1/(a*cos(_rho)**n + b), (_rho, _rho))), (_rho, x)))"], "time": 4.5}
 {"number": "2.1.6.51", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*tan(_r)**2 - b - f(_r)**2)", "time": 11.2}
-{"number": "2.1.6.52", "status": "timeout", "time": 20.0}
+{"number": "2.1.6.52", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(lam*x)**(a/lam) + C2*cos(lam*x)**(a/lam)*Integral(cos(_rho*lam)**(-a/lam - 1), (_rho, x)))"], "time": 1.0}
 {"number": "2.1.6.53", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.54", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.55", "status": "timeout", "time": 20.1}
 {"number": "2.1.6.56", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.57", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.58", "status": "timeout", "time": 20.1}
+{"number": "2.1.6.57", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(2*_rho*c - a*Integral(tan(_rho*b)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.4}
+{"number": "2.1.6.58", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(lam*x)**(b/lam) + C2*cos(lam*x)**(b/lam)*Integral(exp(-a*Integral(tan(_rho*lam)**n, (_rho, _rho)))/cos(_rho*lam)**(2*b/lam), (_rho, x)))"], "time": 0.8}
 {"number": "2.1.6.59", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.60", "status": "timeout", "time": 20.1}
+{"number": "2.1.6.60", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(_rho*c - a*Integral(tan(_rho*b)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.4}
 {"number": "2.1.6.61", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.62", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.63", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.64", "status": "timeout", "time": 20.1}
+{"number": "2.1.6.62", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x + b) + C2*(a*x + b)*Integral(exp(-a*Integral(_rho*tan(_rho*c)**n, (_rho, _rho)) - b*Integral(tan(_rho*c)**n, (_rho, _rho)))/(_rho*a + b)**2, (_rho, x)))"], "time": 1.0}
+{"number": "2.1.6.63", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-a*Integral(_rho**n*tan(_rho*b)**m, (_rho, _rho)))/_rho**2, (_rho, x)))"], "time": 0.9}
+{"number": "2.1.6.64", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x**(k + 1)/(k + 1)) + C2*exp(-c*x**(k + 1)/(k + 1))*Integral(exp(2*_rho**(k + 1)*c/(k + 1) - a*Integral(_rho**n*tan(_rho*b)**m, (_rho, _rho))), (_rho, x)))"], "time": 1.3}
 {"number": "2.1.6.65", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.66", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.67", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.68", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.70", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*a*f(_r)*tan(_r*b)**m - _r**(n - 1)*a*c*tan(_r*b)**m + _r**(n - 1)*a*tan(_r*b)**m - _r*f(_r)**2 - c*f(_r))/_r)", "time": 7.2}
+{"number": "2.1.6.68", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(n + 1)/(n + 1)) + C2*exp(-a*x**(n + 1)/(n + 1))*Integral(exp(_rho**(n + 1)*a/(n + 1) - b*Integral(tan(_rho)**m/_rho, (_rho, _rho))), (_rho, x)))"], "time": 0.9}
+{"number": "2.1.6.70", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x/x**c + C2*x*Integral(_rho**(c - 2)*exp(-a*Integral(_rho**(n - 1)*tan(_rho*b)**m, (_rho, _rho))), (_rho, x))/x**c)"], "time": 4.1}
 {"number": "2.1.6.69", "status": "timeout", "time": 20.1}
 {"number": "2.1.6.71", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.72", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.73", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.74", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.75", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.76", "status": "timeout", "time": 20.0}
+{"number": "2.1.6.74", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**b + C2*Integral(_rho**(2*b - 1)*exp(-a*Integral(tan(_rho)**n/_rho, (_rho, _rho))), (_rho, x))/x**b)"], "time": 0.7}
+{"number": "2.1.6.75", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**b + C2*Integral(_rho**b*exp(-a*Integral(tan(_rho)**n/_rho, (_rho, _rho))), (_rho, x))/x**b)"], "time": 0.7}
+{"number": "2.1.6.76", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**c + C2*Integral(_rho**(2*c)*exp(-a*Integral(_rho**(n - 2)*tan(_rho*b)**m, (_rho, _rho))), (_rho, x))/x**c)"], "time": 8.7}
 {"number": "2.1.6.77", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.78", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.80", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2*cot(_r*lam)**2 - a*lam*cot(_r*lam)**2 - a*lam - f(_r)**2)", "time": 16.6}
-{"number": "2.1.6.79", "status": "timeout", "time": 20.1}
+{"number": "2.1.6.78", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(c*x + d) + C2*(c*x + d)*Integral(exp(-c*Integral(_rho/(a*tan(_rho)**n + b), (_rho, _rho)) - d*Integral(1/(a*tan(_rho)**n + b), (_rho, _rho)))/(_rho*c + d)**2, (_rho, x)))"], "time": 10.2}
+{"number": "2.1.6.80", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(lam*x)**(a/lam) + C2*sin(lam*x)**(a/lam)*Integral(sin(_rho*lam)**(-2*a/lam), (_rho, x)))"], "time": 0.9}
+{"number": "2.1.6.79", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-lam*x) + C2*exp(-lam*x)*Integral(exp(2*_rho*lam - c*Integral(tan(_rho)**n/(a*tan(_rho)**n + b), (_rho, _rho)) - d*Integral(1/(a*tan(_rho)**n + b), (_rho, _rho))), (_rho, x)))"], "time": 1.1}
 {"number": "2.1.6.81", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a/tan(_r)**2 - b - f(_r)**2)", "time": 12.2}
 {"number": "2.1.6.82", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -nu**2 - nu - f(_r)**2 - f(_r)/tan(_r))", "time": 19.6}
 {"number": "2.1.6.83", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.84", "status": "timeout", "time": 20.1}
+{"number": "2.1.6.84", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(lam*x)**(a/lam) + C2*sin(lam*x)**(a/lam)*Integral(sin(_rho*lam)**(-a/lam - 1), (_rho, x)))"], "time": 1.3}
 {"number": "2.1.6.85", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.86", "status": "timeout", "time": 20.0}
+{"number": "2.1.6.86", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(lam*x)**(b/lam) + C2*sin(lam*x)**(b/lam)*Integral(sin(_rho*lam)**(-(a + 2*b)/lam), (_rho, x)))"], "time": 2.0}
 {"number": "2.1.6.87", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.88", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.89", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.90", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.91", "status": "timeout", "time": 20.1}
-{"number": "2.1.6.92", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.93", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.94", "status": "timeout", "time": 20.0}
+{"number": "2.1.6.90", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(2*_rho*c - a*Integral(cot(_rho*b)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.5}
+{"number": "2.1.6.91", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(_rho*c - a*Integral(cot(_rho*b)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.5}
+{"number": "2.1.6.92", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x + b) + C2*(a*x + b)*Integral(exp(-a*Integral(_rho*cot(_rho*c)**n, (_rho, _rho)) - b*Integral(cot(_rho*c)**n, (_rho, _rho)))/(_rho*a + b)**2, (_rho, x)))"], "time": 1.6}
+{"number": "2.1.6.93", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-a*Integral(_rho**n*cot(_rho*b)**m, (_rho, _rho)))/_rho**2, (_rho, x)))"], "time": 1.3}
+{"number": "2.1.6.94", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x**(k + 1)/(k + 1)) + C2*exp(-c*x**(k + 1)/(k + 1))*Integral(exp(2*_rho**(k + 1)*c/(k + 1) - a*Integral(_rho**n*cot(_rho*b)**m, (_rho, _rho))), (_rho, x)))"], "time": 1.8}
 {"number": "2.1.6.95", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.96", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.97", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.99", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*a*f(_r)*cot(_r*b)**m - _r**(n - 1)*a*c*cot(_r*b)**m + _r**(n - 1)*a*cot(_r*b)**m - _r*f(_r)**2 - c*f(_r))/_r)", "time": 7.5}
+{"number": "2.1.6.97", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(n + 1)/(n + 1)) + C2*exp(-a*x**(n + 1)/(n + 1))*Integral(exp(_rho**(n + 1)*a/(n + 1) - b*Integral((1/tan(_rho))**m/_rho, (_rho, _rho))), (_rho, x)))"], "time": 1.1}
+{"number": "2.1.6.99", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x/x**c + C2*x*Integral(_rho**(c - 2)*exp(-a*Integral(_rho**(n - 1)*cot(_rho*b)**m, (_rho, _rho))), (_rho, x))/x**c)"], "time": 6.6}
 {"number": "2.1.6.98", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.100", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.101", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.102", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.103", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.104", "status": "timeout", "time": 20.0}
+{"number": "2.1.6.102", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**b + C2*Integral(_rho**(2*b - 1)*exp(-a*Integral(cot(_rho)**n/_rho, (_rho, _rho))), (_rho, x))/x**b)"], "time": 0.8}
+{"number": "2.1.6.103", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**b + C2*Integral(_rho**b*exp(-a*Integral(cot(_rho)**n/_rho, (_rho, _rho))), (_rho, x))/x**b)"], "time": 0.8}
+{"number": "2.1.6.104", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**c + C2*Integral(_rho**(2*c)*exp(-a*Integral(_rho**(n - 2)*cot(_rho*b)**m, (_rho, _rho))), (_rho, x))/x**c)"], "time": 15.0}
 {"number": "2.1.6.105", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.107", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a**2*sin(_r*b)**2 + a*b*cos(_r*b) - f(_r)**2)", "time": 13.0}
-{"number": "2.1.6.106", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.108", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.109", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.110", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.111", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.112", "status": "timeout", "time": 20.0}
+{"number": "2.1.6.107", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*cos(b*x)/b) + C2*exp(-a*cos(b*x)/b)*Integral(exp(2*a*cos(_rho*b)/b), (_rho, x)))"], "time": 5.3}
+{"number": "2.1.6.106", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-lam*x) + C2*exp(-lam*x)*Integral(exp(2*_rho*lam - c*Integral(cot(_rho)**n/(a*cot(_rho)**n + b), (_rho, _rho)) - d*Integral(1/(a*cot(_rho)**n + b), (_rho, _rho))), (_rho, x)))"], "time": 1.5}
+{"number": "2.1.6.108", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*sin(b*x)/b) + C2*exp(-a*sin(b*x)/b)*Integral(exp(2*a*sin(_rho*b)/b), (_rho, x)))"], "time": 0.6}
+{"number": "2.1.6.109", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*cos(x)) + C2*exp(a*cos(x))*Integral(exp(-_rho*b - a*cos(_rho)), (_rho, x)))"], "time": 0.7}
+{"number": "2.1.6.110", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(b*cos(x)) + C2*exp(b*cos(x))*Integral(exp(-a*Integral(sin(_rho)**n, (_rho, _rho)) - b*cos(_rho)), (_rho, x)))"], "time": 1.2}
+{"number": "2.1.6.111", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*sin(x)) + C2*exp(-a*sin(x))*Integral(exp(-_rho*b + a*sin(_rho)), (_rho, x)))"], "time": 15.2}
+{"number": "2.1.6.112", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*sin(x)) + C2*exp(-b*sin(x))*Integral(exp(-a*Integral(cos(_rho)**n, (_rho, _rho)) + b*sin(_rho)), (_rho, x)))"], "time": 2.1}
 {"number": "2.1.6.113", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.114", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.115", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.116", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.117", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.118", "status": "timeout", "time": 20.0}
+{"number": "2.1.6.118", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(a*x)**(4*n*cos(a)**4/(-16*sin(a)**6 + 28*sin(a)**4 - 17*sin(a)**2 + sin(3*a)**2 + 4)) + C2*cos(a*x)**(4*n*cos(a)**4/(-16*sin(a)**6 + 28*sin(a)**4 - 17*sin(a)**2 + sin(3*a)**2 + 4))*Integral(cos(_rho*a)**(2*n - 8*n*cos(a)**4/(-16*sin(a)**6 + 28*sin(a)**4 - 17*sin(a)**2 + sin(3*a)**2 +"], "time": 4.0}
 {"number": "2.1.6.119", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.120", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.121", "status": "timeout", "time": 20.0}
+{"number": "2.1.6.121", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sqrt(cos(x))*cos(x)**(a/2)*cos(x)**(sqrt(a**2*sin(2)**2*tan(1)**4 - 4*a*sin(2)*tan(1)**3 + 2*a*sin(2)**2*tan(1)**2 + 2*a*sin(2)**2*tan(1)**4 - 4*b*sin(2)**2*tan(1)**4 - 4*sin(2)*tan(1)**3 - 4*sin(2)*tan(1) + sin(2)**2 + 2*sin(2)**2*tan(1)**2 + sin(2)**2*tan(1)**4 + 4*tan(1)**2)/(2*sin(2)"], "time": 6.0}
 {"number": "2.1.6.122", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.123", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.124", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.125", "status": "timeout", "time": 20.0}
+{"number": "2.1.6.125", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(-a**2*cos(1)**(2*n))*cos(_rho)**n/cos(1)**n, (_rho, x))) + C2*exp(Integral(-sqrt(-a**2*cos(1)**(2*n))*cos(_rho)**n/cos(1)**n, (_rho, x)))*Integral(exp(2*sqrt(-a**2*cos(1)**(2*n))*Integral(cos(_rho)**n, (_rho, _rho))/cos(1)**n)*cos(_rho)**n, (_rho, x)))"], "time": 4.2}
 {"number": "2.1.6.126", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.127", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.128", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.129", "status": "timeout", "time": 20.0}
-{"number": "2.1.6.130", "status": "timeout", "time": 20.0}
+{"number": "2.1.6.127", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sqrt(sin(x))/sin(x)**(sqrt(4*a**2 - 4*a + 1)/2) + C2*sqrt(sin(x))*sin(x)**(sqrt(4*a**2 - 4*a + 1)/2)/sqrt(4*a**2 - 4*a + 1))"], "time": 0.6}
+{"number": "2.1.6.128", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(2*sqrt(b**2*sin(a)**4*cos(a)**4)*cos(2*a*x)/(a*sin(2*a)**2)) + C2*exp(-2*sqrt(b**2*sin(a)**4*cos(a)**4)*cos(2*a*x)/(a*sin(2*a)**2))*sin(2*a)**2/(8*sqrt(b**2*sin(a)**4*cos(a)**4)))"], "time": 7.4}
+{"number": "2.1.6.129", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(-a**2*sin(1)**(2*n))*sin(_rho)**n/sin(1)**n, (_rho, x))) + C2*exp(Integral(-sqrt(-a**2*sin(1)**(2*n))*sin(_rho)**n/sin(1)**n, (_rho, x)))*Integral(exp(2*sqrt(-a**2*sin(1)**(2*n))*Integral(sin(_rho)**n, (_rho, _rho))/sin(1)**n)*sin(_rho)**n, (_rho, x)))"], "time": 1.8}
+{"number": "2.1.6.130", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sqrt(cos(x))*cos(x)**(sqrt(-4*a*tan(1)**4 + 1 + 4*tan(1)**2*cot(2)**2 - 4*tan(1)*cot(2) + 2*tan(1)**2 + tan(1)**4 - 4*tan(1)**3*cot(2))/(2*tan(1)**2))*cos(x)**(1/(2*tan(1)**2))/cos(x)**(cot(2)/tan(1)) + C2*sqrt(cos(x))*cos(x)**(sqrt(-4*a*tan(1)**4 + 1 + 4*tan(1)**2*cot(2)**2 - 4*tan(1)*c"], "time": 16.7}
 {"number": "2.1.6.131", "status": "timeout", "time": 20.0}
 {"number": "2.1.6.132", "status": "timeout", "time": 20.0}
 {"number": "2.1.7.1", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.2", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.3", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.4", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.5", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.2", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(2*_rho*c - b*Integral(asin(_rho)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.4}
+{"number": "2.1.7.3", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(m + 1)/(m + 1)) + C2*exp(-a*x**(m + 1)/(m + 1))*Integral(exp(2*_rho**(m + 1)*a/(m + 1) - b*Integral(asin(_rho)**n, (_rho, _rho))), (_rho, x)))"], "time": 1.0}
+{"number": "2.1.7.4", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x + b) + C2*(a*x + b)*Integral(exp(-a*Integral(_rho*asin(_rho)**n, (_rho, _rho)) - b*Integral(asin(_rho)**n, (_rho, _rho)))/(_rho*a + b)**2, (_rho, x)))"], "time": 1.8}
+{"number": "2.1.7.5", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-a*Integral(_rho**n*asin(_rho)**m, (_rho, _rho)))/_rho**2, (_rho, x)))"], "time": 1.6}
 {"number": "2.1.7.6", "status": "timeout", "time": 20.0}
 {"number": "2.1.7.7", "status": "timeout", "time": 20.0}
 {"number": "2.1.7.8", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.9", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.10", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.9", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x/x**b + C2*x*Integral(_rho**(b - 2)*exp(-a*Integral(asin(_rho)**n, (_rho, _rho))), (_rho, x))/x**b)"], "time": 0.6}
+{"number": "2.1.7.10", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(n + 1)/(n + 1)) + C2*exp(-a*x**(n + 1)/(n + 1))*Integral(exp(_rho**(n + 1)*a/(n + 1) - b*Integral(asin(_rho)/_rho, (_rho, _rho))), (_rho, x)))"], "time": 1.8}
 {"number": "2.1.7.11", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.12", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.12", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**a + C2*Integral(_rho**(2*a)*exp(-b*Integral(asin(_rho)/_rho, (_rho, _rho))), (_rho, x))/x**a)"], "time": 1.4}
 {"number": "2.1.7.13", "status": "timeout", "time": 20.0}
 {"number": "2.1.7.14", "status": "timeout", "time": 20.1}
 {"number": "2.1.7.15", "status": "timeout", "time": 20.1}
@@ -1919,153 +1919,153 @@
 {"number": "2.1.7.17", "status": "timeout", "time": 20.1}
 {"number": "2.1.7.18", "status": "timeout", "time": 20.1}
 {"number": "2.1.7.19", "status": "timeout", "time": 20.1}
-{"number": "2.1.7.20", "status": "timeout", "time": 20.1}
-{"number": "2.1.7.21", "status": "timeout", "time": 20.1}
-{"number": "2.1.7.22", "status": "timeout", "time": 20.1}
-{"number": "2.1.7.23", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.20", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(2*_rho*c - b*Integral(acos(_rho)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.4}
+{"number": "2.1.7.21", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(m + 1)/(m + 1)) + C2*exp(-a*x**(m + 1)/(m + 1))*Integral(exp(2*_rho**(m + 1)*a/(m + 1) - b*Integral(acos(_rho)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.9}
+{"number": "2.1.7.22", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x + b) + C2*(a*x + b)*Integral(exp(-a*Integral(_rho*acos(_rho)**n, (_rho, _rho)) - b*Integral(acos(_rho)**n, (_rho, _rho)))/(_rho*a + b)**2, (_rho, x)))"], "time": 1.2}
+{"number": "2.1.7.23", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-a*Integral(_rho**n*acos(_rho)**m, (_rho, _rho)))/_rho**2, (_rho, x)))"], "time": 1.6}
 {"number": "2.1.7.24", "status": "timeout", "time": 20.1}
 {"number": "2.1.7.25", "status": "timeout", "time": 20.0}
 {"number": "2.1.7.26", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.27", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.28", "status": "timeout", "time": 20.1}
+{"number": "2.1.7.27", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x/x**b + C2*x*Integral(_rho**(b - 2)*exp(-a*Integral(acos(_rho)**n, (_rho, _rho))), (_rho, x))/x**b)"], "time": 0.5}
+{"number": "2.1.7.28", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(n + 1)/(n + 1)) + C2*exp(-a*x**(n + 1)/(n + 1))*Integral(exp(_rho**(n + 1)*a/(n + 1) - b*Integral(acos(_rho)/_rho, (_rho, _rho))), (_rho, x)))"], "time": 2.4}
 {"number": "2.1.7.29", "status": "timeout", "time": 20.1}
-{"number": "2.1.7.30", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.30", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**a + C2*Integral(_rho**(2*a)*exp(-b*Integral(acos(_rho)/_rho, (_rho, _rho))), (_rho, x))/x**a)"], "time": 2.0}
 {"number": "2.1.7.31", "status": "timeout", "time": 20.1}
 {"number": "2.1.7.32", "status": "timeout", "time": 20.1}
 {"number": "2.1.7.33", "status": "timeout", "time": 20.1}
 {"number": "2.1.7.34", "status": "timeout", "time": 20.1}
 {"number": "2.1.7.35", "status": "timeout", "time": 20.1}
-{"number": "2.1.7.36", "status": "timeout", "time": 20.1}
+{"number": "2.1.7.36", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(b**2)/(b*sqrt(_rho**4*a**2 + 2*_rho**2*a*b + b**2)), (_rho, x))) + C2*exp(Integral(-sqrt(b**2)/(b*sqrt(_rho**4*a**2 + 2*_rho**2*a*b + b**2)), (_rho, x)))*Integral(exp(-c*Integral(acos(_rho)**n/(_rho**2*a + b), (_rho, _rho)) + 2*sqrt(b**2)*Integral(1/sqrt(_rho**4*a**2 +"], "time": 2.1}
 {"number": "2.1.7.37", "status": "timeout", "time": 20.1}
-{"number": "2.1.7.38", "status": "timeout", "time": 20.1}
-{"number": "2.1.7.39", "status": "timeout", "time": 20.1}
-{"number": "2.1.7.40", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.41", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.38", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(2*_rho*c - b*Integral(atan(_rho)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.5}
+{"number": "2.1.7.39", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(m + 1)/(m + 1)) + C2*exp(-a*x**(m + 1)/(m + 1))*Integral(exp(2*_rho**(m + 1)*a/(m + 1) - b*Integral(atan(_rho)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.8}
+{"number": "2.1.7.40", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x + b) + C2*(a*x + b)*Integral(exp(-a*Integral(_rho*atan(_rho)**n, (_rho, _rho)) - b*Integral(atan(_rho)**n, (_rho, _rho)))/(_rho*a + b)**2, (_rho, x)))"], "time": 1.3}
+{"number": "2.1.7.41", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-a*Integral(_rho**n*atan(_rho)**m, (_rho, _rho)))/_rho**2, (_rho, x)))"], "time": 3.7}
 {"number": "2.1.7.42", "status": "timeout", "time": 20.0}
 {"number": "2.1.7.43", "status": "timeout", "time": 20.0}
 {"number": "2.1.7.44", "status": "timeout", "time": 20.1}
-{"number": "2.1.7.45", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.46", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.45", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x/x**b + C2*x*Integral(_rho**(b - 2)*exp(-a*Integral(atan(_rho)**n, (_rho, _rho))), (_rho, x))/x**b)"], "time": 0.6}
+{"number": "2.1.7.46", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(n + 1)/(n + 1)) + C2*exp(-a*x**(n + 1)/(n + 1))*Integral(exp(_rho**(n + 1)*a/(n + 1) - b*Integral(atan(_rho)/_rho, (_rho, _rho))), (_rho, x)))"], "time": 1.0}
 {"number": "2.1.7.47", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.48", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.49", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.48", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-a*(_rho*b + Integral(atan(_rho)**n, (_rho, _rho))))/_rho**2, (_rho, x)))"], "time": 0.6}
+{"number": "2.1.7.49", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x) + C2*exp(-a*x)*Integral(exp(2*_rho*a - b*Integral(atan(_rho)**n/_rho, (_rho, _rho))), (_rho, x)))"], "time": 0.7}
 {"number": "2.1.7.50", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.51", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.52", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.51", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**2/2) + C2*exp(-a*x**2/2)*Integral(exp(_rho**2*a - b*Integral(atan(_rho)**n/_rho, (_rho, _rho))), (_rho, x)))"], "time": 0.8}
+{"number": "2.1.7.52", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**a + C2*Integral(_rho**(2*a)*exp(-b*Integral(atan(_rho)/_rho, (_rho, _rho))), (_rho, x))/x**a)"], "time": 0.7}
 {"number": "2.1.7.53", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.54", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.55", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.54", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(_rho**(-a*b - 2)*exp(-a*Integral(atan(_rho)**n/_rho, (_rho, _rho))), (_rho, x)))"], "time": 0.8}
+{"number": "2.1.7.55", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x) + C2*exp(-a*x)*Integral(exp(2*_rho*a - b*Integral(atan(_rho)**n/_rho**2, (_rho, _rho))), (_rho, x)))"], "time": 1.0}
 {"number": "2.1.7.56", "status": "timeout", "time": 20.0}
 {"number": "2.1.7.57", "status": "timeout", "time": 20.0}
 {"number": "2.1.7.58", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r**2*a**2*atan(_r)**2 - _r**2*f(_r)**2 + a**2*atan(_r)**2 + a - f(_r)**2)/(_r**2 + 1))", "time": 9.9}
-{"number": "2.1.7.59", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.59", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x**2 + b) + C2*(a*x**2 + b)*Integral(exp(-c*Integral(atan(_rho)**n, (_rho, _rho)))/(_rho**2*a + b)**2, (_rho, x)))"], "time": 2.3}
 {"number": "2.1.7.60", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**4*f(_r)**2 - _r**2*a*f(_r)*atan(_r) + _r*a*atan(_r) - a*b*atan(_r) + b**2)/_r**4)", "time": 19.2}
 {"number": "2.1.7.61", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**4*f(_r)**2 - 2*_r**2*f(_r)**2 - a*atan(_r)**2 - b*atan(_r) - c - f(_r)**2)/(_r**4 + 2*_r**2 + 1))", "time": 13.9}
 {"number": "2.1.7.62", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**4*f(_r)**2 - 2*_r**2*f(_r)**2 - b*atan(_r)**n - f(_r)**2 + 1)/(_r**4 + 2*_r**2 + 1))", "time": 12.2}
 {"number": "2.1.7.63", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.64", "status": "timeout", "time": 20.1}
-{"number": "2.1.7.65", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.64", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sqrt(a + x**2) + C2*sqrt(a + x**2)*Integral(exp(-b*Integral(atan(_rho)**n/(_rho**2 + a), (_rho, _rho)))/(_rho**2 + a), (_rho, x)))"], "time": 12.2}
+{"number": "2.1.7.65", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(a**2 + 2*a*b + b**2)/(a*sqrt(_rho**4*a**2 + 2*_rho**2*a*b + b**2) + b*sqrt(_rho**4*a**2 + 2*_rho**2*a*b + b**2)), (_rho, x))) + C2*exp(Integral(-sqrt(a**2 + 2*a*b + b**2)/(a*sqrt(_rho**4*a**2 + 2*_rho**2*a*b + b**2) + b*sqrt(_rho**4*a**2 + 2*_rho**2*a*b + b**2)), (_rho"], "time": 12.4}
 {"number": "2.1.7.66", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.67", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.68", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.69", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.70", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.67", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-c*x) + C2*exp(-c*x)*Integral(exp(2*_rho*c - b*Integral(acot(_rho)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.5}
+{"number": "2.1.7.68", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(m + 1)/(m + 1)) + C2*exp(-a*x**(m + 1)/(m + 1))*Integral(exp(2*_rho**(m + 1)*a/(m + 1) - b*Integral(acot(_rho)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.9}
+{"number": "2.1.7.69", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x + b) + C2*(a*x + b)*Integral(exp(-a*Integral(_rho*acot(_rho)**n, (_rho, _rho)) - b*Integral(acot(_rho)**n, (_rho, _rho)))/(_rho*a + b)**2, (_rho, x)))"], "time": 1.5}
+{"number": "2.1.7.70", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-a*Integral(_rho**n*acot(_rho)**m, (_rho, _rho)))/_rho**2, (_rho, x)))"], "time": 3.7}
 {"number": "2.1.7.71", "status": "timeout", "time": 20.0}
 {"number": "2.1.7.72", "status": "timeout", "time": 20.0}
 {"number": "2.1.7.73", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.74", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.75", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.74", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x/x**b + C2*x*Integral(_rho**(b - 2)*exp(-a*Integral(acot(_rho)**n, (_rho, _rho))), (_rho, x))/x**b)"], "time": 0.7}
+{"number": "2.1.7.75", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(n + 1)/(n + 1)) + C2*exp(-a*x**(n + 1)/(n + 1))*Integral(exp(_rho**(n + 1)*a/(n + 1) - b*Integral(acot(_rho)/_rho, (_rho, _rho))), (_rho, x)))"], "time": 7.0}
 {"number": "2.1.7.76", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.77", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.77", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**a + C2*Integral(_rho**(2*a)*exp(-b*Integral(acot(_rho)/_rho, (_rho, _rho))), (_rho, x))/x**a)"], "time": 6.6}
 {"number": "2.1.7.78", "status": "timeout", "time": 20.0}
 {"number": "2.1.7.80", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**4*f(_r)**2 - _r**2*a*f(_r)*acot(_r) + _r*a*acot(_r) - a*b*acot(_r) + b**2)/_r**4)", "time": 19.2}
-{"number": "2.1.7.79", "status": "timeout", "time": 20.0}
+{"number": "2.1.7.79", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x**2 + b) + C2*(a*x**2 + b)*Integral(exp(-c*Integral(acot(_rho)**n, (_rho, _rho)))/(_rho**2*a + b)**2, (_rho, x)))"], "time": 4.0}
 {"number": "2.1.7.82", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**4*f(_r)**2 - 2*_r**2*f(_r)**2 - b*acot(_r)**n - f(_r)**2 + 1)/(_r**4 + 2*_r**2 + 1))", "time": 12.3}
 {"number": "2.1.7.81", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**4*f(_r)**2 - 2*_r**2*f(_r)**2 - a*acot(_r)**2 - b*acot(_r) - c - f(_r)**2)/(_r**4 + 2*_r**2 + 1))", "time": 14.1}
 {"number": "2.1.7.83", "status": "timeout", "time": 20.0}
-{"number": "2.1.7.84", "status": "timeout", "time": 20.1}
-{"number": "2.1.7.85", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.1", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.2", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.3", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.4", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.5", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.6", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.7", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.8", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.9", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.10", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.11", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.13", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a*b*cot(_r*b)*coth(_r*lam)**n - a*f(_r)*coth(_r*lam)**n - b**2 - f(_r)**2)", "time": 10.4}
-{"number": "2.1.8.14", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*b*exp(_r*lam)*coth(_r*k)**n - a*f(_r)*coth(_r*k)**n + b**2*exp(2*_r*lam) - b*lam*exp(_r*lam) - f(_r)**2)", "time": 6.9}
-{"number": "2.1.8.12", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.15", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.16", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.17", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.18", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.19", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.20", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.21", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.22", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.23", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.24", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.25", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.26", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.27", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.28", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.29", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.30", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.31", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.32", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.33", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.34", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.35", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.36", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.37", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.38", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.39", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.40", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.41", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.42", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.43", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.44", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.45", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.46", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.47", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.48", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.49", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.50", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.51", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*b*cos(_r)*coth(_r)**n - a*f(_r)*coth(_r)**n - b*f(_r)*cos(_r) + b*sin(_r) - f(_r)**2)", "time": 12.9}
-{"number": "2.1.8.52", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.53", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*b*sin(_r)/tanh(_r)**n - a*f(_r)/tanh(_r)**n - b*f(_r)*sin(_r) - b*cos(_r) - f(_r)**2)", "time": 14.3}
-{"number": "2.1.8.54", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.55", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.56", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*b*cot(_r)*coth(_r)**n - a*f(_r)*coth(_r)**n + a*cot(_r)*coth(_r)**n - b*f(_r)*cot(_r) + b - f(_r)**2 - 1)", "time": 15.8}
+{"number": "2.1.7.84", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sqrt(a + x**2) + C2*sqrt(a + x**2)*Integral(exp(-b*Integral(acot(_rho)**n/(_rho**2 + a), (_rho, _rho)))/(_rho**2 + a), (_rho, x)))"], "time": 14.1}
+{"number": "2.1.7.85", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(b**2)/(b*sqrt(_rho**4*a**2 + 2*_rho**2*a*b + b**2)), (_rho, x))) + C2*exp(Integral(-sqrt(b**2)/(b*sqrt(_rho**4*a**2 + 2*_rho**2*a*b + b**2)), (_rho, x)))*Integral(exp(-c*Integral(acot(_rho)**n/(_rho**2*a + b), (_rho, _rho)) + 2*sqrt(b**2)*Integral(1/sqrt(_rho**4*a**2 +"], "time": 13.0}
+{"number": "2.1.8.1", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(b*x) + C2*cos(b*x)*Integral(exp(-a*exp(_rho*lam)/lam)/cos(_rho*b)**2, (_rho, x)))"], "time": 0.7}
+{"number": "2.1.8.2", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(b*x) + C2*sin(b*x)*Integral(exp(-a*exp(_rho*lam)/lam)/sin(_rho*b)**2, (_rho, x)))"], "time": 0.8}
+{"number": "2.1.8.3", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(b*x) + C2*cos(b*x)*Integral(exp(-a*Integral(cosh(_rho*lam)**n, (_rho, _rho)))/cos(_rho*b)**2, (_rho, x)))"], "time": 1.3}
+{"number": "2.1.8.4", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(b*x) + C2*sin(b*x)*Integral(exp(-a*Integral(cosh(_rho*lam)**n, (_rho, _rho)))/sin(_rho*b)**2, (_rho, x)))"], "time": 1.3}
+{"number": "2.1.8.5", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*exp(lam*x)/lam) + C2*exp(-b*exp(lam*x)/lam)*Integral(exp(-a*Integral(cosh(_rho*k)**n, (_rho, _rho)) + 2*b*exp(_rho*lam)/lam), (_rho, x)))"], "time": 1.2}
+{"number": "2.1.8.6", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(b*x) + C2*cos(b*x)*Integral(exp(-a*Integral(sinh(_rho*lam)**n, (_rho, _rho)))/cos(_rho*b)**2, (_rho, x)))"], "time": 1.6}
+{"number": "2.1.8.7", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(b*x) + C2*sin(b*x)*Integral(exp(-a*Integral(sinh(_rho*lam)**n, (_rho, _rho)))/sin(_rho*b)**2, (_rho, x)))"], "time": 1.7}
+{"number": "2.1.8.8", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*exp(lam*x)/lam) + C2*exp(-b*exp(lam*x)/lam)*Integral(exp(-a*Integral(sinh(_rho*k)**n, (_rho, _rho)) + 2*b*exp(_rho*lam)/lam), (_rho, x)))"], "time": 1.7}
+{"number": "2.1.8.9", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(b*x) + C2*cos(b*x)*Integral(exp(-a*Integral(tanh(_rho*lam)**n, (_rho, _rho)))/cos(_rho*b)**2, (_rho, x)))"], "time": 1.0}
+{"number": "2.1.8.10", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(b*x) + C2*sin(b*x)*Integral(exp(-a*Integral(tanh(_rho*lam)**n, (_rho, _rho)))/sin(_rho*b)**2, (_rho, x)))"], "time": 1.1}
+{"number": "2.1.8.11", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*exp(lam*x)/lam) + C2*exp(-b*exp(lam*x)/lam)*Integral(exp(-a*Integral(tanh(_rho*k)**n, (_rho, _rho)) + 2*b*exp(_rho*lam)/lam), (_rho, x)))"], "time": 1.1}
+{"number": "2.1.8.13", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(b*x) + C2*sin(b*x)*Integral(exp(-a*Integral(coth(_rho*lam)**n, (_rho, _rho)))/sin(_rho*b)**2, (_rho, x)))"], "time": 1.6}
+{"number": "2.1.8.14", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*exp(lam*x)/lam) + C2*exp(-b*exp(lam*x)/lam)*Integral(exp(-a*Integral(coth(_rho*k)**n, (_rho, _rho)) + 2*b*exp(_rho*lam)/lam), (_rho, x)))"], "time": 1.5}
+{"number": "2.1.8.12", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(b*x) + C2*cos(b*x)*Integral(exp(-a*Integral((1/tanh(_rho*lam))**n, (_rho, _rho)))/cos(_rho*b)**2, (_rho, x)))"], "time": 1.3}
+{"number": "2.1.8.15", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(b*x) + C2*cos(b*x)*Integral(exp(-a*Integral(log(_rho*lam)**n, (_rho, _rho)))/cos(_rho*b)**2, (_rho, x)))"], "time": 1.1}
+{"number": "2.1.8.16", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(b*x) + C2*sin(b*x)*Integral(exp(-a*Integral(log(_rho*lam)**n, (_rho, _rho)))/sin(_rho*b)**2, (_rho, x)))"], "time": 1.2}
+{"number": "2.1.8.17", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*exp(lam*x)/lam) + C2*exp(-b*exp(lam*x)/lam)*Integral(exp(-a*Integral(log(_rho*k)**n, (_rho, _rho)) + 2*b*exp(_rho*lam)/lam), (_rho, x)))"], "time": 1.1}
+{"number": "2.1.8.18", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*exp(lam*x)/lam) + C2*exp(-b*exp(lam*x)/lam)*Integral(exp(-a*Integral(cos(_rho*k)**n, (_rho, _rho)) + 2*b*exp(_rho*lam)/lam), (_rho, x)))"], "time": 1.2}
+{"number": "2.1.8.19", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*exp(lam*x)/lam) + C2*exp(-b*exp(lam*x)/lam)*Integral(exp(-a*Integral(sin(_rho*k)**n, (_rho, _rho)) + 2*b*exp(_rho*lam)/lam), (_rho, x)))"], "time": 1.3}
+{"number": "2.1.8.20", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*exp(lam*x)/lam) + C2*exp(-b*exp(lam*x)/lam)*Integral(exp(-a*Integral(tan(_rho*k)**n, (_rho, _rho)) + 2*b*exp(_rho*lam)/lam), (_rho, x)))"], "time": 0.7}
+{"number": "2.1.8.21", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*exp(lam*x)/lam) + C2*exp(-b*exp(lam*x)/lam)*Integral(exp(-a*Integral(cot(_rho*k)**n, (_rho, _rho)) + 2*b*exp(_rho*lam)/lam), (_rho, x)))"], "time": 0.9}
+{"number": "2.1.8.22", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*exp(lam*x)/lam) + C2*exp(-a*exp(lam*x)/lam)*Integral(exp(a*exp(_rho*lam)/lam - b*log(_rho)**n*uppergamma(n + 1, -log(_rho))/(-log(_rho))**n), (_rho, x)))"], "time": 0.8}
+{"number": "2.1.8.23", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*sin(x)) + C2*exp(-b*sin(x))*Integral(exp(-a*exp(_rho*lam)/lam + b*sin(_rho)), (_rho, x)))"], "time": 0.7}
+{"number": "2.1.8.24", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*exp(lam*x)/lam) + C2*exp(-a*exp(lam*x)/lam)*Integral(exp(a*exp(_rho*lam)/lam - b*Integral(cos(_rho)**n, (_rho, _rho))), (_rho, x)))"], "time": 2.3}
+{"number": "2.1.8.25", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-b*cos(_rho)**n, (_rho, x))) + C2*exp(Integral(-b*cos(_rho)**n, (_rho, x)))*Integral(exp(-a*exp(_rho*lam)/lam + 2*b*Integral(cos(_rho)**n, (_rho, _rho)) - b*Integral(cos(_rho)**n, (_rho, _rho))), (_rho, x)))"], "time": 3.9}
+{"number": "2.1.8.26", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(b*cos(x)) + C2*exp(b*cos(x))*Integral(exp(-a*exp(_rho*lam)/lam - b*cos(_rho)), (_rho, x)))"], "time": 0.8}
+{"number": "2.1.8.27", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*exp(lam*x)/lam) + C2*exp(-a*exp(lam*x)/lam)*Integral(exp(a*exp(_rho*lam)/lam - b*Integral(sin(_rho)**n, (_rho, _rho))), (_rho, x)))"], "time": 1.4}
+{"number": "2.1.8.28", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-b*sin(_rho)**n, (_rho, x))) + C2*exp(Integral(-b*sin(_rho)**n, (_rho, x)))*Integral(exp(-a*exp(_rho*lam)/lam + 2*b*Integral(sin(_rho)**n, (_rho, _rho)) - b*Integral(sin(_rho)**n, (_rho, _rho))), (_rho, x)))"], "time": 1.9}
+{"number": "2.1.8.29", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(x)*cos(x)**b + C2*cos(x)*cos(x)**b*Integral(exp(-a*exp(_rho*lam)/lam)*cos(_rho)**(-b - 2), (_rho, x)))"], "time": 0.9}
+{"number": "2.1.8.30", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*exp(lam*x)/lam) + C2*exp(-a*exp(lam*x)/lam)*Integral(exp(a*exp(_rho*lam)/lam - b*Integral(tan(_rho)**n, (_rho, _rho))), (_rho, x)))"], "time": 0.7}
+{"number": "2.1.8.31", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(x)/sin(x)**b + C2*sin(x)*Integral((sec(_rho)**2)**(b/2)*exp(-a*exp(_rho*lam)/lam)*sin(_rho)**(2*b - 2)/(tan(_rho)**2)**(b/2), (_rho, x))/sin(x)**b)"], "time": 2.4}
+{"number": "2.1.8.32", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*exp(lam*x)/lam) + C2*exp(-a*exp(lam*x)/lam)*Integral(exp(a*exp(_rho*lam)/lam - b*Integral((1/tan(_rho))**n, (_rho, _rho))), (_rho, x)))"], "time": 1.1}
+{"number": "2.1.8.33", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*sin(x)) + C2*exp(-b*sin(x))*Integral(exp(-a*Integral(cosh(_rho)**n, (_rho, _rho)) + b*sin(_rho)), (_rho, x)))"], "time": 1.3}
+{"number": "2.1.8.34", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-b*cos(_rho)**m, (_rho, x))) + C2*exp(Integral(-b*cos(_rho)**m, (_rho, x)))*Integral(exp(-a*Integral(cosh(_rho)**n, (_rho, _rho)) + 2*b*Integral(cos(_rho)**m, (_rho, _rho)) - b*Integral(cos(_rho)**m, (_rho, _rho))), (_rho, x)))"], "time": 4.5}
+{"number": "2.1.8.35", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(b*cos(x)) + C2*exp(b*cos(x))*Integral(exp(-a*Integral(cosh(_rho)**n, (_rho, _rho)) - b*cos(_rho)), (_rho, x)))"], "time": 1.3}
+{"number": "2.1.8.36", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-b*sin(_rho)**m, (_rho, x))) + C2*exp(Integral(-b*sin(_rho)**m, (_rho, x)))*Integral(exp(-a*Integral(cosh(_rho)**n, (_rho, _rho)) + 2*b*Integral(sin(_rho)**m, (_rho, _rho)) - b*Integral(sin(_rho)**m, (_rho, _rho))), (_rho, x)))"], "time": 2.6}
+{"number": "2.1.8.37", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(x)*cos(x)**b + C2*cos(x)*cos(x)**b*Integral(exp(-a*Integral(cosh(_rho)**n, (_rho, _rho)))*cos(_rho)**(-b - 2), (_rho, x)))"], "time": 1.4}
+{"number": "2.1.8.38", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(x)/sin(x)**b + C2*sin(x)*Integral((sec(_rho)**2)**(b/2)*exp(-a*Integral(cosh(_rho)**n, (_rho, _rho)))*sin(_rho)**(2*b - 2)/(tan(_rho)**2)**(b/2), (_rho, x))/sin(x)**b)"], "time": 1.8}
+{"number": "2.1.8.39", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*sin(x)) + C2*exp(-b*sin(x))*Integral(exp(-a*Integral(sinh(_rho)**n, (_rho, _rho)) + b*sin(_rho)), (_rho, x)))"], "time": 1.5}
+{"number": "2.1.8.40", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-b*cos(_rho)**m, (_rho, x))) + C2*exp(Integral(-b*cos(_rho)**m, (_rho, x)))*Integral(exp(-a*Integral(sinh(_rho)**n, (_rho, _rho)) + 2*b*Integral(cos(_rho)**m, (_rho, _rho)) - b*Integral(cos(_rho)**m, (_rho, _rho))), (_rho, x)))"], "time": 4.7}
+{"number": "2.1.8.41", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(b*cos(x)) + C2*exp(b*cos(x))*Integral(exp(-a*Integral(sinh(_rho)**n, (_rho, _rho)) - b*cos(_rho)), (_rho, x)))"], "time": 1.6}
+{"number": "2.1.8.42", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-b*sin(_rho)**m, (_rho, x))) + C2*exp(Integral(-b*sin(_rho)**m, (_rho, x)))*Integral(exp(-a*Integral(sinh(_rho)**n, (_rho, _rho)) + 2*b*Integral(sin(_rho)**m, (_rho, _rho)) - b*Integral(sin(_rho)**m, (_rho, _rho))), (_rho, x)))"], "time": 2.9}
+{"number": "2.1.8.43", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(x)*cos(x)**b + C2*cos(x)*cos(x)**b*Integral(exp(-a*Integral(sinh(_rho)**n, (_rho, _rho)))*cos(_rho)**(-b - 2), (_rho, x)))"], "time": 1.8}
+{"number": "2.1.8.44", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(x)/sin(x)**b + C2*sin(x)*Integral((sec(_rho)**2)**(b/2)*exp(-a*Integral(sinh(_rho)**n, (_rho, _rho)))*sin(_rho)**(2*b - 2)/(tan(_rho)**2)**(b/2), (_rho, x))/sin(x)**b)"], "time": 2.1}
+{"number": "2.1.8.45", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*sin(x)) + C2*exp(-b*sin(x))*Integral(exp(-a*Integral(tanh(_rho)**n, (_rho, _rho)) + b*sin(_rho)), (_rho, x)))"], "time": 1.3}
+{"number": "2.1.8.46", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-b*cos(_rho)**m, (_rho, x))) + C2*exp(Integral(-b*cos(_rho)**m, (_rho, x)))*Integral(exp(-a*Integral(tanh(_rho)**n, (_rho, _rho)) + 2*b*Integral(cos(_rho)**m, (_rho, _rho)) - b*Integral(cos(_rho)**m, (_rho, _rho))), (_rho, x)))"], "time": 4.9}
+{"number": "2.1.8.47", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(b*cos(x)) + C2*exp(b*cos(x))*Integral(exp(-a*Integral(tanh(_rho)**n, (_rho, _rho)) - b*cos(_rho)), (_rho, x)))"], "time": 1.3}
+{"number": "2.1.8.48", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-b*sin(_rho)**m, (_rho, x))) + C2*exp(Integral(-b*sin(_rho)**m, (_rho, x)))*Integral(exp(-a*Integral(tanh(_rho)**n, (_rho, _rho)) + 2*b*Integral(sin(_rho)**m, (_rho, _rho)) - b*Integral(sin(_rho)**m, (_rho, _rho))), (_rho, x)))"], "time": 2.8}
+{"number": "2.1.8.49", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(x)*cos(x)**b + C2*cos(x)*cos(x)**b*Integral(exp(-a*Integral(tanh(_rho)**n, (_rho, _rho)))*cos(_rho)**(-b - 2), (_rho, x)))"], "time": 1.5}
+{"number": "2.1.8.50", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(x)/sin(x)**b + C2*sin(x)*Integral((sec(_rho)**2)**(b/2)*exp(-a*Integral(tanh(_rho)**n, (_rho, _rho)))*sin(_rho)**(2*b - 2)/(tan(_rho)**2)**(b/2), (_rho, x))/sin(x)**b)"], "time": 1.9}
+{"number": "2.1.8.51", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-b*sin(x)) + C2*exp(-b*sin(x))*Integral(exp(-a*Integral((1/tanh(_rho))**n, (_rho, _rho)) + b*sin(_rho)), (_rho, x)))"], "time": 1.4}
+{"number": "2.1.8.52", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-b*cos(_rho)**m, (_rho, x))) + C2*exp(Integral(-b*cos(_rho)**m, (_rho, x)))*Integral(exp(-a*Integral((1/tanh(_rho))**n, (_rho, _rho)) + 2*b*Integral(cos(_rho)**m, (_rho, _rho)) - b*Integral(cos(_rho)**m, (_rho, _rho))), (_rho, x)))"], "time": 5.0}
+{"number": "2.1.8.53", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(b*cos(x)) + C2*exp(b*cos(x))*Integral(exp(-a*Integral((1/tanh(_rho))**n, (_rho, _rho)) - b*cos(_rho)), (_rho, x)))"], "time": 1.5}
+{"number": "2.1.8.54", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-b*sin(_rho)**m, (_rho, x))) + C2*exp(Integral(-b*sin(_rho)**m, (_rho, x)))*Integral(exp(-a*Integral((1/tanh(_rho))**n, (_rho, _rho)) + 2*b*Integral(sin(_rho)**m, (_rho, _rho)) - b*Integral(sin(_rho)**m, (_rho, _rho))), (_rho, x)))"], "time": 3.0}
+{"number": "2.1.8.55", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(x)*cos(x)**b + C2*cos(x)*cos(x)**b*Integral(exp(-a*Integral((1/tanh(_rho))**n, (_rho, _rho)))*cos(_rho)**(-b - 2), (_rho, x)))"], "time": 1.6}
+{"number": "2.1.8.56", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(x)/sin(x)**b + C2*sin(x)*Integral((sec(_rho)**2)**(b/2)*exp(-a*Integral((1/tanh(_rho))**n, (_rho, _rho)))*sin(_rho)**(2*b - 2)/(tan(_rho)**2)**(b/2), (_rho, x))/sin(x)**b)"], "time": 2.0}
 {"number": "2.1.8.57", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.58", "status": "timeout", "time": 20.0}
+{"number": "2.1.8.58", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-b*cos(_rho)**m, (_rho, x))) + C2*exp(Integral(-b*cos(_rho)**m, (_rho, x)))*Integral(exp(-a*log(_rho)**n*uppergamma(n + 1, -log(_rho))/(-log(_rho))**n + 2*b*Integral(cos(_rho)**m, (_rho, _rho)) - b*Integral(cos(_rho)**m, (_rho, _rho))), (_rho, x)))"], "time": 4.2}
 {"number": "2.1.8.59", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.60", "status": "timeout", "time": 20.0}
+{"number": "2.1.8.60", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-b*sin(_rho)**m, (_rho, x))) + C2*exp(Integral(-b*sin(_rho)**m, (_rho, x)))*Integral(exp(-a*log(_rho)**n*uppergamma(n + 1, -log(_rho))/(-log(_rho))**n + 2*b*Integral(sin(_rho)**m, (_rho, _rho)) - b*Integral(sin(_rho)**m, (_rho, _rho))), (_rho, x)))"], "time": 2.3}
 {"number": "2.1.8.61", "status": "timeout", "time": 20.0}
 {"number": "2.1.8.62", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.63", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.64", "status": "timeout", "time": 20.0}
+{"number": "2.1.8.63", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(b*x) + C2*cos(b*x)*Integral(exp(-a*(b*sin(_rho*b) + lam*cos(_rho*b))*exp(_rho*lam)/(b**2 + lam**2))/cos(_rho*b)**2, (_rho, x)))"], "time": 2.0}
+{"number": "2.1.8.64", "order": 2, "status": "verified", "solutions": ["Eq(y(x), sqrt(2)*C1*sqrt(2*sec(b*x)**2 - 2)/(2*sqrt(sec(b*x)**2)) + sqrt(2)*C2*sqrt(2*sec(b*x)**2 - 2)*Integral(exp(a*(b*cos(_rho*b) - lam*sin(_rho*b))*exp(_rho*lam)/(b**2 + lam**2))/sin(_rho*b)**2, (_rho, x))/(2*sqrt(sec(b*x)**2)))"], "time": 2.7}
 {"number": "2.1.8.65", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.66", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.67", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.68", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.69", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.70", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.71", "status": "timeout", "time": 20.0}
+{"number": "2.1.8.66", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cosh(b*x) + C2*cosh(b*x)*Integral(exp(-a*Integral(cos(_rho*lam)**n*cosh(_rho*b), (_rho, _rho)))/cosh(_rho*b)**2, (_rho, x)))"], "time": 3.7}
+{"number": "2.1.8.67", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(b*x) + C2*cos(b*x)*Integral(exp(-a*Integral(cos(_rho*b)*cosh(_rho*lam)**n, (_rho, _rho)))/cos(_rho*b)**2, (_rho, x)))"], "time": 3.9}
+{"number": "2.1.8.68", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cosh(b*x) + C2*cosh(b*x)*Integral(exp(-a*Integral(sin(_rho*lam)**n*cosh(_rho*b), (_rho, _rho)))/cosh(_rho*b)**2, (_rho, x)))"], "time": 3.6}
+{"number": "2.1.8.69", "order": 2, "status": "verified", "solutions": ["Eq(y(x), sqrt(2)*C1*sqrt(2*sec(b*x)**2 - 2)/(2*sqrt(sec(b*x)**2)) + sqrt(2)*C2*sqrt(2*sec(b*x)**2 - 2)*Integral(exp(-a*Integral(sin(_rho*b)*cosh(_rho*lam)**n, (_rho, _rho)))/sin(_rho*b)**2, (_rho, x))/(2*sqrt(sec(b*x)**2)))"], "time": 5.1}
+{"number": "2.1.8.70", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cosh(b*x) + C2*cosh(b*x)*Integral(exp(-a*Integral(tan(_rho*lam)**n*cosh(_rho*b), (_rho, _rho)))/cosh(_rho*b)**2, (_rho, x)))"], "time": 2.5}
+{"number": "2.1.8.71", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cosh(b*x) + C2*cosh(b*x)*Integral(exp(-a*Integral(cot(_rho*lam)**n*cosh(_rho*b), (_rho, _rho)))/cosh(_rho*b)**2, (_rho, x)))"], "time": 2.3}
 {"number": "2.1.8.72", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.73", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.74", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.75", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.76", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.77", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.78", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.79", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.80", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.81", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -a*b*(1/tanh(_r*lam))**n*sin(_r*b) - a*(1/tanh(_r*lam))**n*f(_r)*cos(_r*b) - b**2 - f(_r)**2)", "time": 13.1}
+{"number": "2.1.8.73", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*tanh(b*x)/(sqrt(tanh(b*x) - 1)*sqrt(tanh(b*x) + 1)) + C2*tanh(b*x)*Integral(-exp(-a*Integral(cos(_rho*k)**n*sinh(_rho*b), (_rho, _rho)))/sinh(_rho*b)**2, (_rho, x))/(sqrt(tanh(b*x) - 1)*sqrt(tanh(b*x) + 1)))"], "time": 5.9}
+{"number": "2.1.8.74", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(b*x) + C2*cos(b*x)*Integral(exp(-a*Integral(cos(_rho*b)*sinh(_rho*lam)**n, (_rho, _rho)))/cos(_rho*b)**2, (_rho, x)))"], "time": 4.0}
+{"number": "2.1.8.75", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*tanh(b*x)/(sqrt(tanh(b*x) - 1)*sqrt(tanh(b*x) + 1)) + C2*tanh(b*x)*Integral(-exp(-a*Integral(sin(_rho*k)**n*sinh(_rho*b), (_rho, _rho)))/sinh(_rho*b)**2, (_rho, x))/(sqrt(tanh(b*x) - 1)*sqrt(tanh(b*x) + 1)))"], "time": 5.9}
+{"number": "2.1.8.76", "order": 2, "status": "verified", "solutions": ["Eq(y(x), sqrt(2)*C1*sqrt(2*sec(b*x)**2 - 2)/(2*sqrt(sec(b*x)**2)) + sqrt(2)*C2*sqrt(2*sec(b*x)**2 - 2)*Integral(exp(-a*Integral(sin(_rho*b)*sinh(_rho*lam)**n, (_rho, _rho)))/sin(_rho*b)**2, (_rho, x))/(2*sqrt(sec(b*x)**2)))"], "time": 5.3}
+{"number": "2.1.8.77", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*tanh(b*x)/(sqrt(tanh(b*x) - 1)*sqrt(tanh(b*x) + 1)) + C2*tanh(b*x)*Integral(-exp(-a*Integral(tan(_rho*k)**n*sinh(_rho*b), (_rho, _rho)))/sinh(_rho*b)**2, (_rho, x))/(sqrt(tanh(b*x) - 1)*sqrt(tanh(b*x) + 1)))"], "time": 4.1}
+{"number": "2.1.8.78", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*tanh(b*x)/(sqrt(tanh(b*x) - 1)*sqrt(tanh(b*x) + 1)) + C2*tanh(b*x)*Integral(-exp(-a*Integral(cot(_rho*lam)**n*sinh(_rho*b), (_rho, _rho)))/sinh(_rho*b)**2, (_rho, x))/(sqrt(tanh(b*x) - 1)*sqrt(tanh(b*x) + 1)))"], "time": 3.9}
+{"number": "2.1.8.79", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(b*x) + C2*cos(b*x)*Integral(exp(-a*Integral(cos(_rho*b)*tanh(_rho*lam)**n, (_rho, _rho)))/cos(_rho*b)**2, (_rho, x)))"], "time": 2.6}
+{"number": "2.1.8.80", "order": 2, "status": "verified", "solutions": ["Eq(y(x), sqrt(2)*C1*sqrt(2*sec(b*x)**2 - 2)/(2*sqrt(sec(b*x)**2)) + sqrt(2)*C2*sqrt(2*sec(b*x)**2 - 2)*Integral(exp(-a*Integral(sin(_rho*b)*tanh(_rho*lam)**n, (_rho, _rho)))/sin(_rho*b)**2, (_rho, x))/(2*sqrt(sec(b*x)**2)))"], "time": 3.6}
+{"number": "2.1.8.81", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(b*x) + C2*cos(b*x)*Integral(exp(-a*Integral((1/tanh(_rho*lam))**n*cos(_rho*b), (_rho, _rho)))/cos(_rho*b)**2, (_rho, x)))"], "time": 3.0}
 {"number": "2.1.8.82", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), a*b*cos(_r*b)*coth(_r*lam)**n - a*f(_r)*sin(_r*b)*coth(_r*lam)**n - b**2 - f(_r)**2)", "time": 10.9}
 {"number": "2.1.8.83", "status": "timeout", "time": 20.0}
 {"number": "2.1.8.84", "status": "timeout", "time": 20.1}
@@ -2076,129 +2076,129 @@
 {"number": "2.1.8.89", "status": "timeout", "time": 20.0}
 {"number": "2.1.8.92", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r*a*f(_r)*log(_r) - _r*f(_r)**2 - a*b*exp(_r*lam)*log(_r) - a - b*f(_r)*exp(_r*lam))/_r)", "time": 16.2}
 {"number": "2.1.8.93", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.94", "status": "timeout", "time": 20.1}
+{"number": "2.1.8.94", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x)/x**(a*x) + C2*exp(a*x)*Integral(_rho**(_rho*a)*exp(-_rho*a - b*Integral(cosh(_rho)**n/_rho, (_rho, _rho))), (_rho, x))/x**(a*x))"], "time": 1.6}
 {"number": "2.1.8.95", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.96", "status": "timeout", "time": 20.1}
+{"number": "2.1.8.96", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x)/x**(a*x) + C2*exp(a*x)*Integral(_rho**(_rho*a)*exp(-_rho*a - b*Integral(sinh(_rho)**n/_rho, (_rho, _rho))), (_rho, x))/x**(a*x))"], "time": 1.7}
 {"number": "2.1.8.97", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.98", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.100", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -(_r*a*f(_r)*log(_r) + _r*f(_r)**2 + a*b*log(_r)/tanh(_r)**n + a + b*f(_r)/tanh(_r)**n)/_r)", "time": 6.2}
+{"number": "2.1.8.98", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x)/x**(a*x) + C2*exp(a*x)*Integral(_rho**(_rho*a)*exp(-_rho*a - b*Integral(tanh(_rho)**n/_rho, (_rho, _rho))), (_rho, x))/x**(a*x))"], "time": 1.2}
+{"number": "2.1.8.100", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x)/x**(a*x) + C2*exp(a*x)*Integral(_rho**(_rho*a)*exp(-_rho*a - b*Integral((1/tanh(_rho))**n/_rho, (_rho, _rho))), (_rho, x))/x**(a*x))"], "time": 1.5}
 {"number": "2.1.8.99", "status": "timeout", "time": 20.1}
 {"number": "2.1.8.101", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.102", "status": "timeout", "time": 20.1}
+{"number": "2.1.8.102", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x)/x**(a*x) + C2*exp(a*x)*Integral(_rho**(_rho*a)*exp(-_rho*a - b*Integral(cos(_rho)**n/_rho, (_rho, _rho))), (_rho, x))/x**(a*x))"], "time": 2.6}
 {"number": "2.1.8.103", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.104", "status": "timeout", "time": 20.0}
+{"number": "2.1.8.104", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x)/x**(a*x) + C2*exp(a*x)*Integral(_rho**(_rho*a)*exp(-_rho*a - b*Integral(sin(_rho)**n/_rho, (_rho, _rho))), (_rho, x))/x**(a*x))"], "time": 1.3}
 {"number": "2.1.8.105", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.106", "status": "timeout", "time": 20.0}
+{"number": "2.1.8.106", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x)/x**(a*x) + C2*exp(a*x)*Integral(_rho**(_rho*a)*exp(-_rho*a - b*Integral(tan(_rho)**n/_rho, (_rho, _rho))), (_rho, x))/x**(a*x))"], "time": 0.8}
 {"number": "2.1.8.107", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.108", "status": "timeout", "time": 20.1}
+{"number": "2.1.8.108", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x)/x**(a*x) + C2*exp(a*x)*Integral(_rho**(_rho*a)*exp(-_rho*a - b*Integral((1/tan(_rho))**n/_rho, (_rho, _rho))), (_rho, x))/x**(a*x))"], "time": 1.0}
 {"number": "2.1.8.109", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.110", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**2*f(_r)**2 - _r*a*f(_r)*log(_r) - _r*b*f(_r)*exp(_r*lam) - a*b*exp(_r*lam)*log(_r) + a*log(_r) - a)/_r**2)", "time": 15.7}
-{"number": "2.1.8.111", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.112", "status": "timeout", "time": 20.1}
+{"number": "2.1.8.110", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*log(x)**2/2) + C2*exp(-a*log(x)**2/2)*Integral(exp(a*log(_rho)**2/2 - b*Ei(_rho*lam)), (_rho, x)))"], "time": 2.5}
+{"number": "2.1.8.111", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*log(x)**2/2) + C2*exp(-a*log(x)**2/2)*Integral(exp(a*log(_rho)**2/2 - b*Integral(cosh(_rho)**n/_rho, (_rho, _rho))), (_rho, x)))"], "time": 1.7}
+{"number": "2.1.8.112", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*log(x)**2/2) + C2*exp(-a*log(x)**2/2)*Integral(exp(a*log(_rho)**2/2 - b*Integral(sinh(_rho)**n/_rho, (_rho, _rho))), (_rho, x)))"], "time": 1.8}
 {"number": "2.1.8.114", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -(_r**2*f(_r)**2 + _r*a*f(_r)*log(_r) + _r*b*f(_r)/tanh(_r)**n + a*b*log(_r)/tanh(_r)**n - a*log(_r) + a)/_r**2)", "time": 6.3}
-{"number": "2.1.8.113", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.115", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.116", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.117", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.118", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.119", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.120", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.121", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.122", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.123", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -(a*b/tanh(_r)**n + a*f(_r)*sin(_r) - a*cos(_r) + b*f(_r)*sin(_r)/tanh(_r)**n + f(_r)**2*sin(_r)**2)/sin(_r)**2)", "time": 15.5}
-{"number": "2.1.8.124", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.125", "status": "timeout", "time": 20.0}
-{"number": "2.1.8.126", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.127", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.128", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.129", "status": "timeout", "time": 20.1}
-{"number": "2.1.8.130", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.1", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.2", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.3", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.4", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), a**2 - a*f(_r) - f(_r)*f1(_r) - f1(_r)**2)", "time": 10.8}
-{"number": "2.1.9.6", "order": 2, "status": "unverified", "solutions": ["Eq(y(x)/x, C2 + Integral(C1*exp(-Integral(_rho*f(_rho), (_rho, _rho)))/_rho**2, (_rho, x)))"], "time": 8.4}
-{"number": "2.1.9.5", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), _r**(2*n)*a**2 - _r**n*a*f(_r) - _r**(n - 1)*a*n - f(_r)*f1(_r) - f1(_r)**2)", "time": 17.2}
+{"number": "2.1.8.113", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*log(x)**2/2) + C2*exp(-a*log(x)**2/2)*Integral(exp(a*log(_rho)**2/2 - b*Integral(tanh(_rho)**n/_rho, (_rho, _rho))), (_rho, x)))"], "time": 1.3}
+{"number": "2.1.8.115", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*log(x)**2/2) + C2*exp(-a*log(x)**2/2)*Integral(exp(a*log(_rho)**2/2 - b*Integral(cos(_rho)**n/_rho, (_rho, _rho))), (_rho, x)))"], "time": 3.0}
+{"number": "2.1.8.116", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*log(x)**2/2) + C2*exp(-a*log(x)**2/2)*Integral(exp(a*log(_rho)**2/2 - b*Integral(sin(_rho)**n/_rho, (_rho, _rho))), (_rho, x)))"], "time": 1.5}
+{"number": "2.1.8.117", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*log(x)**2/2) + C2*exp(-a*log(x)**2/2)*Integral(exp(a*log(_rho)**2/2 - b*Integral(tan(_rho)**n/_rho, (_rho, _rho))), (_rho, x)))"], "time": 0.9}
+{"number": "2.1.8.118", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*log(x)**2/2) + C2*exp(-a*log(x)**2/2)*Integral(exp(a*log(_rho)**2/2 - b*Integral(cot(_rho)**n/_rho, (_rho, _rho))), (_rho, x)))"], "time": 1.2}
+{"number": "2.1.8.119", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(cos(x) + 1)**(a/2)/(cos(x) - 1)**(a/2) + C2*(cos(x) + 1)**(a/2)*Integral((cos(_rho) - 1)**(a/2)*exp(-b*Integral(exp(_rho*lam)/sin(_rho), (_rho, _rho)))/(cos(_rho) + 1)**(a/2), (_rho, x))/(cos(x) - 1)**(a/2))"], "time": 1.1}
+{"number": "2.1.8.120", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(cos(x) + 1)**(a/2)/(cos(x) - 1)**(a/2) + C2*(cos(x) + 1)**(a/2)*Integral((cos(_rho) - 1)**(a/2)*exp(-b*Integral(cosh(_rho)**n/sin(_rho), (_rho, _rho)))/(cos(_rho) + 1)**(a/2), (_rho, x))/(cos(x) - 1)**(a/2))"], "time": 2.0}
+{"number": "2.1.8.121", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(cos(x) + 1)**(a/2)/(cos(x) - 1)**(a/2) + C2*(cos(x) + 1)**(a/2)*Integral((cos(_rho) - 1)**(a/2)*exp(-b*Integral(sinh(_rho)**n/sin(_rho), (_rho, _rho)))/(cos(_rho) + 1)**(a/2), (_rho, x))/(cos(x) - 1)**(a/2))"], "time": 2.2}
+{"number": "2.1.8.122", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(cos(x) + 1)**(a/2)/(cos(x) - 1)**(a/2) + C2*(cos(x) + 1)**(a/2)*Integral((cos(_rho) - 1)**(a/2)*exp(-b*Integral(tanh(_rho)**n/sin(_rho), (_rho, _rho)))/(cos(_rho) + 1)**(a/2), (_rho, x))/(cos(x) - 1)**(a/2))"], "time": 2.2}
+{"number": "2.1.8.123", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(cos(x) + 1)**(a/2)/(cos(x) - 1)**(a/2) + C2*(cos(x) + 1)**(a/2)*Integral((cos(_rho) - 1)**(a/2)*exp(-b*Integral((1/tanh(_rho))**n/sin(_rho), (_rho, _rho)))/(cos(_rho) + 1)**(a/2), (_rho, x))/(cos(x) - 1)**(a/2))"], "time": 2.8}
+{"number": "2.1.8.124", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(cos(x) + 1)**(a/2)/(cos(x) - 1)**(a/2) + C2*(cos(x) + 1)**(a/2)*Integral((cos(_rho) - 1)**(a/2)*exp(-b*Integral(log(_rho)**n/sin(_rho), (_rho, _rho)))/(cos(_rho) + 1)**(a/2), (_rho, x))/(cos(x) - 1)**(a/2))"], "time": 2.9}
+{"number": "2.1.8.125", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(sin(x) - 1)**(a/2)/(sin(x) + 1)**(a/2) + C2*(sin(x) - 1)**(a/2)*Integral((sin(_rho) + 1)**(a/2)*exp(-b*Integral(exp(_rho*lam)/cos(_rho), (_rho, _rho)))/(sin(_rho) - 1)**(a/2), (_rho, x))/(sin(x) + 1)**(a/2))"], "time": 1.1}
+{"number": "2.1.8.126", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(sin(x) - 1)**(a/2)/(sin(x) + 1)**(a/2) + C2*(sin(x) - 1)**(a/2)*Integral((sin(_rho) + 1)**(a/2)*exp(-b*Integral(cosh(_rho)**n/cos(_rho), (_rho, _rho)))/(sin(_rho) - 1)**(a/2), (_rho, x))/(sin(x) + 1)**(a/2))"], "time": 2.0}
+{"number": "2.1.8.127", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(sin(x) - 1)**(a/2)/(sin(x) + 1)**(a/2) + C2*(sin(x) - 1)**(a/2)*Integral((sin(_rho) + 1)**(a/2)*exp(-b*Integral(sinh(_rho)**n/cos(_rho), (_rho, _rho)))/(sin(_rho) - 1)**(a/2), (_rho, x))/(sin(x) + 1)**(a/2))"], "time": 2.2}
+{"number": "2.1.8.128", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(sin(x) - 1)**(a/2)/(sin(x) + 1)**(a/2) + C2*(sin(x) - 1)**(a/2)*Integral((sin(_rho) + 1)**(a/2)*exp(-b*Integral(tanh(_rho)**n/cos(_rho), (_rho, _rho)))/(sin(_rho) - 1)**(a/2), (_rho, x))/(sin(x) + 1)**(a/2))"], "time": 2.2}
+{"number": "2.1.8.129", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(sin(x) - 1)**(a/2)/(sin(x) + 1)**(a/2) + C2*(sin(x) - 1)**(a/2)*Integral((sin(_rho) + 1)**(a/2)*exp(-b*Integral((1/tanh(_rho))**n/cos(_rho), (_rho, _rho)))/(sin(_rho) - 1)**(a/2), (_rho, x))/(sin(x) + 1)**(a/2))"], "time": 2.8}
+{"number": "2.1.8.130", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(sin(x) - 1)**(a/2)/(sin(x) + 1)**(a/2) + C2*(sin(x) - 1)**(a/2)*Integral((sin(_rho) + 1)**(a/2)*exp(-b*Integral(log(_rho)**n/cos(_rho), (_rho, _rho)))/(sin(_rho) - 1)**(a/2), (_rho, x))/(sin(x) + 1)**(a/2))"], "time": 3.0}
+{"number": "2.1.9.1", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-x*sqrt(-a)) + C2*exp(x*sqrt(-a))/(2*sqrt(-a)) - exp(-x*sqrt(-a))*Integral(f(_rho)*exp(_rho*sqrt(-a))/(2*sqrt(-a)), (_rho, x)) + exp(x*sqrt(-a))*Integral(f(_rho)*exp(-_rho*sqrt(-a)), (_rho, x))/(2*sqrt(-a)))"], "time": 0.5}
+{"number": "2.1.9.2", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x/2)*exp(-x*sqrt(a**2 - 4*b)/2) + C2*exp(-a*x/2)*exp(x*sqrt(a**2 - 4*b)/2)/sqrt(a**2 - 4*b) - exp(-a*x/2)*exp(-x*sqrt(a**2 - 4*b)/2)*Integral(f(_rho)*exp(_rho*(a + sqrt(a**2 - 4*b))/2)/sqrt(a**2 - 4*b), (_rho, x)) + exp(-a*x/2)*exp(x*sqrt(a**2 - 4*b)/2)*Integral(f(_rho)*exp(_rho*("], "time": 1.5}
+{"number": "2.1.9.3", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1 + C2*Integral(exp(-Integral(f(_rho), (_rho, _rho))), (_rho, x)) + Integral(g(_rho)*exp(Integral(f(_rho), (_rho, _rho))), (_rho, x))*Integral(exp(-Integral(f(_rho), (_rho, _rho))), (_rho, x)) - Integral(g(_rho)*exp(Integral(f(_rho), (_rho, _rho)))*Integral(exp(-Integral(f(_rho), (_rho, _r"], "time": 0.2}
+{"number": "2.1.9.4", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x) + C2*exp(-a*x)*Integral(exp(2*_rho*a - Integral(f(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.2}
+{"number": "2.1.9.6", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x + C2*x*Integral(exp(-Integral(_rho*f(_rho), (_rho, _rho)))/_rho**2, (_rho, x)))"], "time": 0.3}
+{"number": "2.1.9.5", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(n + 1)/(n + 1)) + C2*exp(-a*x**(n + 1)/(n + 1))*Integral(exp(2*_rho**(n + 1)*a/(n + 1) - Integral(f(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.5}
 {"number": "2.1.9.8", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (_r*(a**2 + a*f(_r) - f(_r)*f1(_r) - f1(_r)**2) + 2*a + f(_r))/_r)", "time": 13.3}
 {"number": "2.1.9.7", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.9", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-_r*f(_r)*f1(_r) - _r*f1(_r)**2 - a*f(_r) - a*f1(_r) + f(_r))/_r)", "time": 14.9}
+{"number": "2.1.9.9", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*x/x**a + C2*x*Integral(_rho**(a - 2)*exp(-Integral(f(_rho), (_rho, _rho))), (_rho, x))/x**a)"], "time": 0.3}
 {"number": "2.1.9.10", "status": "timeout", "time": 20.0}
 {"number": "2.1.9.11", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.12", "status": "timeout", "time": 20.1}
+{"number": "2.1.9.12", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*x**(n + 1)/(n + 1)) + C2*exp(-a*x**(n + 1)/(n + 1))*Integral(exp(_rho**(n + 1)*a/(n + 1) - Integral(f(_rho)/_rho, (_rho, _rho))), (_rho, x)))"], "time": 0.7}
 {"number": "2.1.9.13", "status": "timeout", "time": 20.1}
 {"number": "2.1.9.14", "status": "timeout", "time": 20.1}
 {"number": "2.1.9.15", "status": "timeout", "time": 20.1}
 {"number": "2.1.9.16", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.17", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-_r**2*f1(_r)**2 - _r*f(_r)*f1(_r) + a**2 - a*f(_r) + a)/_r**2)", "time": 13.3}
+{"number": "2.1.9.17", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/x**a + C2*Integral(_rho**(2*a)*exp(-Integral(f(_rho)/_rho, (_rho, _rho))), (_rho, x))/x**a)"], "time": 0.4}
 {"number": "2.1.9.18", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (_r**2*b**2 - _r**2*f1(_r)**2 - 2*_r*a*f1(_r) - _r*b*f(_r) - _r*f(_r)*f1(_r) - a**2 - a*f(_r) + a)/_r**2)", "time": 19.3}
 {"number": "2.1.9.19", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.20", "status": "timeout", "time": 20.1}
+{"number": "2.1.9.20", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(k + x) + C2*(k + x)*Integral(exp(-k*Integral(f(_rho)/(_rho**2*a + _rho*b + c), (_rho, _rho)) - Integral(_rho*f(_rho)/(_rho**2*a + _rho*b + c), (_rho, _rho)))/(_rho + k)**2, (_rho, x)))"], "time": 2.1}
 {"number": "2.1.9.21", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-_r**4*f1(_r)**2 - _r**2*f(_r)*f1(_r) + _r*f(_r) + lam**2 - lam*f(_r))/_r**4)", "time": 15.2}
 {"number": "2.1.9.22", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.23", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.24", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.25", "status": "timeout", "time": 20.1}
+{"number": "2.1.9.23", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sqrt(a + x**2) + C2*sqrt(a + x**2)*Integral(exp(-Integral(f(_rho)/(_rho**2 + a), (_rho, _rho)))/(_rho**2 + a), (_rho, x)))"], "time": 3.9}
+{"number": "2.1.9.24", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(_rho*m*sqrt(a**2 + 2*a + 1)/(a*sqrt(_rho**4 + 2*_rho**2*a + a**2) + sqrt(_rho**4 + 2*_rho**2*a + a**2)), (_rho, x))) + C2*exp(Integral(_rho*m*sqrt(a**2 + 2*a + 1)/(a*sqrt(_rho**4 + 2*_rho**2*a + a**2) + sqrt(_rho**4 + 2*_rho**2*a + a**2)), (_rho, x)))*Integral(exp(-2*m*sqrt("], "time": 1.7}
+{"number": "2.1.9.25", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a*x**n + b) + C2*(a*x**n + b)*Integral(exp(-Integral(f(_rho), (_rho, _rho)))/(_rho**n*a + b)**2, (_rho, x)))"], "time": 10.3}
 {"number": "2.1.9.26", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.27", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.28", "status": "timeout", "time": 20.1}
+{"number": "2.1.9.27", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(a + x**n)**(1/n) + C2*(a + x**n)**(1/n)*Integral(exp(-Integral(f(_rho)/(_rho**n + a), (_rho, _rho)))/(_rho**n + a)**(2/n), (_rho, x)))"], "time": 19.0}
+{"number": "2.1.9.28", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(a**2 + 2*a*b + b**2)/(a*sqrt(_rho**(2*n)*a**2 + 2*_rho**n*a*b + b**2) + b*sqrt(_rho**(2*n)*a**2 + 2*_rho**n*a*b + b**2)), (_rho, x))) + C2*exp(Integral(-sqrt(a**2 + 2*a*b + b**2)/(a*sqrt(_rho**(2*n)*a**2 + 2*_rho**n*a*b + b**2) + b*sqrt(_rho**(2*n)*a**2 + 2*_rho**n*a*b"], "time": 2.8}
 {"number": "2.1.9.29", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.30", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), a**2*exp(2*_r*lam) - a*lam*exp(_r*lam) - a*f(_r)*exp(_r*lam) - f(_r)*f1(_r) - f1(_r)**2)", "time": 17.0}
-{"number": "2.1.9.31", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -a*lam*exp(_r*lam) - a*f(_r)*exp(_r*lam) - a*f1(_r)*exp(_r*lam) - f(_r)*f1(_r) - f1(_r)**2)", "time": 18.9}
+{"number": "2.1.9.30", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*exp(lam*x)/lam) + C2*exp(-a*exp(lam*x)/lam)*Integral(exp(2*a*exp(_rho*lam)/lam - Integral(f(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.5}
+{"number": "2.1.9.31", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*exp(lam*x)/lam) + C2*exp(-a*exp(lam*x)/lam)*Integral(exp(a*exp(_rho*lam)/lam - Integral(f(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.6}
 {"number": "2.1.9.32", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.33", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.34", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), a**2 + a*f(_r)*cosh(_r*a) - f(_r)*f1(_r)*sinh(_r*a) - f1(_r)**2)", "time": 17.8}
-{"number": "2.1.9.35", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), a**2 + a*f(_r)*sinh(_r*a) - f(_r)*f1(_r)*cosh(_r*a) - f1(_r)**2)", "time": 17.8}
+{"number": "2.1.9.33", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1/((exp(lam*x) + b/a)**(b*c*sqrt(a**2 + 2*a*b + b**2)/(a**2*lam*sqrt(a**2*exp(2*lam*x) + 2*a*b*exp(lam*x) + b**2) + a*b*lam*sqrt(a**2*exp(2*lam*x) + 2*a*b*exp(lam*x) + b**2)))*(exp(lam*x) + b/a)**(c*sqrt(a**2 + 2*a*b + b**2)*exp(lam*x)/(a*lam*sqrt(a**2*exp(2*lam*x) + 2*a*b*exp(lam*x) + b**"], "time": 5.7}
+{"number": "2.1.9.34", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*tanh(a*x)/(sqrt(tanh(a*x) - 1)*sqrt(tanh(a*x) + 1)) + C2*tanh(a*x)*Integral(-exp(-Integral(f(_rho)*sinh(_rho*a), (_rho, _rho)))/sinh(_rho*a)**2, (_rho, x))/(sqrt(tanh(a*x) - 1)*sqrt(tanh(a*x) + 1)))"], "time": 2.4}
+{"number": "2.1.9.35", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cosh(a*x) + C2*cosh(a*x)*Integral(exp(-Integral(f(_rho)*cosh(_rho*a), (_rho, _rho)))/cosh(_rho*a)**2, (_rho, x)))"], "time": 1.0}
 {"number": "2.1.9.36", "order": 2, "status": "verified", "solutions": ["Eq(y(x)/log(x), C2 + Integral(C1*exp(Integral(f(_rho)*log(_rho), (_rho, _rho)))/(_rho*log(_rho)**2), (_rho, x)))"], "time": 18.1}
-{"number": "2.1.9.37", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-_r*a*f1(_r)*log(_r) - _r*f1(_r)**2 - a*f(_r)*log(_r) - a - f(_r)*f1(_r))/_r)", "time": 18.0}
+{"number": "2.1.9.37", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*x)/x**(a*x) + C2*exp(a*x)*Integral(_rho**(_rho*a)*exp(-_rho*a - Integral(f(_rho)/_rho, (_rho, _rho))), (_rho, x))/x**(a*x))"], "time": 0.6}
 {"number": "2.1.9.38", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.39", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-_r**2*f1(_r)**2 - _r*a*f1(_r)*log(_r) - _r*f(_r)*f1(_r) - a*f(_r)*log(_r) + a*log(_r) - a)/_r**2)", "time": 18.1}
-{"number": "2.1.9.40", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.41", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.42", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.43", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.44", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.45", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.46", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.47", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.48", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.49", "status": "timeout", "time": 20.0}
+{"number": "2.1.9.39", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*log(x)**2/2) + C2*exp(-a*log(x)**2/2)*Integral(exp(a*log(_rho)**2/2 - Integral(f(_rho)/_rho, (_rho, _rho))), (_rho, x)))"], "time": 0.7}
+{"number": "2.1.9.40", "order": 2, "status": "verified", "solutions": ["Eq(y(x), sqrt(2)*C1*sqrt(2*sec(a*x)**2 - 2)/(2*sqrt(sec(a*x)**2)) + sqrt(2)*C2*sqrt(2*sec(a*x)**2 - 2)*Integral(exp(-Integral(f(_rho)*sin(_rho*a), (_rho, _rho)))/sin(_rho*a)**2, (_rho, x))/(2*sqrt(sec(a*x)**2)))"], "time": 1.5}
+{"number": "2.1.9.41", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(a*x) + C2*cos(a*x)*Integral(exp(-Integral(f(_rho)*cos(_rho*a), (_rho, _rho)))/cos(_rho*a)**2, (_rho, x)))"], "time": 0.8}
+{"number": "2.1.9.42", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(a*cos(x)) + C2*exp(a*cos(x))*Integral(exp(-a*cos(_rho) - Integral(f(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.6}
+{"number": "2.1.9.43", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(-a*sin(x)) + C2*exp(-a*sin(x))*Integral(exp(a*sin(_rho) - Integral(f(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.5}
+{"number": "2.1.9.44", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-a*cos(_rho)**n, (_rho, x))) + C2*exp(Integral(-a*cos(_rho)**n, (_rho, x)))*Integral(exp(2*a*Integral(cos(_rho)**n, (_rho, _rho)) - a*Integral(cos(_rho)**n, (_rho, _rho)) - Integral(f(_rho), (_rho, _rho))), (_rho, x)))"], "time": 3.9}
+{"number": "2.1.9.45", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-a*sin(_rho)**n, (_rho, x))) + C2*exp(Integral(-a*sin(_rho)**n, (_rho, x)))*Integral(exp(2*a*Integral(sin(_rho)**n, (_rho, _rho)) - a*Integral(sin(_rho)**n, (_rho, _rho)) - Integral(f(_rho), (_rho, _rho))), (_rho, x)))"], "time": 2.1}
+{"number": "2.1.9.46", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(cos(x) + 1)**(a/2)/(cos(x) - 1)**(a/2) + C2*(cos(x) + 1)**(a/2)*Integral((cos(_rho) - 1)**(a/2)*exp(-Integral(f(_rho)/sin(_rho), (_rho, _rho)))/(cos(_rho) + 1)**(a/2), (_rho, x))/(cos(x) - 1)**(a/2))"], "time": 1.1}
+{"number": "2.1.9.47", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*(sin(x) - 1)**(a/2)/(sin(x) + 1)**(a/2) + C2*(sin(x) - 1)**(a/2)*Integral((sin(_rho) + 1)**(a/2)*exp(-Integral(f(_rho)/cos(_rho), (_rho, _rho)))/(sin(_rho) - 1)**(a/2), (_rho, x))/(sin(x) + 1)**(a/2))"], "time": 1.1}
+{"number": "2.1.9.48", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(lam*x)**(a/lam) + C2*cos(lam*x)**(a/lam)*Integral(exp(-Integral(f(_rho), (_rho, _rho)))/cos(_rho*lam)**(2*a/lam), (_rho, x)))"], "time": 0.7}
+{"number": "2.1.9.49", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*cos(x)*cos(x)**a + C2*cos(x)*cos(x)**a*Integral(exp(-Integral(f(_rho), (_rho, _rho)))*cos(_rho)**(-a - 2), (_rho, x)))"], "time": 0.7}
 {"number": "2.1.9.50", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.51", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.53", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), f(_r)**2 - f1(_r)**2 + Derivative(f(_r), _r))", "time": 6.0}
-{"number": "2.1.9.52", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.54", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), a**2*f(_r)**2 + a*f(_r)**2 + a*Derivative(f(_r), _r) - f(_r)*f1(_r) - f1(_r)**2)", "time": 12.9}
-{"number": "2.1.9.55", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -f(_r)**2 - 2*f(_r)*f1(_r) - f1(_r)**2 - Derivative(f(_r), _r))", "time": 9.6}
-{"number": "2.1.9.56", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), a*f(_r)**2 + a*f(_r)*f1(_r) + a*Derivative(f(_r), _r) - f(_r)*f1(_r) - f1(_r)**2)", "time": 14.0}
-{"number": "2.1.9.57", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -f(_r)*f1(_r) - f(_r)*g(_r) - f1(_r)**2 + g(_r)**2 - Derivative(g(_r), _r))", "time": 12.1}
+{"number": "2.1.9.51", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(lam*x)**(a/lam) + C2*sin(lam*x)**(a/lam)*Integral(exp(-Integral(f(_rho), (_rho, _rho)))/sin(_rho*lam)**(2*a/lam), (_rho, x)))"], "time": 0.8}
+{"number": "2.1.9.53", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(f(_rho), (_rho, x))) + C2*exp(Integral(f(_rho), (_rho, x)))*Integral(exp(-2*Integral(f(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.3}
+{"number": "2.1.9.52", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*sin(x)/sin(x)**a + C2*sin(x)*Integral((sec(_rho)**2)**(a/2)*exp(-Integral(f(_rho), (_rho, _rho)))*sin(_rho)**(2*a - 2)/(tan(_rho)**2)**(a/2), (_rho, x))/sin(x)**a)"], "time": 1.0}
+{"number": "2.1.9.54", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(a*f(_rho), (_rho, x))) + C2*exp(Integral(a*f(_rho), (_rho, x)))*Integral(exp(-2*a*Integral(f(_rho), (_rho, _rho)) - Integral(f(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.4}
+{"number": "2.1.9.55", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-f(_rho), (_rho, x))) + C2*exp(Integral(-f(_rho), (_rho, x)))*Integral(exp(2*Integral(f(_rho), (_rho, _rho)) - 2*Integral(f(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.4}
+{"number": "2.1.9.56", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(a*f(_rho), (_rho, x))) + C2*exp(Integral(a*f(_rho), (_rho, x)))*Integral(exp(-2*a*Integral(f(_rho), (_rho, _rho)) + a*Integral(f(_rho), (_rho, _rho)) - Integral(f(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.5}
+{"number": "2.1.9.57", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-g(_rho), (_rho, x))) + C2*exp(Integral(-g(_rho), (_rho, x)))*Integral(exp(-Integral(f(_rho), (_rho, _rho)) + 2*Integral(g(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.5}
 {"number": "2.1.9.58", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -a - f(_r)**2 - 2*f(_r)*f1(_r) - f1(_r)**2 - Derivative(f(_r), _r))", "time": 10.5}
 {"number": "2.1.9.59", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -_r**(2*n)*a - _r**(n - 1)*b - f(_r)**2 - 2*f(_r)*f1(_r) - f1(_r)**2 - Derivative(f(_r), _r))", "time": 15.6}
 {"number": "2.1.9.60", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -a*f(_r) - a*f1(_r) - b - f(_r)**2 - 2*f(_r)*f1(_r) - f1(_r)**2 - Derivative(f(_r), _r))", "time": 14.0}
-{"number": "2.1.9.61", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -f(_r)*f1(_r) - f(_r)*g(_r) - f1(_r)**2 - f1(_r)*g(_r) - Derivative(f(_r), _r))", "time": 13.1}
+{"number": "2.1.9.61", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-f(_rho), (_rho, x))) + C2*exp(Integral(-f(_rho), (_rho, x)))*Integral(exp(2*Integral(f(_rho), (_rho, _rho)) - Integral(f(_rho), (_rho, _rho)) - Integral(g(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.5}
 {"number": "2.1.9.62", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.63", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (_r*(-f(_r)*f1(_r) - f1(_r)**2 - Derivative(f(_r), _r)) - a*f(_r) - a*f1(_r))/_r)", "time": 14.5}
+{"number": "2.1.9.63", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-f(_rho), (_rho, x))) + C2*exp(Integral(-f(_rho), (_rho, x)))*Integral(exp(2*Integral(f(_rho), (_rho, _rho)) - Integral(f(_rho), (_rho, _rho)))/_rho**a, (_rho, x)))"], "time": 0.5}
 {"number": "2.1.9.65", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-_r**2*f1(_r)**2 - _r*f(_r)*f1(_r) - _r*Derivative(f(_r), _r) + a**2 - a*f(_r) + a)/_r**2)", "time": 13.3}
 {"number": "2.1.9.64", "status": "timeout", "time": 20.0}
 {"number": "2.1.9.66", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-_r**2*(a + f1(_r)**2) - _r*(b + c + 2*f(_r)*f1(_r) + Derivative(f(_r), _r)) + (1 - f(_r))*f(_r))/_r**2)", "time": 14.8}
 {"number": "2.1.9.67", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-_r**2*(f1(_r)**2 + 1) - _r*(2*f(_r)*f1(_r) + f1(_r) + Derivative(f(_r), _r)) + a - f(_r)**2)/_r**2)", "time": 17.5}
 {"number": "2.1.9.69", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -a - f(_r)**2 - 2*f(_r)*f1(_r) - f1(_r)**2 - Derivative(f(_r), _r) - b/_r**2)", "time": 13.7}
 {"number": "2.1.9.68", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.71", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-a - 2*f(_r)*f1(_r)**2 - f1(_r)*Derivative(f(_r), _r))/(2*f(_r)))", "time": 9.9}
+{"number": "2.1.9.71", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(2)*sqrt(-a)/(2*sqrt(f(_rho))), (_rho, x))) + C2*exp(Integral(-sqrt(2)*sqrt(-a)/(2*sqrt(f(_rho))), (_rho, x)))*Integral(exp(sqrt(2)*sqrt(-a)*Integral(1/sqrt(f(_rho)), (_rho, _rho)))/sqrt(f(_rho)), (_rho, x)))"], "time": 0.5}
 {"number": "2.1.9.70", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.72", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), a*f(_r)**2 - f1(_r)**2 + f1(_r)*Derivative(f(_r), _r)/f(_r))", "time": 9.6}
-{"number": "2.1.9.74", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), a*f(_r)*f1(_r) - b*f(_r)**2 - f1(_r)**2 + f1(_r)*Derivative(f(_r), _r)/f(_r))", "time": 16.3}
-{"number": "2.1.9.73", "status": "timeout", "time": 20.1}
-{"number": "2.1.9.75", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), a*b*f(_r) + a*f1(_r) + b**2*f(_r)**2 - f1(_r)**2 + f1(_r)*Derivative(f(_r), _r)/f(_r))", "time": 14.8}
+{"number": "2.1.9.72", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(a)*f(_rho), (_rho, x))) + C2*exp(Integral(-sqrt(a)*f(_rho), (_rho, x)))*Integral(f(_rho)*exp(2*sqrt(a)*Integral(f(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.3}
+{"number": "2.1.9.74", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(a*f(_rho)/2, (_rho, x)))*exp(Integral(-sqrt(a**2 - 4*b)*f(_rho)/2, (_rho, x))) + C2*exp(Integral(a*f(_rho)/2, (_rho, x)))*exp(Integral(-sqrt(a**2 - 4*b)*f(_rho)/2, (_rho, x)))*Integral(f(_rho)*exp(-a*Integral(f(_rho), (_rho, _rho)) + a*Integral(f(_rho), (_rho, _rho)) + sqrt("], "time": 0.6}
+{"number": "2.1.9.73", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(b)*sqrt(f(_rho)**(2*a)), (_rho, x))) + C2*exp(Integral(-sqrt(b)*sqrt(f(_rho)**(2*a)), (_rho, x)))*Integral(f(_rho)**a*exp(2*sqrt(b)*Integral(sqrt(f(_rho)**(2*a)), (_rho, _rho))), (_rho, x)))"], "time": 0.6}
+{"number": "2.1.9.75", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-b*f(_rho), (_rho, x))) + C2*exp(Integral(-b*f(_rho), (_rho, x)))*Integral(f(_rho)*exp(_rho*a + 2*b*Integral(f(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.6}
 {"number": "2.1.9.76", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-a*Derivative(f(_r), _r) + (-a**2 + 2*a*f1(_r) + b**2*f(_r)**2 - f1(_r)**2)*f(_r) + f1(_r)*Derivative(f(_r), _r))/f(_r))", "time": 15.2}
-{"number": "2.1.9.77", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-b + (-a - Derivative(f(_r), _r))*f(_r)*f1(_r) - f(_r)**2*f1(_r)**2)/f(_r)**2)", "time": 15.7}
+{"number": "2.1.9.77", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-a/(2*f(_rho)), (_rho, x)))*exp(Integral(-sqrt(a**2 - 4*b)/(2*f(_rho)), (_rho, x))) + C2*exp(Integral(-a/(2*f(_rho)), (_rho, x)))*exp(Integral(-sqrt(a**2 - 4*b)/(2*f(_rho)), (_rho, x)))*Integral(exp(a*Integral(1/f(_rho), (_rho, _rho)) - a*Integral(1/f(_rho), (_rho, _rho)) + "], "time": 0.7}
 {"number": "2.1.9.78", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.79", "status": "timeout", "time": 20.1}
+{"number": "2.1.9.79", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-sqrt(lam)*sqrt(f(_rho)**(2*a)*g(_rho)**(2*b)), (_rho, x))) + C2*exp(Integral(-sqrt(lam)*sqrt(f(_rho)**(2*a)*g(_rho)**(2*b)), (_rho, x)))*Integral(f(_rho)**a*g(_rho)**b*exp(2*sqrt(lam)*Integral(sqrt(f(_rho)**(2*a)*g(_rho)**(2*b)), (_rho, _rho))), (_rho, x)))"], "time": 1.7}
 {"number": "2.1.9.80", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -a*exp(2*_r*lam) - b*exp(_r*lam) - c - f(_r)**2 - 2*f(_r)*f1(_r) - f1(_r)**2 - Derivative(f(_r), _r))", "time": 17.2}
-{"number": "2.1.9.81", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.82", "status": "timeout", "time": 20.1}
+{"number": "2.1.9.81", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-I*a*exp(f(_rho)), (_rho, x))) + C2*exp(Integral(-I*a*exp(f(_rho)), (_rho, x)))*Integral(exp(2*I*a*Integral(exp(f(_rho)), (_rho, _rho)) + f(_rho)), (_rho, x)))"], "time": 0.4}
+{"number": "2.1.9.82", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-a*exp(f(_rho)), (_rho, x))) + C2*exp(Integral(-a*exp(f(_rho)), (_rho, x)))*Integral(exp(2*a*Integral(exp(f(_rho)), (_rho, _rho)) + f(_rho)), (_rho, x)))"], "time": 0.4}
 {"number": "2.1.9.83", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -f1(_r)**2 + Derivative(f(_r), (_r, 2))/f(_r))", "time": 5.8}
 {"number": "2.1.9.84", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (a - 4*f(_r)**2*f1(_r)**2 + 2*f(_r)*Derivative(f(_r), (_r, 2)) - Derivative(f(_r), _r)**2)/(4*f(_r)**2))", "time": 8.7}
 {"number": "2.1.9.85", "status": "timeout", "time": 20.0}
-{"number": "2.1.9.86", "status": "timeout", "time": 20.1}
+{"number": "2.1.9.86", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C1*exp(Integral(-b*sqrt(Derivative(f(_rho), _rho)**2/(a + f(_rho)**2)), (_rho, x))) + C2*exp(Integral(-b*sqrt(Derivative(f(_rho), _rho)**2/(a + f(_rho)**2)), (_rho, x)))*Integral(exp(a*Integral(Derivative(f(_rho), (_rho, 2))/((a + f(_rho)**2)*Derivative(f(_rho), _rho)), (_rho, _rho)) + 2*b*"], "time": 4.5}
 {"number": "2.1.9.87", "status": "timeout", "time": 20.1}
 {"number": "2.1.9.88", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), a**2*Derivative(f(_r), _r)**2/f(_r)**2 - f1(_r)**2 - Derivative(f(_r), _r)**2 - Derivative(f(_r), (_r, 3))/(2*Derivative(f(_r), _r)) + 3*Derivative(f(_r), (_r, 2))**2/(4*Derivative(f(_r), _r)**2) - Derivative(f(_r), _r)**2/(4*", "time": 14.0}
 {"number": "2.1.9.89", "status": "timeout", "time": 20.0}

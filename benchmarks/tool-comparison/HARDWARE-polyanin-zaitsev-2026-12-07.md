@@ -16,4 +16,5 @@ run conditions from 2026-12-08 07:37: 2 processes (PZ_PROCESSES=2), nice 19, ion
 rerun 2026-12-09 (#218): the 309 Riccati equations of chapter 1 only, 3 processes, nice 19, MemoryMax=13G, timeout 60 s, branch pz-218 on main 909e05c
 rerun 2026-12-10 (#218): the 253 Abel equations (1.3, 1.4.1) and 6 Abel equations of other sections, 3 processes, nice 19, MemoryMax=5G, timeout 20 s, branch pz-abel-218 on main 6456fb3; only verified and unverified results merged
 rerun 2026-12-10 (#218): the 57 generalized Emden-Fowler equations with a chain of discrete transformations, 3 processes, nice 19, MemoryMax=5G, timeout 60 s, branch pz-discrete-218 on main d716ccd; only verified and unverified results merged
+rerun 2026-12-10 (#218): the 906 linear equations of second order (2.1), 1 process (PZ_PROCESSES=1) from entry 391 on (3 before), nice 19, MemoryMax=5G, timeout 20 s, branch pz-linear-218 on main 008ebe5; only verified and unverified results merged
 ```

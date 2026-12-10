@@ -1,6 +1,7 @@
 """ODE classes solved by transformations (#218): Riccati equations by a
 particular solution, Abel equations with a constant or linear invariant,
-generalized Emden-Fowler equations by discrete transformations."""
+generalized Emden-Fowler equations by discrete transformations, linear
+second-order equations by a particular solution of their Riccati equation."""
 
 import pytest
 from sympy import Function, Rational, S, exp, integrate, symbols
@@ -14,6 +15,8 @@ from delierium.ode_classes import (
     emden_fowler_image,
     emden_fowler_parameters,
     emden_fowler_path,
+    linear_second_coefficients,
+    linear_second_solution,
     riccati_coefficients,
     riccati_particular,
     riccati_solution,
@@ -152,3 +155,32 @@ def test_integrate_ode_emden_fowler(number):
     for solution in solutions:
         assert len(constants(solution)) == 2
         assert residual(ode, solution, 2)
+
+
+def test_linear_second_coefficients():
+    w0, w1 = symbols("w0 w1")
+    assert linear_second_coefficients(-a * w1 - x * w0 + exp(x), w0, w1) == (a, x, exp(x))
+    assert linear_second_coefficients(w0 * w1, w0, w1) is None
+
+
+def test_linear_second_inhomogeneous():
+    # y'' - y = x: y1 = exp(x) from w0 = 1, then variation of the constants
+    C1, C2 = symbols("C1 C2")
+    ode = y.diff(x, 2) - y - x
+    solution = linear_second_solution((S.Zero, -S.One, x), x, y, (C1, C2), integrate)
+    assert solution is not None
+    assert residual(ode, solution, 2)
+
+
+def test_linear_second_no_particular_solution():
+    # Airy: y'' = x y, w' = x - w**2 has no elementary solution
+    C1, C2 = symbols("C1 C2")
+    assert linear_second_solution((S.Zero, -x, S.Zero), x, y, (C1, C2), integrate) is None
+
+
+@pytest.mark.parametrize("number", ["2.1.2.1", "2.1.8.23", "2.1.9.31", "2.1.3.75"])
+def test_integrate_ode_linear(number):
+    ode = BY_NUMBER[number].parsed()
+    (solution,) = integrate_ode(ode, y, x)
+    assert len(constants(solution)) == 2
+    assert residual(ode, solution, 2)
