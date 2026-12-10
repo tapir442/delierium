@@ -233,8 +233,9 @@ def _solve(e: Expr | Eq, z: Basic) -> list[Expr]:
     try:
         solutions = solve(e, z)
     # SymPy's _tsolve recurses without end on some fractional powers and
-    # compares symbolic exponents (m/2 + 1/2 < m + 1) (#217)
-    except (RecursionError, TypeError) as error:
+    # compares symbolic exponents (m/2 + 1/2 < m + 1) (#217); flint divides
+    # by zero on some polynomials (2.8.3.82)
+    except (RecursionError, TypeError, ZeroDivisionError) as error:
         raise NotImplementedError(f"solve failed for {e} = 0") from error
     numerator = cancel(e).as_numer_denom()[0]
     if not numerator.is_polynomial(z) or all(_root(numerator, z, s) for s in solutions):
@@ -369,10 +370,26 @@ def _independent(
     for g in generators:
         # subs, not xreplace: a number for the variable of a derivative (psi'(x))
         row = [S(c).subs(p) for p in points for c in g]
-        if Matrix([*rows, row]).rank(simplify=True) > len(rows):
+        if _rank(Matrix([*rows, row])) > len(rows):
             chosen.append(g)
             rows.append(row)
     return chosen
+
+
+def _rank(m: Matrix) -> int:
+    """The rank of m, with simplify; without where that fails (nan at a
+    point, integers too large to print), 0 where both fail: the generator
+    is then left out, which loses a solution but gives no wrong one.
+
+    >>> _rank(Matrix([[1, 2], [2, 4]]))
+    1
+    """
+    for simplified in (True, False):
+        try:
+            return m.rank(simplify=simplified)
+        except (TypeError, ValueError):
+            continue
+    return 0
 
 
 def _common_eigenvectors(matrices: Sequence[Matrix], n: int) -> list[Matrix]:
@@ -599,7 +616,8 @@ class _Integration:
         for hint in matching_hints(ode, f, FAST_HINTS):
             try:
                 solution = dsolve(ode, f, hint=hint)
-            except (NotImplementedError, ValueError):
+            # TypeError: SymPy compares symbolic interval ends (2.6.2.20)
+            except (NotImplementedError, ValueError, TypeError):
                 continue
             solutions = solution if isinstance(solution, list) else [solution]
             # 1st_exact may "solve" for f with f still on the right (#217)

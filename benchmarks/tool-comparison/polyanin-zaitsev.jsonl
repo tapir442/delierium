@@ -1,7 +1,7 @@
 {"number": "1.1.1", "order": 1, "status": "verified", "solutions": ["Eq(y(x), C1 + Integral(f(_rho), (_rho, x)))"], "time": 0.1}
 {"number": "1.1.2", "order": 1, "status": "verified", "solutions": ["Eq(x, C1 + Integral(1/f(_rho), (_rho, y(x))))"], "time": 0.2}
 {"number": "1.1.3", "order": 1, "status": "verified", "solutions": ["Eq(Integral(1/g(_y), (_y, y(x))), C1 + Integral(f(x), x))"], "time": 2.3}
-{"number": "1.1.6", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y/x.", "time": 0.1}
+{"number": "1.1.6", "order": 1, "status": "verified", "solutions": ["Eq(log(x), C1 + Integral(-1/(_rho - f(_rho)), (_rho, y(x)/x)))"], "time": 1.0}
 {"number": "1.1.4", "order": 1, "status": "unverified", "solutions": ["Eq(y(x), (C1 + Integral(h(x)*exp(-Integral(f(x)/g(x), x))/g(x), x) + Integral(f(x)*y(x)*exp(-Integral(f(x)/g(x), x))/g(x), x))*exp(Integral(f(x)/g(x), x))/(exp(Integral(f(x)/g(x), x))*Integral(f(x)*exp(-Integral(f(x)/g(x), x))/g(x), x) + 1))"], "time": 17.1}
 {"number": "1.1.5", "status": "timeout", "time": 20.0}
 {"number": "1.2.2.1", "status": "timeout", "time": 60.0}
@@ -1139,107 +1139,107 @@
 {"number": "1.6.4.49", "order": 1, "status": "unsolved", "message": "multiple generators [_w1, cos(_w1*lam)**m]\nNo algorithms are implemented to solve equation _w0 - _w1*x - a*x**n*cos(_w1*lam)**m", "time": 2.7}
 {"number": "1.6.4.50", "order": 1, "status": "unsolved", "message": "multiple generators [tan(_w1*lam/2), tan(_w1*mu/2)]\nNo algorithms are implemented to solve equation _w0 - a*x*(1 - tan(_w1*lam/2)**2)/(tan(_w1*lam/2)**2 + 1) - b*(1 - tan(_w1*mu/2)**2)/(tan(_w1*mu/2)**2 + 1)", "time": 5.2}
 {"number": "1.6.4.51", "order": 1, "status": "unsolved", "message": "multiple generators [_w1, tan(_w1*lam)**m]\nNo algorithms are implemented to solve equation _w0 - _w1*x - a*x**n*tan(_w1*lam)**m", "time": 3.6}
-{"number": "1.7.1.1", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*x + b*y + c.", "time": 0.2}
-{"number": "1.7.1.2", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*x**n + b + y.", "time": 0.3}
-{"number": "1.7.1.3", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*y**m.", "time": 0.2}
+{"number": "1.7.1.1", "order": 1, "status": "unverified", "solutions": ["Eq(y(x), C1 + Integral(a*f(_rho*a + c)/(a + b*f(_rho*a + c)), (_rho, x + b*y(x)/a)))"], "time": 0.4}
+{"number": "1.7.1.2", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), -a*n*x**(n - 1) + f(a*x**n + b + f1(x)))", "time": 0.9}
+{"number": "1.7.1.3", "order": 1, "status": "unsolved", "message": "n*f(_w0**m*x**n)/(_w0**(m/n)*m*x*f(_w0**m*x**n) + _w0**(m/n)*n*x) not written as a function of _w0**(m/n)*x", "time": 1.5}
 {"number": "1.7.1.4", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*f1(x)**(n + 1) + f1(x)*g(x) + f1(x)**(1 - n)*h(x))", "time": 10.4}
-{"number": "1.7.1.5", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*y**m.", "time": 0.3}
-{"number": "1.7.1.6", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*x/(al*x + be*y + ga) + b*y/(al*x +\nbe*y + ga) + c/(al*x + be*y + ga).", "time": 0.5}
-{"number": "1.7.1.7", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*x**n + b*y**m.", "time": 0.2}
-{"number": "1.7.1.8", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*x**(n + 1) + y**(n + 1).", "time": 0.3}
+{"number": "1.7.1.5", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*f1(x)**k*g(x**n*f1(x)**m) - n*f1(x)/(m*x))", "time": 2.2}
+{"number": "1.7.1.6", "order": 1, "status": "unverified", "solutions": ["Eq(log(-b*ga + be*c + x*(a*be - al*b)), C1 + Integral(_rho**(a*be)*(-a*be + al*b)/((_rho**(a*be) - _rho**(al*b)*f((_rho**(a*be)*b + _rho**(al*b)*a)/(_rho**(a*be)*be + _rho**(al*b)*al)))*(_rho**(a*be - al*b))**(1/(a*be - al*b))), (_rho, ((a*be*y(x) + a*ga - al*b*y(x) - al*c)/(a*be*x - al*b*x - b*ga +"], "time": 8.5}
+{"number": "1.7.1.7", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), x**(n - 1)*f(a*x**n + b*f1(x)**m)*f1(x)**(1 - m))", "time": 1.6}
+{"number": "1.7.1.8", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (-a*x**n - f(a*x**(n + 1) + f1(x)**(n + 1))*g(x))/f1(x)**n)", "time": 2.6}
 {"number": "1.7.1.9", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), h(f1(x))/(x*g(f1(x)) + x**n*f(f1(x))))", "time": 8.4}
 {"number": "1.7.1.10", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), h(f1(x))/(x**2 + x*f(f1(x)) + g(f1(x))))", "time": 9.1}
 {"number": "1.7.1.11", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (f(x)*f1(x) + g(x))*sqrt(a*b - a*f1(x) - b*f1(x) + f1(x)**2))", "time": 32.3}
-{"number": "1.7.1.12", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y/x.", "time": 0.7}
-{"number": "1.7.1.14", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*x + b*y.", "time": 0.8}
-{"number": "1.7.1.15", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*x + b*y.", "time": 0.8}
-{"number": "1.7.1.16", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*y**m.", "time": 1.0}
-{"number": "1.7.1.17", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*y**m.", "time": 1.0}
-{"number": "1.7.1.18", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*y**m.", "time": 0.9}
+{"number": "1.7.1.12", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (x**(a - 1)*f1(x)*h(f1(x)/x) + g(f1(x)/x))/(x**a*h(f1(x)/x) + f(f1(x)/x)))", "time": 11.5}
+{"number": "1.7.1.14", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (-a*x*g(a*x + b*f1(x)) + h(a*x + b*f1(x)))/(b*x*g(a*x + b*f1(x)) + f(a*x + b*f1(x))))", "time": 6.2}
+{"number": "1.7.1.15", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (-a*f1(x)*g(a*x + b*f1(x)) + h(a*x + b*f1(x)))/(b*f1(x)*g(a*x + b*f1(x)) + f(a*x + b*f1(x))))", "time": 6.3}
+{"number": "1.7.1.16", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (-n*x**k*g(x**n*f1(x)**m) + h(x**n*f1(x)**m))*f1(x)/(x*(m*x**k*g(x**n*f1(x)**m) + f(x**n*f1(x)**m))))", "time": 16.4}
+{"number": "1.7.1.17", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (-n*f1(x)**(k + 1)*g(x**n*f1(x)**m) + f1(x)*h(x**n*f1(x)**m))/(x*(m*f1(x)**k*g(x**n*f1(x)**m) + f(x**n*f1(x)**m))))", "time": 16.5}
+{"number": "1.7.1.18", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (k*f(x**n*f1(x)**m) - n*g(x**k*f1(x)**s))*f1(x)/(x*(m*g(x**k*f1(x)**s) - s*f(x**n*f1(x)**m))))", "time": 11.6}
 {"number": "1.7.1.19", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (-a*n*x**(n - 1)*f1(x)**m - g(x))/(a*m*x**n*f1(x)**(m - 1) + f(f1(x))))", "time": 46.9}
-{"number": "1.7.1.20", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**2 + y**2.", "time": 0.5}
-{"number": "1.7.1.21", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**2 - y**2.", "time": 0.5}
-{"number": "1.7.1.22", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**2 + y**2.", "time": 2.0}
-{"number": "1.7.1.23", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**2 - y**2.", "time": 2.0}
-{"number": "1.7.1.24", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x/sqrt(x**2 + y**2).", "time": 1.0}
-{"number": "1.7.1.25", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**2 - y**2.", "time": 1.2}
+{"number": "1.7.1.20", "order": 1, "status": "verified", "solutions": ["Eq(asin(y(x)/sqrt(x**2 + y(x)**2)), C1 + Integral(f(_rho)/(2*_rho), (_rho, x**2 + y(x)**2)))"], "time": 5.5}
+{"number": "1.7.1.21", "order": 1, "status": "verified", "solutions": ["Eq(asinh(x/sqrt(-x**2 + y(x)**2)), C1 + Integral(-f(-_rho)/(2*_rho), (_rho, -x**2 + y(x)**2)))"], "time": 6.2}
+{"number": "1.7.1.22", "status": "timeout", "time": 20.1}
+{"number": "1.7.1.23", "status": "timeout", "time": 20.1}
+{"number": "1.7.1.24", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (x*f(x**2 + f1(x)**2)*g(x/sqrt(x**2 + f1(x)**2), f1(x)/sqrt(x**2 + f1(x)**2)) + f1(x))/(x - f(x**2 + f1(x)**2)*f1(x)*g(x/sqrt(x**2 + f1(x)**2), f1(x)/sqrt(x**2 + f1(x)**2))))", "time": 12.1}
+{"number": "1.7.1.25", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (x*f(x**2 - f1(x)**2)*g(x/sqrt(x**2 - f1(x)**2), f1(x)/sqrt(x**2 - f1(x)**2)) - f1(x))/(-x + f(x**2 - f1(x)**2)*f1(x)*g(x/sqrt(x**2 - f1(x)**2), f1(x)/sqrt(x**2 - f1(x)**2))))", "time": 12.6}
 {"number": "1.7.1.26", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), -g(x, f1(x))/f(x, f1(x)))", "time": 5.1}
-{"number": "1.7.2.1", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y*exp(lam*x).", "time": 0.2}
-{"number": "1.7.2.2", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x*exp(lam*y).", "time": 0.2}
-{"number": "1.7.2.3", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y**m*exp(al*x).", "time": 0.2}
-{"number": "1.7.2.4", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*exp(al*y).", "time": 0.3}
+{"number": "1.7.2.1", "order": 1, "status": "unverified", "solutions": ["Eq(log(y(x)), C1 + Integral(lam*f(exp(_rho*lam))/(lam*exp(_rho*lam) + f(exp(_rho*lam))), (_rho, x + log(y(x))/lam)))"], "time": 1.9}
+{"number": "1.7.2.2", "order": 1, "status": "verified", "solutions": ["Eq(y(x), C1 + Integral(f(_rho)/(_rho*lam*f(_rho) + 1), (_rho, x*exp(lam*y(x)))))"], "time": 1.7}
+{"number": "1.7.2.3", "order": 1, "status": "unsolved", "message": "al*f(_w0**m*exp(al*x))/(al + m*f(_w0**m*exp(al*x))) not written as a function of x + m*log(_w0)/al", "time": 1.9}
+{"number": "1.7.2.4", "order": 1, "status": "unsolved", "message": "n*f(x**n*exp(_w0*al))/(al*x*f(x**n*exp(_w0*al))*exp(_w0*al/n) + n*x*exp(_w0*al/n)) not written as a function of x*exp(_w0*al/n)", "time": 1.9}
 {"number": "1.7.2.5", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*exp(lam*f1(x)) + g(x))", "time": 7.2}
-{"number": "1.7.2.6", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*exp(y).", "time": 0.2}
-{"number": "1.7.2.7", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y**m*exp(al*x).", "time": 0.3}
+{"number": "1.7.2.6", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), -n/x + f(x)*g(x**n*exp(f1(x))))", "time": 1.4}
+{"number": "1.7.2.7", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), -al*f1(x)/m + f(x)*f1(x)**k*g(f1(x)**m*exp(al*x)))", "time": 2.7}
 {"number": "1.7.2.8", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*exp(lam*f1(x)) + g(x) + h(x)*exp(-lam*f1(x)))", "time": 11.4}
-{"number": "1.7.2.9", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*exp(al*x) + b*exp(be*y).", "time": 0.4}
-{"number": "1.7.2.10", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*exp(lam*x) + b + y.", "time": 0.3}
-{"number": "1.7.2.11", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*exp(al*y).", "time": 0.3}
-{"number": "1.7.2.12", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*exp(al*y).", "time": 0.4}
-{"number": "1.7.2.13", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*x + b*y.", "time": 0.9}
-{"number": "1.7.2.14", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*x + b*y.", "time": 0.9}
+{"number": "1.7.2.9", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(a*exp(al*x) + b*exp(be*f1(x)))*exp(al*x - be*f1(x)))", "time": 2.4}
+{"number": "1.7.2.10", "order": 1, "status": "verified", "solutions": ["Eq(-a*lam*x, C1 + Integral(-a*lam/f(_rho + b), (_rho, a*exp(lam*x) + y(x))))"], "time": 1.9}
+{"number": "1.7.2.11", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x**n*exp(al*f1(x)))/(x*f1(x)) - n/(al*x))", "time": 3.1}
+{"number": "1.7.2.12", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x**n*exp(al*f1(x)))/(x*f1(x)**2) - n/(al*x))", "time": 3.0}
+{"number": "1.7.2.13", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (-a*g(a*x + b*f1(x))*exp(al*f1(x)) + h(a*x + b*f1(x)))/(b*g(a*x + b*f1(x))*exp(al*f1(x)) + f(a*x + b*f1(x))))", "time": 9.8}
+{"number": "1.7.2.14", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (-a*g(a*x + b*f1(x))*exp(al*x) + h(a*x + b*f1(x)))/(b*g(a*x + b*f1(x))*exp(al*x) + f(a*x + b*f1(x))))", "time": 9.6}
 {"number": "1.7.2.15", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (-a*al - g(x)*exp(be*f1(x)))/(a*be + f(f1(x))*exp(al*x)))", "time": 51.3}
-{"number": "1.7.2.16", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*exp(al*y).", "time": 1.1}
-{"number": "1.7.2.17", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y**m*exp(al*x).", "time": 1.0}
+{"number": "1.7.2.16", "status": "timeout", "time": 20.1}
+{"number": "1.7.2.17", "status": "timeout", "time": 20.1}
 {"number": "1.7.2.18", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*sinh(lam*f1(x)) + g(x)*cosh(lam*f1(x)) + h(x))", "time": 9.4}
 {"number": "1.7.2.19", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), G(x) + f(x)*sinh(lam*f1(x))**2 + g(x)*cosh(lam*f1(x))**2 + h(x)*sinh(2*lam*f1(x)))", "time": 15.2}
 {"number": "1.7.2.20", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*sinh(lam*f1(x) + g(x)))", "time": 5.2}
 {"number": "1.7.2.21", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*cosh(lam*f1(x) + g(x)))", "time": 5.2}
-{"number": "1.7.2.22", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y**m*sinh(x).", "time": 0.3}
-{"number": "1.7.2.23", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*sinh(y).", "time": 0.3}
-{"number": "1.7.2.24", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y**m*cosh(x).", "time": 0.3}
-{"number": "1.7.2.25", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*cosh(y).", "time": 0.3}
+{"number": "1.7.2.22", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(f1(x)**m*sinh(x))*f1(x)*coth(x))", "time": 0.9}
+{"number": "1.7.2.23", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x**n*sinh(f1(x)))*tanh(f1(x))/x)", "time": 1.0}
+{"number": "1.7.2.24", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(f1(x)**m*cosh(x))*f1(x)*tanh(x))", "time": 0.9}
+{"number": "1.7.2.25", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x**n*cosh(f1(x)))*coth(f1(x))/x)", "time": 0.9}
 {"number": "1.7.3.1", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (f(x)*log(f1(x))**2 + g(x)*log(f1(x)) + h(x))*f1(x))", "time": 9.3}
-{"number": "1.7.3.2", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y**m*log(x).", "time": 0.3}
-{"number": "1.7.3.3", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*log(y).", "time": 0.2}
-{"number": "1.7.3.4", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(y)*log(x).", "time": 0.2}
-{"number": "1.7.3.5", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(x)*log(y).", "time": 0.2}
-{"number": "1.7.3.6", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*log(y).", "time": 0.3}
-{"number": "1.7.3.7", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*y**m.", "time": 0.3}
-{"number": "1.7.3.8", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*y**m.", "time": 0.3}
-{"number": "1.7.3.9", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*y**m.", "time": 0.9}
-{"number": "1.7.3.10", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*y**m.", "time": 0.9}
-{"number": "1.7.4.1", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y**m*cos(x).", "time": 0.3}
-{"number": "1.7.4.2", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y**m*sin(x).", "time": 0.3}
-{"number": "1.7.4.3", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y**m*cos(x).", "time": 0.3}
-{"number": "1.7.4.4", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y**m*sin(x).", "time": 0.2}
-{"number": "1.7.4.5", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*sin(y).", "time": 0.3}
-{"number": "1.7.4.6", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*cos(y).", "time": 0.3}
-{"number": "1.7.4.7", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*sin(y)/cos(y).", "time": 0.3}
-{"number": "1.7.4.8", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**n*cos(y)/sin(y).", "time": 0.3}
-{"number": "1.7.4.9", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y**m*sin(x)/cos(x).", "time": 0.3}
-{"number": "1.7.4.10", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt y**m*cos(x)/sin(x).", "time": 0.3}
+{"number": "1.7.3.2", "order": 1, "status": "unsolved", "message": "_w0**(m + 1)*f(_w0**m*log(x))/(_w0**m*_w0**(m + 1)*m*f(_w0**m*log(x))*log(x) + _w0**m*_w0) not written as a function of _w0**m*log(x)", "time": 2.0}
+{"number": "1.7.3.3", "order": 1, "status": "unsolved", "message": "n*x**(-n - 1)*f(x**n*log(_w0))/(n*log(_w0)*log(_w0)**(1/n) + x*x**(-n - 1)*f(x**n*log(_w0))*log(_w0)**(1/n)) not written as a function of x*log(_w0)**(1/n)", "time": 2.1}
+{"number": "1.7.3.4", "order": 1, "status": "verified", "solutions": ["Eq(y(x), C1 + Integral(f(_rho)/(_rho*f(_rho) + 1), (_rho, exp(y(x))*log(x))))"], "time": 1.4}
+{"number": "1.7.3.5", "order": 1, "status": "verified", "solutions": ["Eq(-x, C1 + Integral(-1/(_rho + f(_rho)), (_rho, exp(x)*log(y(x)))))"], "time": 1.4}
+{"number": "1.7.3.6", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (-n*log(f1(x)) + x*f(x)*g(x**n*log(f1(x))))*f1(x)/x)", "time": 1.7}
+{"number": "1.7.3.7", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x**n*f1(x)**m)*f1(x)/(x*log(f1(x))) - n*f1(x)/(m*x))", "time": 1.9}
+{"number": "1.7.3.8", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x**n*f1(x)**m)*f1(x)/(x*log(f1(x))**2) - n*f1(x)/(m*x))", "time": 2.0}
+{"number": "1.7.3.9", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (-n*g(x**n*f1(x)**m)*log(f1(x)) + h(x**n*f1(x)**m))*f1(x)/(x*(m*g(x**n*f1(x)**m)*log(f1(x)) + f(x**n*f1(x)**m))))", "time": 15.7}
+{"number": "1.7.3.10", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (-n*g(x**n*f1(x)**m)*log(x) + h(x**n*f1(x)**m))*f1(x)/(x*(m*g(x**n*f1(x)**m)*log(x) + f(x**n*f1(x)**m))))", "time": 15.9}
+{"number": "1.7.4.1", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), F(f(x)**m*cos(x))*f(x)**(m + 1)*sin(x))", "time": 1.6}
+{"number": "1.7.4.2", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), F(f(x)**m*sin(x))*f(x)**(m + 1)*cos(x))", "time": 1.8}
+{"number": "1.7.4.3", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(f1(x)**m*cos(x))*f1(x)*tan(x))", "time": 1.6}
+{"number": "1.7.4.4", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(f1(x)**m*sin(x))*f1(x)*cot(x))", "time": 1.5}
+{"number": "1.7.4.5", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x**n*sin(f1(x)))*tan(f1(x))/x)", "time": 1.5}
+{"number": "1.7.4.6", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x**n*cos(f1(x)))*cot(f1(x))/x)", "time": 1.6}
+{"number": "1.7.4.7", "order": 1, "status": "unsolved", "message": "multiple generators [(-sin(__w0)**2 + cos(__w0)**2 - 1)**(1/(2*n)), (1/cos(__w0))**(1/n)]\nNo algorithms are implemented to solve equation -__r + _x*(sqrt(2)/(2*cos(__w0)))**(1/n)*(-sin(__w0)**2 + cos(__w0)**2 - 1)**(1/(2*n))", "time": 4.5}
+{"number": "1.7.4.8", "order": 1, "status": "unsolved", "message": "multiple generators [(-sin(__w0)**2 + cos(__w0)**2 - 1)**(1/(2*n)), cos(__w0)**(1/n)]\nNo algorithms are implemented to solve equation -__r + _x*(sqrt(2)*cos(__w0))**(1/n)/(-sin(__w0)**2 + cos(__w0)**2 - 1)**(1/(2*n))", "time": 4.8}
+{"number": "1.7.4.9", "order": 1, "status": "unsolved", "message": "-f(_w0**m*tan(x))/(2*_w0**(2*m)*m*f(_w0**m*tan(x))*tan(x)**2 + 2*_w0**(2*m)*sin(2*x)*tan(x)**3 + 2*_w0**(2*m)*sin(2*x)*tan(x)) not written as a function of -_w0**(2*m)*tan(x)**2", "time": 10.2}
+{"number": "1.7.4.10", "order": 1, "status": "unsolved", "message": "_w0**(2*m)*f(_w0**m*cot(x))/(2*m*f(_w0**m*cot(x))*tan(x)**2 - 2*sin(2*x)*tan(x)**3 - 2*sin(2*x)*tan(x)) not written as a function of -tan(x)**2/_w0**(2*m)", "time": 10.9}
 {"number": "1.7.4.11", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*cos(a*f1(x)) + g(x)*sin(a*f1(x)) + h(x))", "time": 9.5}
 {"number": "1.7.4.12", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), G(x) + f(x)*cos(a*f1(x))**2 + g(x)*sin(a*f1(x))**2 + h(x)*sin(2*a*f1(x)))", "time": 16.1}
-{"number": "1.7.4.13", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*sin(x)/cos(x) + y.", "time": 0.4}
-{"number": "1.7.4.14", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt sin(x)*sin(y)/(cos(x)*cos(y)).", "time": 0.4}
-{"number": "1.7.4.15", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt sin(x)*sin(y).", "time": 0.3}
-{"number": "1.7.4.16", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt sin(x)*sin(y).", "time": 0.5}
-{"number": "1.7.4.17", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt sin(x)*sin(y)/(cos(x)*cos(y)).", "time": 0.8}
-{"number": "1.7.4.18", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**(2*n)*sin(y)/cos(y).", "time": 0.6}
+{"number": "1.7.4.13", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), -a*tan(x)**2 + f(a*tan(x) + f1(x)))", "time": 1.4}
+{"number": "1.7.4.14", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(tan(x)*tan(f1(x)))*sin(2*f1(x))/sin(2*x))", "time": 2.5}
+{"number": "1.7.4.15", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(sin(x)*sin(f1(x)))*tan(f1(x))*cot(x))", "time": 2.0}
+{"number": "1.7.4.16", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*g(sin(x)*sin(f1(x)))/cos(f1(x)) - tan(f1(x))/tan(x))", "time": 2.6}
+{"number": "1.7.4.17", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*g(tan(x)*tan(f1(x)))*cos(f1(x))**2 - sin(2*f1(x))/sin(2*x))", "time": 3.7}
+{"number": "1.7.4.18", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), -n*sin(2*f1(x))/x + f(x)*g(x**(2*n)*tan(f1(x)))*cos(f1(x))**2)", "time": 3.1}
 {"number": "1.7.4.19", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), (f(x)*tan(f1(x))**(m + 1) + g(x)*tan(f1(x)) + h(x)*tan(f1(x))**(1 - m))*cos(f1(x))**2)", "time": 52.2}
 {"number": "1.7.4.20", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*sin(lam*f1(x) + g(x)))", "time": 5.1}
 {"number": "1.7.4.21", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*cos(lam*f1(x) + g(x)))", "time": 5.4}
 {"number": "1.7.4.22", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*sin(lam*f1(x) + g(x))**2)", "time": 5.6}
 {"number": "1.7.4.23", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*cos(lam*f1(x) + g(x))**2)", "time": 6.5}
-{"number": "1.7.5.1", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(2*x)*sin(y)/cos(y).", "time": 0.5}
-{"number": "1.7.5.2", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(x)*cos(y).", "time": 0.3}
-{"number": "1.7.5.3", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(y)*sin(x).", "time": 0.2}
-{"number": "1.7.5.4", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(x)*sin(y).", "time": 0.2}
-{"number": "1.7.5.5", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(x)*cos(y).", "time": 0.3}
-{"number": "1.7.5.6", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(y)*cos(x).", "time": 0.3}
-{"number": "1.7.5.7", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(y)*sin(x).", "time": 0.2}
-{"number": "1.7.5.8", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(x)*sin(y)/cos(y).", "time": 0.3}
-{"number": "1.7.5.9", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(x)*cos(y)/sin(y).", "time": 0.3}
-{"number": "1.7.5.10", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(x)*sin(y).", "time": 0.3}
-{"number": "1.7.5.11", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(y)*cos(x).", "time": 0.3}
-{"number": "1.7.5.12", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(y)*sin(x)/cos(x).", "time": 0.3}
-{"number": "1.7.5.13", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(y)*cos(x)/sin(x).", "time": 0.3}
-{"number": "1.7.5.14", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt lam*x + log(y).", "time": 0.2}
-{"number": "1.7.5.15", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt lam*y + log(x).", "time": 0.2}
+{"number": "1.7.5.1", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(x)*g(exp(2*x)*tan(f1(x)))*cos(f1(x))**2 - sin(2*f1(x)))", "time": 2.5}
+{"number": "1.7.5.2", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), F(exp(x)*cos(f(x)))*exp(-x)/sin(f(x)))", "time": 1.3}
+{"number": "1.7.5.3", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), F(exp(f(x))*sin(x))*exp(f(x))*cos(x))", "time": 1.4}
+{"number": "1.7.5.4", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(exp(x)*sin(f1(x)))*tan(f1(x)))", "time": 1.3}
+{"number": "1.7.5.5", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(exp(x)*cos(f1(x)))*cot(f1(x)))", "time": 1.4}
+{"number": "1.7.5.6", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(exp(f1(x))*cos(x))*tan(x))", "time": 1.4}
+{"number": "1.7.5.7", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), f(exp(f1(x))*sin(x))*cot(x))", "time": 1.3}
+{"number": "1.7.5.8", "order": 1, "status": "unsolved", "message": "1/(2*f(exp(x)*tan(_w0))*exp(2*x)*sin(2*_w0)*tan(_w0)**3 + 2*f(exp(x)*tan(_w0))*exp(2*x)*sin(2*_w0)*tan(_w0) + 2*exp(2*x)*tan(_w0)**2) not written as a function of -exp(2*x)*tan(_w0)**2", "time": 2.5}
+{"number": "1.7.5.9", "order": 1, "status": "unverified", "solutions": ["Eq(x, C1 + Integral(1/(2*_rho*(2*f(I/sqrt(_rho)) - 1)), (_rho, -exp(-2*x)*tan(y(x))**2)))"], "time": 6.8}
+{"number": "1.7.5.10", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), F(exp(x)*sin(f(x)))*exp(-x)/cos(f(x)))", "time": 1.4}
+{"number": "1.7.5.11", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), F(exp(f(x))*cos(x))*exp(f(x))*sin(x))", "time": 1.3}
+{"number": "1.7.5.12", "order": 1, "status": "unsolved", "message": "-f(exp(_w0)*tan(x))/(2*f(exp(_w0)*tan(x))*exp(2*_w0)*tan(x)**2 + 2*exp(2*_w0)*sin(2*x)*tan(x)**3 + 2*exp(2*_w0)*sin(2*x)*tan(x)) not written as a function of -exp(2*_w0)*tan(x)**2", "time": 2.4}
+{"number": "1.7.5.13", "order": 1, "status": "unverified", "solutions": ["Eq(y(x), C1 + Integral(-f(I/sqrt(_rho))/(2*_rho*(f(I/sqrt(_rho)) - 2)), (_rho, -exp(-2*y(x))*tan(x)**2)))"], "time": 5.6}
+{"number": "1.7.5.14", "order": 1, "status": "unverified", "solutions": ["Eq(log(y(x)), C1 + Integral(lam*f(_rho*lam)/(lam*exp(_rho*lam) + f(_rho*lam)), (_rho, x + log(y(x))/lam)))"], "time": 2.0}
+{"number": "1.7.5.15", "order": 1, "status": "unverified", "solutions": ["Eq(y(x), C1 + Integral(f(log(_rho))/(_rho*lam*f(log(_rho)) + 1), (_rho, x*exp(lam*y(x)))))"], "time": 1.7}
 {"number": "1.8.1.1", "order": 1, "status": "unverified", "solutions": ["Eq(y(x), C1 + Integral(-f(_rho), (_rho, x)))", "Eq(y(x), C1 + Integral(-g(_rho), (_rho, x)))"], "time": 0.4}
 {"number": "1.8.1.2", "order": 1, "status": "error", "message": "TypeError: 'property' object is not iterable", "time": 3.8}
-{"number": "1.8.1.3", "order": 1, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt x**2 + y**2.", "time": 22.2}
+{"number": "1.8.1.3", "status": "timeout", "time": 20.0}
 {"number": "1.8.1.4", "status": "timeout", "time": 60.1}
 {"number": "1.8.1.5", "status": "timeout", "time": 60.1}
 {"number": "1.8.1.6", "status": "timeout", "time": 60.0}
@@ -2203,29 +2203,29 @@
 {"number": "2.1.9.88", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), a**2*Derivative(f(_r), _r)**2/f(_r)**2 - f1(_r)**2 - Derivative(f(_r), _r)**2 - Derivative(f(_r), (_r, 3))/(2*Derivative(f(_r), _r)) + 3*Derivative(f(_r), (_r, 2))**2/(4*Derivative(f(_r), _r)**2) - Derivative(f(_r), _r)**2/(4*", "time": 14.0}
 {"number": "2.1.9.89", "status": "timeout", "time": 20.0}
 {"number": "2.1.9.90", "status": "timeout", "time": 20.1}
-{"number": "2.1.10.1", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt 1/x.", "time": 1.0}
-{"number": "2.1.10.2", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*x/(c*x + d) + b/(c*x + d).", "time": 5.2}
-{"number": "2.1.10.3", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*x**n + b.", "time": 3.4}
+{"number": "2.1.10.1", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -f1(_r)**2 - f(1/_r)/_r**4)", "time": 4.8}
+{"number": "2.1.10.2", "status": "timeout", "time": 20.0}
+{"number": "2.1.10.3", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-_r**(2*n)*f(_r**n*a + b) - _r**2*f1(_r)**2 + n**2/4 - 1/4)/_r**2)", "time": 10.0}
 {"number": "2.1.9.91", "status": "timeout", "time": 20.0}
 {"number": "2.1.10.4", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -(_r**2*(f(_r) + f1(_r))*f1(_r) + _r*(a*f1(_r) + g(_r)) + b)/_r**2)", "time": 16.1}
 {"number": "2.1.10.5", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-_r*f(_r)*f1(_r)**2 - f1(_r)*g(_r) - h(_r))/(_r*f(_r)))", "time": 15.3}
-{"number": "2.1.10.7", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*exp(lam*x) + b.", "time": 1.6}
-{"number": "2.1.10.8", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt exp(lam*x).", "time": 1.5}
-{"number": "2.1.10.9", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt cosh(lam*x)/sinh(lam*x).", "time": 6.6}
+{"number": "2.1.10.7", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), lam**2/4 - f(a*exp(_r*lam) + b)*exp(2*_r*lam) - f1(_r)**2)", "time": 8.3}
+{"number": "2.1.10.8", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -f(exp(_r*lam))*f1(_r) - f1(_r)**2 - g(exp(_r*lam)))", "time": 16.3}
+{"number": "2.1.10.9", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), lam**2 - f(1/tanh(_r*lam))/sinh(_r*lam)**4 - f1(_r)**2)", "time": 13.2}
 {"number": "2.1.10.6", "status": "timeout", "time": 20.1}
-{"number": "2.1.10.10", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt sinh(lam*x)/cosh(lam*x).", "time": 6.5}
-{"number": "2.1.10.11", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*exp(lam*x)/(c*exp(lam*x) + d) +\nb/(c*exp(lam*x) + d).", "time": 10.1}
+{"number": "2.1.10.10", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), lam**2 - f(tanh(_r*lam))/cosh(_r*lam)**4 - f1(_r)**2)", "time": 13.6}
+{"number": "2.1.10.11", "status": "timeout", "time": 20.0}
 {"number": "2.1.10.12", "status": "timeout", "time": 20.1}
-{"number": "2.1.10.14", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt a*log(x) + b.", "time": 1.3}
-{"number": "2.1.10.15", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt log(a*x/(x + 1) - a/(x + 1)).", "time": 2.4}
+{"number": "2.1.10.14", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-_r**2*f1(_r)**2 - f(a*log(_r) + b) - 1/4)/_r**2)", "time": 5.7}
+{"number": "2.1.10.15", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-_r**4*f1(_r)**2 + 2*_r**2*f1(_r)**2 - f(log(a*(_r - 1)/(_r + 1))) - f1(_r)**2)/(_r**4 - 2*_r**2 + 1))", "time": 11.9}
 {"number": "2.1.10.13", "status": "timeout", "time": 20.0}
 {"number": "2.1.10.16", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt log(x).", "time": 2.7}
-{"number": "2.1.10.17", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt cos(lam*x)/sin(lam*x).", "time": 17.8}
-{"number": "2.1.10.18", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt sin(lam*x)/cos(lam*x).", "time": 17.9}
+{"number": "2.1.10.17", "status": "timeout", "time": 20.0}
+{"number": "2.1.10.18", "status": "timeout", "time": 20.0}
 {"number": "2.1.10.19", "status": "timeout", "time": 20.0}
 {"number": "2.1.10.20", "status": "timeout", "time": 20.0}
-{"number": "2.1.10.22", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt b + atan(x).", "time": 1.8}
-{"number": "2.1.10.23", "order": 2, "status": "error", "message": "ValueError: \nCan't calculate derivative wrt b + acot(x).", "time": 1.8}
+{"number": "2.1.10.22", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-_r**4*f1(_r)**2 - 2*_r**2*f1(_r)**2 - f(b + atan(_r)) - f1(_r)**2)/(_r**4 + 2*_r**2 + 1))", "time": 10.4}
+{"number": "2.1.10.23", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), (-_r**4*f1(_r)**2 - 2*_r**2*f1(_r)**2 - f(b + acot(_r)) - f1(_r)**2)/(_r**4 + 2*_r**2 + 1))", "time": 10.5}
 {"number": "2.1.10.24", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -f(_r) - f1(_r)**2)", "time": 3.8}
 {"number": "2.1.10.21", "status": "timeout", "time": 20.0}
 {"number": "2.2.1.1a", "status": "timeout", "time": 20.1}
@@ -2440,8 +2440,8 @@
 {"number": "2.4.2.106", "order": 2, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: A/x**3 + B/(sqrt(_w0)*x**2)", "time": 0.1}
 {"number": "2.4.2.107", "order": 2, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: A + B*x/_w0**2", "time": 0.1}
 {"number": "2.4.2.108", "order": 2, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: A/x**3 + B/(_w0**2*x**2)", "time": 0.1}
-{"number": "2.5.2.1", "order": 2, "status": "error", "message": "TypeError: cannot determine truth value of Relational: 2*m/(l - 2) + 2/(l - 2) < -m/(l - 2) - 1/(l - 2)", "time": 4.7}
-{"number": "2.5.2.2", "order": 2, "status": "error", "message": "TypeError: cannot determine truth value of Relational: _n < 1/(_l - 1)", "time": 5.1}
+{"number": "2.5.2.1", "status": "timeout", "time": 20.0}
+{"number": "2.5.2.2", "status": "timeout", "time": 20.0}
 {"number": "2.5.2.4", "order": 2, "status": "verified", "solutions": ["Eq(log(y(x)), C2 + Integral(Piecewise((-n/(_rho**(n + 1)*A - _rho*n - _rho + C1*n + C1) - 1/(_rho**(n + 1)*A - _rho*n - _rho + C1*n + C1), (n > -1) | (n < -1)), (-1/(-_rho + A*log(_rho) + C1), True)), (_rho, x)))"], "time": 7.9}
 {"number": "2.5.2.5", "order": 2, "status": "verified", "solutions": ["Eq(log(x), C2 + Integral(Piecewise((m/(_rho**(m + 1)*A + _rho*m + _rho - C1*m - C1) + 1/(_rho**(m + 1)*A + _rho*m + _rho - C1*m - C1), (m > -1) | (m < -1)), (1/(_rho + A*log(_rho) - C1), True)), (_rho, y(x))))"], "time": 5.3}
 {"number": "2.5.2.3", "status": "timeout", "time": 20.1}
@@ -2470,7 +2470,7 @@
 {"number": "2.5.2.28", "status": "timeout", "time": 20.0}
 {"number": "2.5.2.30", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (128*_r**(149/2)*A*f(_r)**8 + 448*_r**(147/2)*A*f(_r)**7 + 672*_r**(145/2)*A*f(_r)**6 + 560*_r**(143/2)*A*f(_r)**5 + 280*_r**(141/2)*A*f(_r)**4 + 84*_r**(139/2)*A*f(_r)**3 + 14*_r**(137/2)*A*f(_r)**2 + _r**(135/2)*A*f(_r) + 256", "time": 2.4}
 {"number": "2.5.2.31", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r**(23/2)*A*f(_r)**8 - 7*_r**(21/2)*A*f(_r)**7 + 21*_r**(19/2)*A*f(_r)**6 - 35*_r**(17/2)*A*f(_r)**5 + 35*_r**(15/2)*A*f(_r)**4 - 21*_r**(13/2)*A*f(_r)**3 + 7*_r**(11/2)*A*f(_r)**2 - _r**(9/2)*A*f(_r) + 2*_r**13*f(_r)**8 - 17", "time": 2.4}
-{"number": "2.5.2.29", "order": 2, "status": "error", "message": "RecursionError: maximum recursion depth exceeded", "time": 13.3}
+{"number": "2.5.2.29", "status": "timeout", "time": 20.0}
 {"number": "2.5.2.33", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**(27/2)*A*sqrt(-f(_r)/(_r*f(_r) - 1))*f(_r)**11 + 11*_r**(25/2)*A*sqrt(-f(_r)/(_r*f(_r) - 1))*f(_r)**10 - 55*_r**(23/2)*A*sqrt(-f(_r)/(_r*f(_r) - 1))*f(_r)**9 + 165*_r**(21/2)*A*sqrt(-f(_r)/(_r*f(_r) - 1))*f(_r)**8 - 330*_", "time": 9.5}
 {"number": "2.5.2.34", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), 3*_r*f(_r)**3/4 + 2*f(_r)**2 + A*f(_r)**3/_r**(5/3))", "time": 0.8}
 {"number": "2.5.2.35", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (50388480*_r**(29/3)*f(_r)**11 + 85660416*_r**(26/3)*f(_r)**10 + 63825408*_r**(23/3)*f(_r)**9 + 27433728*_r**(20/3)*f(_r)**8 + 7511616*_r**(17/3)*f(_r)**7 + 1360800*_r**(14/3)*f(_r)**6 + 163296*_r**(11/3)*f(_r)**5 + 12528*_r**(", "time": 5.8}
@@ -2491,7 +2491,7 @@
 {"number": "2.5.2.48", "status": "timeout", "time": 20.0}
 {"number": "2.5.2.51", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -5**(3/4)*_r**4*A*(-f(_r)/(_r*f(_r) - 5))**(7/4)*f(_r)**3/25 + 3*5**(3/4)*_r**3*A*(-f(_r)/(_r*f(_r) - 5))**(7/4)*f(_r)**2/5 - 3*5**(3/4)*_r**2*A*(-f(_r)/(_r*f(_r) - 5))**(7/4)*f(_r) + 5*5**(3/4)*_r*A*(-f(_r)/(_r*f(_r) - 5))**(7", "time": 1.1}
 {"number": "2.5.2.50", "order": 2, "status": "unverified", "solutions": ["Eq(y(x), C2 + Integral(16*(-_rho**2/(3*_rho**2*A - C1**2))**(4/3)/_rho**(8/3), (_rho, x)))", "Eq(y(x), C2 + Integral(16*(-_rho**2/(3*_rho**2*A + C1**2))**(4/3)/_rho**(8/3), (_rho, x)))", "Eq(y(x), C2 + Integral((-_rho**2/(3*_rho**2*A - C1**2))**(4/3)*(1 - sqrt(3)*I)**4/_rho**(8/3), (_rho, x)))", "Eq(y(x), C2 + Integral((-_rho**2/(3*_rho**2*A - C1**2))**(4/3)*(1 + sqrt(3)*I)**4/_rho**(8/3), (_rho, x)))", "Eq(y(x), C2 + Integral((-_rho**2/(3*_rho**2*A + C1**2))**(4/3)*(1 - sqrt(3)*I)**4/_rho**(8/3), (_rho, x)))", "Eq(y(x), C2 + Integral((-_rho**2/(3*_rho**2*A + C1**2))**(4/3)*(1 + sqrt(3)*I)**4/_rho**(8/3), (_rho, x)))"], "time": 13.4}
-{"number": "2.5.2.53", "order": 2, "status": "error", "message": "HeuristicGCDFailed: no luck", "time": 1.6}
+{"number": "2.5.2.53", "status": "timeout", "time": 20.0}
 {"number": "2.5.2.52", "status": "timeout", "time": 20.1}
 {"number": "2.5.2.54", "status": "timeout", "time": 20.0}
 {"number": "2.5.2.55", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C2 + Integral(-sqrt(6)*sqrt(-_rho**3*C1**3/(A*(_rho**3 - C1**3)))/2, (_rho, x)))", "Eq(y(x), C2 + Integral(sqrt(6)*sqrt(-_rho**3*C1**3/(A*(_rho**3 - C1**3)))/2, (_rho, x)))"], "time": 8.3}
@@ -2513,7 +2513,7 @@
 {"number": "2.5.2.72", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (3874204890*_r**(29/3)*f(_r)**11 - 4261625379*_r**(26/3)*f(_r)**10 + 2066242608*_r**(23/3)*f(_r)**9 - 580333572*_r**(20/3)*f(_r)**8 + 104162436*_r**(17/3)*f(_r)**7 - 12400290*_r**(14/3)*f(_r)**6 + 979776*_r**(11/3)*f(_r)**5 - 4", "time": 5.8}
 {"number": "2.5.2.71", "status": "timeout", "time": 20.1}
 {"number": "2.5.2.74", "order": 2, "status": "verified", "solutions": ["ParametricSolution(parameter=_p, x=sqrt((C2 + Integral(9*sqrt(A**2*(-_rho**(9/2)*C1**3 + _rho**(3/2)*C1**6 - _rho**6*sqrt(C1**3) + _rho**3*C1**3*sqrt(C1**3))/(_rho**6 - 2*_rho**3*C1**3 + C1**6))/20, (_rho, _p)))**4*(-9*_p*sqrt(A**2*(-_p**(9/2)*C1**3 + _p**(3/2)*C1**6 - _p**6*sqrt(C1**3) + _p**3*C1**", "ParametricSolution(parameter=_p, x=sqrt(-(C2 + Integral(-9*sqrt(-A**2*(_rho**(9/2)*C1**3 - _rho**(3/2)*C1**6 - _rho**6*sqrt(C1**3) + _rho**3*C1**3*sqrt(C1**3))/(_rho**6 - 2*_rho**3*C1**3 + C1**6))/20, (_rho, _p)))**4*(9*_p*sqrt(-A**2*(_p**(9/2)*C1**3 - _p**(3/2)*C1**6 - _p**6*sqrt(C1**3) + _p**3*C1*", "ParametricSolution(parameter=_p, x=sqrt(-(C2 + Integral(-9*sqrt(-A**2*(_rho**(9/2)*C1**3 - _rho**(3/2)*C1**6 + _rho**6*sqrt(C1**3) - _rho**3*C1**3*sqrt(C1**3))/(_rho**6 - 2*_rho**3*C1**3 + C1**6))/20, (_rho, _p)))**4*(9*_p*sqrt(-A**2*(_p**(9/2)*C1**3 - _p**(3/2)*C1**6 + _p**6*sqrt(C1**3) - _p**3*C1*"], "time": 54.9}
-{"number": "2.5.2.75", "status": "crash", "time": 6.7}
+{"number": "2.5.2.75", "status": "timeout", "time": 20.1}
 {"number": "2.5.2.73", "order": 2, "status": "unverified", "solutions": ["Eq(y(x), C2 + Integral(10*10**(2/3)*(-_rho**2/(3*_rho**2*A - C1**2))**(5/3)/_rho**(10/3), (_rho, x)))", "Eq(y(x), C2 + Integral(5*10**(2/3)*(-_rho**2/(3*_rho**2*A - C1**2))**(5/3)*(-1 - sqrt(3)*I)/_rho**(10/3), (_rho, x)))", "Eq(y(x), C2 + Integral(5*10**(2/3)*(-_rho**2/(3*_rho**2*A - C1**2))**(5/3)*(-1 + sqrt(3)*I)/_rho**(10/3), (_rho, x)))"], "time": 13.1}
 {"number": "2.5.2.77", "order": 2, "status": "verified", "solutions": ["Eq(y(x), C2 + Integral(-sqrt(6)*sqrt(-1/(A*(_rho**3 - C1**3)))/2, (_rho, x)))", "Eq(y(x), C2 + Integral(sqrt(6)*sqrt(-1/(A*(_rho**3 - C1**3)))/2, (_rho, x)))"], "time": 5.6}
 {"number": "2.5.2.78", "order": 2, "status": "unverified", "solutions": ["Eq(x, C2 + Integral(2*6**(1/3)*(_rho**2/(A*(_rho**2 - C1**2)))**(2/3)/(3*_rho**(4/3)), (_rho, y(x))))", "Eq(x, C2 + Integral((_rho**2/(A*(_rho**2 - C1**2)))**(2/3)*(-6**(1/3) - 2**(1/3)*3**(5/6)*I)/(3*_rho**(4/3)), (_rho, y(x))))", "Eq(x, C2 + Integral((_rho**2/(A*(_rho**2 - C1**2)))**(2/3)*(-6**(1/3) + 2**(1/3)*3**(5/6)*I)/(3*_rho**(4/3)), (_rho, y(x))))"], "time": 4.1}
@@ -3036,7 +3036,7 @@
 {"number": "2.8.1.67", "status": "timeout", "time": 20.0}
 {"number": "2.8.1.70", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**n*b*(f(_r)*exp(-_r*a))**m*exp(_r*a) + 2*a*f(_r))", "time": 0.5}
 {"number": "2.8.1.71", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), _r**n*b*(f(_r)*exp(_r**2*a/2))**m*exp(-_r**2*a/2) - 2*_r*a*f(_r))", "time": 0.7}
-{"number": "2.8.1.69", "order": 2, "status": "error", "message": "TypeError: cannot determine truth value of Relational: 2*_m/(_m - 1) < _n/(_m - 1)", "time": 7.1}
+{"number": "2.8.1.69", "status": "timeout", "time": 20.0}
 {"number": "2.8.1.73", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**n*a*((-_r*f(_r) + 1)/f(_r))**m - 1)*f(_r)**2)", "time": 0.4}
 {"number": "2.8.1.72", "order": 2, "status": "unverified", "solutions": ["Eq(-1/x, C2 + Integral(exp(-a*n*Integral((_rho**(-n/(m - 2) - 1/(m - 2)))**(m/(n + 1) - 2/(n + 1))/(_rho**(2*n/(m - 2) + 2/(m - 2))*n*(_rho**(-n/(m - 2) - 1/(m - 2)))**m + _rho**(2*n/(m - 2) + 2/(m - 2))*(_rho**(-n/(m - 2) - 1/(m - 2)))**m + a*m - 2*a), (_rho, _w0**(-m/(n + 1) + 2/(n + 1))*_rho)) - "], "time": 4.7}
 {"number": "2.8.1.74", "status": "timeout", "time": 20.0}
@@ -3640,7 +3640,7 @@
 {"number": "2.9.6.22", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), F(_r, f(_r)*exp(exp(_r)))*exp(-exp(_r)) - 2*f(_r)*exp(_r))", "time": 0.5}
 {"number": "2.9.6.23", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), F(_r, f(_r)*sinh(_r)**2)/sinh(_r) - 2*f(_r)/tanh(_r))", "time": 1.1}
 {"number": "2.9.6.24", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -(-F(_r, f(_r)*cosh(_r)**2) + 2*f(_r)*sinh(_r))/cosh(_r))", "time": 1.2}
-{"number": "2.9.6.5", "order": 2, "status": "error", "message": "OverflowError: int too large to convert to float", "time": 19.4}
+{"number": "2.9.6.5", "status": "timeout", "time": 20.0}
 {"number": "2.9.6.25", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), -_r*a**3*F(b*log(_r), -_r*b*f(_r)/(_r*a*f(_r) - b))*f(_r)**3/b**3 + _r*a**2*f(_r)**3/b**2 + 3*a**2*F(b*log(_r), -_r*b*f(_r)/(_r*a*f(_r) - b))*f(_r)**2/b**2 - 2*a*f(_r)**2/b - 3*a*F(b*log(_r), -_r*b*f(_r)/(_r*a*f(_r) - b))*f(_r)", "time": 1.3}
 {"number": "2.9.6.26", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (a**3*(F(_r*a, a*f(_r)/(a - b*f(_r))) - f(_r)**2) + a**2*b*(-3*F(_r*a, a*f(_r)/(a - b*f(_r))) + f(_r)**2)*f(_r) + 3*a*b**2*F(_r*a, a*f(_r)/(a - b*f(_r)))*f(_r)**2 - b**3*F(_r*a, a*f(_r)/(a - b*f(_r)))*f(_r)**3)/a**3)", "time": 1.8}
 {"number": "2.9.6.27", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), F(_r, f(_r)*sin(_r)**2)/sin(_r) - 2*f(_r)/tan(_r))", "time": 1.3}
@@ -4548,8 +4548,8 @@
 {"number": "3.2.3.8", "order": 3, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-4096*_r**(17/2)*f(_r)**10 + 16384*_r**(15/2)*f(_r)**9 - 28672*_r**(13/2)*f(_r)**8 + 28672*_r**(11/2)*f(_r)**7 - 17920*_r**(9/2)*f(_r)**6 + 7168*_r**(7/2)*f(_r)**5 - 1792*_r**(5/2)*f(_r)**4 + 256*_r**(3/2)*f(_r)**3 - 16*sqrt(_", "time": 3.3}
 {"number": "3.2.3.9", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -_w0**3 + 3*_w1**2/_w0 - _w0**4*A/sqrt(_r)", "time": 0.7}
 {"number": "3.2.3.6", "status": "timeout", "time": 20.0}
-{"number": "3.2.4.1", "order": 3, "status": "error", "message": "TypeError: cannot determine truth value of Relational: 2*ga/(de - 2) + 2/(de - 2) < -ga/(de - 2) - 1/(de - 2)", "time": 9.6}
-{"number": "3.2.4.3", "order": 3, "status": "error", "message": "TypeError: cannot determine truth value of Relational: ga + 1 < ga/2 + 1/2", "time": 4.4}
+{"number": "3.2.4.1", "status": "timeout", "time": 20.0}
+{"number": "3.2.4.3", "order": 3, "status": "unsolved", "message": "Eq((ga - 3)*log(_r)/2, C2 + (ga - 3)*(-log(_r**(5/2 - ga/2)*_w0)/(ga + 1) + log(_r**(5 - ga)*_w0**2 + (-ga - 1)/(2*A))/(2*(ga + 1)))) not solved for the derivative", "time": 10.6}
 {"number": "3.2.4.2", "order": 3, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (2*_r**4*A*de**2*((-_r*be*f(_r) + _r*de*f(_r) - 2*_r*f(_r) - 2*de + 2)/(2*_r**3*(de - 1)*f(_r)))**de*f(_r)**2 - 4*_r**4*A*de*((-_r*be*f(_r) + _r*de*f(_r) - 2*_r*f(_r) - 2*de + 2)/(2*_r**3*(de - 1)*f(_r)))**de*f(_r)**2 + 2*_r**4", "time": 7.6}
 {"number": "3.2.4.4", "order": 3, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r**4*A*de**2*((_r*de*f(_r) - 3*_r*f(_r) - 2*de + 2)/(2*_r**3*(de - 1)*f(_r)))**de*f(_r)**2 - 2*_r**4*A*de*((_r*de*f(_r) - 3*_r*f(_r) - 2*de + 2)/(2*_r**3*(de - 1)*f(_r)))**de*f(_r)**2 + _r**4*A*((_r*de*f(_r) - 3*_r*f(_r) - 2*", "time": 4.2}
 {"number": "3.2.4.6", "order": 3, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-8*_r**(2*be + 1)*A*be**3 - 24*_r**(2*be + 1)*A*be**2 - 24*_r**(2*be + 1)*A*be - 8*_r**(2*be + 1)*A + 12*_r**(2*be + 2)*A*be**3*f(_r) + 12*_r**(2*be + 2)*A*be**2*f(_r) - 12*_r**(2*be + 2)*A*be*f(_r) - 12*_r**(2*be + 2)*A*f(_r)", "time": 4.9}
@@ -4871,8 +4871,8 @@
 {"number": "3.4.1.66", "order": 3, "status": "verified", "solutions": ["Eq(y(x), exp((C1*x**2 + C2*x + C3 + a*x**(n + 3))/((n + 1)*(n + 2)*(n + 3))))"], "time": 5.2}
 {"number": "3.4.1.68", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (_w0**3*_r*_w1*a - _w0**6*b + _w0**4*a + 2*_w1**2)/_w0", "time": 0.2}
 {"number": "3.4.1.69", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (-_r**2*_w0**6*a - _w0**6*_r*b - _w0**6*c - _w0**4*lam + 5*_w1**2)/(2*_w0)", "time": 0.2}
-{"number": "3.4.1.70", "order": 3, "status": "error", "message": "TypeError: cannot determine truth value of Relational: n < n/2", "time": 3.9}
-{"number": "3.4.1.71", "order": 3, "status": "error", "message": "TypeError: cannot determine truth value of Relational: n/2 < n", "time": 4.0}
+{"number": "3.4.1.70", "order": 3, "status": "unsolved", "message": "Eq((4 - n)*log(_r)/2, C2 + (4 - n)*(-log(_r**(3 - n/2)*_w0)/(n - 3) + log(_r**(6 - n)*_w0**2 + (3 - n)/a)/(2*(n - 3)))) not solved for the derivative", "time": 10.1}
+{"number": "3.4.1.71", "order": 3, "status": "unsolved", "message": "Eq((4 - n)*log(_r)/2, C2 + (4 - n)*(-log(_r**(3 - n/2)*_w0)/(n - 3) + log(_r**(6 - n)*_w0**2 + (3 - n)/a)/(2*(n - 3)))) not solved for the derivative", "time": 10.2}
 {"number": "3.4.1.67", "status": "timeout", "time": 20.0}
 {"number": "3.4.1.73", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w1**2*(_w0**m*_w1**2*b + a*x**n) + 3*_w2**2)/(2*_w1)", "time": 1.4}
 {"number": "3.4.1.74", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (-_r**m*_w0**6*b*(1/_w0)**(7/2) - _r**n*_w0**2*a + 3*_w1**2)/(2*_w0)", "time": 0.5}
