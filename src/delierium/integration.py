@@ -104,6 +104,11 @@ from delierium.ode_classes import (
     abel_first_solution,
     abel_second_coefficients,
     abel_second_solution,
+    curve_satisfies,
+    emden_fowler_back,
+    emden_fowler_image,
+    emden_fowler_parameters,
+    emden_fowler_path,
     riccati_coefficients,
     riccati_solution,
 )
@@ -964,6 +969,10 @@ def integrate_ode(
         or _first_order_by_inherited(ode, dependent, independent)
     ):
         return first_order
+    if generators is None and (
+        transformed := _second_order_by_emden_fowler(ode, dependent, independent)
+    ):
+        return transformed
     symmetries = None
     if ode_order(_equation(ode), dependent) in (2, 3):
         from delierium.symmetries import LieSymmetries  # pylint: disable=import-outside-toplevel
@@ -1048,6 +1057,74 @@ def _first_order_by_class(ode: Expr | Eq, dependent: Expr, independent: Symbol) 
     elif (second := abel_second_coefficients(rhs, w[0])) is not None:
         solution = abel_second_solution(second, independent, dependent, constant, quadrature)
     return [] if solution is None else [solution]
+
+
+def _curve(solution: Solution, y: Expr, x: Symbol) -> tuple[Symbol, Expr, Expr] | None:
+    """A solution as a curve (parameter, x, y): y = f(x) with the parameter
+    x, x = g(y) with the parameter y; None for other relations.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _, X, Y = _curve(Eq(y, x**2), y, x)
+    >>> Y == X**2
+    True
+    """
+    if isinstance(solution, ParametricSolution):
+        return solution.parameter, solution.x, solution.y
+    p = Dummy("p")
+    lhs, rhs = solution.lhs, solution.rhs
+    if lhs == y and not rhs.has(y):
+        return p, p, rhs.subs(x, p)
+    if lhs == x and not (g := rhs.subs(y, p)).has(x):
+        return p, g, p
+    return None
+
+
+def _second_order_by_emden_fowler(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol
+) -> list[Solution]:
+    """A generalized Emden-Fowler equation y'' = A x**n y**m y'**l mapped by
+    discrete transformations (ode_classes.emden_fowler_path, #218) to an
+    autonomous or y-free one, that solved, and its solutions mapped back as
+    curves. [] if it is no such equation, no chain reaches one, or a step
+    fails.
+
+    >>> from sympy import Function, Rational, symbols
+    >>> x, A = symbols("x A")
+    >>> y = Function("y")(x)
+    >>> ode = y.diff(x, 2) - A * x**-5 * y**2
+    >>> [type(s).__name__ for s in _second_order_by_emden_fowler(ode, y, x)]
+    ['ParametricSolution', 'ParametricSolution']
+    """
+    try:
+        _, w, branches = _solved(ode, dependent, independent)
+    except (NotImplementedError, ValueError):
+        return []
+    if len(w) != 3 or len(branches) != 1:
+        return []
+    parameters = emden_fowler_parameters(branches[0], independent, w[0], w[1])
+    if parameters is None or (path := emden_fowler_path(parameters)) is None:
+        return []
+    A, n, m, l = emden_fowler_image(parameters, path)
+    image = dependent.diff(independent, 2) - (
+        A * independent**n * dependent**m * dependent.diff(independent) ** l
+    )
+    try:
+        solutions = integrate_ode(image, dependent, independent)
+    except NotImplementedError:
+        return []
+    result: list[Solution] = []
+    for solution in solutions:
+        curve = _curve(solution, dependent, independent)
+        if curve is None:
+            return []
+        back = emden_fowler_back(curve, path)
+        # the fractional powers of the back transformation: a curve may lie
+        # on another branch of them
+        if curve_satisfies(_equation(ode), back, independent, dependent, 2):
+            result.append(ParametricSolution(*back))
+    return result
 
 
 def _first_order_by_inherited(

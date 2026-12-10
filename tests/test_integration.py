@@ -4,6 +4,7 @@ solutions (#43)."""
 
 import random
 
+import mpmath
 import pytest
 from sympy import (
     Derivative,
@@ -15,6 +16,7 @@ from sympy import (
     Symbol,
     checkodesol,
     exp,
+    lambdify,
     log,
     nsolve,
     simplify,
@@ -29,25 +31,26 @@ x, y_ = symbols("x y")
 y = Function("y")(x)
 
 
-def _antiderivatives(F):
-    """F with each antiderivative Integral(f, (r, x)) replaced by a function
-    J_k(x), and the rules J_k'(x) -> f(x); in f too (nested integrals)."""
+def _antiderivatives(expressions, t=x):
+    """The expressions with each antiderivative Integral(f, (r, t)) replaced
+    by a function J_k(t), and the rules J_k'(t) -> f(t); in f too (nested
+    integrals)."""
     functions, replacement, rules = {}, {}, {}
 
     def replaced(e):
-        found = [i for i in e.atoms(Integral) if i.limits == ((i.variables[0], x),)]
+        found = [i for i in e.atoms(Integral) if i.limits == ((i.variables[0], t),)]
         for integral in sorted(found, key=str):
             (r,) = integral.variables
             # constant factors out: Integral(a f) and a Integral(f) are one J
             factor, f = integral.function.as_independent(r, as_Add=False)
-            key = Integral(f, (r, x))
+            key = Integral(f, (r, t))
             if key not in functions:
-                functions[key] = J = Function(f"J{len(functions)}")(x)
-                rules[J.diff(x)] = replaced(f.subs(r, x))
+                functions[key] = J = Function(f"J{len(functions)}")(t)
+                rules[J.diff(t)] = replaced(f.subs(r, t))
             replacement[integral] = factor * functions[key]
         return e.xreplace(replacement)
 
-    return replaced(F), rules
+    return [replaced(e) for e in expressions], rules
 
 
 def _as_symbols(expressions, rules):
@@ -63,14 +66,60 @@ def _as_symbols(expressions, rules):
     return expressions
 
 
+def _parametric_residual(ode, curve, order, points):
+    """residual for a ParametricSolution: y', y'', ... as quotients of
+    derivatives by the parameter p; antiderivatives in p as in residual."""
+    p = curve.parameter
+    (X, Y), rules = _antiderivatives([curve.x, curve.y], p)
+
+    def dp(e):
+        return e.diff(p).subs(rules)
+
+    derivatives = [Y]
+    for _ in range(order):
+        derivatives.append(dp(derivatives[-1]) / dp(X))
+    e = ode
+    for k in range(order, 0, -1):
+        e = e.subs(Derivative(y, (x, k)), derivatives[k])
+    (e,) = _as_symbols([e.subs(y, Y).subs(x, X)], rules)
+    # the principal branches of fractional powers hold on part of the curve
+    # (Emden-Fowler, #218, y = s**2 in sqrt(y) = s): enough points where it
+    # vanishes, a wrong curve vanishes nowhere
+    variables = sorted(e.free_symbols, key=str)
+    # lambdify: evalf on the large curves of several Bäcklund steps is slow
+    f = lambdify(variables, e, modules="mpmath")
+    rng = random.Random(0)
+    checked = 0
+    for _ in range(40):
+        point = [mpmath.mpf(rng.randint(11, 97)) / 37 for _ in variables]
+        try:
+            with mpmath.workdps(30):
+                value = complex(f(*point))
+        except (ValueError, ZeroDivisionError, TypeError, OverflowError):
+            continue
+        if abs(value) < 1e-8:
+            checked += 1
+            if checked == points:
+                return True
+    return False
+
+
 def residual(ode, relation, order, points=3):
     """The ODE holds on the family of curves relation = 0 at random points:
     y', y'', ... by implicit differentiation, a constant solved for. An
     antiderivative Integral(f, (r, x)) is a function J(x) with J' = f in the
-    derivatives, then a free symbol like the constant (#218)."""
+    derivatives, then a free symbol like the constant (#218). A
+    ParametricSolution by derivatives in its parameter."""
+    if isinstance(relation, ParametricSolution):
+        return _parametric_residual(ode, relation, order, points)
+    return _relation_residual(ode, relation, order, points)
+
+
+def _relation_residual(ode, relation, order, points):
+    """residual for an equation relation."""
     Y = Dummy("Y")
     F = (relation.lhs - relation.rhs).subs(y, Y)
-    F, rules = _antiderivatives(F)
+    (F,), rules = _antiderivatives([F])
 
     def dx(e):
         return e.diff(x).subs(rules)
@@ -112,6 +161,8 @@ def residual(ode, relation, order, points=3):
 
 
 def constants(relation):
+    if isinstance(relation, ParametricSolution):
+        relation = Eq(relation.x, relation.y)
     return {s for s in relation.free_symbols if s.name[0] == "C" and s.name[1:].isdigit()}
 
 
