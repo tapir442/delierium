@@ -1,11 +1,19 @@
 """ODE classes solved by transformations (#218): Riccati equations by a
-particular solution."""
+particular solution, Abel equations with a constant or linear invariant."""
 
 import pytest
 from sympy import Function, S, exp, integrate, symbols
 
 from delierium import integrate_ode
-from delierium.ode_classes import riccati_coefficients, riccati_particular, riccati_solution
+from delierium.ode_classes import (
+    abel_first_coefficients,
+    abel_first_solution,
+    abel_second_coefficients,
+    abel_second_solution,
+    riccati_coefficients,
+    riccati_particular,
+    riccati_solution,
+)
 
 from .polyanin_zaitsev import equations
 from .test_integration import constants, residual
@@ -60,3 +68,48 @@ def test_integrate_ode_riccati(number):
     (solution,) = integrate_ode(ode, y, x)
     assert len(constants(solution)) == 1
     assert residual(ode, solution, 1)
+
+
+def test_abel_coefficients():
+    w = symbols("w")
+    assert abel_first_coefficients(w**3 + x, w) == (1, 0, 0, x)
+    assert abel_first_coefficients(w**2, w) is None
+    assert abel_second_coefficients((a * w**2 + 1) / (w + x), w) == (x, a, 0, 1)
+    assert abel_second_coefficients(w**3 / (w + x), w) is None
+    assert abel_second_coefficients(1 / (w**2 + 1), w) is None
+
+
+def test_abel_no_solution():
+    # y' = y**3 + x and y y' - y = x**2: invariants neither constant nor linear
+    C1 = symbols("C1")
+    assert abel_first_solution((S.One, S.Zero, S.Zero, x), x, y, C1, integrate) is None
+    assert abel_second_solution((S.Zero, S.Zero, S.One, x**2), x, y, C1, integrate) is None
+
+
+@pytest.mark.parametrize(
+    "number",
+    [
+        # second kind: linear invariant, constant invariant, F1 = 0
+        "1.3.3.69",
+        "1.4.3.13",
+        "1.3.4.4",
+        # first kind: zero invariant, arbitrary functions
+        "1.4.1.6",
+        "1.4.1.10",
+        "1.4.1.45",
+    ],
+)
+def test_integrate_ode_abel(number):
+    ode = BY_NUMBER[number].parsed()
+    (solution,) = integrate_ode(ode, y, x)
+    assert len(constants(solution)) == 1
+    assert residual(ode, solution, 1)
+
+
+def test_abel_first_constant_invariant():
+    # y' = y**3 + y + exp(3 x): u = exp(x), Phi = 1
+    C1 = symbols("C1")
+    coefficients = (S.One, S.Zero, S.One, exp(3 * x))
+    solution = abel_first_solution(coefficients, x, y, C1, integrate)
+    assert solution is not None
+    assert residual(y.diff(x) - y**3 - y - exp(3 * x), solution, 1)

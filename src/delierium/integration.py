@@ -99,7 +99,14 @@ from delierium.helpers import (
 )
 from delierium.invariants import FAST_HINTS, canonical_coordinates
 from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField
-from delierium.ode_classes import riccati_coefficients, riccati_solution
+from delierium.ode_classes import (
+    abel_first_coefficients,
+    abel_first_solution,
+    abel_second_coefficients,
+    abel_second_solution,
+    riccati_coefficients,
+    riccati_solution,
+)
 
 __all__ = ["OrderReduction", "ParametricSolution", "integrate_ode", "lie_solve", "reduce_order"]
 
@@ -939,7 +946,7 @@ def integrate_ode(
 
     y'' = y'**2/y by the translation d/dx and the scaling y d/dy:
 
-    >>> from sympy import Function, symbols
+    >>> from sympy import Function, exp, symbols
     >>> x, y_ = symbols("x y")
     >>> y = Function("y")(x)
     >>> integrate_ode(y.diff(x, 2) - y.diff(x) ** 2 / y, y, x, [(1, 0), (0, y_)])
@@ -948,8 +955,8 @@ def integrate_ode(
     A first-order ODE without given generators is tried first with the
     symmetries inherited from its derivative (#158):
 
-    >>> integrate_ode(y.diff(x) - (1 - y**2) / (x * y) - 1, y, x)
-    [Eq(x**2/2, C1 + x*y(x) - log(x*y(x) + 1))]
+    >>> integrate_ode(y.diff(x) - y / x - x * exp(y / x), y, x)
+    [Eq(y(x), x*log(-1/(-C1 + x)))]
     """
     if generators is None and (
         first_order := _first_order_by_translation(ode, dependent, independent)
@@ -1011,7 +1018,8 @@ def _first_order_by_translation(
 
 def _first_order_by_class(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
     """A first-order ODE of a class solved by a transformation (#218,
-    ode_classes): a Riccati equation by a particular solution. [] if it is of
+    ode_classes): a Riccati equation by a particular solution, an Abel
+    equation with a constant (or, second kind, linear) invariant. [] if it is of
     higher order, of no such class, or the transformation fails.
 
     >>> from sympy import Function, symbols
@@ -1026,17 +1034,19 @@ def _first_order_by_class(ode: Expr | Eq, dependent: Expr, independent: Symbol) 
         return []
     if len(w) != 2 or len(branches) != 1:
         return []
-    coefficients = riccati_coefficients(branches[0], w[0])
-    if coefficients is None:
-        return []
     (constant,) = symbols(_fresh(_equation(ode), ["C1"]))
-    solution = riccati_solution(
-        *coefficients,
-        independent,
-        dependent,
-        constant,
-        lambda f, t: _quadrature(f, t, t),
-    )
+    rhs = branches[0]
+
+    def quadrature(f: Expr, t: Symbol) -> Expr:
+        return _quadrature(f, t, t)
+
+    solution = None
+    if (riccati := riccati_coefficients(rhs, w[0])) is not None:
+        solution = riccati_solution(*riccati, independent, dependent, constant, quadrature)
+    elif (first := abel_first_coefficients(rhs, w[0])) is not None:
+        solution = abel_first_solution(first, independent, dependent, constant, quadrature)
+    elif (second := abel_second_coefficients(rhs, w[0])) is not None:
+        solution = abel_second_solution(second, independent, dependent, constant, quadrature)
     return [] if solution is None else [solution]
 
 

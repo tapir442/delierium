@@ -21,6 +21,7 @@ from sympy import (
     solve,
     symbols,
 )
+from sympy.core.function import AppliedUndef
 
 from delierium import OrderReduction, ParametricSolution, integrate_ode, lie_solve, reduce_order
 
@@ -49,6 +50,19 @@ def _antiderivatives(F):
     return replaced(F), rules
 
 
+def _as_symbols(expressions, rules):
+    """The expressions with the functions J_k(x) of the rules and the
+    arbitrary functions f(x), f'(x), ... as free symbols: independent values at
+    a point."""
+    values = {J.args[0]: Dummy(J.args[0].name) for J in rules}
+    expressions = [e.xreplace(values) for e in expressions]
+    for kind in (Derivative, AppliedUndef):
+        found = sorted(set().union(*(e.atoms(kind) for e in expressions)), key=str)
+        arbitrary = {a: Dummy(str(a)) for a in found}
+        expressions = [e.xreplace(arbitrary) for e in expressions]
+    return expressions
+
+
 def residual(ode, relation, order, points=3):
     """The ODE holds on the family of curves relation = 0 at random points:
     y', y'', ... by implicit differentiation, a constant solved for. An
@@ -69,8 +83,7 @@ def residual(ode, relation, order, points=3):
     for k in range(order, 0, -1):
         e = e.subs(Derivative(y, (x, k)), derivatives[k])
     e = e.subs(y, Y)
-    values = {J.args[0]: Dummy(J.args[0].name) for J in rules}
-    e, F = e.xreplace(values), F.xreplace(values)
+    e, F = _as_symbols([e, F], rules)
     c = sorted((s for s in F.free_symbols if s.name[0] == "C"), key=str)[-1]
     explicit = solve(F, c) if e.has(c) else []
     rng = random.Random(0)
