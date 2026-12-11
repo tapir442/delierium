@@ -200,6 +200,65 @@ themselves (the linear equation). `integrate_ode` tries the handbook classes fir
 `generators` to force the symmetry route, or `lie_symmetries(...).generators()` to see what
 the symmetries are.
 
+# An equation of your own: no handbook needed
+
+Suppose your model gives an ODE that no handbook lists, made up here for the example:
+
+    y'' = y'²/y + y² y'
+
+SymPy's `dsolve` gives up on it (`NotImplementedError` in SymPy 1.14). The symmetry approach
+needs no table: find the symmetries, look at their structure, integrate.
+
+**1. Find the symmetries.** `lie_symmetries` solves the determining equations:
+
+    >>> from sympy import Eq, Function, Symbol, checkodesol, diff, solve
+    >>> from delierium import integrate_ode, lie_symmetries, symmetry_algebra
+    >>> x = Symbol("x")
+    >>> y = Function("y")(x)
+    >>> ode = diff(y, x, 2) - diff(y, x) ** 2 / y - y**2 * diff(y, x)
+    >>> print(lie_symmetries(ode, y, x).generators())
+    [(1, 0), (-2*x, y)]
+
+Two symmetries: the shift x → x + c, and the scaling x → λ⁻²x, y → λy (the generator
+(−2x, y)). You can often guess such symmetries by looking at the equation; the computation
+finds all point symmetries, including ones that are hard to guess.
+
+**2. Look at their structure.** A second-order ODE needs two symmetries that form a
+*solvable* algebra; then it integrates by quadratures alone (Lie's theorem):
+
+    >>> algebra = symmetry_algebra(ode, y, x)
+    >>> print(algebra.type(), algebra.is_solvable())
+    l2,1 True
+
+**3. Integrate.** `integrate_ode` reduces the order with one symmetry and integrates the
+first-order equation that is left with the other:
+
+    >>> (solution,) = integrate_ode(ode, y, x)
+    >>> print(solution)
+    Eq(x, C2 + log(-C1**2 + y(x)**2)/C1**2 - 2*log(y(x))/C1**2)
+
+The solution is implicit. Solving it for y gives y = ±C1/√(1 − exp(C1²(x − C2))), and SymPy's
+`checkodesol` confirms both branches:
+
+    >>> [checkodesol(ode, Eq(y, branch)) for branch in solve(solution, y)]
+    [(True, 0), (True, 0)]
+
+**When the symmetries are not enough.**
+
+* *Many symmetries.* With eight, a second-order ODE can be mapped to y'' = 0.
+  `is_linearizable` tells, for example for y'' = (y'² + y'³)/y:
+
+      >>> from delierium import is_linearizable
+      >>> is_linearizable(diff(y, x, 2) - (diff(y, x) ** 2 + diff(y, x) ** 3) / y, y, x)
+      True
+
+* *One symmetry.* `reduce_order` lowers the order by one; the reduced equation may belong
+  to a handbook class after all (Riccati, Abel, ...), which `integrate_ode` tries.
+* *No symmetries.* The point symmetries are only one kind; then the handbook
+  transformations, or a different formulation of the model, are the way.
+* *A PDE.* `lie_symmetries` works the same way; `similarity_reduction` turns a symmetry into
+  an ODE for the invariant solutions (the heat equation above).
+
 # How to use
 
 ### The determining equations of an ODE
