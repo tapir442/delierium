@@ -13,6 +13,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 * Fixes: integrate_ode with generators kept a "solution" for the derivative that still held it inside an integral (Emden-Fowler y'' = A y²/x⁵ by its two symmetries); now curves ([#218](https://github.com/tapir442/delierium/issues/218))
 * README: how to tackle an ODE no handbook lists, step by step (symmetries, their structure, integration, check)
 * README: a guide for beginners, four Polyanin-Zaitsev equations solved by handbook transformations and by Lie symmetries side by side ([#244](https://github.com/tapir442/delierium/issues/244))
+* integrate_ode: linear ODEs of second order without an elementary solution in Bessel and Whittaker functions (normal form u'' + I u = 0, I a sum of powers or exponentials); 159 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
 * integrate_ode: Abel equations of the second kind by the handbook's table of solvable canonical forms (41 entries, misprints corrected); 45 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
 * integrate_ode: linear ODEs of order 3 and higher by exponential solutions (ansatz from the coefficients) and reduction of order; 262 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
 * Catalogue: the first-order ODEs of SymPy's infinitesimals heuristics tests (17); duplicate Madelung fluid entry removed ([#174](https://github.com/tapir442/delierium/issues/174))

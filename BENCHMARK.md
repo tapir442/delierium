@@ -528,8 +528,8 @@ None.
   finite entries; every generator it returns is verified (4 errors).
 - `integrate_ode` with the catalogue's generators: 174 of the 261 ODEs solved
   (68 unsolved, 16 timeouts at 300 s, 3 errors).
-- `integrate_ode` on Polyanin-Zaitsev's handbook (#216): 1234 of 5876 ODEs solved and
-  verified (270 solutions not verified, 2822 unsolved, 1531 timeouts
+- `integrate_ode` on Polyanin-Zaitsev's handbook (#216): 1393 of 5876 ODEs solved and
+  verified (266 solutions not verified, 2702 unsolved, 1496 timeouts
   at 20-60 s, 17 errors, 1 crash, 1 out of memory; the 309 Riccati equations of
   chapter 1 rerun with #218: 150 verified; the 253 Abel equations (1.3, 1.4.1) rerun:
   24 more verified; the 57 Emden-Fowler equations with a chain of discrete
@@ -537,7 +537,9 @@ None.
   382 more verified; the 1029 linear equations of order 3 and higher rerun: 262 more
   verified; the 123 errors rerun after fixes of SymPy failures: 7 verified, 18 errors left; the 380
   unsolved first-order equations of Abel form rerun with the table of solvable Abel
-  equations: 45 more verified; only improved results kept); the gaps by section in
+  equations: 45 more verified; the 500 unsolved linear equations of second order and the
+  562 unsolved linear equations of order 3 and higher rerun with Bessel and Whittaker
+  solutions: 159 more verified; only improved results kept); the gaps by section in
   [benchmarks/differences/polyanin-zaitsev.md](benchmarks/differences/polyanin-zaitsev.md).
 - Not supported: systems of PDEs (#21); Painleve VI and EqWorld ODE 3.11 (the Janet basis
   exceeds 6 GB).
