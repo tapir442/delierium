@@ -26,6 +26,7 @@ from sympy import (
 from sympy.core.function import AppliedUndef
 
 from delierium import OrderReduction, ParametricSolution, integrate_ode, lie_solve, reduce_order
+from delierium.ode_classes import curve_satisfies
 
 x, y_ = symbols("x y")
 y = Function("y")(x)
@@ -407,3 +408,16 @@ def test_symbolic_exponent():
             for value in (Rational(3, 2), Rational(13, 5)):
                 point = {c: Rational(7, 10) for c in constants(s.x + s.y)} | values | {p: value}
                 assert abs(complex(first_integral.xreplace(point).evalf(30))) < 1e-20
+
+
+def test_no_solution_inside_an_integral():
+    """Emden-Fowler y'' = A y**2/x**5 by its two symmetries: the reduced
+    relation holds the derivative inside an integral's limit; solve's
+    "solution" for it still held the derivative (_w0 in the result). Now
+    curves, which satisfy the ODE."""
+    ode = y.diff(x, 2) - A * y**2 / x**5
+    solutions = integrate_ode(ode, y, x, [(x / 3, y_), (x**2, x * y_)])
+    assert solutions
+    for s in solutions:
+        assert isinstance(s, ParametricSolution)
+        assert curve_satisfies(ode, (s.parameter, s.x, s.y), x, y, 2)
