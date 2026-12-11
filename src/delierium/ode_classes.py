@@ -802,31 +802,34 @@ def _in_powers(I: Expr, x: Symbol) -> list[Expr] | None:
     x**((1 - k)/2) W(z); Bessel (u = sqrt(x) Z(z)) for B = 0, else Whittaker."""
     J, s = _shifted(I, x)
     terms = _power_terms(J, x)
-    if terms is None:
+    if terms is None or not 1 <= len(terms.keys() - {S(-2)}) <= 2:
         return None
     C = terms.pop(S(-2), S.Zero)
-    exponents = list(terms)
-    if len(exponents) == 1:
-        (p,) = exponents
-        k = (p + 2) / 2
-        if simplify(k) == 0:
-            return None
-        z = sqrt(terms[p]) / k * x**k
-        return [(sqrt(x) * Z).subs(x, x + s) for Z in _bessel(sqrt(_HALF**2 - C) / k, z)]
-    if len(exponents) != 2:
-        return None
-    p, q = exponents
-    if simplify(p - 2 * q - 2) != 0:
-        p, q = q, p
+    p, q = _ordered_exponents(list(terms))
     k = (p + 2) / 2
-    if simplify(p - 2 * q - 2) != 0 or simplify(k) == 0:
+    if simplify(k) == 0 or (q is not None and simplify(p - 2 * q - 2) != 0):
         return None
-    # sqrt(a**2) as a: either sign of alpha gives solutions
-    alpha = powdenest(2 * sqrt(-terms[p]) / k, force=True)
-    W = _whittaker(terms[q] / (alpha * k**2), sqrt(_HALF**2 - C) / k, alpha * x**k)
-    if W is None:
-        return None
-    return [(w * x ** ((1 - k) / 2)).subs(x, x + s) for w in W]
+    mu = sqrt(_HALF**2 - C) / k
+    if q is None:
+        z = sqrt(terms[p]) / k * x**k
+        solutions = [sqrt(x) * Z for Z in _bessel(mu, z)]
+    else:
+        # sqrt(a**2) as a: either sign of alpha gives solutions
+        alpha = powdenest(2 * sqrt(-terms[p]) / k, force=True)
+        W = _whittaker(terms[q] / (alpha * k**2), mu, alpha * x**k)
+        if W is None:
+            return None
+        solutions = [w * x ** ((1 - k) / 2) for w in W]
+    return [u.subs(x, x + s) for u in solutions]
+
+
+def _ordered_exponents(exponents: list[Expr]) -> tuple[Expr, Expr | None]:
+    """(p, q) with p = 2 q + 2 if the two exponents are so related, else in
+    the given order; (p, None) for one exponent."""
+    if len(exponents) == 1:
+        return exponents[0], None
+    p, q = exponents
+    return (q, p) if simplify(p - 2 * q - 2) != 0 else (p, q)
 
 
 def _in_exponentials(I: Expr, x: Symbol) -> list[Expr] | None:
