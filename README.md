@@ -89,6 +89,117 @@ invariant solutions u = F(ζ)/√t, ζ = x/√t, satisfy an ODE, and `integrate_
 With C2 = 0 and C1 = 1/√(4π) this is the heat kernel u = exp(-x²/4t)/√(4πt): the
 temperature after a unit of heat is put in at x = 0.
 
+# Handbook or symmetries? A guide for beginners
+
+There are two ways to solve an ODE in closed form, and `integrate_ode` uses both.
+
+**Lie symmetries.** A symmetry is a transformation of x and y that maps solutions to
+solutions, like a shift x → x + ε or a scaling x → λx, y → y/λ. It is written as a
+generator (ξ, η): the infinitesimal change x → x + ε ξ, y → y + ε η. Each symmetry lowers
+the order of the ODE by one, so an ODE of order n with n symmetries (of a suitable algebra)
+can be integrated by quadratures. `lie_symmetries` finds the symmetries without knowing
+anything about the equation, and `integrate_ode(ode, y, x, generators=...)` integrates
+with them.
+
+**Handbook transformations.** Polyanin and Zaitsev's *Handbook of exact solutions for
+ordinary differential equations* sorts ODEs into classes (Riccati, Abel, Emden-Fowler,
+linear, ...) and gives each class its own transformation into something solvable.
+`integrate_ode` recognizes these classes first and tries the symmetries only after them.
+
+Neither replaces the other. Four equations from the handbook, solved both ways:
+
+| Equation | Class | Handbook | Symmetries |
+|---|---|---|---|
+| y' = y² − 2/x² | Riccati | explicit | explicit (scaling) |
+| y'' = A y²/x⁵ | Emden-Fowler | parametric | implicit (two symmetries) |
+| y'' = (a²x² + a) y | linear | explicit (erfi) | fails: one symmetry found |
+| y y' − y = A/x² | Abel | parametric (Bessel) | fails: only trivial symmetries |
+
+**A Riccati equation.** The handbook finds a particular solution y0 = −2/x from the terms
+of the equation; y = y0 + 1/v then makes the equation linear in v:
+
+    >>> from sympy import Function, Symbol, diff
+    >>> from delierium import integrate_ode, lie_symmetries
+    >>> x, a, A = Symbol("x"), Symbol("a"), Symbol("A")
+    >>> y = Function("y")(x)
+    >>> riccati = diff(y, x) - y**2 + 2 / x**2
+    >>> print(integrate_ode(riccati, y, x))
+    [Eq(y(x), -2/x + 1/(x**4*(C1 + 1/(3*x**3))))]
+
+The equation keeps its form under x → λx, y → y/λ: the generator (−x, y). Every first-order
+ODE has infinitely many symmetries, and `lie_symmetries` lists the ones of a simple form; one
+is enough:
+
+    >>> generators = lie_symmetries(riccati, y, x).generators()
+    >>> print(generators[0])
+    (-x, y)
+    >>> print(integrate_ode(riccati, y, x, generators=generators[:1]))
+    [Eq(y(x), (-2*C1**3*x**3 - 1)/(C1**3*x**4 - x))]
+
+The same solutions, with the constant named differently.
+
+**An Emden-Fowler equation.** The handbook maps y'' = A xⁿ yᵐ by discrete transformations
+(x → 1/x and others) to an equation without x, and maps its solutions back as curves
+x(p), y(p):
+
+    >>> emden_fowler = diff(y, x, 2) - A * y**2 / x**5
+    >>> print(integrate_ode(emden_fowler, y, x)[0])
+    ParametricSolution(parameter=_p, x=1/(C2 + Integral(-sqrt(6)*sqrt(1/(A*(_rho**3 - C1**3)))/2, (_rho, _p))), y=_p/(C2 + Integral(-sqrt(6)*sqrt(1/(A*(_rho**3 - C1**3)))/2, (_rho, _p))))
+
+It has two symmetries, a scaling and a projective transformation, enough for a second-order
+ODE; the solution comes out implicit:
+
+    >>> generators = lie_symmetries(emden_fowler, y, x).generators()
+    >>> print(generators)
+    [(x/3, y), (x**2, x*y)]
+    >>> print(integrate_ode(emden_fowler, y, x, generators=generators))
+    [Eq(-1/x, C2 + Integral(...))]
+
+**A linear equation.** The handbook solves the Riccati equation of w = y'/y, finds
+y1 = exp(a x²/2) and the second solution by reduction of order:
+
+    >>> linear = diff(y, x, 2) - (a**2 * x**2 + a) * y
+    >>> print(integrate_ode(linear, y, x))
+    [Eq(y(x), C1*exp(a*x**2/2) - sqrt(pi)*C2*exp(a*x**2/2)*erfi(a*x/sqrt(-a))/(2*sqrt(-a)))]
+
+A linear second-order ODE has eight symmetries, but seven of them are built from its
+solutions: to find them one has to solve the equation first. `lie_symmetries` finds the
+eighth, y → λy, and the order it removes leaves a first-order equation without a known
+symmetry:
+
+    >>> generators = lie_symmetries(linear, y, x).generators()
+    >>> print(generators)
+    [(0, y)]
+    >>> integrate_ode(linear, y, x, generators=generators)
+    Traceback (most recent call last):
+    ...
+    NotImplementedError: first order ODE without symmetries not solved: ...
+
+**An Abel equation.** The handbook reduces it to a canonical form w w' − w = Φ(ξ) and looks Φ
+up in a table of solvable cases; the solution is a curve in Bessel functions:
+
+    >>> abel = y * diff(y, x) - y - A / x**2
+    >>> print(integrate_ode(abel, y, x)[0])
+    ParametricSolution(parameter=_tau, x=6**(1/3)*_tau**(4/3)*(-A)**(1/3)*(C1*bessely(1/3, _tau) + besselj(1/3, _tau))**2/...)
+
+The symmetries that `lie_symmetries` finds are trivial: η − y' ξ is a multiple of the
+equation, zero on every solution, so they move each solution along itself and do not help:
+
+    >>> from sympy import cancel
+    >>> xi, eta = lie_symmetries(abel, y, x).generators()[0]
+    >>> print(xi, eta)
+    x**2*y A + x**2*y
+    >>> print(cancel((eta - diff(y, x) * xi).subs(Symbol("y"), y) / abel))
+    -x**2
+
+**What to take from this.** Symmetries are general: they need no table, they work on PDEs
+and systems as well (the heat equation above), and they show the structure of the solutions.
+The handbook is specific: when an equation belongs to one of its classes, it gives the
+solution even where the symmetries are too few (the Abel equation) or need the solutions
+themselves (the linear equation). `integrate_ode` tries the handbook classes first; pass
+`generators` to force the symmetry route, or `lie_symmetries(...).generators()` to see what
+the symmetries are.
+
 # How to use
 
 ### The determining equations of an ODE
