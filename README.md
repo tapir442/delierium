@@ -28,7 +28,8 @@ part of it yet ([#9](https://github.com/tapir442/delierium/issues/9)).
 
 # Release notes
 
-See [Release_Notes.md](https://github.com/tapir442/delierium/blob/main/Release_Notes.md).
+See [Release_Notes.md](https://github.com/tapir442/delierium/blob/main/Release_Notes.md), with the
+roadmap at the top.
 
 # Installation
 
