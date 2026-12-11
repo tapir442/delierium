@@ -642,7 +642,8 @@ def _branches(relation: Eq, v: Symbol) -> list[Expr]:
     if relation.lhs == v and not relation.rhs.has(v):
         return [relation.rhs]
     try:
-        return _solve(relation, v)
+        # v left inside an integral (its limit) is no solution for v
+        return [s for s in _solve(relation, v) if not s.has(v)]
     except NotImplementedError:
         return []
 

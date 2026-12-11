@@ -111,7 +111,7 @@ Neither replaces the other. Four equations from the handbook, solved both ways:
 | Equation | Class | Handbook | Symmetries |
 |---|---|---|---|
 | y' = y² − 2/x² | Riccati | explicit | explicit (scaling) |
-| y'' = A y²/x⁵ | Emden-Fowler | parametric | implicit (two symmetries) |
+| y'' = A y²/x⁵ | Emden-Fowler | parametric | parametric (two symmetries) |
 | y'' = (a²x² + a) y | linear | explicit (erfi) | fails: one symmetry found |
 | y y' − y = A/x² | Abel | parametric (Bessel) | fails: only trivial symmetries |
 
@@ -147,13 +147,13 @@ x(p), y(p):
     ParametricSolution(parameter=_p, x=1/(C2 + Integral(-sqrt(6)*sqrt(1/(A*(_rho**3 - C1**3)))/2, (_rho, _p))), y=_p/(C2 + Integral(-sqrt(6)*sqrt(1/(A*(_rho**3 - C1**3)))/2, (_rho, _p))))
 
 It has two symmetries, a scaling and a projective transformation, enough for a second-order
-ODE; the solution comes out implicit:
+ODE; they give curves as well, with other integrals:
 
     >>> generators = lie_symmetries(emden_fowler, y, x).generators()
     >>> print(generators)
     [(x/3, y), (x**2, x*y)]
-    >>> print(integrate_ode(emden_fowler, y, x, generators=generators))
-    [Eq(-1/x, C2 + Integral(...))]
+    >>> print(integrate_ode(emden_fowler, y, x, generators=generators)[0])
+    ParametricSolution(parameter=p, x=-1/(C2 + Integral(...)), y=...)
 
 **A linear equation.** The handbook solves the Riccati equation of w = y'/y, finds
 y1 = exp(a x²/2) and the second solution by reduction of order:
