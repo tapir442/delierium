@@ -36,7 +36,10 @@ Linear equations y'' + P y' + Q y = R (handbook 0.2, 2.1): w = y'/y turns
 the homogeneous equation into the Riccati equation w' = -w**2 - P w - Q;
 its particular solution w0 gives y1 = exp(int w0 dx), reduction of order
 y2 = y1 int E/y1**2 dx with E = exp(-int P dx), and variation of
-parameters the particular solution for R. Order n > 2: an exponential
+parameters the particular solution for R. Without w0 (R = 0): the normal
+form u'' + I u = 0, y = exp(-int P/2 dx) u, I = Q - P**2/4 - P'/2, in
+Bessel or Whittaker functions of z = alpha x**k or beta exp(l x) (handbook
+2.1.2, 2.1.3). Order n > 2: an exponential
 solution y1 = exp(int w dx), w = k b with b from the coefficients as for
 Riccati equations, and y = y1 u turns the equation into a linear one of
 order n - 1 in u' (reduction of order), solved the same way.
@@ -61,13 +64,17 @@ from sympy import (
     Symbol,
     Wild,
     atan,
+    besselj,
+    bessely,
     binomial,
     cancel,
     exp,
     expand,
     fraction,
+    hyper,
     lambdify,
     log,
+    meijerg,
     powdenest,
     powsimp,
     preorder_traversal,
@@ -682,6 +689,222 @@ def linear_second_solution(  # pylint: disable=too-many-arguments,too-many-posit
     return Eq(y, solution)
 
 
+_HALF = Rational(1, 2)
+
+
+def _power_terms(I: Expr, x: Symbol) -> dict[Expr, Expr] | None:
+    """{e: c} for I = sum c x**e (c free of x, c != 0), None if a term is of
+    another form.
+
+    >>> from sympy import symbols
+    >>> x, a, n = symbols("x a n")
+    >>> _power_terms(a * x**n + 3 / x**2, x)
+    {-2: 3, n: a}
+    """
+    terms: dict[Expr, Expr] = {}
+    for term in Add.make_args(expand(powsimp(expand(I), force=True))):
+        c, e = term.as_coeff_exponent(x)
+        if c.has(x):
+            return None
+        terms[e] = terms.get(e, S.Zero) + c
+    return {e: c for e, c in sorted(terms.items(), key=str) if simplify(c) != 0}
+
+
+def _exponential_terms(I: Expr, x: Symbol) -> dict[Expr, Expr] | None:
+    """{l: c} for I = sum c exp(l x) (c and l free of x), None if a term is
+    of another form.
+
+    >>> from sympy import symbols
+    >>> x, a = symbols("x a")
+    >>> _exponential_terms(a * exp(2 * x) + 1, x)
+    {0: 1, 2: a}
+    """
+    terms: dict[Expr, Expr] = {}
+    for term in Add.make_args(expand(powsimp(expand(I)))):
+        c, slope = S.One, S.Zero
+        for factor in Mul.make_args(powsimp(term)):
+            if factor.func == exp and factor.has(x):
+                slope += cancel(expand(factor.args[0]) / x)
+            elif factor.has(x):
+                return None
+            else:
+                c *= factor
+        if slope.has(x):
+            return None
+        terms[slope] = terms.get(slope, S.Zero) + c
+    return {e: c for e, c in sorted(terms.items(), key=str) if simplify(c) != 0}
+
+
+def _shifted(I: Expr, x: Symbol) -> tuple[Expr, Expr]:
+    """I in t = x + s and s: for I of degree 1 (a t) or 2 (a t**2 + c) in x;
+    else I and 0."""
+    try:
+        polynomial = Poly(I, x)
+    except PolynomialError:
+        return I, S.Zero
+    coefficients = polynomial.all_coeffs()
+    if polynomial.degree() == 1:
+        s = coefficients[1] / coefficients[0]
+    elif polynomial.degree() == 2:
+        s = coefficients[1] / (2 * coefficients[0])
+    else:
+        return I, S.Zero
+    return expand(I.subs(x, x - s)), s
+
+
+def _bessel(nu: Expr, z: Expr) -> list[Expr]:
+    """J_nu(z), Y_nu(z): sqrt(z) Z_nu(z) solves W'' + (1 - (nu**2 - 1/4)/z**2) W
+    = 0."""
+    return [besselj(nu, z), bessely(nu, z)]
+
+
+def _whittaker(kappa: Expr, mu: Expr, z: Expr) -> list[Expr] | None:
+    """Whittaker's M_(kappa, mu), M_(kappa, -mu): W'' + (-1/4 + kappa/z + (1/4
+    - mu**2)/z**2) W = 0. For 2 mu an integer M_(kappa, mu) and W_(kappa, mu)
+    (Kummer's U as a Meijer G function), or W_(-kappa, mu)(-z) where that
+    one is a multiple of M (1/2 + mu - kappa an integer <= 0); None if
+    neither is independent of M."""
+    zeta = Dummy("zeta")
+    M = [
+        exp(-zeta / 2) * zeta ** (_HALF + m) * hyper([_HALF + m - kappa], [1 + 2 * m], zeta)
+        for m in (mu, -mu)
+    ]
+    if not (2 * mu).is_integer:
+        return [e.subs(zeta, z) for e in M]
+    for sign in (1, -1):
+        a, b = _HALF + mu - sign * kappa, 1 + 2 * mu
+        try:
+            U = meijerg(((1 - a,), ()), ((0, 1 - b), ()), sign * zeta)
+        # a parameter of G differs from another by a positive integer
+        except ValueError:
+            continue
+        W = exp(-sign * zeta / 2) * (sign * zeta) ** (_HALF + mu) * U
+        if _linearly_independent(M[0], W, zeta):
+            return [M[0].subs(zeta, z), W.subs(zeta, z)]
+    return None
+
+
+def _linearly_independent(f: Expr, g: Expr, z: Symbol) -> bool:
+    """Whether the Wronskian of f and g in z is not 0 at a random point (the
+    parameters too): independent solutions of a second-order equation."""
+    rng = random.Random(3)
+    point = {s: Rational(rng.randint(31, 169), 100) for s in (f + g).free_symbols}
+    try:
+        value = complex((f * g.diff(z) - f.diff(z) * g).subs(point).evalf(30))
+    except (TypeError, ValueError, ZeroDivisionError):
+        return False
+    return abs(value) > 1e-12
+
+
+def _in_powers(I: Expr, x: Symbol) -> list[Expr] | None:
+    """Two solutions of u'' + I u = 0 for I = A x**(2k - 2) + B x**(k - 2) + C
+    x**(-2), x shifted where I is of degree 1 or 2: z = alpha x**k, u =
+    x**((1 - k)/2) W(z); Bessel (u = sqrt(x) Z(z)) for B = 0, else Whittaker."""
+    J, s = _shifted(I, x)
+    terms = _power_terms(J, x)
+    if terms is None:
+        return None
+    C = terms.pop(S(-2), S.Zero)
+    exponents = list(terms)
+    if len(exponents) == 1:
+        (p,) = exponents
+        k = (p + 2) / 2
+        if simplify(k) == 0:
+            return None
+        z = sqrt(terms[p]) / k * x**k
+        return [(sqrt(x) * Z).subs(x, x + s) for Z in _bessel(sqrt(_HALF**2 - C) / k, z)]
+    if len(exponents) != 2:
+        return None
+    p, q = exponents
+    if simplify(p - 2 * q - 2) != 0:
+        p, q = q, p
+    k = (p + 2) / 2
+    if simplify(p - 2 * q - 2) != 0 or simplify(k) == 0:
+        return None
+    # sqrt(a**2) as a: either sign of alpha gives solutions
+    alpha = powdenest(2 * sqrt(-terms[p]) / k, force=True)
+    W = _whittaker(terms[q] / (alpha * k**2), sqrt(_HALF**2 - C) / k, alpha * x**k)
+    if W is None:
+        return None
+    return [(w * x ** ((1 - k) / 2)).subs(x, x + s) for w in W]
+
+
+def _in_exponentials(I: Expr, x: Symbol) -> list[Expr] | None:
+    """Two solutions of u'' + I u = 0 for I = A exp(2 l x) + B exp(l x) + C:
+    z = beta exp(l x), u = W(z)/sqrt(z); Bessel (u = Z(z)) for B = 0, else
+    Whittaker."""
+    terms = _exponential_terms(I, x)
+    if terms is None:
+        return None
+    C = terms.pop(S.Zero, S.Zero)
+    slopes = list(terms)
+    if len(slopes) == 1:
+        (p,) = slopes
+        lam = p / 2
+        return _bessel(sqrt(-C) / lam, sqrt(terms[p]) / lam * exp(lam * x))
+    if len(slopes) != 2:
+        return None
+    p, q = slopes
+    if simplify(p - 2 * q) != 0:
+        p, q = q, p
+    if simplify(p - 2 * q) != 0:
+        return None
+    beta = powdenest(2 * sqrt(-terms[p]) / q, force=True)
+    z = beta * exp(q * x)
+    W = _whittaker(terms[q] / (q**2 * beta), sqrt(-C) / q, z)
+    return None if W is None else [w / sqrt(z) for w in W]
+
+
+def normal_form_solutions(I: Expr, x: Symbol) -> list[Expr] | None:
+    """Two independent solutions of u'' + I u = 0 in Bessel or Whittaker
+    functions (handbook 2.1.2, 2.1.3: z = alpha x**k or beta exp(l x) and
+    u = W(z)/sqrt(z'), the Schwarzian of z in I), else None.
+
+    Airy's equation u'' = x u:
+
+    >>> from sympy import symbols
+    >>> x = symbols("x")
+    >>> normal_form_solutions(-x, x)
+    [sqrt(x)*besselj(1/3, 2*I*x**(3/2)/3), sqrt(x)*bessely(1/3, 2*I*x**(3/2)/3)]
+    """
+    try:
+        return _in_powers(I, x) or _in_exponentials(I, x)
+    # sorting or comparing symbolic exponents (arbitrary functions, PZ 2.1.9.58)
+    except TypeError:
+        return None
+
+
+def special_second_solution(
+    coefficients: tuple[Expr, Expr],
+    x: Symbol,
+    y: Expr,
+    constants: tuple[Symbol, Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Eq | None:
+    """The general solution of y'' + P y' + Q y = 0 in special functions
+    (normal_form_solutions): y = exp(-int P/2 dx) u with u'' + I u = 0, I = Q
+    - P**2/4 - P'/2; None if I is of no such form.
+
+    >>> from sympy import Function, integrate, symbols
+    >>> x, c1, c2 = symbols("x C1 C2")
+    >>> y = Function("y")(x)
+    >>> special_second_solution((S.Zero, -x), x, y, (c1, c2), integrate)
+    Eq(y(x), C1*sqrt(x)*besselj(1/3, 2*I*x**(3/2)/3) + C2*sqrt(x)*bessely(1/3, 2*I*x**(3/2)/3))
+    """
+    P, Q = coefficients
+    I = simplify(Q - P**2 / 4 - P.diff(x) / 2)
+    if I.count_ops() > _SPECIAL_SIZE or (solutions := normal_form_solutions(I, x)) is None:
+        return None
+    E = _exp_integral(-P / 2, x, quadrature) if P != 0 else S.One
+    c1, c2 = constants
+    return Eq(y, E * (c1 * solutions[0] + c2 * solutions[1]))
+
+
+# larger invariants I: simplify and the matching take long, and they are of
+# no form here
+_SPECIAL_SIZE = 200
+
+
 def linear_coefficients(rhs: Expr, w: Sequence[Symbol]) -> tuple[list[Expr], Expr] | None:
     """a_0 ... a_(n-1) and R of a linear equation y^(n) + sum a_k y^(k) = R,
     y^(n) = rhs in the jet symbols w = (y, y', ..., y^(n-1)), or None if rhs
@@ -818,7 +1041,10 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
         E = _exp_integral(-a[0], x, quadrature)
         return Eq(y, E * (constants[0] + quadrature(simplify(R / E), x)))
     if n == 2:
-        return linear_second_solution((a[1], a[0], R), x, y, tuple(constants[:2]), quadrature)
+        solution = linear_second_solution((a[1], a[0], R), x, y, tuple(constants[:2]), quadrature)
+        if solution is None and R == 0:
+            solution = special_second_solution((a[1], a[0]), x, y, tuple(constants[:2]), quadrature)
+        return solution
     w = exponential_solution(a, x)
     if w is None:
         return None

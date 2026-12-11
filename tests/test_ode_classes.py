@@ -1,7 +1,8 @@
 """ODE classes solved by transformations (#218): Riccati equations by a
 particular solution, Abel equations with a constant or linear invariant,
 generalized Emden-Fowler equations by discrete transformations, linear
-second-order equations by a particular solution of their Riccati equation."""
+second-order equations by a particular solution of their Riccati equation
+or in Bessel and Whittaker functions."""
 
 import pytest
 from sympy import Function, Rational, S, exp, integrate, ode_order, symbols
@@ -19,6 +20,7 @@ from delierium.ode_classes import (
     linear_coefficients,
     linear_second_solution,
     linear_solution,
+    normal_form_solutions,
     riccati_coefficients,
     riccati_particular,
     riccati_solution,
@@ -212,3 +214,40 @@ def test_integrate_ode_linear_higher(number):
     (solution,) = integrate_ode(ode, y, x)
     assert len(constants(solution)) == order
     assert residual(ode, solution, order)
+
+
+@pytest.mark.parametrize(
+    "I",
+    [
+        a * x**n,  # Bessel
+        a * x + b,  # Airy, shifted
+        a * x**2 + b * x + c,  # Weber, shifted
+        a * x**n + c / x**2,
+        a * x ** (2 * n - 2) + b * x ** (n - 2) + c / x**2,  # Whittaker
+        a * exp(2 * x) + c,
+        a * exp(4 * b * x) + c * exp(2 * b * x) + n,
+        a / x + b,  # 2 mu = 1: M and W
+        a - x**2 / 4,
+    ],
+)
+def test_normal_form_solutions(I):
+    """Two solutions of u'' + I u = 0, independent: the Wronskian is not 0."""
+    u1, u2 = normal_form_solutions(I, x)
+    point = {x: Rational(37, 30), a: Rational(11, 7), b: Rational(5, 13), c: Rational(-3, 7)}
+    point[n] = Rational(7, 5)
+    for u in (u1, u2):
+        value = complex((u.diff(x, 2) + I * u).subs(point).evalf(30))
+        assert abs(value) < 1e-15 * max(1, abs(complex(u.subs(point).evalf(30))))
+    assert abs(complex((u1 * u2.diff(x) - u1.diff(x) * u2).subs(point).evalf(30))) > 1e-10
+
+
+def test_normal_form_of_no_such_form():
+    assert normal_form_solutions(x**3 + x, x) is None
+
+
+@pytest.mark.parametrize("number", ["2.1.2.4", "2.1.2.7", "2.1.2.19", "2.1.2.62", "2.1.3.1"])
+def test_integrate_ode_linear_special(number):
+    ode = BY_NUMBER[number].parsed()
+    (solution,) = integrate_ode(ode, y, x)
+    assert len(constants(solution)) == 2
+    assert residual(ode, solution, 2)
