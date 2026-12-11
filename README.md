@@ -29,6 +29,7 @@ part of it yet ([#9](https://github.com/tapir442/delierium/issues/9)).
 # Release notes
 
 See [Release_Notes.md](https://github.com/tapir442/delierium/blob/main/Release_Notes.md).
+What comes next: [ROADMAP.md](https://github.com/tapir442/delierium/blob/main/ROADMAP.md).
 
 # Installation
 

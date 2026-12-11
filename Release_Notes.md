@@ -11,6 +11,7 @@ Singular, GAP), entry by entry: [BENCHMARK.md](BENCHMARK.md).
 * integrate_ode: generalized Emden-Fowler equations by discrete transformations (swap, projective map, Bäcklund transformation of order 3) to autonomous ones, solutions as parametric curves; 32 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
 * integrate_ode: linear ODEs of second order by a particular solution of the associated Riccati equation, reduction of order and variation of parameters; 382 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
 * Fixes: integrate_ode with generators kept a "solution" for the derivative that still held it inside an integral (Emden-Fowler y'' = A y²/x⁵ by its two symmetries); now curves ([#218](https://github.com/tapir442/delierium/issues/218))
+* ROADMAP.md: where delierium stands and what comes next, linked from the README
 * README: how to tackle an ODE no handbook lists, step by step (symmetries, their structure, integration, check)
 * README: a guide for beginners, four Polyanin-Zaitsev equations solved by handbook transformations and by Lie symmetries side by side ([#244](https://github.com/tapir442/delierium/issues/244))
 * integrate_ode: linear ODEs of second order without an elementary solution in Bessel and Whittaker functions (normal form u'' + I u = 0, I a sum of powers or exponentials); 159 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
