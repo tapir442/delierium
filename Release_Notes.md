@@ -25,6 +25,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 
 ### Not released yet
 
+* BENCHMARK.md: every tool rerun on the whole catalogue (2255 entries, delierium 2.12.0 + main); solver and integrate benchmarks read the right checkout
 * integrate_ode: Riccati equations by a particular solution (ansatz from the coefficients) and two quadratures; 150 more Polyanin-Zaitsev equations solved and verified ([#218](https://github.com/tapir442/delierium/issues/218))
 * integrate_ode: Abel equations of the first and second kind with a constant or linear invariant; 24 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
 * integrate_ode: generalized Emden-Fowler equations by discrete transformations (swap, projective map, Bäcklund transformation of order 3) to autonomous ones, solutions as parametric curves; 32 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))

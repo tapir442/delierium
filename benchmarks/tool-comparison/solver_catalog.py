@@ -2,7 +2,7 @@
 state: one process each, 3 at a time, RLIMIT_AS 6 GB, 300 s.  python solver_catalog.py OUT [ONLY]
 (ONLY: comma separated, the entries whose names contain one)"""
 import json, multiprocessing as mp, resource, sys, time
-REPO = "/home/tapir/research-disk/delierium"; OUT, TIMEOUT = sys.argv[1], 300
+REPO = str(__import__("pathlib").Path(__file__).resolve().parents[2]); OUT, TIMEOUT = sys.argv[1], 300
 sys.path[:0] = [REPO + "/src", REPO]
 
 def run(i, q):

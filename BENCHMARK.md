@@ -1,10 +1,10 @@
 # delierium compared with other tools
 
-How delierium 2.10.0 + #181 compares with other programs for Lie point symmetries, Janet bases and
-Lie algebras, on the 1355 equations of its catalogue (`tests/symmetry_catalog.py`: 503 ODEs,
-62 ODE systems, 790 PDEs from textbooks, handbooks, EqWorld and machine-learning
+How delierium 2.12.0 + main debe307 compares with other programs for Lie point symmetries, Janet bases and
+Lie algebras, on the 2255 equations of its catalogue (`tests/symmetry_catalog.py`: 1146 ODEs,
+84 ODE systems, 1025 PDEs from textbooks, handbooks, EqWorld and machine-learning
 benchmarks, each with the dimension of its symmetry algebra and the published generators,
-4507 in all; 1041 entries have a finite algebra).
+6320 in all; 1842 entries have a finite algebra).
 
 Every difference between a tool and delierium was checked against delierium's determining
 equations: a generator is a symmetry if and only if it satisfies them, and the dimension is
@@ -17,15 +17,11 @@ generators outside the span of the tool's generators; *not closed*: the tool's g
 not closed under commutators. The sources of the equations are in `tests/symmetry_catalog.py`;
 the Kamke equations of chapters 1 and 2 are those of SymPy's test suite.
 
-**Setup.** AMD Ryzen 9 7900X (12 cores, 24 threads), 29 GB, Linux 7.0; Python 3.14.4,
-SymPy 1.14.0, python-flint 0.9.0. The full run of 2026-11-28 (delierium 2.7.2 + #121; 2.7.3
-and 2.7.4 for the entries added on 2026-11-29) was updated on 2026-12-06 with delierium 2.10.0 + #181
-(symengine 0.15.0; refresh-181.sh, HARDWARE-refresh-2026-12-06.md): every tool on the 316
-entries added since (only-181.txt), and delierium's own runs (Janet bases and timings, BLAD,
-CoCoA, Weyl algebras, solver, integrate_ode) on the whole catalogue; the other tools' results
-for the earlier entries are those of 2026-11-28/29. Every entry in its own process with a
-time limit (60 to 300 s, given per tool) and a memory limit, nice 19, at most 3 processes at
-a time (5 for the later stages of 2026-12-06). The scripts are in `benchmarks/`, the raw
+**Setup.** AMD Ryzen 9 7900X (12 cores, 24 threads), 29 GB, Linux 7.0; Python 3.14.7,
+SymPy 1.14.0, python-flint 0.9.0, symengine 0.15.0. Every tool on the whole catalogue with
+delierium 2.12.0 + main debe307, 2026-12-13 to 2026-12-16 (refresh-1.sh, HARDWARE-refresh-2026-12-13.md). Every
+entry in its own process with a time limit (60 to 300 s, given per tool) and a memory limit,
+nice 19, one process at a time (CPU quota of one core). The scripts are in `benchmarks/`, the raw
 results in `benchmarks/tool-comparison/`; tools that may not be redistributed (MathLie,
 ReLie, DIMSYM) are not included, nor their output.
 
@@ -43,19 +39,19 @@ paragraph.
   - [Entries that differ (39)](#entries-that-differ-39)
 - [sympy-extras](#sympy-extras)
   - [Wrong generators (0)](#wrong-generators-0)
-  - [Published generators rejected (66)](#published-generators-rejected-66)
-  - [Fewer generators than the dimension (350)](#fewer-generators-than-the-dimension-350)
+  - [Published generators rejected (73)](#published-generators-rejected-73)
+  - [Fewer generators than the dimension (553)](#fewer-generators-than-the-dimension-553)
   - [Kamke chapters 1 and 2](#kamke-chapters-1-and-2)
 - [LIEPDE (REDUCE)](#liepde-reduce)
-  - [Entries that differ (75)](#entries-that-differ-75)
+  - [Entries that differ (163)](#entries-that-differ-163)
 - [ReLie (REDUCE)](#relie-reduce)
-  - [Entries that differ (51)](#entries-that-differ-51)
+  - [Entries that differ (59)](#entries-that-differ-59)
 - [DIMSYM (REDUCE)](#dimsym-reduce)
-  - [Entries that differ (12)](#entries-that-differ-12)
+  - [Entries that differ (19)](#entries-that-differ-19)
 - [SPDE (REDUCE)](#spde-reduce)
-  - [Entries that differ (256)](#entries-that-differ-256)
+  - [Entries that differ (401)](#entries-that-differ-401)
 - [MathLie (Mathematica)](#mathlie-mathematica)
-  - [Entries that differ (81)](#entries-that-differ-81)
+  - [Entries that differ (99)](#entries-that-differ-99)
 - [symmgrp2020 (Maxima)](#symmgrp2020-maxima)
   - [Entries that differ (18)](#entries-that-differ-18)
 - [BLAD (DifferentialAlgebra)](#blad-differentialalgebra)
@@ -71,17 +67,17 @@ paragraph.
 | tool | computes | entries compared | same as delierium | differ |
 |---|---|---|---|---|
 | [SymPy 1.14](#sympy) | some generators of first order ODEs | first order ODEs only | see below | [see below](#entries-that-differ-39) |
-| [sympy-extras fbca643a](#sympy-extras) | generators, polynomial ansatz of degree ≤ 2 | 1024 | 668 | 0 wrong; fewer by design |
-| [LIEPDE (REDUCE)](#liepde-reduce) | generators (CRACK) | 1189 | 1114 | [75](#entries-that-differ-75) |
-| [ReLie 3.0 (REDUCE)](#relie-reduce) | generators (CRACK) | 1258 | 1207 | [51](#entries-that-differ-51) |
-| [DIMSYM 2.3 (REDUCE)](#dimsym-reduce) | generators | 1247 | 1235 | [12](#entries-that-differ-12) |
-| [SPDE 1986 (REDUCE)](#spde-reduce) | generators | 1038 | 782 | [256](#entries-that-differ-256) |
-| [MathLie 3.0 (Mathematica 15.0)](#mathlie-mathematica) | generators | 996 | 915 | [81](#entries-that-differ-81) |
-| [symmgrp2020 (Maxima)](#symmgrp2020-maxima) | determining equations | 1157 | 1139 | [18](#entries-that-differ-18) |
-| [BLAD (DifferentialAlgebra)](#blad-differentialalgebra) | Rosenfeld-Groebner, dimension | 792 | 792 | 0 ✅ |
+| [sympy-extras fbca643a](#sympy-extras) | generators, polynomial ansatz of degree ≤ 2 | 1819 | 1266 | 0 wrong; fewer by design |
+| [LIEPDE (REDUCE)](#liepde-reduce) | generators (CRACK) | 2056 | 1893 | [163](#entries-that-differ-163) |
+| [ReLie 3.0 (REDUCE)](#relie-reduce) | generators (CRACK) | 2127 | 2068 | [59](#entries-that-differ-59) |
+| [DIMSYM 2.3 (REDUCE)](#dimsym-reduce) | generators | 2126 | 2107 | [19](#entries-that-differ-19) |
+| [SPDE 1986 (REDUCE)](#spde-reduce) | generators | 1604 | 1203 | [401](#entries-that-differ-401) |
+| [MathLie 3.0 (Mathematica 15.0)](#mathlie-mathematica) | generators | 1805 | 1706 | [99](#entries-that-differ-99) |
+| [symmgrp2020 (Maxima)](#symmgrp2020-maxima) | determining equations | 2031 | 2013 | [18](#entries-that-differ-18) |
+| [BLAD (DifferentialAlgebra)](#blad-differentialalgebra) | Rosenfeld-Groebner, dimension | 1290 | 1290 | 0 ✅ |
 | [CoCoA 5.4, Singular 4](#janet-bases-groebner-bases-lie-algebras) | Janet bases of polynomial ideals | 207 systems | 207 | 0 ✅ |
 | [Singular Plural](#janet-bases-groebner-bases-lie-algebras) | Groebner bases in the Weyl algebra | 199 systems | 199 | 0 ✅ |
-| [GAP 4](#janet-bases-groebner-bases-lie-algebras) | Lie algebra invariants | 770 algebras | 770 | 0 ✅ |
+| [GAP 4](#janet-bases-groebner-bases-lie-algebras) | Lie algebra invariants | 1460 algebras | 1460 | 0 ✅ |
 
 [↑ Contents](#contents)
 
@@ -97,31 +93,31 @@ Generators: delierium's `lie_symmetries(...).generators()` (finite entries, 300 
 
 | tool | computes | entries | median s<br>tool / delierium | 90 % s<br>tool / delierium | total s<br>tool / delierium | tool faster | tool failed (limit) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| sympy-extras fbca643a | generators (ansatz) | 1020 | 0.19 / 0.40 | 0.73 / 1.52 | 661 / 1459 | 762 | 15 (60 s) |
-| LIEPDE | generators | 1025 | 0.090 / 0.40 | 0.27 / 1.53 | 376 / 1329 | 923 | 10 (120 s) |
-| ReLie 3.0 | generators | 1022 | 0.13 / 0.41 | 0.61 / 1.53 | 496 / 1318 | 877 | 13 (120 s) |
-| DIMSYM 2.3 | generators | 945 | 0.14 / 0.41 | 0.44 / 1.57 | 363 / 1311 | 827 | 8 (120 s) |
-| SPDE 1986 | generators | 755 | 0.070 / 0.41 | 0.23 / 2.98 | 181 / 1362 | 673 | 235 (120 s) |
-| MathLie 3.0 | generators | 873 | 0.21 / 0.37 | 2.26 / 1.29 | 2160 / 985 | 597 | 135 (120 s, 8 GB) |
+| sympy-extras fbca643a | generators (ansatz) | 1813 | 0.14 / 0.89 | 0.58 / 3.83 | 805 / 6306 | 1671 | 17 (60 s) |
+| LIEPDE | generators | 1821 | 0.080 / 0.89 | 0.19 / 3.91 | 353 / 5852 | 1771 | 13 (120 s) |
+| ReLie 3.0 | generators | 1819 | 0.12 / 0.89 | 0.43 / 3.91 | 629 / 5821 | 1707 | 15 (120 s) |
+| DIMSYM 2.3 | generators | 1731 | 0.13 / 0.90 | 0.36 / 3.92 | 494 / 5718 | 1624 | 14 (120 s) |
+| SPDE 1986 | generators | 1229 | 0.080 / 0.99 | 0.20 / 5.88 | 254 / 5376 | 1173 | 558 (120 s) |
+| MathLie 3.0 | generators | 1641 | 0.21 / 0.81 | 2.33 / 3.51 | 3211 / 4871 | 1332 | 166 (120 s, 8 GB) |
 
 Determining equations and dimension: delierium's determining equations (`overdetermined_system_pde`) for symmgrp; delierium's determining equations and Janet basis (the dimension) for BLAD, whose time includes delierium's determining equations, its input.
 
 | tool | computes | entries | median s<br>tool / delierium | 90 % s<br>tool / delierium | total s<br>tool / delierium | tool faster | tool failed (limit) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| symmgrp2020 (Maxima) | determining equations | 1284 | 0.18 / 0.090 | 0.28 / 0.34 | 363 / 243 | 307 | 40 (120 s) |
-| BLAD (DifferentialAlgebra) | dimension (Rosenfeld-Groebner) | 792 | 0.050 / 0.16 | 0.35 / 0.41 | 308 / 225 | 755 | 12 (300 s) |
+| symmgrp2020 (Maxima) | determining equations | 2171 | 0.13 / 0.080 | 0.18 / 0.27 | 413 / 305 | 456 | 42 (120 s) |
+| BLAD (DifferentialAlgebra) | dimension (Rosenfeld-Groebner) | 1290 | 0.040 / 0.32 | 0.23 / 0.45 | 362 / 502 | 1256 | 18 (300 s) |
 
 Janet bases and Lie algebras:
 
 | tool | computes | entries | median s<br>tool / delierium | 90 % s<br>tool / delierium | total s<br>tool / delierium | tool faster | tool failed (limit) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| CoCoA 5.4 (CPU time) | Janet basis of a polynomial ideal | 207 | < 0.001 / 0.003 | < 0.001 / 0.034 | 0.071 / 24 | 206 | 0 (–) |
-| Singular 4 `rJanet` | Janet basis of a polynomial ideal | 207 | < 0.001 / 0.003 | < 0.001 / 0.034 | 0.021 / 24 | 203 | 0 (–) |
-| Singular Plural | Groebner basis in the Weyl algebra | 199 | < 0.001 / 0.002 | 0.001 / 0.006 | 9.33 / 0.64 | 189 | 6 (60 s) |
-| GAP 4 (CPU time) | Lie algebra invariants (GAP: and Levi decomposition) | 770 | 0.001 / 0.006 | 0.002 / 0.096 | 0.66 / 43 | 639 | 0 (–) |
+| CoCoA 5.4 (CPU time) | Janet basis of a polynomial ideal | 207 | < 0.001 / 0.003 | < 0.001 / 0.027 | 0.069 / 14 | 206 | 0 (–) |
+| Singular 4 `rJanet` | Janet basis of a polynomial ideal | 207 | < 0.001 / 0.003 | 0.001 / 0.027 | 0.023 / 14 | 205 | 0 (–) |
+| Singular Plural | Groebner basis in the Weyl algebra | 199 | < 0.001 / 0.002 | 0.001 / 0.004 | 8.84 / 0.52 | 186 | 6 (60 s) |
+| GAP 4 (CPU time) | Lie algebra invariants (GAP: and Levi decomposition) | 1460 | < 0.001 / 0.001 | 0.002 / 0.036 | 0.91 / 58 | 865 | 0 (–) |
 
-- SymPy 1.14 (`infinitesimals(hint="all")`, 60 s): 58 entries answered, median 0.53 s; for the others it raises at once (NotImplementedError and errors) or times out (26).
-- delierium's `integrate_ode` (300 s): the 174 solved ODEs median 0.80 s, 90 % 8.50 s.
+- SymPy 1.14 (`infinitesimals(hint="all")`, 60 s): 75 entries answered, median 0.40 s; for the others it raises at once (NotImplementedError and errors) or times out (32).
+- delierium's `integrate_ode` (300 s): the 362 solved ODEs median 1.10 s, 90 % 19 s.
 
 [↑ Contents](#contents)
 
@@ -135,16 +131,16 @@ Janet bases and Lie algebras:
 
 SymPy 1.14.0 (`infinitesimals`, `checkinfsol`): some generators of first order ODEs by heuristics; everything else raises NotImplementedError (`benchmarks/sympy_symmetries.py`, 60 s per task).
 
-Catalogue (1355 entries), `infinitesimals(hint="all")`:
+Catalogue (2255 entries), `infinitesimals(hint="all")`:
 
 | result | entries |
 |---|---:|
-| error | 827 |
-| notimpl | 444 |
-| ok | 58 |
-| timeout | 26 |
+| notimpl | 1076 |
+| error | 1072 |
+| ok | 75 |
+| timeout | 32 |
 
-Kamke chapters 1 and 2: SymPy's generators of the first order ODEs (every heuristic separately), checked by delierium 2.10.0 + #181: 761 generators, 76 rejected. Every rejection was checked independently of delierium (the textbook condition for y' = F, or the branches); delierium was right in all of them.
+Kamke chapters 1 and 2: SymPy's generators of the first order ODEs (every heuristic separately), checked by delierium 2.12.0 + main debe307: 761 generators, 76 rejected. Every rejection was checked independently of delierium (the textbook condition for y' = F, or the branches); delierium was right in all of them.
 
 ### Entries that differ (39)
 
@@ -164,28 +160,28 @@ sympy-extras fbca643a (master after 0.0.3; `symmetries`, `check_symmetry`): expl
 
 | | entries |
 |---|---|
-| finite catalogue entries answered | 1024 of 1041 |
-| as many generators as the dimension | 668 |
-| fewer, all correct (degree ≤ 2) | 350 |
+| finite catalogue entries answered | 1819 of 1842 |
+| as many generators as the dimension | 1266 |
+| fewer, all correct (degree ≤ 2) | 553 |
 | wrong generators | 0 |
-| published generators rejected by `check_symmetry` | 66 entries |
+| published generators rejected by `check_symmetry` | 73 entries |
 
 ### Wrong generators (0)
 
 None.
 
-### Published generators rejected (66)
+### Published generators rejected (73)
 
 sympy-extras' `check_symmetry` rejects published generators that delierium confirms.
 
-- [Regression after 0.0.3 (65)](benchmarks/differences/sympy-extras.md#regression-after-003-65): sympy-extras 0.0.3 accepts these generators, fbca643a rejects them; most equations have an arbitrary function of a compound argument, e.g. y'' = f(x + y) with (1, -1) (Upabjojr/sympy-extras#76).
+- [Regression after 0.0.3 (72)](benchmarks/differences/sympy-extras.md#regression-after-003-72): sympy-extras 0.0.3 accepts these generators, fbca643a rejects them; most equations have an arbitrary function of a compound argument, e.g. y'' = f(x + y) with (1, -1) (Upabjojr/sympy-extras#76).
 - [Simplification without assumptions (1)](benchmarks/differences/sympy-extras.md#simplification-without-assumptions-1): The residue has ((1 - x)/(1 + x))<sup>A</sup> next to (1 + x)<sup>A + 2</sup> (1 - x)<sup>2 - A</sup>; it vanishes once the power is split, which holds on -1 < x < 1, where c(x) is real (checked with x = (1 - q)/(1 + q), q > 0). sympy-extras' `check_symmetry` simplifies without assumptions on x; delierium checks locally, for positive bases.
-### Fewer generators than the dimension (350)
+### Fewer generators than the dimension (553)
 
-- [Polynomial ansatz of degree ≤ 2 (350)](benchmarks/differences/sympy-extras.md#polynomial-ansatz-of-degree--2-350): sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the generators of higher degree or with other functions; the ones it finds are correct. Where the published list has the missing generators, they are named.
+- [Polynomial ansatz of degree ≤ 2 (553)](benchmarks/differences/sympy-extras.md#polynomial-ansatz-of-degree--2-553): sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the generators of higher degree or with other functions; the ones it finds are correct. Where the published list has the missing generators, they are named.
 ### Kamke chapters 1 and 2
 
-sympy-extras' generators of the first order ODEs, checked by delierium 2.10.0 + #181: 1059 generators, 0 rejected (0.0.2: 55, one branch of y', Upabjojr/sympy-extras#72, fixed in fbca643a).
+sympy-extras' generators of the first order ODEs, checked by delierium 2.12.0 + main debe307: 1059 generators, 0 rejected (0.0.2: 55, one branch of y', Upabjojr/sympy-extras#72, fixed in fbca643a).
 
 [↑ Contents](#contents)
 
@@ -201,32 +197,32 @@ Thomas Wolf's LIEPDE, the determining equations solved by CRACK (REDUCE CSL rev.
 
 | result | entries |
 |---|---|
-| same dimension | 1117 |
-| LIEPDE: one substitution in the rhs of another, not run | 85 |
-| different dimension | 72 |
-| LIEPDE needs a solved form | 37 |
-| timeout | 22 |
-| comparison crashed: exit code -9 | 10 |
-| comparison crashed: exit code -6 | 4 |
+| same dimension | 1895 |
+| different dimension | 161 |
+| LIEPDE: one substitution in the rhs of another, not run | 91 |
+| LIEPDE needs a solved form | 43 |
+| timeout | 28 |
+| comparison crashed: exit code -9 | 18 |
+| comparison crashed: exit code -6 | 8 |
+| comparison timeout | 5 |
 | not converted: two equations with the same leading derivative | 3 |
-| no result | 2 |
-| read back failed: RecursionError: Stack overflow (used 8156 kB) during compilation | 1 |
-| comparison timeout | 1 |
+| no result | 1 |
 | read back failed: ValueError: -u*Derivative(noint(g0038 - 64*t*c<sub>142</sub>(t, x, y, z, u) - 16*t*c<sub>62</sub>(t, x, y, z, u) \| 1 \|
+| read back failed: SyntaxError: invalid syntax (<string>, line 1) | 1 |
 
 
-### Entries that differ (75)
+### Entries that differ (163)
 
-- [Arbitrary function of an expression (41)](benchmarks/differences/liepde-reduce.md#arbitrary-function-of-an-expression-41): An arbitrary function of an expression (f(y/x), f(x y' - y), ...): LIEPDE takes it as an opaque operator of the variables, without the chain rule, and its splitting by the jet variables is too strong.
+- [Not traced (89)](benchmarks/differences/liepde-reduce.md#not-traced-89)
+- [Arbitrary function of an expression (43)](benchmarks/differences/liepde-reduce.md#arbitrary-function-of-an-expression-43): An arbitrary function of an expression (f(y/x), f(x y' - y), ...): LIEPDE takes it as an opaque operator of the variables, without the chain rule, and its splitting by the jet variables is too strong.
 - [Fractional powers missed by CRACK (17)](benchmarks/differences/liepde-reduce.md#fractional-powers-missed-by-crack-17): CRACK (used by LIEPDE) misses generators with fractional powers of the dependent variable or of a derivative; DIMSYM finds them with the same input.
 - [abs() from REDUCE's simplification (5)](benchmarks/differences/liepde-reduce.md#abs-from-reduces-simplification-5): REDUCE simplifies the power of a product with a fractional exponent in the input to an expression with abs(u1); abs breaks the scalings, and LIEPDE finds only those that survive it.
 - [Rational generators missed by CRACK (3)](benchmarks/differences/liepde-reduce.md#rational-generators-missed-by-crack-3): LIEPDE's solver CRACK does not find all rational generators; DIMSYM, with the same input, finds them.
-- [Same span, not recognized by delierium (3)](benchmarks/differences/liepde-reduce.md#same-span-not-recognized-by-delierium-3): LIEPDE gives e<sup>b x</sup> and e<sup>-b x</sup>, the source cosh(b x) and sinh(b x): the same span, but delierium's span check (LieAlgebra._coordinates_of) does not rewrite the hyperbolic functions as exponentials (#202).
 - [Trigonometric functions of the dependent variables (2)](benchmarks/differences/liepde-reduce.md#trigonometric-functions-of-the-dependent-variables-2): sin, cos or cot of a dependent variable in the equation; LIEPDE splits the determining equations by them as independent functions (without sin<sup>2</sup> + cos<sup>2</sup> = 1) and loses the rotations.
 - [Trigonometric functions taken as independent (1)](benchmarks/differences/liepde-reduce.md#trigonometric-functions-taken-as-independent-1): The equation has cot(y) and sin(y) cos(y) (REDUCE writes sin(2 u1)/2). LIEPDE splits the determining equations by them as independent functions (DIMSYM's log: 'found special function: cot(u(1)) ... cos(2*u(1))'), without cot = cos/sin and sin<sup>2</sup> + cos<sup>2</sup> = 1, so its conditions are too strong; the equation is linearizable, dimension 8.
-- [Infinite part of a linear PDE lost (1)](benchmarks/differences/liepde-reduce.md#infinite-part-of-a-linear-pde-lost-1): For a linear PDE the generators φ d/du, φ any solution of the equation, make the algebra infinite; LIEPDE returns the finite part only.
 - [Linearizable ODE, no symmetry found (1)](benchmarks/differences/liepde-reduce.md#linearizable-ode-no-symmetry-found-1): Linearizable (u = int e<sup>-int f dy</sup> dy gives u'' = g(x) u'); LIEPDE finds no symmetry, ReLie (also CRACK) the right dimension; not traced further.
 - [Fractional power (u + a)**(-1/3) (1)](benchmarks/differences/liepde-reduce.md#fractional-power-u--a-13-1): LIEPDE multiplies the equation out with (u + a)<sup>17/3</sup> and finds only the translations; ReLie, also with CRACK, finds all six generators.
+- [Same span, not recognized by delierium (1)](benchmarks/differences/liepde-reduce.md#same-span-not-recognized-by-delierium-1): LIEPDE gives e<sup>b x</sup> and e<sup>-b x</sup>, the source cosh(b x) and sinh(b x): the same span, but delierium's span check (LieAlgebra._coordinates_of) does not rewrite the hyperbolic functions as exponentials (#202).
 
 [↑ Contents](#contents)
 
@@ -240,27 +236,29 @@ Francesco Oliveri's ReLie 3.0, also with CRACK (`benchmarks/relie_symmetries.py`
 
 | result | entries |
 |---|---:|
-| same dimension | 1210 |
-| different dimension | 48 |
+| same dimension | 2069 |
+| different dimension | 58 |
+| comparison crashed: exit code -9 | 32 |
+| timeout | 30 |
 | several roots for the leading derivative (one<sub>of</sub>), not solved | 25 |
-| timeout | 25 |
-| no result | 17 |
-| comparison crashed: exit code -9 | 16 |
+| no result | 23 |
+| comparison timeout | 7 |
 | comparison crashed: exit code -6 | 6 |
-| comparison timeout | 4 |
 | not converted: two equations with the same leading derivative | 3 |
 | read back failed: NotImplementedError: the reduction of the system by its equations may not terminate | 1 |
+| read back failed: SyntaxError: invalid syntax. Perhaps you forgot a comma? (<string>, line 1) | 1 |
 
 
-### Entries that differ (51)
+### Entries that differ (59)
 
-- [Arbitrary function of an expression (39)](benchmarks/differences/relie-reduce.md#arbitrary-function-of-an-expression-39): An arbitrary function of an expression (f(y/x), f(x y' - y), ...): ReLie takes it as an opaque operator of the variables, without the chain rule, and its splitting by the jet variables is too strong.
+- [Arbitrary function of an expression (41)](benchmarks/differences/relie-reduce.md#arbitrary-function-of-an-expression-41): An arbitrary function of an expression (f(y/x), f(x y' - y), ...): ReLie takes it as an opaque operator of the variables, without the chain rule, and its splitting by the jet variables is too strong.
+- [Not traced (8)](benchmarks/differences/relie-reduce.md#not-traced-8)
 - [Fractional powers missed by CRACK (5)](benchmarks/differences/relie-reduce.md#fractional-powers-missed-by-crack-5): CRACK (used by ReLie) misses generators with fractional powers of the dependent variable or of a derivative; DIMSYM finds them with the same input.
-- [Same span, not recognized by delierium (3)](benchmarks/differences/relie-reduce.md#same-span-not-recognized-by-delierium-3): ReLie gives e<sup>b x</sup> and e<sup>-b x</sup>, the source cosh(b x) and sinh(b x): the same span, but delierium's span check (LieAlgebra._coordinates_of) does not rewrite the hyperbolic functions as exponentials (#202).
 - [Trigonometric functions taken as independent (1)](benchmarks/differences/relie-reduce.md#trigonometric-functions-taken-as-independent-1): The equation has cot(y) and sin(y) cos(y) (REDUCE writes sin(2 u1)/2). ReLie splits the determining equations by them as independent functions (DIMSYM's log: 'found special function: cot(u(1)) ... cos(2*u(1))'), without cot = cos/sin and sin<sup>2</sup> + cos<sup>2</sup> = 1, so its conditions are too strong; the equation is linearizable, dimension 8.
 - [Free functions with too many arguments (1)](benchmarks/differences/relie-reduce.md#free-functions-with-too-many-arguments-1): ReLie takes the arguments of its free functions from REDUCE's global list after CRACK (fargs), which still has the variables CRACK started with: it returns f<sub>1</sub>(x, t), i.e. infinitely many generators; with f<sub>1</sub> = f<sub>1</sub>(x) its own condition gives the 5.
 - [Rational generators missed by CRACK (1)](benchmarks/differences/relie-reduce.md#rational-generators-missed-by-crack-1): ReLie's solver CRACK does not find all rational generators; DIMSYM, with the same input, finds them.
 - [Trigonometric functions of the dependent variables (1)](benchmarks/differences/relie-reduce.md#trigonometric-functions-of-the-dependent-variables-1): sin, cos or cot of a dependent variable in the equation; ReLie splits the determining equations by them as independent functions (without sin<sup>2</sup> + cos<sup>2</sup> = 1) and loses the rotations.
+- [Same span, not recognized by delierium (1)](benchmarks/differences/relie-reduce.md#same-span-not-recognized-by-delierium-1): ReLie gives e<sup>b x</sup> and e<sup>-b x</sup>, the source cosh(b x) and sinh(b x): the same span, but delierium's span check (LieAlgebra._coordinates_of) does not rewrite the hyperbolic functions as exponentials (#202).
 
 [↑ Contents](#contents)
 
@@ -274,29 +272,39 @@ DIMSYM 2.3 (Sherring, Prince, Jerie), with its own solver (`benchmarks/dimsym_sy
 
 | result | entries |
 |---|---:|
-| same dimension | 1240 |
+| same dimension | 2115 |
 | not converted: 3 solutions for the leading derivative | 23 |
-| timeout | 11 |
-| not converted: 2 solutions for the leading derivative | 8 |
-| different dimension | 7 |
+| timeout | 18 |
+| not converted: 2 solutions for the leading derivative | 14 |
+| different dimension | 11 |
+| comparison crashed: exit code -9 | 7 |
 | not converted: 4 solutions for the leading derivative | 4 |
-| comparison crashed: exit code -6 | 4 |
 | not converted: arbitrary function of _ξ_1 | 4 |
-| comparison crashed: exit code -9 | 3 |
+| not converted: two equations with the same leading derivative | 3 |
+| comparison crashed: exit code -6 | 3 |
 | not converted: arbitrary function of x<sup>n</sup> e<sup>a y</sup> | 3 |
 | not converted: arbitrary function of u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup> | 3 |
-| not converted: two equations with the same leading derivative | 3 |
 | not converted: 6 solutions for the leading derivative | 2 |
 | not converted: arbitrary function of y/x | 2 |
 | not converted: arbitrary function of y e<sup>a x</sup> | 2 |
 | comparison timeout | 2 |
 | not converted: arbitrary function of x y'' | 2 |
+| not converted: arbitrary function of u'(x) x - u(x) | 1 |
+| not converted: arbitrary function of u(x, t)<sup>a</sup> e<sup>v(x, t)</sup> | 1 |
+| not converted: arbitrary function of u(x, t)<sup>b</sup> v(x, t) | 1 |
+| not converted: arbitrary function of u(x, t) v(x, t)<sup>3</sup> | 1 |
+| not converted: arbitrary function of a u(x, t) + v(x, t) | 1 |
+| not converted: arbitrary function of v(x, t) e<sup>b u(x, t)</sup> | 1 |
+| read back failed: NotImplementedError: the reduction of the system by its equations may not terminate | 1 |
+| not converted: arbitrary function of t<sup>a</sup> x | 1 |
+| not converted: arbitrary function of x e<sup>-t</sup> | 1 |
 | not converted: arbitrary function of e t | 1 |
 | not converted: arbitrary function of a y + b x + c | 1 |
 | not converted: arbitrary function of a x<sup>2</sup> + b x + c + y | 1 |
 | not converted: arbitrary function of y/√x | 1 |
 | not converted: arbitrary function of y/x<sup>k</sup> | 1 |
 | not converted: arbitrary function of x<sup>n</sup> y<sup>m</sup> | 1 |
+| not converted: arbitrary function of y/√(a x<sup>2</sup> + b x + c) | 1 |
 | not converted: arbitrary function of y<sup>m</sup> e<sup>a x</sup> | 1 |
 | not converted: arbitrary function of y/ψ(x) | 1 |
 | not converted: arbitrary function of x<sup>n</sup> y | 1 |
@@ -315,24 +323,19 @@ DIMSYM 2.3 (Sherring, Prince, Jerie), with its own solver (`benchmarks/dimsym_sy
 | not converted: arbitrary function of (2 x y'' + y')/y'<sup>3</sup> | 1 |
 | not converted: arbitrary function of (x y'' - y'<sup>3</sup> - y')/(y'<sup>2</sup> + 1)<sup>3/2</sup> | 1 |
 | not converted: arbitrary function of (x y'' + y'<sup>3</sup> - y')/(1 - y'<sup>2</sup>)<sup>3/2</sup> | 1 |
-| not converted: arbitrary function of u(x, t)<sup>a</sup> e<sup>v(x, t)</sup> | 1 |
-| not converted: arbitrary function of u(x, t)<sup>b</sup> v(x, t) | 1 |
-| not converted: arbitrary function of u(x, t) v(x, t)<sup>3</sup> | 1 |
-| not converted: arbitrary function of a u(x, t) + v(x, t) | 1 |
-| not converted: arbitrary function of v(x, t) e<sup>b u(x, t)</sup> | 1 |
-| read back failed: NotImplementedError: the reduction of the system by its equations may not terminate | 1 |
-| not converted: arbitrary function of t<sup>a</sup> x | 1 |
-| not converted: arbitrary function of x e<sup>-t</sup> | 1 |
+| not converted: arbitrary function of a x + b y | 1 |
+| not converted: arbitrary function of y<sup>b</sup>/b + x<sup>a</sup>/a | 1 |
+| not converted: arbitrary function of x<sup>2</sup> + y<sup>2</sup> | 1 |
 
 
-### Entries that differ (12)
+### Entries that differ (19)
 
-- [Same span, not recognized by delierium (5)](benchmarks/differences/dimsym-reduce.md#same-span-not-recognized-by-delierium-5): DIMSYM gives e<sup>b x</sup> and e<sup>-b x</sup>, the source cosh(b x) and sinh(b x): the same span, but delierium's span check (LieAlgebra._coordinates_of) does not rewrite the hyperbolic functions as exponentials (#202).
+- [Same span, not recognized by delierium (8)](benchmarks/differences/dimsym-reduce.md#same-span-not-recognized-by-delierium-8): DIMSYM gives e<sup>b x</sup> and e<sup>-b x</sup>, the source cosh(b x) and sinh(b x): the same span, but delierium's span check (LieAlgebra._coordinates_of) does not rewrite the hyperbolic functions as exponentials (#202).
+- [Not traced (5)](benchmarks/differences/dimsym-reduce.md#not-traced-5)
 - [Trigonometric functions of the dependent variables (3)](benchmarks/differences/dimsym-reduce.md#trigonometric-functions-of-the-dependent-variables-3): sin, cos or cot of a dependent variable in the equation; DIMSYM splits the determining equations by them as independent functions (without sin<sup>2</sup> + cos<sup>2</sup> = 1) and loses the rotations.
 - [Trigonometric functions taken as independent (1)](benchmarks/differences/dimsym-reduce.md#trigonometric-functions-taken-as-independent-1): The equation has cot(y) and sin(y) cos(y) (REDUCE writes sin(2 u1)/2). DIMSYM splits the determining equations by them as independent functions (DIMSYM's log: 'found special function: cot(u(1)) ... cos(2*u(1))'), without cot = cos/sin and sin<sup>2</sup> + cos<sup>2</sup> = 1, so its conditions are too strong; the equation is linearizable, dimension 8.
 - [Determining equations left unsolved (1)](benchmarks/differences/dimsym-reduce.md#determining-equations-left-unsolved-1): With the symbolic power y<sup>n</sup> DIMSYM stops with four determining equations unsolved (its log: 'integrals left in'); the dimension of what it returns is 6, the equation is linearizable, dimension 8.
 - [abs() in DIMSYM's own solution (1)](benchmarks/differences/dimsym-reduce.md#abs-in-dimsyms-own-solution-1): DIMSYM solves the determining equations with e<sup>abs(s) y</sup> (its log: 'found special function: e<sup>abs(p4)*x(3)</sup>'), then requires e<sup>4 abs(s) y</sup> and 1 to be linearly independent and loses the two generators e<sup>+-2 s y</sup> (d/dy -+ 3 s (u + a) d/du).
-- [Not traced (1)](benchmarks/differences/dimsym-reduce.md#not-traced-1)
 
 [↑ Contents](#contents)
 
@@ -346,19 +349,30 @@ Fritz Schwarz's SPDE (1986), part of REDUCE (`benchmarks/spde_symmetries.py`); c
 
 | result | entries |
 |---|---|
-| same dimension | 914 |
-| timeout | 251 |
-| different dimension | 124 |
-| comparison timeout | 4 |
+| same dimension | 1425 |
+| timeout | 578 |
+| different dimension | 179 |
+| no result | 6 |
+| comparison timeout | 6 |
 | not converted: arbitrary function of _ξ_1 | 4 |
+| not converted: two equations with the same leading derivative | 3 |
 | not converted: arbitrary function of x<sup>n</sup> e<sup>a y</sup> | 3 |
 | not converted: arbitrary function of u<sub>t</sub><sup>2</sup> - u<sub>x</sub><sup>2</sup> - u<sub>y</sub><sup>2</sup> | 3 |
-| not converted: two equations with the same leading derivative | 3 |
-| no result | 3 |
-| comparison crashed: exit code -9 | 2 |
 | not converted: arbitrary function of y/x | 2 |
 | not converted: arbitrary function of y e<sup>a x</sup> | 2 |
 | not converted: arbitrary function of x y'' | 2 |
+| not converted: arbitrary function of u'(x) x - u(x) | 1 |
+| not converted: arbitrary function of u(x, t)<sup>a</sup> e<sup>v(x, t)</sup> | 1 |
+| not converted: arbitrary function of u(x, t)<sup>b</sup> v(x, t) | 1 |
+| not converted: arbitrary function of u(x, t) v(x, t)<sup>3</sup> | 1 |
+| not converted: arbitrary function of a u(x, t) + v(x, t) | 1 |
+| not converted: arbitrary function of v(x, t) e<sup>b u(x, t)</sup> | 1 |
+| read back failed: NotImplementedError: the reduction of the system by its equations may not terminate | 1 |
+| not converted: arbitrary function of t<sup>a</sup> x | 1 |
+| not converted: arbitrary function of x e<sup>-t</sup> | 1 |
+| read back failed: NotImplementedError: Improve MV Derivative support in collect | 1 |
+| read back failed: ValueError: -Derivative(ν(ρ), ρ)**2 is not linear homogeneous in the unknowns [c<sub>1</sub>(x, t \| 1 \|
+| read back failed: ValueError: ν(m)*Derivative(ν(m), m) is not linear homogeneous in the unknowns [c<sub>1</sub>(x, t,  \| 1 \|
 | not converted: arbitrary function of e t | 1 |
 | read back failed: SyntaxError: invalid syntax (<string>, line 1) | 1 |
 | not converted: arbitrary function of a y + b x + c | 1 |
@@ -366,9 +380,9 @@ Fritz Schwarz's SPDE (1986), part of REDUCE (`benchmarks/spde_symmetries.py`); c
 | not converted: arbitrary function of y/√x | 1 |
 | not converted: arbitrary function of y/x<sup>k</sup> | 1 |
 | not converted: arbitrary function of x<sup>n</sup> y<sup>m</sup> | 1 |
+| not converted: arbitrary function of y/√(a x<sup>2</sup> + b x + c) | 1 |
 | not converted: arbitrary function of y<sup>m</sup> e<sup>a x</sup> | 1 |
 | not converted: arbitrary function of y/ψ(x) | 1 |
-| comparison crashed: exit code -6 | 1 |
 | not converted: arbitrary function of x<sup>n</sup> y | 1 |
 | not converted: arbitrary function of x y' - y | 1 |
 | not converted: arbitrary function of x y'/y | 1 |
@@ -386,26 +400,18 @@ Fritz Schwarz's SPDE (1986), part of REDUCE (`benchmarks/spde_symmetries.py`); c
 | not converted: arbitrary function of (x y'' - y'<sup>3</sup> - y')/(y'<sup>2</sup> + 1)<sup>3/2</sup> | 1 |
 | not converted: arbitrary function of (x y'' + y'<sup>3</sup> - y')/(1 - y'<sup>2</sup>)<sup>3/2</sup> | 1 |
 | read back failed: SyntaxError: expression cannot contain assignment, perhaps you meant "=="? (<string>, line 1) | 1 |
-| not converted: arbitrary function of u(x, t)<sup>a</sup> e<sup>v(x, t)</sup> | 1 |
-| not converted: arbitrary function of u(x, t)<sup>b</sup> v(x, t) | 1 |
-| not converted: arbitrary function of u(x, t) v(x, t)<sup>3</sup> | 1 |
-| not converted: arbitrary function of a u(x, t) + v(x, t) | 1 |
-| not converted: arbitrary function of v(x, t) e<sup>b u(x, t)</sup> | 1 |
-| read back failed: NotImplementedError: the reduction of the system by its equations may not terminate | 1 |
-| not converted: arbitrary function of t<sup>a</sup> x | 1 |
-| not converted: arbitrary function of x e<sup>-t</sup> | 1 |
-| read back failed: NotImplementedError: Improve MV Derivative support in collect | 1 |
-| read back failed: ValueError: -Derivative(ν(ρ), ρ)**2 is not linear homogeneous in the unknowns [c<sub>1</sub>(x, t \| 1 \|
-| read back failed: ValueError: ν(m)*Derivative(ν(m), m) is not linear homogeneous in the unknowns [c<sub>1</sub>(x, t,  \| 1 \|
+| not converted: arbitrary function of a x + b y | 1 |
+| not converted: arbitrary function of y<sup>b</sup>/b + x<sup>a</sup>/a | 1 |
+| not converted: arbitrary function of x<sup>2</sup> + y<sup>2</sup> | 1 |
 
 
-### Entries that differ (256)
+### Entries that differ (401)
 
-- [Wrong η components (132)](benchmarks/differences/spde-reduce.md#wrong-η-components-132): SPDE (version of November 1986) computes wrong η components in today's REDUCE, by its own result(): y'' = 0 gives x<sup>2</sup> d/dx - x y d/dy instead of + x y d/dy. The dimension is right, the generators are not.
-- [Generators that depend on the parameters lost (74)](benchmarks/differences/spde-reduce.md#generators-that-depend-on-the-parameters-lost-74): SPDE solves the determining equations for generic values of the parameters and loses the generators that depend on them: scalings whose exponents combine the parameters, factors like e<sup>-b m t</sup>.
+- [Wrong η components (222)](benchmarks/differences/spde-reduce.md#wrong-η-components-222): SPDE (version of November 1986) computes wrong η components in today's REDUCE, by its own result(): y'' = 0 gives x<sup>2</sup> d/dx - x y d/dy instead of + x y d/dy. The dimension is right, the generators are not.
+- [Generators that depend on the parameters lost (126)](benchmarks/differences/spde-reduce.md#generators-that-depend-on-the-parameters-lost-126): SPDE solves the determining equations for generic values of the parameters and loses the generators that depend on them: scalings whose exponents combine the parameters, factors like e<sup>-b m t</sup>.
 - [Remaining conditions incomplete (46)](benchmarks/differences/spde-reduce.md#remaining-conditions-incomplete-46): SPDE's remaining conditions are incomplete, so it reports more generators than there are (its wrong η components enter too).
+- [Generators lost (5)](benchmarks/differences/spde-reduce.md#generators-lost-5): SPDE's solution of the determining equations loses generators; not traced further.
 - [Non-polynomial function of a derivative (2)](benchmarks/differences/spde-reduce.md#non-polynomial-function-of-a-derivative-2): SPDE splits the determining equations only by polynomial dependence on the derivatives; with F(w<sub>xx</sub>) or e<sup>3 atan(u<sub>x</sub>)</sup> its conditions are wrong.
-- [Generators lost (2)](benchmarks/differences/spde-reduce.md#generators-lost-2): SPDE's solution of the determining equations loses generators; not traced further.
 
 [↑ Contents](#contents)
 
@@ -419,19 +425,19 @@ Baumann's MathLie 3.0 under Mathematica 15.0, one kernel per entry, 120 s and 8 
 
 | result | entries |
 |---|---:|
-| same dimension | 923 |
-| timeout | 134 |
-| first order ODE: not supported | 133 |
-| different | 73 |
-| remaining conditions not solvable for the comparison | 44 |
-| out of memory | 37 |
-| unexpected | 11 |
+| same dimension | 1718 |
+| timeout | 173 |
+| first order ODE: not supported | 166 |
+| different | 87 |
+| remaining conditions not solvable for the comparison | 59 |
+| out of memory | 39 |
+| unexpected | 13 |
 
-### Entries that differ (81)
+### Entries that differ (99)
 
-- [Generators that depend on the parameters lost (41)](benchmarks/differences/mathlie-mathematica.md#generators-that-depend-on-the-parameters-lost-41): MathLie solves the determining equations for generic values of the parameters and misses the generators whose exponents or factors combine them.
-- [Determining equations not solved completely (28)](benchmarks/differences/mathlie-mathematica.md#determining-equations-not-solved-completely-28): MathLie does not solve the determining equations completely; the generators it returns are correct.
-- [Too few conditions, infinite algebra (10)](benchmarks/differences/mathlie-mathematica.md#too-few-conditions-infinite-algebra-10): MathLie leaves too few conditions (ξ, η partly unresolved), so the algebra comes out infinite.
+- [Determining equations not solved completely (45)](benchmarks/differences/mathlie-mathematica.md#determining-equations-not-solved-completely-45): MathLie does not solve the determining equations completely; the generators it returns are correct.
+- [Generators that depend on the parameters lost (40)](benchmarks/differences/mathlie-mathematica.md#generators-that-depend-on-the-parameters-lost-40): MathLie solves the determining equations for generic values of the parameters and misses the generators whose exponents or factors combine them.
+- [Too few conditions, infinite algebra (12)](benchmarks/differences/mathlie-mathematica.md#too-few-conditions-infinite-algebra-12): MathLie leaves too few conditions (ξ, η partly unresolved), so the algebra comes out infinite.
 - [Solutions of the determining equations lost (1)](benchmarks/differences/mathlie-mathematica.md#solutions-of-the-determining-equations-lost-1): MathLie's determining equations are right (delierium's Janet basis of them, from DeterminingEquations, has rank 8: the equation is linearizable), but its solver returns ξ = k1, η = 0 only: it loses the solutions of the system with trigonometric coefficients.
 - [Indeterminate in the generators (1)](benchmarks/differences/mathlie-mathematica.md#indeterminate-in-the-generators-1): MathLie's generators contain Indeterminate or ComplexInfinity (from its solution in hypergeometric functions), so they are no generators.
 
@@ -447,9 +453,9 @@ Hereman's symmgrp2020.max (Champagne, Hereman, Winternitz) computes the determin
 
 | result | entries |
 |---|---:|
-| same dimension | 1139 |
-| symmgrp left derivatives of u in its equations | 144 |
-| symmgrp timeout | 40 |
+| same dimension | 2013 |
+| symmgrp left derivatives of u in its equations | 168 |
+| symmgrp timeout | 42 |
 | different dimension | 18 |
 | Janet basis timeout | 8 |
 | not converted: two equations with the same leading derivative | 3 |
@@ -473,14 +479,14 @@ Boulier's BLAD through DifferentialAlgebra: the Rosenfeld-Groebner decomposition
 
 | result | entries |
 |---|---|
-| agree | 792 |
-| not supported (function) | 365 |
-| not supported (power) | 172 |
-| RuntimeError: out of memory error | 7 |
-| RuntimeError: out of time error | 5 |
+| agree | 1290 |
+| not supported (power) | 481 |
+| not supported (function) | 447 |
+| RuntimeError: out of memory error | 11 |
+| RuntimeError: non already existing key expected | 7 |
+| RuntimeError: out of time error | 7 |
 | NotImplementedError: the reduction of the system by its equations may not terminate | 3 |
 | RuntimeError: bad function syntax (approx. error location: [f(ρ --> ) <-- *Derivative(RHO(x, \| 3 \|
-| RuntimeError: non already existing key expected | 2 |
 | RuntimeError: bad Derivative(...) syntax (approx. error location:  y, z, t, ρ, u, v, w, p),  | 2 |
 | RuntimeError: known symbol expected (approx. error location: Y(x, y, u, v, p, om), om) + --> I | 1 |
 | RuntimeError: known symbol expected (approx. error location: X(x, y, u, v, p, om), om) + --> I | 1 |
@@ -510,10 +516,10 @@ None.
   left ideals of the Weyl algebra (the Leibniz rule); each basis reduces the other to zero,
   and the leading derivatives agree. 205 systems: 199 agree, 0 differ, 6 Plural timeouts
   (60 s).
-- **GAP 4** (`benchmarks/gap_lie_algebra.py`): for the 774 complete generator lists of finite
+- **GAP 4** (`benchmarks/gap_lie_algebra.py`): for the 1467 complete generator lists of finite
   algebras in the catalogue, delierium's structure constants as
   `LieAlgebraByStructureConstants`: derived and lower central series, solvability,
-  nilpotency, center and Killing form agree for all 770 that GAP can take (4 skipped: the
+  nilpotency, center and Killing form agree for all 1460 that GAP can take (7 skipped: the
   constants are not rational at the parameter values).
 
 [↑ Contents](#contents)
@@ -522,24 +528,15 @@ None.
 
 ## delierium alone
 
-- Dimension: right for all 1355 entries (`pytest -m slow`); all 4507 published generators
+- Dimension: right for all 2255 entries (`pytest -m slow`); all 6320 published generators
   confirmed by its determining equations.
-- Generators by its solver (`lie_symmetries(...).generators()`): complete for 933 of the 1041
-  finite entries; every generator it returns is verified (4 errors).
-- `integrate_ode` with the catalogue's generators: 174 of the 261 ODEs solved
-  (68 unsolved, 16 timeouts at 300 s, 3 errors).
+- Generators by its solver (`lie_symmetries(...).generators()`): complete for 1704 of the 1842
+  finite entries; every generator it returns is verified (6 errors).
+- `integrate_ode` with the catalogue's generators: 362 of the 766 ODEs solved
+  (326 unsolved, 71 timeouts at 300 s, 7 errors).
 - `integrate_ode` on Polyanin-Zaitsev's handbook (#216): 1393 of 5876 ODEs solved and
   verified (266 solutions not verified, 2702 unsolved, 1496 timeouts
-  at 20-60 s, 17 errors, 1 crash, 1 out of memory; the 309 Riccati equations of
-  chapter 1 rerun with #218: 150 verified; the 253 Abel equations (1.3, 1.4.1) rerun:
-  24 more verified; the 57 Emden-Fowler equations with a chain of discrete
-  transformations rerun: 32 more verified; the 906 linear equations of second order rerun:
-  382 more verified; the 1029 linear equations of order 3 and higher rerun: 262 more
-  verified; the 123 errors rerun after fixes of SymPy failures: 7 verified, 18 errors left; the 380
-  unsolved first-order equations of Abel form rerun with the table of solvable Abel
-  equations: 45 more verified; the 500 unsolved linear equations of second order and the
-  562 unsolved linear equations of order 3 and higher rerun with Bessel and Whittaker
-  solutions: 159 more verified; only improved results kept); the gaps by section in
+  at 20-60 s, 17 errors, 1 crashes); the gaps by section in
   [benchmarks/differences/polyanin-zaitsev.md](benchmarks/differences/polyanin-zaitsev.md).
 - Not supported: systems of PDEs (#21); Painleve VI and EqWorld ODE 3.11 (the Janet basis
   exceeds 6 GB).
@@ -593,10 +590,10 @@ Books:
     σ = x + y, ρ = y - x.
   - Example 6.22: the canonical form v''' v⁵ + 3 v'' v' v⁴ + 2 v'' v² + 1 = 0 has only d/du; with
     2 v'' v³ it has the algebra of `S^3_{3,2}`.
-- Zwillinger, Handbook of Differential Equations (3rd ed.), Table 82.5: for y'' = C exp(y') the generator
+- Zwillinger, Handbook of Differential Equations (3rd ed.), Table 82.5: for y'' = C e<sup>y'</sup> the generator
   x d/dx + (x + y) d/dy is no symmetry; x d/dx + (y - x) d/dy.
 - Steeb, Continuous Symmetries ... (2nd ed., 2007), Section 13.2, stochastic Fokker-Planck equation: the generators of
-  cases 3 and 4 fit C = g²/2, not the printed C = g/2; case 3: Z4 = e^t d/dx (printed e^t d/dt); case 4:
+  cases 3 and 4 fit C = g²/2, not the printed C = g/2; case 3: Z4 = e<sup>t</sup> d/dx (printed e<sup>t</sup> d/dt); case 4:
   Z5 = t x d/dx - (ln x + t/2) u d/du (printed without the factor t).
 - Stephani (1989), Exercise 8.4.4, p. 79: X1 = y d/dx - x d/dy is no symmetry of y'' = 2(xy' - y)/x²;
   y d/dx + (x + 2y²/x) d/dy.
@@ -642,7 +639,8 @@ Articles:
 
 ## Reproduction
 
-    benchmarks/tool-comparison/refresh.sh      # everything below, about 8.7 hours at 3 processes
+    benchmarks/tool-comparison/refresh-1.sh    # everything below, one process, about 2.5 days
+    benchmarks/tool-comparison/refresh.sh      # the same at 3 processes
     benchmarks/tool-comparison/refresh-181.sh  # new entries (only-181.txt) and delierium's runs, about 4 hours
     benchmarks/tool-comparison/pipeline.sh     # all tools
     benchmarks/tool-comparison/rerun.sh        # the stages repeated after the fix
@@ -656,5 +654,4 @@ SymPy and DifferentialAlgebra come from PyPI, sympy-extras from its git reposito
 (`uv run --with ...`).
 
 [↑ Contents](#contents)
-
 

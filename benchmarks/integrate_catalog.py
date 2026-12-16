@@ -1,6 +1,6 @@
 import json, sys, time, resource
 resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
-sys.path.insert(0, "/home/tapir/research-disk/delierium/tests")
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1] / "tests"))
 from symmetry_catalog import CATALOG
 from sympy import ode_order
 from delierium import integrate_ode
