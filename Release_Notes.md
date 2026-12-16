@@ -23,7 +23,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 
 * equivalence groups ([#156](https://github.com/tapir442/delierium/issues/156)), complete symmetry groups ([#159](https://github.com/tapir442/delierium/issues/159)), mappings between equations ([#47](https://github.com/tapir442/delierium/issues/47)), boundary value problems ([#49](https://github.com/tapir442/delierium/issues/49)), stochastic ([#189](https://github.com/tapir442/delierium/issues/189)), difference ([#152](https://github.com/tapir442/delierium/issues/152)) and fractional ([#87](https://github.com/tapir442/delierium/issues/87)) equations; an experimental port to the Wolfram Language ([#230](https://github.com/tapir442/delierium/issues/230))
 
-### Not released yet
+### 2.13.0
 
 * BENCHMARK.md: every tool rerun on the whole catalogue (2255 entries, delierium 2.12.0 + main); solver and integrate benchmarks read the right checkout
 * integrate_ode: Riccati equations by a particular solution (ansatz from the coefficients) and two quadratures; 150 more Polyanin-Zaitsev equations solved and verified ([#218](https://github.com/tapir442/delierium/issues/218))
