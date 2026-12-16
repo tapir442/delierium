@@ -1,6 +1,5 @@
-"""BENCHMARK.md from the results in this directory (the run of 2026-11-28 against
-delierium 2.7.2 + #121, refresh.sh, updated on 2026-12-06 against 2.10.0 + #181,
-refresh-181.sh): a summary per tool and one paragraph per catalogue entry where a tool
+"""BENCHMARK.md from the results in this directory (the full run of 2026-12-13 to
+2026-12-16 against delierium 2.12.0 + main debe307, refresh-1.sh): a summary per tool and one paragraph per catalogue entry where a tool
 differs from delierium.
 
     uv run python benchmarks/tool-comparison/report.py > BENCHMARK.md
@@ -19,6 +18,9 @@ sys.path.insert(0, str(HERE.parents[1]))
 import beautify  # noqa: E402  # the layout (benchmarks/tool-comparison/beautify.py)
 from sympy import Derivative, Function, Poly, Subs, Symbol, ode_order, sympify  # noqa: E402
 from sympy.core.function import AppliedUndef  # noqa: E402
+
+# single letters SymPy reserves (Q: assumptions, S: singleton, ...) are symbols in the catalogue
+NAMES = {k: Symbol(k) for k in ("N", "O", "Q", "S")}
 
 from tests.symmetry_catalog import CATALOG  # noqa: E402
 
@@ -118,9 +120,11 @@ def readable(e, dep=()):
     powers, spaces for products."""
     if isinstance(e, str):
         try:
-            e = sympify(e)
+            e = sympify(e, locals=NAMES)
         except Exception:  # noqa: BLE001
             return e.replace("**", "^").replace("*", " ")
+    if isinstance(e, tuple):  # a generator as "a, b"
+        return "(" + ", ".join(readable(c, dep) for c in e) + ")"
     names = {f.func for f in dep}
     one_variable = all(len(f.args) == 1 for f in dep)
     replacements = {}
@@ -576,7 +580,7 @@ def section_symmgrp():
     return "\n".join(text + grouped(out, header=["entry", "equation", "dimension", "symmgrp"]))
 
 
-DELI = "delierium 2.10.0 + #181"
+DELI = "delierium 2.12.0 + main debe307"
 EXTRAS = "sympy-extras fbca643a"  # master after 0.0.3, with the fixes of #71 and #72
 
 DIVERGENCE = ("Divergence form",
@@ -1016,15 +1020,11 @@ generators outside the span of the tool's generators; *not closed*: the tool's g
 not closed under commutators. The sources of the equations are in `tests/symmetry_catalog.py`;
 the Kamke equations of chapters 1 and 2 are those of SymPy's test suite.
 
-**Setup.** AMD Ryzen 9 7900X (12 cores, 24 threads), 29 GB, Linux 7.0; Python 3.14.4,
-SymPy 1.14.0, python-flint 0.9.0. The full run of 2026-11-28 (delierium 2.7.2 + #121; 2.7.3
-and 2.7.4 for the entries added on 2026-11-29) was updated on 2026-12-06 with {deli}
-(symengine 0.15.0; refresh-181.sh, HARDWARE-refresh-2026-12-06.md): every tool on the 316
-entries added since (only-181.txt), and delierium's own runs (Janet bases and timings, BLAD,
-CoCoA, Weyl algebras, solver, integrate_ode) on the whole catalogue; the other tools' results
-for the earlier entries are those of 2026-11-28/29. Every entry in its own process with a
-time limit (60 to 300 s, given per tool) and a memory limit, nice 19, at most 3 processes at
-a time (5 for the later stages of 2026-12-06). The scripts are in `benchmarks/`, the raw
+**Setup.** AMD Ryzen 9 7900X (12 cores, 24 threads), 29 GB, Linux 7.0; Python 3.14.7,
+SymPy 1.14.0, python-flint 0.9.0, symengine 0.15.0. Every tool on the whole catalogue with
+{deli}, 2026-12-13 to 2026-12-16 (refresh-1.sh, HARDWARE-refresh-2026-12-13.md). Every
+entry in its own process with a time limit (60 to 300 s, given per tool) and a memory limit,
+nice 19, one process at a time (CPU quota of one core). The scripts are in `benchmarks/`, the raw
 results in `benchmarks/tool-comparison/`; tools that may not be redistributed (MathLie,
 ReLie, DIMSYM) are not included, nor their output.
 
@@ -1163,7 +1163,8 @@ Articles:
 
 REPRO = """## Reproduction
 
-    benchmarks/tool-comparison/refresh.sh      # everything below, about 8.7 hours at 3 processes
+    benchmarks/tool-comparison/refresh-1.sh    # everything below, one process, about 2.5 days
+    benchmarks/tool-comparison/refresh.sh      # the same at 3 processes
     benchmarks/tool-comparison/refresh-181.sh  # new entries (only-181.txt) and delierium's runs, about 4 hours
     benchmarks/tool-comparison/pipeline.sh     # all tools
     benchmarks/tool-comparison/rerun.sh        # the stages repeated after the fix

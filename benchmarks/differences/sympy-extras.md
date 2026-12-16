@@ -2,17 +2,18 @@
 
 Part of [BENCHMARK.md](../../BENCHMARK.md#sympy-extras), which explains the comparison; each entry with the equation, the dimension of its symmetry algebra (delierium's, the catalogue's) and what the tool returned.
 
-## Published generators rejected (66)
+## Published generators rejected (73)
 
-### Regression after 0.0.3 (65)
+### Regression after 0.0.3 (72)
 
 sympy-extras 0.0.3 accepts these generators, fbca643a rejects them; most equations have an arbitrary function of a compound argument, e.g. y'' = f(x + y) with (1, -1) (Upabjojr/sympy-extras#76).
 
-<details><summary>The 65 entries</summary>
+<details><summary>The 72 entries</summary>
 
 
 | entry | equation | dimension | published | rejected | rejected generators |
 |---|---|---|---:|---:|---|
+| Olver 2.62 | $u'' x^{2} - H(-u + u' x) = 0$ | 2 | 2 | 2 | (0, x), (x, 0) |
 | PDEBench SWE: shallow water, flat bottom | $(h u)_{x} + (h v)_{y} + h_{t} = 0,\quad (g h^{2}/2 + h u^{2})_{x} + (h u v)_{y} + (h u)_{t} = 0,\quad (g h^{2}/2 + h v^{2})_{y} + (h u v)_{x} + (h v)_{t} = 0$ | 9 | 9 | 6 | (t, 0, 0, 0, 1, 0), (0, t, 0, 0, 0, 1), (-y, x, 0, 0, -v, u), (x, y, t, 0, 0, 0), (x, y, 0, 2 h, u, v), (t x, t y, t<sup>2</sup>, -2 h t, -t u + x, -t v + y) |
 | Baumann 5.6.11: Taylor's spherical blast wave | $ρ (u_{r} + 2 u/r) + ρ_{r} u + ρ_{t} = 0,\quad p0 p_{r}/ρ + u u_{r} + u_{t} = 0,\quad (p/ρ^{g})_{r} u + (p/ρ^{g})_{t} = 0$ | 4 | 4 | 3 | (0, t, 2 ρ, -u, 0), (r, 0, -2 ρ, u, 0), (0, 0, -ρ, 0, -p) |
 | Didovych: (1+2)-dimensional simplified Keller-Segel system | $(c_{x} ρ)_{x} + (c_{y} ρ)_{y} + ρ_{t} - ρ_{xx} - ρ_{yy} = 0,\quad c_{xx} + c_{yy} + ρ = 0$ | infinite | 9 | 1 | (x, y, 2 t, -2 ρ, 0) |
@@ -35,6 +36,7 @@ sympy-extras 0.0.3 accepts these generators, fbca643a rejects them; most equatio
 | CRC 2, 15.3.2: 1D viscous MHD | $(ρ v)_{x} + ρ_{t} = 0,\quad h h_{x}/(4 π ρ) + p_{x}/ρ + v v_{x} + v_{t} = 0,\quad (h v)_{x} - (h_{x} k/(p/ρ)^{m})_{x} + h_{t} = 0,\quad gam p v_{x} - h_{x}^{2} k (gam - 1)/(4 π (p/ρ)^{m}) + p_{t} + p_{x} v = 0$ | 5 | 5 | 2 | (0, 0, 0, ρ, p, h/2), (x, t (2 m + 2)/(2 m + 1), -v/(2 m + 1), 0, -2 p/(2 m + 1), -h/(2 m + 1)) |
 | CRC 2, 17.9: nonlinear geometric optics | $-a ρ_{x} + v v_{x} + v_{t} = 0,\quad (ρ v)_{x} + ρ_{t} = 0$ | infinite | 7 | 4 | (x, t, 0, 0), (0, -t, v, 2 ρ), (-3 a ρ t - 3 t v<sup>2</sup>/2, -3 t v + x, -2 a ρ + v<sup>2</sup>/2, 2 ρ v), (a ρ + v<sup>2</sup>/2, v, 0, 0) |
 | EqWorld 1.4.2 | $a k (a^{2} + b^{2})^{n} + a_{xx} - b_{t} = 0,\quad a_{t} + b k (a^{2} + b^{2})^{n} + b_{xx} = 0$ | 5 | 5 | 1 | (x, 2 t, -a/n, -b/n) |
+| Bluman-Kumei Exercise 3.3-4 | $2 (lam y' (kap + y)^{ν})' + x y' = 0$ | 1 | 1 | 1 | (ν x, 2 kap + 2 y) |
 | CRC 1, 10.11 | $-(lam u_{x} (μ + u)^{ν})_{x} + u_{t} + u_{tt} = 0$ | 3 | 3 | 1 | (ν x, 0, 2 μ + 2 u) |
 | EqWorld ODE 3.4 | $y'' - f(a y + b x + c) = 0$ | 1 | 1 | 1 | (-a/b, 1) |
 | EqWorld ODE 3.5 | $y'' - f(a x^{2} + b x + c + y) = 0$ | 1 | 1 | 1 | (-1, 2 a x + b) |
@@ -43,6 +45,7 @@ sympy-extras 0.0.3 accepts these generators, fbca643a rejects them; most equatio
 | EqWorld ODE 3.8 | $y'' - f(y/\sqrt{x})/x^{3/2} = 0$ | 1 | 1 | 1 | (2 x, y) |
 | EqWorld ODE 3.9 | $-x^{k - 2} f(y/x^{k}) + y'' = 0$ | 1 | 1 | 1 | (x/k, y) |
 | EqWorld ODE 3.10 | $y'' - y f(x^{n} y^{m})/x^{2} = 0$ | 1 | 1 | 1 | (-m x/n, y) |
+| EqWorld ODE 3.11 | $y'' - f(y/\sqrt{a x^{2} + b x + c})/(a x^{2} + b x + c)^{3/2} = 0$ | 1 | 1 | 1 | (a x<sup>2</sup> + b x + c, y (2 a x + b)/2) |
 | EqWorld ODE 3.12 | $y'' - f(y e^{a x}) e^{-a x} = 0$ | 1 | 1 | 1 | (-1/a, y) |
 | EqWorld ODE 3.13 | $-y f(y^{m} e^{a x}) + y'' = 0$ | 1 | 1 | 1 | (-m/a, y) |
 | EqWorld ODE 3.14 | $y'' - f(x^{n} e^{a y})/x^{2} = 0$ | 1 | 1 | 1 | (-a x/n, 1) |
@@ -78,6 +81,10 @@ sympy-extras 0.0.3 accepts these generators, fbca643a rejects them; most equatio
 | Bruzon, Garrido, Recio (6) | $(f1 (a + u)^{m} + f2 u)_{x} + (g1 (a + u)^{n})_{xxx} + (h1 (a + u)^{q})_{xyy} + u_{t} = 0$ | 4 | 4 | 1 | (t (3 m - n - 2), 2 f2 t (m - 1) + x (m - n), y (m - q), -2 a - 2 u) |
 | Marquez, Recio, Gandarias (2) | $-(a (c + u)^{p} - u_{xx})_{xx} + ν u_{t} = 0$ | 3 | 3 | 1 | (x, 4 t, (-2 c - 2 u)/(p - 1)) |
 | GeM (4.3) | $(R V)_{x} + R_{t} = 0,\quad P_{x} + R (V V_{x} + V_{t}) = 0,\quad 3 P V_{x} + P_{t} + P_{x} V = 0$ | 7 | 7 | 4 | (x, t, 0, 0, 0), (x, 0, V, P, -R), (0, 0, 0, P, R), (t x, t<sup>2</sup>, -V t + x, -3 P t, -R t) |
+| SymPy test_lie_group abaco2_similar: -F(a*x + b*y(x)) + D(y(x), x) | $y' - F(a x + b y) = 0$ | infinite | 1 | 1 | (1, -a/b) |
+| SymPy test_lie_group abaco2_unique_unknown: -x<sup>a - 1</sup>*F(y(x)<sup>b</sup>/b + x<sup>a</sup>/a)*y(x)<sup>1 - b</sup> + D(y(x), x) | $-x^{a - 1} y^{1 - b} F(y^{b}/b + x^{a}/a) + y' = 0$ | infinite | 1 | 1 | (x/x<sup>a</sup>, -y/y<sup>b</sup>) |
+| SymPy test_lie_group abaco2_unique_unknown eq2: tan(F(x<sup>2</sup> + y(x)<sup>2</sup>) + atan(x/y(x))) + D(y(x), x) | $y' + \tan(F(x^{2} + y^{2}) + \arctan(x/y)) = 0$ | infinite | 1 | 1 | (-y, x) |
+| Polyanin-Zaitsev 2.6.1.2 | $-A x^{n + 1} y^{m} + x y'' - y' (-m - n - 3)/(m + 1) = 0$ | 2 | 2 | 1 | (x<sup>(m - n - 1)/(m + 1)</sup>, x<sup>(-n - 2)/(m + 1)</sup> y (-n - 2)/(m + 1)) |
 
 </details>
 
@@ -90,13 +97,13 @@ The residue has ((1 - x)/(1 + x))<sup>A</sup> next to (1 + x)<sup>A + 2</sup> (1
 |---|---|---|---:|---:|---|
 | Bluman-Anco (4.64) | $u_{tt} - u_{xx} (1 - x)^{2 - A} (x + 1)^{A + 2} = 0$ | infinite | 4 | 1 | (t (1 - x<sup>2</sup>), -A t<sup>2</sup>/2 - ((1 - x)/(x + 1))<sup>A</sup>/(2 A), t u (A/2 - x)) |
 
-## Fewer generators than the dimension (350)
+## Fewer generators than the dimension (553)
 
-### Polynomial ansatz of degree ≤ 2 (350)
+### Polynomial ansatz of degree ≤ 2 (553)
 
 sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the generators of higher degree or with other functions; the ones it finds are correct. Where the published list has the missing generators, they are named.
 
-<details><summary>The 350 entries</summary>
+<details><summary>The 553 entries</summary>
 
 
 | entry | equation | dimension | sympy-extras | published generators outside the ansatz |
@@ -124,10 +131,18 @@ sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the gene
 | y''' = 1 | $y''' - 1 = 0$ | 7 | 5 | – |
 | y'''' = 0 | $y'''' = 0$ | 8 | 7 | (0, x<sup>3</sup>) |
 | harmonic oscillator | $y + y'' = 0$ | 8 | 2 | (0, sin(x)), (0, cos(x)) |
+| Schwarz Example 6.15: Kamke 6.124 after x -> y/x, y -> 1/x | $y'' - y'^{3}/x - 3 y'^{2}/x - 3 y'/x + 3 y y'^{2}/x^{2} + 6 y y'/x^{2} + 3 y/x^{2} - 3 y^{2} y'/x^{3} - 3 y^{2}/x^{3} + y^{3}/x^{4} = 0$ | 8 | 2 | – |
+| Schwarz canonical form 6.26 (b) | $(v - 2 v' + v'')^{2} + (v - 2 v' + v'') (v' - 2 v'' + v''') + 1 = 0$ | 3 | 1 | (0, e<sup>u</sup>), (0, u e<sup>u</sup>) |
+| Schwarz canonical form 6.26 (c) | $(-v' + v'')^{2} + (-v' + v'') (-v'' + v''') + 1 = 0$ | 3 | 2 | (0, e<sup>u</sup>) |
+| Schwarz canonical form 6.26 (d) | $(3 v - 4 v' + v'')^{2} + (3 v - 4 v' + v'') (3 v' - 4 v'' + v''') + 1 = 0$ | 3 | 1 | (0, e<sup>u</sup>), (0, e<sup>3 u</sup>) |
+| Schwarz canonical form (6.80) | $-8 u v'/(2 u - 1) + 8 v/(2 u - 1) + v''' = 0$ | 4 | 2 | (0, e<sup>2 u</sup>) |
+| Schwarz canonical form (6.81) | $v''' + 8 v'/(u^{4} (u - 2)) - 8 v/(u^{5} (u - 2)) = 0$ | 4 | 2 | – |
+| Schwarz canonical form 6.35 | $-v'' + v''' = 0$ | 5 | 4 | (0, e<sup>u</sup>) |
+| Schwarz canonical form 6.36 | $3 v' - 4 v'' + v''' = 0$ | 5 | 3 | (0, e<sup>u</sup>), (0, e<sup>3 u</sup>) |
+| Olver 2.62 | $u'' x^{2} - H(-u + u' x) = 0$ | 2 | 0 | – |
 | Kamke 1.535 | $8 x y'^{3} - 12 y y'^{2} + 9 y = 0$ | 3 | 1 | ((3 x + √(9 x<sup>2</sup> - 4 y<sup>2</sup>))<sup>2/3</sup>, 3 y/(3 x + √(9 x<sup>2</sup> - 4 y<sup>2</sup>))<sup>1/3</sup>), ((3 x - √(9 x<sup>2</sup> - 4 y<sup>2</sup>))<sup>2/3</sup>, 3 y/(3 x - √(9 x<sup>2</sup> - 4 y<sup>2</sup>))<sup>1/3</sup>) |
 | isotropic harmonic oscillator in the plane | $x + x'' = 0,\quad y + y'' = 0$ | 15 | 5 | (0, sin(t), 0) |
 | heat equation with logarithmic source | $-u \log(u) + u_{t} - u_{xx} = 0$ | 4 | 2 | (e<sup>t</sup>, 0, -u x e<sup>t</sup>/2), (0, 0, u e<sup>t</sup>) |
-| Bluman-Kumei Exercise 4.3-10 | $-2 (\sqrt{v})_{xx}/\sqrt{v} + u_{t} + u_{x}^{2}/2 + 2 v - 2 x = 0,\quad (u_{x} v)_{x} + v_{t} = 0$ | 5 | 4 | (3 t<sup>2</sup> + x, 2 t, 2 t<sup>3</sup> + 6 t x, -2 v) |
 | Baumann 5.6.11: Taylor's spherical blast wave | $ρ (u_{r} + 2 u/r) + ρ_{r} u + ρ_{t} = 0,\quad p0 p_{r}/ρ + u u_{r} + u_{t} = 0,\quad (p/ρ^{g})_{r} u + (p/ρ^{g})_{t} = 0$ | 4 | 1 | – |
 | Torrisi, Tracina (98): advection reaction diffusion system | $-f_{0} u u_{xx} - f_{0} u_{x}^{2} + g0 u - g1 u^{2} - g2 v - g3 - u u_{x} + u_{t} = 0,\quad v_{t} - (-2 g0 + u) (g2 v + g3)/g2 = 0$ | 3 | 2 | (0, e<sup>g0 t</sup>, -g0 u e<sup>g0 t</sup>, -2 g0 (g2 v + g3) e<sup>g0 t</sup>/g2) |
 | Cherniha-Davydovych-King Table 1, case 3 | $-(u^{k} u_{x})_{x} - u^{c + 1} F(u^{a} e^{v}) + u_{t} = 0,\quad u^{c - k} G(u^{a} e^{v}) + v_{xx} = 0$ | 3 | 2 | – |
@@ -149,6 +164,13 @@ sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the gene
 | Hydon Exercise 6.6 | $-y'^{3} (y^{2}/2 + 1) + y''' - 3 y''^{2}/(2 y') = 0$ | 6 | 3 | – |
 | Bluman-Anco (3.413) | $y'' - (y'^{2} + 1) (2 x y' - 2 y)/(x^{2} + y^{2}) = 0$ | 8 | 4 | – |
 | Bluman-Anco Exercise 3.5-3 | $-2 y'^{2} \cot(y) + y'' - \sin(y) \cos(y) = 0$ | 8 | 1 | – |
+| Bluman-Kumei Exercise 3.3-3, n = 1 | $-a y' + y'' = 0$ | 8 | 4 | (0, e<sup>a x</sup>), (e<sup>-a x</sup>, 0) |
+| Bluman-Kumei Exercise 3.3-3, n = 2 | $-a y'^{2} + y'' = 0$ | 8 | 4 | (0, e<sup>a y</sup>), (e<sup>-a y</sup>, 0) |
+| Bluman-Kumei Exercise 3.3-3, n = 3 | $-a y'^{3} + y'' = 0$ | 8 | 6 | – |
+| Bluman-Kumei Exercise 3.3-8 | $y'' (x^{2} + y^{2}) + (y'^{2} + 1) (-2 x y' + 2 y) = 0$ | 8 | 4 | – |
+| Bluman-Kumei Exercise 3.6-2 | $A x y' + B y + x^{2} y'' = 0$ | 8 | 2 | – |
+| Bluman-Kumei Exercise 4.2-13 | $u u_{x} + u_{t} + u_{xxx} + u/(2 t) = 0$ | 4 | 2 | (2 √t, 0, 1/√t), (√t x, 2 t<sup>3/2</sup>, (-2 t u + x/2)/√t) |
+| Bluman-Kumei Exercise 4.3-10 | $-2 (\sqrt{v})_{xx}/\sqrt{v} + u_{t} + u_{x}^{2}/2 + 2 v - 2 x = 0,\quad (u_{x} v)_{x} + v_{t} = 0$ | 5 | 4 | (3 t<sup>2</sup> + x, 2 t, 2 t<sup>3</sup> + 6 t x, -2 v) |
 | CRC 1, 10.5 | $-(u_{x} e^{u})_{x} - d + u_{t} = 0$ | 4 | 3 | (0, e<sup>-d t</sup>, d e<sup>-d t</sup>) |
 | CRC 1, 10.5 | $-(u^{σ} u_{x})_{x} - d u + u_{t} = 0$ | 4 | 3 | (0, e<sup>-d σ t</sup>, d u e<sup>-d σ t</sup>) |
 | CRC 1, 10.5 | $-(u_{x}/u^{4/3})_{x} - a/u^{1/3} + u_{t} = 0$ | 5 | 3 | (e<sup>2 √3 √a x/3</sup>, 0, -√3 √a u e<sup>2 √3 √a x/3</sup>), (e<sup>-2 √3 √a x/3</sup>, 0, √3 √a u e<sup>-2 √3 √a x/3</sup>) |
@@ -341,6 +363,7 @@ sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the gene
 | EqWorld ODE 3.8 | $y'' - f(y/\sqrt{x})/x^{3/2} = 0$ | 1 | 0 | – |
 | EqWorld ODE 3.9 | $-x^{k - 2} f(y/x^{k}) + y'' = 0$ | 1 | 0 | – |
 | EqWorld ODE 3.10 | $y'' - y f(x^{n} y^{m})/x^{2} = 0$ | 1 | 0 | – |
+| EqWorld ODE 3.11 | $y'' - f(y/\sqrt{a x^{2} + b x + c})/(a x^{2} + b x + c)^{3/2} = 0$ | 1 | 0 | – |
 | EqWorld ODE 3.12 | $y'' - f(y e^{a x}) e^{-a x} = 0$ | 1 | 0 | – |
 | EqWorld ODE 3.13 | $-y f(y^{m} e^{a x}) + y'' = 0$ | 1 | 0 | – |
 | EqWorld ODE 3.14 | $y'' - f(x^{n} e^{a y})/x^{2} = 0$ | 1 | 0 | – |
@@ -375,6 +398,8 @@ sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the gene
 | CRC 2, 8.16.1 (8.390) | $u_{t}^{2} u_{tt} - 2 u_{t} u_{tx} u_{x} - 2 u_{t} u_{ty} u_{y} + u_{x}^{2} u_{xx} + 2 u_{x} u_{xy} u_{y} + u_{y}^{2} u_{yy} + (u_{tt} - u_{xx} - u_{yy}) a(u_{t}^{2} - u_{x}^{2} - u_{y}^{2}) = 0$ | 8 | 5 | – |
 | CRC 2, 9.3.1, glacier case 2 | $-(H^{2} Φ(H ((A \sqrt{x})_{x} + H_{x})))_{x} - C + H_{t} = 0$ | 2 | 1 | – |
 | CRC 2, 9.3.1, glacier case 2, A = 0 | $-(H^{2} Φ(H ((0)_{x} + H_{x})))_{x} - C + H_{t} = 0$ | 3 | 2 | – |
+| CRC 2, 9.3.1, glacier case 6 | $-(H^{2} (H ((0)_{x} + H_{x}))^{α})_{x} - C H^{2 α + 2} - H d/(2 α + 1) + H_{t} = 0$ | 3 | 2 | (0, e<sup>-d t</sup>/d, H e<sup>-d t</sup>/(2 α + 1)) |
+| CRC 2, 9.3.1, glacier case 6, C = 0 | $-(H^{2} (H ((0)_{x} + H_{x}))^{α})_{x} - H d/(2 α + 1) + H_{t} = 0$ | 4 | 3 | (0, e<sup>-d t</sup>/d, H e<sup>-d t</sup>/(2 α + 1)) |
 | CRC 2, 9.8, soil water II.1, C != 0 | $-(u_{x} e^{u})_{x} - (u_{z} e^{u})_{z} - A u_{z} e^{u} - Bc e^{u} - C + u_{t} = 0$ | 4 | 3 | (e<sup>-C t</sup>, 0, 0, C e<sup>-C t</sup>) |
 | CRC 2, 9.8, soil water II.1, C = 0, B = A<sup>2</sup>/4 | $-(u_{x} e^{u})_{x} - (u_{z} e^{u})_{z} - A^{2} e^{u}/4 - A u_{z} e^{u} + u_{t} = 0$ | 6 | 4 | (0, e<sup>-A z/4</sup> sin(A x/4), -e<sup>-A z/4</sup> cos(A x/4), A e<sup>-A z/4</sup> cos(A x/4)/2), (0, e<sup>-A z/4</sup> cos(A x/4), e<sup>-A z/4</sup> sin(A x/4), -A e<sup>-A z/4</sup> sin(A x/4)/2) |
 | CRC 2, 9.8, soil water III.1, C != 0 | $-(u^{s} u_{x})_{x} - (u^{s} u_{z})_{z} - A u^{s} u_{z} - Bc u^{s + 1} + C u/s + u_{t} = 0$ | 4 | 3 | (e<sup>C t</sup>, 0, 0, -C u e<sup>C t</sup>/s) |
@@ -433,6 +458,10 @@ sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the gene
 | Orhan (10) | $(y' (2 c y + 4 r y^{3})/m^{2})' - c y^{2} - r y^{4} = 0$ | 8 | 1 | (0, cosh(m x)/(2 c y + 4 r y<sup>3</sup>)), (0, sinh(m x)/(2 c y + 4 r y<sup>3</sup>)), (0, (c y<sup>2</sup> + r y<sup>4</sup>)/(2 c y + 4 r y<sup>3</sup>)) ... |
 | Huang, Li, Yu, Table 1.7 | $-(d u_{x}/u^{4})_{x} + (u_{xxx}/u^{4})_{x} - f/u^{3} - u w/4 + u_{tt} = 0$ | 4 | 2 | (e<sup>t √w</sup>, 0, u √w e<sup>t √w</sup>/2), (e<sup>-t √w</sup>, 0, -u √w e<sup>-t √w</sup>/2) |
 | Huang, Li, Yu, Table 1.10 | $-(0)_{x} + (u_{xxx}/u^{4})_{x} - f u + u_{tt} = 0$ | 5 | 3 | (e<sup>2 √f t</sup>, 0, √f u e<sup>2 √f t</sup>), (e<sup>-2 √f t</sup>, 0, -√f u e<sup>-2 √f t</sup>) |
+| Cherniha, Serov, Pliukhin, Table 1.2 | $-(u_{x} e^{u})_{x} - p + u_{t} = 0$ | 4 | 3 | (e<sup>-p t</sup>, 0, p e<sup>-p t</sup>) |
+| Cherniha, Serov, Pliukhin, Table 1.3 | $-(u_{x} e^{u})_{x} + u_{t} - u_{x} e^{u} - 2 e^{u}/9 = 0$ | 4 | 3 | (0, e<sup>-x/3</sup>, -2 e<sup>-x/3</sup>/3) |
+| Cherniha, Serov, Pliukhin, Table 1.4 | $-(u_{x} e^{u})_{x} - p + u_{t} - u_{x} e^{u} - 2 e^{u}/9 = 0$ | 4 | 2 | (e<sup>-p t</sup>, 0, p e<sup>-p t</sup>), (0, e<sup>-x/3</sup>, -2 e<sup>-x/3</sup>/3) |
+| Cherniha, Serov, Pliukhin, Table 1.5 | $-(u_{x} e^{u})_{x} - l3 u_{x} e^{u} - l6 e^{u} - p + u_{t} = 0$ | 3 | 2 | (e<sup>-p t</sup>, 0, p e<sup>-p t</sup>) |
 | Bruzon, Garrido, Recio (6) | $(f2 u - h1 s^{2}/(a + u)^{1/3})_{x} + (g1 u)_{xxx} + (h1/(a + u)^{1/3})_{xyy} + u_{t} = 0$ | 6 | 4 | (0, 0, e<sup>2 s y</sup>, -3 s (a + u) e<sup>2 s y</sup>), (0, 0, e<sup>-2 s y</sup>, 3 s (a + u) e<sup>-2 s y</sup>) |
 | Batsukh, Zunderiya, Theorem 2.1 b) | $-(k1 u_{x} x e^{k2 u})_{x}/x - k3 e^{k2 u} - k5 + u_{t} = 0$ | 2 | 1 | (0, e<sup>-k2 k5 t</sup>, k5 e<sup>-k2 k5 t</sup>) |
 | Batsukh, Zunderiya, Theorem 2.1 c) | $-(k1 u_{x} x e^{k2 u})_{x}/x - k5 + u_{t} = 0$ | 3 | 2 | (0, e<sup>-k2 k5 t</sup>, k5 e<sup>-k2 k5 t</sup>) |
@@ -446,10 +475,191 @@ sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the gene
 | Gungor Example 5.12 | $-s y'^{2}/y + x y + y'' = 0$ | 8 | 1 | – |
 | Gungor Example 5.13 | $-a y'^{3} + x y'' - y' = 0$ | 8 | 3 | (1/x, 0), (y/x, 0) |
 | GeM (4.3) | $(R V)_{x} + R_{t} = 0,\quad P_{x} + R (V V_{x} + V_{t}) = 0,\quad 3 P V_{x} + P_{t} + P_{x} V = 0$ | 7 | 4 | – |
+| LieNLSD: 2D cubic Schroedinger equation as a real system | $-u^{2} v + u_{t} - v^{3} + v_{xx}/2 + v_{yy}/2 = 0,\quad u^{3} + u v^{2} - u_{xx}/2 - u_{yy}/2 + v_{t} = 0$ | 9 | 8 | (-t<sup>2</sup>, -t x, -t y, t u + v (x<sup>2</sup> + y<sup>2</sup>)/2, t v - u (x<sup>2</sup> + y<sup>2</sup>)/2) |
 | LieDiscover | $μ u + u u_{x} + u_{t} - u_{xx} = 0$ | 3 | 2 | (e<sup>-μ t</sup>, 0, -μ e<sup>-μ t</sup>) |
 | Timoshenko beam, damped, χ nonlinear, d<sup>2</sup> = 4 k ρ2 | $-(φ_{x} + ψ)_{x} d^{2}/(4 ρ2) + φ_{tt} ρ1 = 0,\quad -χ'(ψ_{x}) + d^{2} (φ_{x} + ψ)/(4 ρ2) + d ψ_{t} + ψ_{tt} ρ2 = 0$ | 8 | 6 | (0, 0, 0, e<sup>-d t/(2 ρ2)</sup>), (0, 0, 0, t e<sup>-d t/(2 ρ2)</sup>) |
 | Timoshenko beam, damped, χ nonlinear, d<sup>2</sup> - 4 k ρ2 = lam<sup>2</sup> | $-(φ_{x} + ψ)_{x} (d^{2} - lam^{2})/(4 ρ2) + φ_{tt} ρ1 = 0,\quad -χ'(ψ_{x}) + d ψ_{t} + ψ_{tt} ρ2 + (d^{2} - lam^{2}) (φ_{x} + ψ)/(4 ρ2) = 0$ | 8 | 5 | (0, 0, 0, e<sup>t (-d + lam)/(2 ρ2)</sup>), (0, 0, 0, e<sup>t (-d - lam)/(2 ρ2)</sup>) |
 | Timoshenko beam, damped, χ nonlinear, d<sup>2</sup> - 4 k ρ2 = -lam<sup>2</sup> | $-(φ_{x} + ψ)_{x} (d^{2} + lam^{2})/(4 ρ2) + φ_{tt} ρ1 = 0,\quad -χ'(ψ_{x}) + d ψ_{t} + ψ_{tt} ρ2 + (d^{2} + lam^{2}) (φ_{x} + ψ)/(4 ρ2) = 0$ | 8 | 5 | (0, 0, 0, e<sup>-d t/(2 ρ2)</sup> cos(lam t/(2 ρ2))), (0, 0, 0, e<sup>-d t/(2 ρ2)</sup> sin(lam t/(2 ρ2))) |
 | Gandarias, Venero, Ramirez u<sub>t</sub> = (u<sup>3</sup>)<sub>xx</sub> + 5/2/(x + lam) (u<sup>3</sup>)<sub>x</sub> | $-5 (u^{3})_{x}/(2 lam + 2 x) - (u^{3})_{xx} + u_{t} = 0$ | 4 | 3 | (1/√(lam + x), 0, -u/(2 (lam + x)<sup>3/2</sup>)) |
+| Gandarias, Venero, Ramirez u<sub>t</sub> = (u<sup>n</sup>)<sub>xx</sub> + C/(x + lam) (u<sup>n</sup>)<sub>x</sub>, C = (3 n + 1)/(n + 1) | $-(u^{n})_{x} (3 n + 1)/((lam + x) (n + 1)) - (u^{n})_{xx} + u_{t} = 0$ | 4 | 3 | ((lam + x)<sup>(1 - n)/(n + 1)</sup>, 0, -2 u/((lam + x)<sup>2 n/(n + 1)</sup> (n + 1))) |
+| Abuloha et al. L4;3 | $-α u''^{(b - 2)/(b - 1)} + u''' = 0$ | 4 | 3 | – |
+| Ozemir, Gungor Table 1 L1 | $ep v (v^{2} + w^{2})/x - ga w (v^{2} + w^{2})/x + h1 v/x^{2} - h2 w/x^{2} + v_{xx} - w_{t} = 0,\quad ep w (v^{2} + w^{2})/x + ga v (v^{2} + w^{2})/x + h1 w/x^{2} + h2 v/x^{2} + v_{t} + w_{xx} = 0$ | 4 | 3 | (t x, t<sup>2</sup>, -t v/2 - w x<sup>2</sup>/4, -t w/2 + v x<sup>2</sup>/4) |
+| Ozemir, Gungor Table 1 L5 | $ep v (v^{2} + w^{2})/(t^{2} + 1) - ga w (v^{2} + w^{2})/(t^{2} + 1) + h1 v/(t^{2} + 1) + v_{xx} - w (2 h2 - t)/(2 t^{2} + 2) - w_{t} = 0,\quad ep w (v^{2} + w^{2})/(t^{2} + 1) + ga v (v^{2} + w^{2})/(t^{2} + 1) + h1 w/(t^{2} + 1) + v (2 h2 - t)/(2 t^{2} + 2) + v_{t} + w_{xx} = 0$ | 4 | 3 | (t x, t<sup>2</sup> + 1, -w x<sup>2</sup>/4, v x<sup>2</sup>/4) |
+| Ozemir, Gungor (3.30) | $g1 v (v^{2} + w^{2})/x - g2 w (v^{2} + w^{2})/x + h1 v/x^{2} - h2 w/x^{2} + q1 v (v^{2} + w^{2})^{2} - q2 w (v^{2} + w^{2})^{2} + v_{xx} - w_{t} = 0,\quad g1 w (v^{2} + w^{2})/x + g2 v (v^{2} + w^{2})/x + h1 w/x^{2} + h2 v/x^{2} + q1 w (v^{2} + w^{2})^{2} + q2 v (v^{2} + w^{2})^{2} + v_{t} + w_{xx} = 0$ | 4 | 3 | (t x, t<sup>2</sup>, -t v/2 - w x<sup>2</sup>/4, -t w/2 + v x<sup>2</sup>/4) |
+| Popovych, Kunzinger, Eshraghi 1.2 | $u (u^{2} + v^{2} + x^{2} vv(t) + (u^{2} + v^{2})^{2}) + u_{xx} - v w(t) - v_{t} = 0,\quad u w(t) + u_{t} + v (u^{2} + v^{2} + x^{2} vv(t) + (u^{2} + v^{2})^{2}) + v_{xx} = 0$ | 3 | 1 | – |
+| Popovych, Kunzinger, Eshraghi 1.4 | $-ν v + u (u^{2} + v^{2} + x^{2} + (u^{2} + v^{2})^{2}) + u_{xx} - v_{t} = 0,\quad ν u + u_{t} + v (u^{2} + v^{2} + x^{2} + (u^{2} + v^{2})^{2}) + v_{xx} = 0$ | 4 | 2 | – |
+| Popovych, Kunzinger, Eshraghi 1.5 | $-ν v + u (u^{2} + v^{2} - x^{2} + (u^{2} + v^{2})^{2}) + u_{xx} - v_{t} = 0,\quad ν u + u_{t} + v (u^{2} + v^{2} - x^{2} + (u^{2} + v^{2})^{2}) + v_{xx} = 0$ | 4 | 2 | – |
+| Popovych, Kunzinger, Eshraghi 2.1 | $u (s1 \log(u^{2} + v^{2})/2 + Vr(x)) + u_{xx} - v (s2 \log(u^{2} + v^{2})/2 + Vi(x)) - v_{t} = 0,\quad u (s2 \log(u^{2} + v^{2})/2 + Vi(x)) + u_{t} + v (s1 \log(u^{2} + v^{2})/2 + Vr(x)) + v_{xx} = 0$ | 3 | 2 | – |
+| Popovych, Kunzinger, Eshraghi 2.2 | $u (s1 \log(u^{2} + v^{2})/2 + x^{2} vv(t)) + u_{xx} - v (s2 \log(u^{2} + v^{2})/2 + x w(t)) - v_{t} = 0,\quad u (s2 \log(u^{2} + v^{2})/2 + x w(t)) + u_{t} + v (s1 \log(u^{2} + v^{2})/2 + x^{2} vv(t)) + v_{xx} = 0$ | 4 | 1 | – |
+| Popovych, Kunzinger, Eshraghi 2.3 | $s1 u \log(u^{2} + v^{2})/2 + u_{xx} - v (ν x + s2 \log(u^{2} + v^{2})/2) - v_{t} = 0,\quad s1 v \log(u^{2} + v^{2})/2 + u (ν x + s2 \log(u^{2} + v^{2})/2) + u_{t} + v_{xx} = 0$ | 5 | 3 | – |
+| Popovych, Kunzinger, Eshraghi 2.4 | $u (μ^{2} x^{2} + s1 \log(u^{2} + v^{2})/2) + u_{xx} - v (ν x + s2 \log(u^{2} + v^{2})/2) - v_{t} = 0,\quad u (ν x + s2 \log(u^{2} + v^{2})/2) + u_{t} + v (μ^{2} x^{2} + s1 \log(u^{2} + v^{2})/2) + v_{xx} = 0$ | 5 | 2 | – |
+| Popovych, Kunzinger, Eshraghi 2.5 | $u (-μ^{2} x^{2} + s1 \log(u^{2} + v^{2})/2) + u_{xx} - v (ν x + s2 \log(u^{2} + v^{2})/2) - v_{t} = 0,\quad u (ν x + s2 \log(u^{2} + v^{2})/2) + u_{t} + v (-μ^{2} x^{2} + s1 \log(u^{2} + v^{2})/2) + v_{xx} = 0$ | 5 | 2 | – |
+| Popovych, Ivanova, Eshraghi 2.4 | $-ν v + u x + u (u^{2} + v^{2})^{gam/2} + u_{xx} - v_{t} = 0,\quad ν u + u_{t} + v x + v (u^{2} + v^{2})^{gam/2} + v_{xx} = 0$ | 4 | 3 | – |
+| Popovych, Ivanova, Eshraghi 2.5 | $-ν v - u x^{2} + u (u^{2} + v^{2})^{gam/2} + u_{xx} - v_{t} = 0,\quad ν u + u_{t} - v x^{2} + v (u^{2} + v^{2})^{gam/2} + v_{xx} = 0$ | 4 | 2 | – |
+| Popovych, Ivanova, Eshraghi 2.6 | $-ν v + u x^{2} + u (u^{2} + v^{2})^{gam/2} + u_{xx} - v_{t} = 0,\quad ν u + u_{t} + v x^{2} + v (u^{2} + v^{2})^{gam/2} + v_{xx} = 0$ | 4 | 2 | – |
+| Popovych, Ivanova, Eshraghi 2.8 | $u x + u (u^{2} + v^{2})^{gam/2} + u_{xx} - v_{t} = 0,\quad u_{t} + v x + v (u^{2} + v^{2})^{gam/2} + v_{xx} = 0$ | 5 | 3 | – |
+| Popovych, Ivanova, Eshraghi 2.9 | $u x^{2} + u (u^{2} + v^{2})^{gam/2} + u_{xx} - v_{t} - v (4 - gam)/gam = 0,\quad u_{t} + v x^{2} + v (u^{2} + v^{2})^{gam/2} + v_{xx} + u (4 - gam)/gam = 0$ | 5 | 2 | – |
+| Popovych, Ivanova, Eshraghi 3.1 | $al u/x^{2} - be v/x^{2} + u (u^{2} + v^{2})^{2} + u_{xx} - v_{t} = 0,\quad al v/x^{2} + be u/x^{2} + u_{t} + v (u^{2} + v^{2})^{2} + v_{xx} = 0$ | 4 | 3 | – |
+| Popovych, Ivanova, Eshraghi 3.2 | $-be v/x^{2} + u (u^{2} + v^{2})^{2} + u (al/x^{2} + x^{2}) + u_{xx} - v_{t} = 0,\quad be u/x^{2} + u_{t} + v (u^{2} + v^{2})^{2} + v (al/x^{2} + x^{2}) + v_{xx} = 0$ | 4 | 2 | – |
+| Popovych, Ivanova, Eshraghi 3.3 | $-be v/x^{2} + u (u^{2} + v^{2})^{2} + u (al/x^{2} - x^{2}) + u_{xx} - v_{t} = 0,\quad be u/x^{2} + u_{t} + v (u^{2} + v^{2})^{2} + v (al/x^{2} - x^{2}) + v_{xx} = 0$ | 4 | 2 | – |
+| Popovych, Ivanova, Eshraghi 3.8 | $u (u^{2} + v^{2})^{2} + u_{xx} - v_{t} = 0,\quad u_{t} + v (u^{2} + v^{2})^{2} + v_{xx} = 0$ | 6 | 5 | – |
+| Popovych, Ivanova, Eshraghi 3.9 | $u x + u (u^{2} + v^{2})^{2} + u_{xx} - v_{t} = 0,\quad u_{t} + v x + v (u^{2} + v^{2})^{2} + v_{xx} = 0$ | 6 | 3 | – |
+| Popovych, Ivanova, Eshraghi 3.10 | $u x^{2} + u (u^{2} + v^{2})^{2} + u_{xx} - v_{t} = 0,\quad u_{t} + v x^{2} + v (u^{2} + v^{2})^{2} + v_{xx} = 0$ | 6 | 2 | – |
+| Popovych, Ivanova, Eshraghi 3.11 | $-u x^{2} + u (u^{2} + v^{2})^{2} + u_{xx} - v_{t} = 0,\quad u_{t} - v x^{2} + v (u^{2} + v^{2})^{2} + v_{xx} = 0$ | 6 | 2 | – |
+| Boyko, Popovych, Shapoval | $-x + x'' = 0,\quad -2 y + y'' = 0$ | 7 | 3 | – |
+| Boyko, Popovych, Shapoval | $-x + x'' - y = 0,\quad -y + y'' = 0$ | 7 | 3 | – |
+| Boyko, Popovych, Shapoval | $x'' - y = 0,\quad y'' = 0$ | 8 | 7 | – |
+| Boyko, Popovych, Shapoval | $-x + x'' = 0,\quad y'' = 0$ | 7 | 5 | – |
+| Boyko, Popovych, Shapoval | $-x + x'' = 0,\quad -2 y + y'' = 0,\quad -3 z + z'' = 0$ | 10 | 4 | – |
+| Boyko, Popovych, Shapoval | $-x + x'' - y = 0,\quad -y + y'' - z = 0,\quad -z + z'' = 0$ | 10 | 4 | – |
+| Boyko, Popovych, Shapoval | $x'' - y = 0,\quad y'' - z = 0,\quad z'' = 0$ | 11 | 8 | – |
+| Boyko, Popovych, Shapoval | $-x + x'' - y = 0,\quad -y + y'' = 0,\quad -z + z'' = 0$ | 12 | 6 | – |
+| Boyko, Popovych, Shapoval | $x'' - y = 0,\quad y'' = 0,\quad z'' = 0$ | 13 | 12 | – |
+| Boyko, Popovych, Shapoval | $-x + x'' = 0,\quad -y + y'' = 0,\quad -2 z + z'' = 0$ | 12 | 6 | – |
+| Boyko, Popovych, Shapoval | $-x + x'' - y = 0,\quad -y + y'' = 0,\quad -2 z + z'' = 0$ | 10 | 4 | – |
+| Boyko, Popovych, Shapoval | $x'' - y = 0,\quad y'' = 0,\quad -z + z'' = 0$ | 10 | 7 | – |
+| Meleshko, Moyo, Oguis | $-b11 y - b12 z + y'' = 0,\quad -b21 y - b22 z - 4 lam z' + z'' = 0$ | 6 | 2 | – |
+| Meleshko, Moyo, Oguis | $-b12 z - y (b22 + 4 lam^{2}) + y'' = 0,\quad -b22 z - 4 lam z' + z'' = 0$ | 7 | 2 | (0, z e<sup>-2 lam t</sup>, 0) |
+| Meleshko, Moyo, Oguis (16) | $-b12 z - lam^{2} y/4 + y'' = 0,\quad 15 lam^{2} z/4 - 4 lam z' + z'' = 0$ | 8 | 2 | (0, z e<sup>-2 lam t</sup>, 0), (2 e<sup>-lam t</sup>, -lam y e<sup>-lam t</sup>, 3 lam z e<sup>-lam t</sup>) |
+| Huang, Ivanova Table 2.2b | $-(u_{x} H(u))_{x} + u_{tt} e^{-2 x - e^{-x}} - u_{x} H(u) = 0$ | 2 | 1 | (2 e<sup>x</sup>, t, 0) |
+| Huang, Ivanova Table 2.2c | $-(u_{x} H(u))_{x} + u_{tt} (1 + e^{-x})^{lam} e^{-2 x} - u_{x} H(u) = 0$ | 2 | 1 | (-2 e<sup>x</sup> - 2, t (lam + 2), 0) |
+| Huang, Ivanova Table 2.3b | $-(u_{x} H(u))_{x} + u_{tt} e^{-2 x} - u_{x} H(u) = 0$ | 3 | 2 | (e<sup>x</sup>, 0, 0) |
+| Huang, Ivanova Table 3.7b | $-(u_{x} e^{u})_{x} + u_{tt} e^{-2 x} - u_{x} e^{u} = 0$ | 4 | 3 | (e<sup>x</sup>, 0, 0) |
+| Huang, Ivanova Table 3.7d | $-(u_{x} e^{u})_{x} + u_{tt} e^{-2 x}/(1 + e^{-x})^{3} - u_{x} e^{u} = 0$ | 4 | 2 | (2 e<sup>x</sup> + 2, t, 0), ((1 + e<sup>-x</sup>)<sup>2</sup> e<sup>x</sup>, 0, -1 - e<sup>-x</sup>) |
+| Huang, Ivanova Table 4.7b | $-(u^{μ} u_{x})_{x} - u^{μ} u_{x} + u_{tt} e^{-2 x} = 0$ | 4 | 3 | (e<sup>x</sup>, 0, 0) |
+| Huang, Ivanova Table 4.7d | $-(u^{μ} u_{x})_{x} - u^{μ} u_{x} + u_{tt} (1 + e^{-x})^{(-3 μ - 4)/(μ + 1)} e^{-2 x} = 0$ | 4 | 2 | ((1 + e<sup>-x</sup>) (2 μ + 2) e<sup>x</sup>, t (μ + 2), 0), ((1 + e<sup>-x</sup>)<sup>2</sup> (μ + 1) e<sup>x</sup>, 0, u (-1 - e<sup>-x</sup>)) |
+| Huang, Ivanova Table 4.7f | $-(u_{x}/u)_{x} + u_{tt} e^{-2 x + e^{-x}} - u_{x}/u = 0$ | 4 | 2 | (e<sup>x</sup>, 0, u), (-1, t, -u e<sup>-x</sup>) |
+| Huang, Ivanova Table 4.10b | $-(u_{x}/u^{4})_{x} + u_{tt} e^{-2 x} - u_{x}/u^{4} = 0$ | 5 | 4 | (e<sup>x</sup>, 0, 0) |
+| Huang, Ivanova Table 4.10d | $-(u_{x}/u^{4})_{x} + u_{tt} e^{-2 x}/(1 + e^{-x})^{8/3} - u_{x}/u^{4} = 0$ | 5 | 3 | ((3 + 3 e<sup>-x</sup>) e<sup>x</sup>, t, 0), (3 (1 + e<sup>-x</sup>)<sup>2</sup> e<sup>x</sup>, 0, u (1 + e<sup>-x</sup>)) |
+| Huang, Ivanova Table 4.11b | $-(u_{x}/u^{4/3})_{x} + u_{tt} e^{-2 x} - u_{x}/u^{4/3} = 0$ | 5 | 3 | (e<sup>-x</sup>, 0, 3 u e<sup>-x</sup>), (e<sup>x</sup>, 0, 0) |
+| Ndogmo (3.12a), p = -15 | $-y^{2} + y'' + 15 y'/x = 0$ | 2 | 1 | – |
+| Ndogmo (3.12a), p = -10/3 | $-y^{2} + y'' + 10 y'/(3 x) = 0$ | 2 | 1 | – |
+| Ndogmo (3.12a), p = -5/3 | $-y^{2} + y'' + 5 y'/(3 x) = 0$ | 2 | 1 | – |
+| Ndogmo (3.14a) ii, A = -1/x | $-μ e^{y} + y'' + y'/x = 0$ | 2 | 1 | – |
+| Ndogmo (3.14a) ii, θ = 2, A = tan(x) | $-μ e^{y} - y' \tan(x) + y'' - 2 = 0$ | 2 | 0 | – |
+| Ndogmo (v), A = -(n + 3)/((n + 1) x) | $-y^{n} + y'' - y' (-n - 3)/(x (n + 1)) = 0$ | 2 | 1 | – |
+| Ndogmo (v), A = M, n = -1 | $-M y' + y'' - 1/y = 0$ | 2 | 1 | – |
+| Anco, Leal da Silva, Freire (143) | $4 c u^{2} u_{x} - c u^{2} u_{xxx} - 3 c u u_{x} u_{xx} + u_{t} - u_{txx} = 0$ | 5 | 3 | (e<sup>2 x</sup>, 0, u e<sup>2 x</sup>), (-e<sup>-2 x</sup>, 0, u e<sup>-2 x</sup>) |
+| Cherniha, Broadbridge, Myroniuk 4 | $-(d u_{x})_{x} - lam u \log(u) + u_{t} + u_{xxxx} = 0$ | 3 | 2 | (0, 0, u e<sup>lam t</sup>) |
+| Al-Dweik, Mustafa, Mahomed (3.42) | $-y'' (6 y'/y + 3/x) + y''' + 6 y'^{3}/y^{2} + 6 y'^{2}/(x y) + 6 y'/x^{2} + 6 y/x^{3} = 0$ | 7 | 3 | – |
+| Levi, Sekera, Winternitz | $y'' - y'^{2}/y + y'/x = 0$ | 8 | 2 | (0, y log(y)), (x log(x), 0), (0, y log(x)) ... |
+| Levi, Sekera, Winternitz | $-al y^{2}/x + y'' - y'^{2}/y + y'/x = 0$ | 2 | 1 | (x log(x), y (-log(x) - 2)) |
+| Levi, Sekera, Winternitz | $-be/x + y'' - y'^{2}/y + y'/x = 0$ | 2 | 1 | (x log(x), y (log(x) + 2)) |
+| Levi, Sekera, Winternitz | $-ga y^{3} + y'' - y'^{2}/y + y'/x = 0$ | 2 | 1 | (x log(x), y (-log(x) - 1)) |
+| Levi, Sekera, Winternitz | $-de/y + y'' - y'^{2}/y + y'/x = 0$ | 2 | 1 | (x log(x), y (log(x) + 1)) |
+| Levi, Sekera, Winternitz | $-y'^{2} (1/(y - 1) + 1/(2 y)) + y'' + y'/x = 0$ | 8 | 1 | (0, √y (y - 1)), (0, √y (y - 1) atanh(√y)), (x log(x), 0) ... |
+| Levi, Sekera, Winternitz | $-y'^{2} (1/(y - 1) + 1/(-x + y) + 1/y)/2 + y' (1/(x - 1) + 1/(-x + y) + 1/x) + y'' - y (y - 1)/(2 x (-x + y) (x - 1)) = 0$ | 8 | 0 | – |
+| Huang, Ivanova Table 1.8b | $-(u_{x}/u^{2})_{x} + u_{tt} - u_{x}/u^{2} = 0$ | 4 | 3 | (e<sup>-x</sup>, 0, u e<sup>-x</sup>) |
+| Stephani (4.20) | $-y'^{3} (x - y) + y'' = 0$ | 8 | 2 | – |
+| Stephani (7.70) | $y - 2 y' + y'' - (-y + y')/x = 0$ | 8 | 2 | (0, e<sup>x</sup>), (1/(2 x), y/(2 x)) |
+| Stephani Exercise 7.6.5 | $-x^{2} - y + y'' = 0$ | 8 | 2 | (0, e<sup>x</sup>), (0, e<sup>-x</sup>) |
+| Stephani (8.11) | $-2 y'^{2} \cot(y) + y'' - \sin(y) \cos(y) = 0$ | 8 | 1 | (cos(x) cot(y), sin(x)), (-sin(x) cot(y), cos(x)) |
+| Stephani Exercise 8.4.2 | $3 y y'' - 5 y'^{2} = 0$ | 8 | 4 | – |
+| Stephani Exercise 8.4.4 | $y'' - (2 x y' - 2 y)/x^{2} = 0$ | 8 | 5 | (y, x + 2 y<sup>2</sup>/x), (-y/x, x<sup>2</sup> - y<sup>2</sup>/x<sup>2</sup>), (x<sup>2</sup> + 1, 2 x y + y/x) |
+| Stephani Exercise 9.6.4 | $4 y^{2} y''' - 18 y y' y'' + 15 y'^{3} = 0$ | 7 | 4 | – |
+| EqWorld first-order PDEs 3.1.1 | $a w_{y}^{2} - b y + w_{x} = 0$ | 10 | 6 | (2 x/(3 b), a x<sup>2</sup> + y/(3 b), x (a b x<sup>2</sup>/3 + y)), (4 a x<sup>2</sup>, 4 a x (a b x<sup>2</sup> + y), a<sup>2</sup> b<sup>2</sup> x<sup>4</sup> + 6 a b x<sup>2</sup> y + y<sup>2</sup>), (-5 x<sup>2</sup>/2 + y/(2 a b), -8 a b x<sup>3</sup>/3 - 2 x y + w/b, x (-2 a b<sup>2</sup> x<sup>3</sup> - 12 b x y + 3 w)/3) ... |
+| EqWorld first-order PDEs 3.1.2 | $a w_{y}^{2} + b y^{2} + w_{x} = 0$ | 10 | 3 | (y<sup>2</sup>/(4 a), w y, w<sup>2</sup> - b y<sup>4</sup>/(4 a)), (0, √(-a b) e<sup>-2 x √(-a b)</sup>/b, y e<sup>-2 x √(-a b)</sup>), (0, -√(-a b) e<sup>2 x √(-a b)</sup>/b, y e<sup>2 x √(-a b)</sup>) ... |
+| Starrett | $y'' - y' (-x y' + y)/(x y) = 0$ | 8 | 2 | – |
+| Steeb | $u^{2} + u_{x} + u_{xy} = 0$ | 4 | 3 | (0, e<sup>y</sup>, -u e<sup>y</sup>) |
+| Polyanin-Zaitsev 2.3.1.21 | $-A y^{2}/x^{20/7} + y'' = 0$ | 2 | 1 | (x<sup>8/7</sup>, 4 x<sup>1/7</sup> y/7 - 12 x/(343 A)) |
+| Polyanin-Zaitsev 2.3.1.20 | $-A y^{2}/x^{15/7} + y'' = 0$ | 2 | 1 | (x<sup>6/7</sup>, 3 y/(7 x<sup>1/7</sup>) + 12/(343 A)) |
+| Polyanin-Zaitsev 2.5.2.85 | $-A x^{2} y'^{3}/y^{20/7} + y'' = 0$ | 2 | 1 | (4 x y<sup>1/7</sup>/7 + 12 y/(343 A), y<sup>8/7</sup>) |
+| Polyanin-Zaitsev 2.5.2.82 | $-A x^{2} y'^{3}/y^{15/7} + y'' = 0$ | 2 | 1 | (3 x/(7 y<sup>1/7</sup>) - 12/(343 A), y<sup>6/7</sup>) |
+| Polyanin-Zaitsev 2.5.2.28 | $-A x y'^{3}/y^{2} + y'' = 0$ | 8 | 2 | – |
+| Polyanin-Zaitsev 2.5.2.21 | $-A y y'^{3} + y'' = 0$ | 8 | 4 | – |
+| Polyanin-Zaitsev 2.6.1.1 | $-A x^{n + 1} y^{m} - n y'/2 + x y'' = 0$ | 2 | 1 | (x<sup>-n/2</sup>, 0) |
+| Polyanin-Zaitsev 2.6.1.2 | $-A x^{n + 1} y^{m} + x y'' - y' (-m - n - 3)/(m + 1) = 0$ | 2 | 1 | (x<sup>(m - n - 1)/(m + 1)</sup>, x<sup>(-n - 2)/(m + 1)</sup> y (-n - 2)/(m + 1)) |
+| Polyanin-Zaitsev 2.6.1.6 | $-A y^{m}/x + x y'' + y' = 0$ | 2 | 1 | (x log(x), -2 y/(m - 1)) |
+| Polyanin-Zaitsev 2.6.1.40 | $-A x^{n + 1}/y^{4} - n y'/2 + x y'' = 0$ | 2 | 1 | (x<sup>-n/2</sup>, 0) |
+| Polyanin-Zaitsev 2.6.1.42 | $-A x^{n + 1}/y^{4} + x y'' - y' (n/3 - 1/3) = 0$ | 2 | 1 | (x<sup>n/3 + 5/3</sup>, x<sup>n/3 + 2/3</sup> y (n/3 + 2/3)) |
+| Polyanin-Zaitsev 2.6.1.41 | $-A/(x y^{4}) + x y'' + y' = 0$ | 2 | 1 | (x log(x), 2 y/5) |
+| Polyanin-Zaitsev 2.6.1.35 | $-A x^{n + 1}/y^{5/2} - n y'/2 + x y'' = 0$ | 2 | 1 | (x<sup>-n/2</sup>, 0) |
+| Polyanin-Zaitsev 2.6.1.37 | $-A x^{n + 1}/y^{5/2} + x y'' - y' (2 n/3 + 1/3) = 0$ | 2 | 1 | (x<sup>2 n/3 + 7/3</sup>, x<sup>2 n/3 + 4/3</sup> y (2 n/3 + 4/3)) |
+| Polyanin-Zaitsev 2.6.1.36 | $-A/(x y^{5/2}) + x y'' + y' = 0$ | 2 | 1 | (x log(x), 4 y/7) |
+| Polyanin-Zaitsev 2.6.1.8 | $-A x^{n + 1}/y^{5/3} - n y'/2 + x y'' = 0$ | 2 | 1 | (x<sup>-n/2</sup>, 0) |
+| Polyanin-Zaitsev 2.6.1.9 | $-A x^{n + 1}/y^{5/3} + x y'' - y' (3 n/2 + 2) = 0$ | 2 | 1 | (x<sup>3 n/2 + 4</sup>, x<sup>3 n/2 + 3</sup> y (3 n/2 + 3)) |
+| Polyanin-Zaitsev 2.6.1.22 | $-A/(x y^{5/3}) + x y'' + y' = 0$ | 2 | 1 | (x log(x), 3 y/4) |
+| Polyanin-Zaitsev 2.6.1.4 | $-A x^{n + 1}/y - n y'/2 + x y'' = 0$ | 2 | 1 | (x<sup>-n/2</sup>, 0) |
+| Polyanin-Zaitsev 2.6.1.7 | $-A/(x y) - k y' + x y'' = 0$ | 2 | 1 | (x<sup>k + 2</sup>, x<sup>k + 1</sup> y (k + 1)) |
+| Polyanin-Zaitsev 2.6.1.20 | $-A/(x y) + x y'' + y' = 0$ | 2 | 1 | (x log(x), y) |
+| Polyanin-Zaitsev 2.6.1.12 | $-A x^{n + 1}/\sqrt{y} + x y'' - y' (-2 n - 5) = 0$ | 2 | 1 | (x<sup>-2 n - 3</sup>, x<sup>-2 n - 4</sup> y (-2 n - 4)) |
+| Polyanin-Zaitsev 2.6.1.11 | $-A x^{n + 1}/\sqrt{y} - n y'/2 + x y'' = 0$ | 2 | 1 | (x<sup>-n/2</sup>, 0) |
+| Polyanin-Zaitsev 2.6.1.21 | $-A/(x \sqrt{y}) + x y'' + y' = 0$ | 2 | 1 | (x log(x), 4 y/3) |
+| Polyanin-Zaitsev 2.6.1.15 | $-A x^{n + 1} \sqrt{y} - n y'/2 + x y'' = 0$ | 2 | 1 | (x<sup>-n/2</sup>, 0) |
+| Polyanin-Zaitsev 2.6.1.10 | $-A x^{n + 1} \sqrt{y} + x y'' - y' (-2 n/3 - 7/3) = 0$ | 2 | 1 | (x<sup>-2 n/3 - 1/3</sup>, x<sup>-2 n/3 - 4/3</sup> y (-2 n/3 - 4/3)) |
+| Polyanin-Zaitsev 2.6.1.23 | $-A \sqrt{y}/x + x y'' + y' = 0$ | 2 | 1 | (x log(x), 4 y) |
+| Polyanin-Zaitsev 2.6.1.33 | $-A x^{n + 1} y^{2} + x y'' - y' (-7 n - 15) = 0$ | 2 | 1 | (x<sup>n + 3</sup>, x<sup>n + 2</sup> y (-3 n - 6) - 12 (n + 2)<sup>3</sup>/A) |
+| Polyanin-Zaitsev 2.6.1.30 | $-A x^{n + 1} y^{2} - n y'/2 + x y'' = 0$ | 2 | 1 | (x<sup>-n/2</sup>, 0) |
+| Polyanin-Zaitsev 2.6.1.32 | $-A x^{n + 1} y^{2} + x y'' - y' (-n/3 - 5/3) = 0$ | 2 | 1 | (x<sup>1/3 - n/3</sup>, x<sup>-n/3 - 2/3</sup> y (-n/3 - 2/3)) |
+| Polyanin-Zaitsev 2.6.1.34 | $-A x^{n + 1} y^{2} + x y'' - y' (-7 n/6 - 10/3) = 0$ | 2 | 1 | (x<sup>2/3 - n/6</sup>, x<sup>-n/6 - 1/3</sup> y (-2 n - 4)/3 + x<sup>-7 n/6 - 7/3</sup> (n + 2)<sup>3</sup>/(18 A)) |
+| Polyanin-Zaitsev 2.6.1.31 | $-A y^{2}/x + x y'' + y' = 0$ | 2 | 1 | (x log(x), -2 y) |
+| Polyanin-Zaitsev 2.4.2.31 | $-B/(x^{2} y^{4}) + y'' - 6 y/x^{2} = 0$ | 2 | 1 | (-1/(2 x<sup>4</sup>), y/x<sup>5</sup>) |
+| Polyanin-Zaitsev 2.4.2.32 | $-B x^{3}/y^{4} + y'' - 6 y/x^{2} = 0$ | 2 | 1 | (x<sup>6</sup>/3, x<sup>5</sup> y) |
+| Polyanin-Zaitsev 2.4.2.84 | $-A y/x^{5} - B/y^{3} + y'' = 0$ | 3 | 0 | – |
+| Polyanin-Zaitsev 2.4.2.82 | $-A x y - B/y^{3} + y'' = 0$ | 3 | 0 | – |
+| Polyanin-Zaitsev 2.4.2.64 | $-B/(x^{2} y^{5/2}) + y'' - 12 y/x^{2} = 0$ | 2 | 1 | (x<sup>8</sup>/4, x<sup>7</sup> y) |
+| Polyanin-Zaitsev 2.4.2.65 | $-B x^{3/2}/y^{5/2} + y'' - 12 y/x^{2} = 0$ | 2 | 1 | (-1/(3 x<sup>6</sup>), y/x<sup>7</sup>) |
+| Polyanin-Zaitsev 2.4.2.6 | $-B/(x^{2} y^{2}) + y'' - 2 y/x^{2} = 0$ | 2 | 1 | (x<sup>4</sup>/2, x<sup>3</sup> y) |
+| Polyanin-Zaitsev 2.4.2.7 | $-B x/y^{2} + y'' - 2 y/x^{2} = 0$ | 2 | 1 | (-1/x<sup>2</sup>, y/x<sup>3</sup>) |
+| Polyanin-Zaitsev 2.4.2.12 | $-B/(x^{2} y^{5/3}) + y'' - 3 y/(4 x^{2}) = 0$ | 2 | 1 | (2 x<sup>3</sup>/3, x<sup>2</sup> y) |
+| Polyanin-Zaitsev 2.4.2.13 | $-B x^{2/3}/y^{5/3} + y'' - 3 y/(4 x^{2}) = 0$ | 2 | 1 | (-2/x, y/x<sup>2</sup>) |
+| Polyanin-Zaitsev 2.4.2.8 | $-B/(x^{2} \sqrt{y}) + y'' + 4 y/(25 x^{2}) = 0$ | 2 | 1 | (5 x<sup>8/5</sup>/4, x<sup>3/5</sup> y) |
+| Polyanin-Zaitsev 2.4.2.9 | $-B/(\sqrt{x} \sqrt{y}) + y'' + 4 y/(25 x^{2}) = 0$ | 2 | 1 | (5 x<sup>2/5</sup>, y/x<sup>3/5</sup>) |
+| Polyanin-Zaitsev 2.4.2.77 | $-A y/x^{5} - B/x^{3} + y'' = 0$ | 8 | 0 | – |
+| Polyanin-Zaitsev 2.4.2.76 | $-A x y - B + y'' = 0$ | 8 | 0 | – |
+| Polyanin-Zaitsev 2.4.2.37 | $-B \sqrt{y}/x^{2} + y'' + 12 y/(49 x^{2}) = 0$ | 2 | 1 | (7 x<sup>8/7</sup>/4, x<sup>1/7</sup> y) |
+| Polyanin-Zaitsev 2.4.2.38 | $-B \sqrt{y}/x^{3/2} + y'' + 12 y/(49 x^{2}) = 0$ | 2 | 1 | (7 x<sup>6/7</sup>/3, y/x<sup>1/7</sup>) |
+| Polyanin-Zaitsev 2.4.2.71 | $-A y^{2}/x^{20/7} - B/x^{12/7} + y'' = 0$ | 1 | 0 | (343 A (49 A x<sup>8/7</sup> y - 3 x<sup>2</sup>)/(196 A y - 12 x<sup>6/7</sup>), 49 A x<sup>1/7</sup> y - 3 x) |
+| Polyanin-Zaitsev 2.4.2.70 | $-A y^{2}/x^{15/7} - B/x^{9/7} + y'' = 0$ | 1 | 0 | (343 A (49 A x<sup>6/7</sup> y + 4 x)/(147 A y + 12 x<sup>1/7</sup>), 49 A y/x<sup>1/7</sup> + 4) |
+| Polyanin-Zaitsev 2.4.2.61 | $-A y^{2}/x^{3} + y'' + 6 y/(25 x^{2}) = 0$ | 2 | 1 | (5 x<sup>6/5</sup>/3, x<sup>1/5</sup> y) |
+| Polyanin-Zaitsev 2.4.2.63 | $-A y^{2}/x^{3} + y'' - 6 y/(25 x^{2}) = 0$ | 2 | 1 | (x<sup>6/5</sup>, 3 x<sup>1/5</sup> (25 A y - 4 x)/(125 A)) |
+| Polyanin-Zaitsev 2.4.2.60 | $-A y^{2}/x^{2} + y'' + 6 y/(25 x^{2}) = 0$ | 2 | 1 | (5 x<sup>4/5</sup>/2, y/x<sup>1/5</sup>) |
+| Polyanin-Zaitsev 2.4.2.62 | $-A y^{2}/x^{2} + y'' - 6 y/(25 x^{2}) = 0$ | 2 | 1 | (125 A x<sup>4/5</sup>/2, (25 A y + 6)/x<sup>1/5</sup>) |
+| Polyanin-Zaitsev 2.6.2.44 | $y'^{3} (-A/y^{3} - B x/y^{5}) + y'' = 0$ | 8 | 0 | – |
+| Polyanin-Zaitsev 2.6.2.145 | $y'^{3} (-B x^{2}/y^{3} + 6 x/(25 y^{2})) + y'' = 0$ | 2 | 1 | (3 y<sup>1/5</sup> (25 B x + 4 y)/(125 B), y<sup>6/5</sup>) |
+| Polyanin-Zaitsev 2.6.2.144 | $y'^{3} (-B x^{2}/y^{3} - 6 x/(25 y^{2})) + y'' = 0$ | 2 | 1 | (3 x y<sup>1/5</sup>/5, y<sup>6/5</sup>) |
+| Polyanin-Zaitsev 2.6.2.118 | $y'^{3} (-B/(x^{4} y^{2}) + 6 x/y^{2}) + y'' = 0$ | 2 | 1 | (x/y<sup>5</sup>, -1/(2 y<sup>4</sup>)) |
+| Polyanin-Zaitsev 2.6.2.119 | $y'^{3} (-B/(x^{5/2} y^{2}) + 12 x/y^{2}) + y'' = 0$ | 2 | 1 | (x y<sup>7</sup>, y<sup>8</sup>/4) |
+| Polyanin-Zaitsev 2.6.2.120 | $y'^{3} (-B/(x^{2} y^{2}) + 2 x/y^{2}) + y'' = 0$ | 2 | 1 | (x y<sup>3</sup>, y<sup>4</sup>/2) |
+| Polyanin-Zaitsev 2.6.2.123 | $y'^{3} (-B/(x^{5/3} y^{2}) + 3 x/(4 y^{2})) + y'' = 0$ | 2 | 1 | (x y<sup>2</sup>, 2 y<sup>3</sup>/3) |
+| Polyanin-Zaitsev 2.6.2.127 | $y'^{3} (-B/(\sqrt{x} y^{2}) - 4 x/(25 y^{2})) + y'' = 0$ | 2 | 1 | (x y<sup>3/5</sup>, 5 y<sup>8/5</sup>/4) |
+| Polyanin-Zaitsev 2.6.2.129 | $y'^{3} (-B \sqrt{x}/y^{2} - 12 x/(49 y^{2})) + y'' = 0$ | 2 | 1 | (x y<sup>1/7</sup>, 7 y<sup>8/7</sup>/4) |
+| Polyanin-Zaitsev 2.6.2.131 | $y'^{3} (-A x^{2}/y^{2} + 6 x/(25 y^{2})) + y'' = 0$ | 2 | 1 | ((25 A x - 6)/y<sup>1/5</sup>, 125 A y<sup>4/5</sup>/2) |
+| Polyanin-Zaitsev 2.6.2.130 | $y'^{3} (-A x^{2}/y^{2} - 6 x/(25 y^{2})) + y'' = 0$ | 2 | 1 | (x/y<sup>1/5</sup>, 5 y<sup>4/5</sup>/2) |
+| Polyanin-Zaitsev 2.6.2.60 | $y'^{3} (-A/y^{12/7} - B x^{2}/y^{20/7}) + y'' = 0$ | 1 | 0 | ((196 B x y<sup>1/7</sup> + 12 y)/(343 B), y<sup>8/7</sup>) |
+| Polyanin-Zaitsev 2.6.2.143 | $y'^{3} (-A \sqrt{x}/y^{3/2} - 12 x/(49 y^{2})) + y'' = 0$ | 2 | 1 | (3 x/(7 y<sup>1/7</sup>), y<sup>6/7</sup>) |
+| Polyanin-Zaitsev 2.6.2.59 | $y'^{3} (-A/y^{9/7} - B x^{2}/y^{15/7}) + y'' = 0$ | 1 | 0 | (3 x/(7 y<sup>1/7</sup>) - 12/(343 B), y<sup>6/7</sup>) |
+| Polyanin-Zaitsev 2.6.2.134 | $y'^{3} (-A/(\sqrt{x} \sqrt{y}) - 4 x/(25 y^{2})) + y'' = 0$ | 2 | 1 | (x/(5 y<sup>3/5</sup>), y<sup>2/5</sup>) |
+| Polyanin-Zaitsev 2.6.2.52 | $y'^{3} (-A/x^{3} - B x/y^{5}) + y'' = 0$ | 3 | 0 | – |
+| Polyanin-Zaitsev 2.6.2.136 | $y'^{3} (-A y^{2/3}/x^{5/3} + 3 x/(4 y^{2})) + y'' = 0$ | 2 | 1 | (-x/(2 y<sup>2</sup>), 1/y) |
+| Polyanin-Zaitsev 2.6.2.133 | $y'^{3} (-A y/x^{2} + 2 x/y^{2}) + y'' = 0$ | 2 | 1 | (-x/y<sup>3</sup>, y<sup>-2</sup>) |
+| Polyanin-Zaitsev 2.6.2.50 | $y'^{3} (-A x y - B/x^{3}) + y'' = 0$ | 3 | 0 | – |
+| Polyanin-Zaitsev 2.6.2.43 | $y'^{3} (-A x y - B) + y'' = 0$ | 8 | 0 | – |
+| Polyanin-Zaitsev 2.6.2.146 | $y'^{3} (-A y^{3/2}/x^{5/2} + 12 x/y^{2}) + y'' = 0$ | 2 | 1 | (-3 x/y<sup>7</sup>, y<sup>-6</sup>) |
+| Polyanin-Zaitsev 2.6.2.140 | $y'^{3} (-A y^{3}/x^{4} + 6 x/y^{2}) + y'' = 0$ | 2 | 1 | (3 x y<sup>5</sup>, y<sup>6</sup>) |
+| Polyanin-Zaitsev 2.6.3.77 | $A y'/x - A y/x^{2} + y'' = 0$ | 8 | 3 | (0, x<sup>-A</sup>), (y, -A y<sup>2</sup>/x), (x<sup>A + 1</sup> y, x<sup>A</sup> y<sup>2</sup>) ... |
+| Polyanin-Zaitsev 2.6.3.9 | $A x y' - A y + y'' = 0$ | 8 | 2 | – |
+| Polyanin-Zaitsev 2.6.3.25 | $A y y'/x^{2} - A y^{2}/x^{3} + y'' = 0$ | 2 | 1 | (x log(x), y log(x) - y - x/A) |
+| Polyanin-Zaitsev 2.6.3.26 | $A x^{2} y'^{3}/y^{3} - A x y'^{2}/y^{2} + y'' = 0$ | 2 | 1 | (x log(y) - x - y/A, y log(y)) |
+| Polyanin-Zaitsev 2.6.3.78 | $A x y'^{3}/y^{2} - A y'^{2}/y + y'' = 0$ | 8 | 3 | (y<sup>-A</sup>, 0), (-A x<sup>2</sup>/y, x), (x y<sup>A + 1</sup>, y<sup>A + 2</sup>) ... |
+| Polyanin-Zaitsev 2.6.3.10 | $A x y'^{3} - A y y'^{2} + y'' = 0$ | 8 | 2 | – |
+| Dresner Problem 3.6 | $4 x^{2} y y' + x y'' - y' = 0$ | 2 | 1 | (1/x, 0) |
+| Dresner Problem 3.13 | $x^{2} y'' + x y' - 1 = 0$ | 8 | 2 | (0, log(x)) |
+| Zwillinger (82.13) | $y'' - (a y'^{3} + b y'^{2} + y' (1 + b^{2}/(3 a)) + b/(3 a) + b^{3}/(27 a^{2}))/x = 0$ | 8 | 3 | – |
+| Ibragimov-Meleshko (5.1): linearizable third-order ODE | $-y'' (6 y'/y + 3/x) + y''' + 6 y'^{3}/y^{2} + 6 y'^{2}/(x y) + 6 y'/x^{2} + 6 y/x^{3} = 0$ | 7 | 3 | (-1, y/x), (0, x y<sup>2</sup>), (0, x<sup>2</sup> y<sup>2</sup>) ... |
+| Ibragimov-Meleshko (5.5): linearizable third-order ODE | $-y + 2 y' - 3 y'' + y''' - 3 y'^{2}/y + 3 y' y''/y = 0$ | 5 | 2 | – |
+| Ibragimov-Meleshko (5.11) | $-x y'^{5} + y' y''' - 3 y''^{2} = 0$ | 5 | 2 | (e<sup>-y</sup>, 0), (e<sup>y/2</sup> cos(√3 y/2), 0), (e<sup>y/2</sup> sin(√3 y/2), 0) |
+| Ibragimov, Selected Works I, Example 21.10 | $y'' - (a y'^{3} + b y'^{2} + y' (1 + b^{2}/(3 a)) + b/(3 a) + b^{3}/(27 a^{2}))/x = 0$ | 8 | 3 | – |
+| Ibragimov, Selected Works I, Example 21.12 | $-k/y^{3} + y + y'' = 0$ | 3 | 1 | (sin(2 x), y cos(2 x)), (-cos(2 x), y sin(2 x)) |
+| Ibragimov-Wessels-Ellis (2.1) | $ω^{2} q + q'' = 0,\quad -Q ω^{2} + Q'' = 0$ | 7 | 3 | (0, 0, Q), (0, cos(ω r), 0), (0, sin(ω r), 0) ... |
+| Ibragimov-Wessels-Ellis (2.1) | $C q/r^{2} + q'' = 0,\quad -C Q/r^{2} + Q'' = 0$ | 7 | 3 | (0, 0, Q), (0, r<sup>1/2 - √(1 - 4 C)/2</sup>, 0), (0, r<sup>√(1 - 4 C)/2 + 1/2</sup>, 0) ... |
+| Ibragimov-Wessels-Ellis (2.1) | $C q/(r^{2} + 1)^{2} + q'' = 0,\quad -C Q/(r^{2} + 1)^{2} + Q'' = 0$ | 7 | 3 | (0, 0, Q), (r<sup>2</sup> + 1, q r, Q r) |
+| Ibragimov-Wessels-Ellis (4.10) | $ω^{2} q/(a^{2} r^{2} - 2 a r + 1)^{2} + q'' = 0,\quad -Q ω^{2}/(a^{2} r^{2} - 2 a r + 1)^{2} + Q'' = 0$ | 7 | 3 | (0, 0, Q), (a<sup>2</sup> r<sup>2</sup> - 2 a r + 1, a<sup>2</sup> q r, Q a<sup>2</sup> r) |
+| Ibragimov-Khabirov (4.9) | $y'' + y'^{2}/y + 3 y'/x = 0$ | 8 | 2 | (0, 1/y), (x<sup>3</sup>, 0), (0, 1/(x<sup>2</sup> y)) ... |
+| Ibragimov (2.10) | $y' (1 - 2/x^{2}) + y'' - 2 y/x^{2} = 0$ | 8 | 1 | (0, e<sup>-x</sup>) |
+| Ibragimov-Meleshko (4.97) | $y^{3} (x + 1) + y'' - 3 y'^{2}/y = 0$ | 8 | 1 | (0, y<sup>3</sup>), (0, x y<sup>3</sup>), (1, -x<sup>2</sup> y<sup>3</sup>/2) ... |
+| Ibragimov-Meleshko-Suksern (4.1) | $x^{2} y (y + 2 y'''') + 8 x^{2} y' y''' + 6 x^{2} y''^{2} + 16 x y y''' + 48 x y' y'' + 24 y y'' + 24 y'^{2} = 0$ | 6 | 1 | (1, -y/x) |
+| Ibragimov-Meleshko-Suksern (4.6) | $y^{3} y'''' + y^{2} y' y''' (4 a - 4) + y^{2} y''^{2} (3 a - 3) + y y'^{2} y'' (a - 2) (6 a - 6) + y'^{4} (a - 3) (a - 2) (a - 1) = 0$ | 8 | 4 | (0, y<sup>1 - a</sup>), (0, x y<sup>1 - a</sup>), (0, x<sup>2</sup> y<sup>1 - a</sup>) ... |
+| Ibragimov-Meleshko-Suksern (4.13) | $y'''' - 10 y'' y'''/y' + (-x y'^{7} - y'^{6} + 15 y''^{3})/y'^{2} = 0$ | 6 | 2 | – |
 
 </details>
