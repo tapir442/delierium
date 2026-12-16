@@ -10,7 +10,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 
 **Next**
 
-* integrate_ode on more of Polyanin-Zaitsev's 5876 ODEs (1393 solved and verified now): linear equations of Gauss hypergeometric type and with trigonometric or hyperbolic coefficients, the remaining Abel equations, nonlinear equations of higher order ([#218](https://github.com/tapir442/delierium/issues/218))
+* integrate_ode on more of Polyanin-Zaitsev's 5876 ODEs (1416 solved and verified now): linear equations with trigonometric or hyperbolic coefficients, the remaining Abel equations, nonlinear equations of higher order ([#218](https://github.com/tapir442/delierium/issues/218))
 * stepwise integration by a solvable symmetry algebra ([#43](https://github.com/tapir442/delierium/issues/43)); the linearizable ODEs of Kamke's group E ([#175](https://github.com/tapir442/delierium/issues/175)); point transformations as a public tool, with the back transformation of solutions ([#192](https://github.com/tapir442/delierium/issues/192)); a toolbox for linear ODEs: rational solutions, factorization, Loewy decomposition ([#23](https://github.com/tapir442/delierium/issues/23))
 * catalogue: more sources ([#196](https://github.com/tapir442/delierium/issues/196), [#187](https://github.com/tapir442/delierium/issues/187), [#178](https://github.com/tapir442/delierium/issues/178), [#225](https://github.com/tapir442/delierium/issues/225)), the entries still too slow ([#176](https://github.com/tapir442/delierium/issues/176)); benchmark against Borgqvist's symSys ([#177](https://github.com/tapir442/delierium/issues/177))
 
@@ -22,6 +22,10 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 **Research**
 
 * equivalence groups ([#156](https://github.com/tapir442/delierium/issues/156)), complete symmetry groups ([#159](https://github.com/tapir442/delierium/issues/159)), mappings between equations ([#47](https://github.com/tapir442/delierium/issues/47)), boundary value problems ([#49](https://github.com/tapir442/delierium/issues/49)), stochastic ([#189](https://github.com/tapir442/delierium/issues/189)), difference ([#152](https://github.com/tapir442/delierium/issues/152)) and fractional ([#87](https://github.com/tapir442/delierium/issues/87)) equations; an experimental port to the Wolfram Language ([#230](https://github.com/tapir442/delierium/issues/230))
+
+### Not released yet
+
+* integrate_ode: linear ODEs of second order with three regular singular points (Riemann's P-symbol) in Gauss hypergeometric functions; 23 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
 
 ### 2.13.0
 

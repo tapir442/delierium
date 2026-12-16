@@ -17,6 +17,7 @@ from delierium.ode_classes import (
     emden_fowler_parameters,
     emden_fowler_path,
     exponential_solution,
+    gauss_solutions,
     linear_coefficients,
     linear_second_solution,
     linear_solution,
@@ -247,6 +248,26 @@ def test_normal_form_of_no_such_form():
 
 @pytest.mark.parametrize("number", ["2.1.2.4", "2.1.2.7", "2.1.2.19", "2.1.2.62", "2.1.3.1"])
 def test_integrate_ode_linear_special(number):
+    ode = BY_NUMBER[number].parsed()
+    (solution,) = integrate_ode(ode, y, x)
+    assert len(constants(solution)) == 2
+    assert residual(ode, solution, 2)
+
+
+def test_gauss_solutions_legendre_degenerate():
+    """Legendre's equation of degree 1/2: c = 1 at both singular points,
+    the second 2F1 solution coincides with the first: None, not a wrong
+    general solution."""
+    assert gauss_solutions(2 * x / (x**2 - 1), -S(3) / 4 / (x**2 - 1), x) is None
+
+
+def test_gauss_solutions_not_fuchsian():
+    # an irregular singular point at infinity
+    assert gauss_solutions(S.Zero, -x / (x**2 - 1), x) is None
+
+
+@pytest.mark.parametrize("number", ["2.1.2.157", "2.1.2.164", "2.1.2.216"])
+def test_integrate_ode_gauss(number):
     ode = BY_NUMBER[number].parsed()
     (solution,) = integrate_ode(ode, y, x)
     assert len(constants(solution)) == 2
