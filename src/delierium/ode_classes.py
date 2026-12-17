@@ -25,6 +25,8 @@ table of solvable canonical forms (abel_table), the parameters of an entry
 from the coefficients, its parametric solution mapped back; xi is also
 shifted by a constant (its integration constant is free). First kind
 otherwise: a particular solution r and y = r + 1/w give the second kind.
+Second kind z z' = F1 z + c with c constant and int F1 in exp(+-k x):
+x as a function of z - int F1 dx, exp(k x) solves a Riccati equation.
 
 Generalized Emden-Fowler equations y'' = A x**n y**m y'**l (handbook 2.3,
 2.5.2) by discrete transformations: the swap x <-> y, x = 1/t with y = w/t
@@ -1590,6 +1592,72 @@ def _entry_curves(
     return curves
 
 
+def _exponential_form(G: Expr, x: Symbol) -> tuple[Expr, Expr, Expr, Expr] | None:
+    """k, c1, c0, c_1 with G = c1 exp(k x) + c0 + c_1 exp(-k x), c1 != 0 (cosh,
+    sin and the like rewritten in exp); None if G is not of that form.
+
+    >>> from sympy import symbols
+    >>> x, a = symbols("x a")
+    >>> _exponential_form(2 * a * sinh(x), x)
+    (1, a, 0, -a)
+    """
+    parts: dict[Expr, Expr] = {}
+    for term in Add.make_args(expand(G.rewrite(exp))):
+        factors = Mul.make_args(term)
+        exponent = Add(*(f.args[0] for f in factors if isinstance(f, exp)))
+        c = Mul(*(f for f in factors if not isinstance(f, exp)))
+        m = cancel(exponent / x)
+        if c.has(x) or m.has(x):
+            return None
+        parts[m] = parts.get(m, S.Zero) + c
+    exponents = [m for m, c in parts.items() if m != 0 and c != 0]
+    if not exponents or any(m not in (exponents[0], -exponents[0]) for m in exponents):
+        return None
+    k = exponents[0]
+    return k, parts[k], parts.get(S.Zero, S.Zero), parts.get(-k, S.Zero)
+
+
+def abel_exchanged_curve(
+    coefficients: tuple[Expr, Expr, Expr, Expr],
+    x: Symbol,
+    constant: Symbol,
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Curve | None:
+    """A solution curve (u, x, y) of (y + g) y' = f1 y + f0 with z = y + g, z
+    z' = F1 z + c and c constant (handbook 1.3.2.9-12): u = z - G, G = int F1
+    dx, gives dx/du = (u + G(x))/c. If G = c1 exp(k x) + c0 + c_1 exp(-k x),
+    v = exp(k x) solves the Riccati equation v' = P v**2 + Q v + R, P = k
+    c1/c, Q = k (u + c0)/c, R = k c_1/c, and v = -U'/(P U) with U'' - Q U' + P
+    R U = 0 (linear_solution). None if the equation is of another form or U
+    is not found. The caller checks the curve.
+
+    >>> from sympy import symbols, integrate
+    >>> x, c = symbols("x C1")
+    >>> abel_exchanged_curve((S.Zero, S.Zero, exp(x), S.One), x, c, integrate) is not None
+    True
+    """
+    g, f2, f1, f0 = coefficients
+    if not _vanishes([f2]):
+        return None
+    c = _constant_value(f0 - f1 * g, x)
+    if c is None or c == 0:
+        return None
+    G = quadrature(f1 + g.diff(x), x)
+    form = _exponential_form(G, x)
+    if form is None:
+        return None
+    k, c1, c0, c_1 = form
+    u, one = Dummy("u"), Dummy("one")
+    U = Function("U")(u)  # pylint: disable=not-callable
+    P, Q, R = k * c1 / c, k * (u + c0) / c, k * c_1 / c
+    solution = linear_solution([P * R, -Q], S.Zero, u, U, (one, constant), quadrature)
+    if solution is None:
+        return None
+    Us = solution.rhs.subs(one, 1)
+    X = log(-Us.diff(u) / (P * Us)) / k
+    return u, X, u + (G - g).subs(x, X)
+
+
 def abel_second_curves(
     coefficients: tuple[Expr, Expr, Expr, Expr],
     x: Symbol,
@@ -1600,7 +1668,7 @@ def abel_second_curves(
     f0 from the table of canonical forms (abel_table_curves): z = y + g = E w,
     xi = int F1/E dx (abel_second_solution) give w w' - w = Phi(xi), Phi =
     F0/(E F1) in xi where xi(x) can be inverted; the curves are mapped back.
-    The caller checks them.
+    First abel_exchanged_curve. The caller checks them.
 
     >>> from sympy import symbols, integrate
     >>> x, c = symbols("x C1")
@@ -1614,6 +1682,8 @@ def abel_second_curves(
     F0 = f2 * g**2 - f1 * g + f0
     if _vanishes([F1]):
         return
+    if (curve := abel_exchanged_curve(coefficients, x, constant, quadrature)) is not None:
+        yield curve
     E = _exp_integral(f2, x, quadrature)
     xi = quadrature(simplify(F1 / E), x)
     if xi.has(Integral):

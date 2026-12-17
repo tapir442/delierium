@@ -6,6 +6,7 @@ import random
 
 import mpmath
 import pytest
+from mpmath.libmp import NoConvergence
 from sympy import (
     Derivative,
     Dummy,
@@ -150,7 +151,8 @@ def _relation_residual(ode, relation, order, points):
             elif e.has(c):
                 point[c] = nsolve(F.xreplace(point), c, 1)
             value = complex(e.xreplace(point).evalf(30))
-        except (ValueError, ZeroDivisionError, TypeError, NotImplementedError):
+        # hypergeometric values may not converge at a point (PZ 2.1.4.22 on 3.13)
+        except (ValueError, ZeroDivisionError, TypeError, NotImplementedError, NoConvergence):
             continue
         if value != value or abs(value) == float("inf"):
             continue

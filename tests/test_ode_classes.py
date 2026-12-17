@@ -9,6 +9,8 @@ from sympy import Function, Rational, S, cos, exp, integrate, ode_order, sin, si
 
 from delierium import integrate_ode
 from delierium.ode_classes import (
+    _exponential_form,
+    abel_exchanged_curve,
     abel_first_coefficients,
     abel_first_particular,
     abel_first_solution,
@@ -17,6 +19,7 @@ from delierium.ode_classes import (
     abel_second_solution,
     changed_variable_solution,
     changed_variables,
+    curve_satisfies,
     emden_fowler_image,
     emden_fowler_parameters,
     emden_fowler_path,
@@ -120,6 +123,10 @@ def test_abel_no_solution():
         "1.4.1.2",
         "1.4.1.17",
         "1.4.1.22",
+        # exchanged variables, Riccati in exp(k x): cosh, sin; first kind with r = a sinh
+        "1.3.2.9",
+        "1.3.2.12",
+        "1.4.1.39",
     ],
 )
 def test_integrate_ode_abel(number):
@@ -139,6 +146,23 @@ def test_abel_first_particular():
 def test_abel_first_to_second():
     # y' = y**3 + x y**2: y = 1/w gives w w' = -x w - 1
     assert abel_first_to_second((S.One, x, S.Zero, S.Zero), S.Zero) == (0, 0, -x, -1)
+
+
+def test_exponential_form():
+    assert _exponential_form(a * cos(lam * x), x) is not None
+    assert _exponential_form(exp(x) + exp(2 * x), x) is None
+    assert _exponential_form(x * exp(x), x) is None
+
+
+def test_abel_exchanged_curve():
+    C1 = symbols("C1")
+    # y y' = y exp(x) + 1
+    curve = abel_exchanged_curve((S.Zero, S.Zero, exp(x), S.One), x, C1, integrate)
+    assert curve is not None
+    assert curve_satisfies(y.diff(x) - exp(x) - 1 / y, curve, x, y, 1)
+    # f0 not constant, f2 != 0
+    assert abel_exchanged_curve((S.Zero, S.Zero, exp(x), x), x, C1, integrate) is None
+    assert abel_exchanged_curve((S.Zero, S.One, exp(x), S.One), x, C1, integrate) is None
 
 
 def test_abel_first_constant_invariant():
