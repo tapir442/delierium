@@ -25,6 +25,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 
 ### Not released yet
 
+* Fixes: integrate_ode could hang on quadratures of Bessel and hypergeometric solutions (SymPy's integration by parts at random points; PZ 3.1.2.86 about one run in seven); they stay unevaluated ([#218](https://github.com/tapir442/delierium/issues/218))
 * integrate_ode: linear ODEs of second order with three regular singular points (Riemann's P-symbol) in Gauss hypergeometric functions; 23 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
 
 ### 2.13.0
