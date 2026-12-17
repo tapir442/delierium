@@ -88,6 +88,8 @@ from sympy import (
     symbols,
 )
 from sympy.core.function import AppliedUndef
+from sympy.functions.special.bessel import BesselBase
+from sympy.functions.special.hyper import TupleParametersBase
 from sympy.polys.polyerrors import BasePolynomialError
 
 from delierium.canonical_forms import canonical_form
@@ -689,8 +691,8 @@ def _quadrature(f: Expr, t: Symbol, upper: Expr) -> Expr:
     """int f dt at t = upper; an unevaluated integral if integrate fails.
     Rational functions by integrate, others by its manual and its risch
     method, all its methods only for small integrands, none for large ones
-    and none for integrands holding an unevaluated integral (they may not
-    end).
+    and none for integrands holding an unevaluated integral, a Bessel or a
+    hypergeometric function (they may not end).
 
     >>> from sympy import symbols
     >>> r, x = symbols("r x")
@@ -702,6 +704,10 @@ def _quadrature(f: Expr, t: Symbol, upper: Expr) -> Expr:
     attempts: list[tuple[dict[str, bool], Expr]] = []
     if g.has(Integral):
         # an integral that failed inside: integrate may not end (#218)
+        pass
+    elif g.has(BesselBase, TupleParametersBase):
+        # Bessel and hypergeometric solutions (#218): integrate's parts rule compares
+        # with equals at random points and may not end (PZ 3.1.2.86, about one run in seven)
         pass
     elif g.is_rational_function(local):
         attempts = [] if _hard_denominator(g, local) else [({}, g)]

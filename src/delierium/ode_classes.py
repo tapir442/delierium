@@ -39,7 +39,8 @@ y2 = y1 int E/y1**2 dx with E = exp(-int P dx), and variation of
 parameters the particular solution for R. Without w0 (R = 0): the normal
 form u'' + I u = 0, y = exp(-int P/2 dx) u, I = Q - P**2/4 - P'/2, in
 Bessel or Whittaker functions of z = alpha x**k or beta exp(l x) (handbook
-2.1.2, 2.1.3). Order n > 2: an exponential
+2.1.2, 2.1.3). Or with three regular singular points: Gauss's 2F1
+by Riemann's P-symbol. Order n > 2: an exponential
 solution y1 = exp(int w dx), w = k b with b from the coefficients as for
 Riccati equations, and y = y1 u turns the equation into a linear one of
 order n - 1 in u' (reduction of order), solved the same way.
@@ -70,9 +71,11 @@ from sympy import (
     cancel,
     exp,
     expand,
+    flatten,
     fraction,
     hyper,
     lambdify,
+    limit,
     log,
     meijerg,
     powdenest,
@@ -895,12 +898,98 @@ def special_second_solution(
     Eq(y(x), C1*sqrt(x)*besselj(1/3, 2*I*x**(3/2)/3) + C2*sqrt(x)*bessely(1/3, 2*I*x**(3/2)/3))
     """
     P, Q = coefficients
-    I = simplify(Q - P**2 / 4 - P.diff(x) / 2)
-    if I.count_ops() > _SPECIAL_SIZE or (solutions := normal_form_solutions(I, x)) is None:
-        return None
-    E = _exp_integral(-P / 2, x, quadrature) if P != 0 else S.One
     c1, c2 = constants
-    return Eq(y, E * (c1 * solutions[0] + c2 * solutions[1]))
+    I = simplify(Q - P**2 / 4 - P.diff(x) / 2)
+    if I.count_ops() > _SPECIAL_SIZE:
+        return None
+    if (solutions := normal_form_solutions(I, x)) is not None:
+        E = _exp_integral(-P / 2, x, quadrature) if P != 0 else S.One
+        return Eq(y, E * (c1 * solutions[0] + c2 * solutions[1]))
+    if (solutions := gauss_solutions(P, Q, x)) is not None:
+        return Eq(y, c1 * solutions[0] + c2 * solutions[1])
+    return None
+
+
+def _indicial_roots(p0: Expr, q0: Expr) -> list[Expr]:
+    """The exponents r of r (r - 1) + p0 r + q0 = 0, a double root twice."""
+    r = Dummy("r")
+    found = solve(r * (r - 1) + p0 * r + q0, r)
+    # 0 first: no power of (x - xi) in front
+    return found * 2 if len(found) == 1 else sorted(found, key=lambda e: (e != 0, str(e)))
+
+
+def _riemann_exponents(P: Expr, Q: Expr, x: Symbol) -> tuple | None:
+    """The finite singular points x1, x2 of y'' + P y' + Q y = 0 and the
+    exponents at x1, x2 and infinity (y ~ x**(-tau)), or None if there are
+    not exactly two finite singular points or one is irregular."""
+    denominator = fraction(together(P))[1] * fraction(together(Q))[1]
+    try:
+        points = sorted(roots(Poly(denominator, x)), key=str)
+    except PolynomialError:
+        return None
+    if len(points) != 2:
+        return None
+    limits = [
+        (cancel((x - xi) * P).subs(x, xi), cancel((x - xi) ** 2 * Q).subs(x, xi)) for xi in points
+    ]
+    # at infinity, in 1/x: tau (tau + 1) - p0 tau + q0 = 0
+    p0, q0 = limit(x * P, x, S.Infinity), limit(x**2 * Q, x, S.Infinity)
+    limits.append((2 - p0, q0))
+    if any(
+        e.has(S.NaN, S.ComplexInfinity, S.Infinity, S.NegativeInfinity) for e in flatten(limits)
+    ):
+        return None
+    exponents = [_indicial_roots(p0, q0) for p0, q0 in limits]
+    if any(len(e) != 2 for e in exponents):
+        return None
+    return points, exponents
+
+
+def gauss_solutions(P: Expr, Q: Expr, x: Symbol) -> list[Expr] | None:
+    """Two independent solutions of y'' + P y' + Q y = 0 with regular singular
+    points x1, x2 and infinity only (Riemann's P-symbol, handbook 2.1.2): y =
+    (x - x1)**r (x - x2)**s 2F1(a, b; c; z), z = (x - x1)/(x2 - x1), a, b = r
+    + s + tau, c = 1 + r - r', and z**(1 - c) 2F1(a - c + 1, b - c + 1; 2 - c;
+    z); checked at random points, None if they do not solve it or are
+    dependent.
+
+    Gauss's equation x (1 - x) y'' + (1/2 - 3 x) y' - y = 0:
+
+    >>> from sympy import symbols
+    >>> x = symbols("x")
+    >>> gauss_solutions((S(1) / 2 - 3 * x) / (x * (1 - x)), -1 / (x * (1 - x)), x)
+    [hyper((1, 1), (1/2,), x), sqrt(x)*hyper((3/2,), (), x)]
+    """
+    found = _riemann_exponents(P, Q, x)
+    if found is None:
+        return None
+    (x1, x2), ((r, r2), (s, _), (tau, tau2)) = found
+    a, b, c = r + s + tau, r + s + tau2, 1 + r - r2
+    z = (x - x1) / (x2 - x1)
+    factor = (x - x1) ** r * (x - x2) ** s
+    solutions = [
+        factor * hyper([a, b], [c], z),
+        factor * z ** (1 - c) * hyper([a - c + 1, b - c + 1], [2 - c], z),
+    ]
+    if all(_solves(P, Q, u, x) for u in solutions) and _linearly_independent(
+        solutions[0], solutions[1], x
+    ):
+        return solutions
+    return None
+
+
+def _solves(P: Expr, Q: Expr, u: Expr, x: Symbol) -> bool:
+    """Whether u'' + P u' + Q u vanishes at a random point (the parameters
+    too)."""
+    rng = random.Random(5)
+    residual = u.diff(x, 2) + P * u.diff(x) + Q * u
+    point = {v: Rational(rng.randint(31, 169), 100) for v in residual.free_symbols}
+    try:
+        value = complex(residual.subs(point).evalf(30))
+        size = complex(u.subs(point).evalf(30))
+    except (TypeError, ValueError, ZeroDivisionError):
+        return False
+    return abs(value) <= 1e-15 * max(1, abs(size))
 
 
 # larger invariants I: simplify and the matching take long, and they are of
