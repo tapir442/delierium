@@ -399,7 +399,7 @@
 {"number": "1.3.1.74", "status": "timeout", "time": 60.1}
 {"number": "1.3.1.75", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), (2*a**2*lam*sin(2*lam*x) + 2*a*sin(lam*x) + f(x))/f(x))", "time": 10.3}
 {"number": "1.3.1.76", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), a**2*Derivative(f(x), x)*Derivative(f(x), (x, 2))/f1(x) - (b + f(x))**2*Derivative(f(x), (x, 2))/(f1(x)*Derivative(f(x), x)**3) + 1)", "time": 21.2}
-{"number": "1.3.2.1", "status": "timeout", "time": 60.0}
+{"number": "1.3.2.1", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=(-b - sqrt(2*a*(-b**2/(2*a) + 6**(2/3)*(_tau*(C1*(bessely(-2/3, _tau)/2 - bessely(4/3, _tau)/2) + besselj(-2/3, _tau)/2 - besselj(4/3, _tau)/2) + C1*bessely(1/3, _tau)/3 + besselj(1/3, _tau)/3)**2/(2*_tau**(4/3)*a**(1/3)*(C1*bessely(1/3, _tau) + besselj(1/3, _tau"], "time": 0.6}
 {"number": "1.3.2.2", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=-b/a - 6**(2/3)*(_tau**2*(C1*bessely(1/3, _tau) + besselj(1/3, _tau))**2 + (_tau*(C1*(bessely(-2/3, _tau)/2 - bessely(4/3, _tau)/2) + besselj(-2/3, _tau)/2 - besselj(4/3, _tau)/2) + C1*bessely(1/3, _tau)/3 + besselj(1/3, _tau)/3)**2)/(2*_tau**(4/3)*a**2*(-1/a**2)"], "time": 1.0}
 {"number": "1.3.2.3", "status": "timeout", "time": 60.0}
 {"number": "1.3.2.4", "order": 1, "status": "verified", "solutions": ["Eq(-log(2*sqrt(a*x + b)/a) + ((1/2 - sqrt(2*a + 1)/2)*log(a*y(x)/(2*sqrt(a*x + b)) + sqrt(2*a + 1)/2 - 1/2) - (sqrt(2*a + 1)/2 + 1/2)*log(a*y(x)/(2*sqrt(a*x + b)) - sqrt(2*a + 1)/2 - 1/2))/sqrt(2*a + 1), C1)"], "time": 0.1}
@@ -415,7 +415,7 @@
 {"number": "1.3.3.2", "status": "timeout", "time": 60.0}
 {"number": "1.3.3.3", "status": "timeout", "time": 60.1}
 {"number": "1.3.3.4", "status": "timeout", "time": 60.1}
-{"number": "1.3.3.5", "status": "timeout", "time": 60.1}
+{"number": "1.3.3.5", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=-sqrt(-b/a - sqrt(-4*a*(b**2/(4*a) + 2**(1/3)*3**(2/3)*(-I/sqrt(a))**(2/3)*(_tau*(C1*(bessely(-2/3, _tau)/2 - bessely(4/3, _tau)/2) + besselj(-2/3, _tau)/2 - besselj(4/3, _tau)/2) + C1*bessely(1/3, _tau)/3 + besselj(1/3, _tau)/3)**2/(2*_tau**(4/3)*(C1*bessely(1/3"], "time": 0.7}
 {"number": "1.3.3.6", "status": "timeout", "time": 60.0}
 {"number": "1.3.3.7", "status": "timeout", "time": 60.1}
 {"number": "1.3.3.8", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), (-a*n*x**(2*n) - n*x**(2*n + 1) + (a*n*x**(n - 1) + 2*n*x**n + x**n)*f(x))/f(x))", "time": 16.5}
@@ -530,12 +530,12 @@
 {"number": "1.3.4.37", "order": 1, "status": "verified", "solutions": ["Eq((y(x) + b/(2*a*x**n))**2, (C1 + (-A*a*x**(2*m)*x**(2*n)/(-2*m - 2*n) - a*c*x**m*x**n/(-m - n) - b**2*m*x**m*x**n/(4*(-m - n)) - b**2*n*x**m*x**n/(4*(-m - n)))/a**2)/(x**m*x**(3*n)))"], "time": 0.9}
 {"number": "1.3.4.38", "status": "timeout", "time": 60.1}
 {"number": "1.4.1.1", "order": 1, "status": "verified", "solutions": ["Eq(log(x), C1 + Integral(2/(2*_rho**3*a + _rho + 2*b), (_rho, sqrt(x)*y(x))))"], "time": 0.3}
-{"number": "1.4.1.2", "status": "timeout", "time": 60.1}
-{"number": "1.4.1.3", "status": "timeout", "time": 60.0}
-{"number": "1.4.1.4", "status": "timeout", "time": 60.1}
-{"number": "1.4.1.5", "order": 1, "status": "unverified", "solutions": ["Eq(-2*log(y(x)), C1 + Integral(2*a*(_rho**a + sqrt(_rho**a/(a + b))*sqrt(a + b))/((-2*_rho**a + a - 2*sqrt(_rho**a/(a + b))*sqrt(a + b))*(_rho**a)**(1/a)), (_rho, ((a*x + b)*y(x)**2)**(1/a))))"], "time": 1.5}
+{"number": "1.4.1.2", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=-2**(1/3)*3**(2/3)*sqrt((1/(a*sqrt(1/a)))**(2/3)*(_tau*(C1*(bessely(-2/3, _tau)/2 - bessely(4/3, _tau)/2) + besselj(-2/3, _tau)/2 - besselj(4/3, _tau)/2) + C1*bessely(1/3, _tau)/3 + besselj(1/3, _tau)/3)**2/(_tau**(4/3)*a*(C1*bessely(1/3, _tau) + besselj(1/3, _ta"], "time": 0.7}
+{"number": "1.4.1.3", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=(-b - sqrt(-2*a*(b**2/(2*a) + 6**(2/3)*(I/sqrt(a))**(2/3)*(_tau*(C1*(bessely(-2/3, _tau)/2 - bessely(4/3, _tau)/2) + besselj(-2/3, _tau)/2 - besselj(4/3, _tau)/2) + C1*bessely(1/3, _tau)/3 + besselj(1/3, _tau)/3)**2/(2*_tau**(4/3)*(C1*bessely(1/3, _tau) + besselj"], "time": 0.8}
+{"number": "1.4.1.4", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=-b/a + 6**(2/3)*(_tau**2*(C1*bessely(1/3, _tau) + besselj(1/3, _tau))**2 + (_tau*(C1*(bessely(-2/3, _tau)/2 - bessely(4/3, _tau)/2) + besselj(-2/3, _tau)/2 - besselj(4/3, _tau)/2) + C1*bessely(1/3, _tau)/3 + besselj(1/3, _tau)/3)**2)/(2*_tau**(4/3)*a**2*(C1*besse"], "time": 0.5}
+{"number": "1.4.1.5", "order": 1, "status": "verified", "solutions": ["Eq(-log(-2*sqrt(a*x + b)/a) + ((1/2 - sqrt(2*a + 1)/2)*log(-a/(2*sqrt(a*x + b)*y(x)) + sqrt(2*a + 1)/2 - 1/2) - (sqrt(2*a + 1)/2 + 1/2)*log(-a/(2*sqrt(a*x + b)*y(x)) - sqrt(2*a + 1)/2 - 1/2))/sqrt(2*a + 1), C1)"], "time": 0.1}
 {"number": "1.4.1.6", "order": 1, "status": "verified", "solutions": ["Eq(-exp(-2*a*b**2*x**3)/(2*(b*x + y(x))**2), C1 + 2**(2/3)*a**(2/3)*gamma(1/3)*lowergamma(1/3, 2*a*b**2*x**3)/(18*b**(2/3)*gamma(4/3)))"], "time": 0.3}
-{"number": "1.4.1.7", "order": 1, "status": "error", "message": "RecursionError: maximum recursion depth exceeded", "time": 28.9}
+{"number": "1.4.1.7", "order": 1, "status": "verified", "solutions": ["Eq(-log(-b*x) + ((1/2 - sqrt(-4*a/b**2 + 1)/2)*log(sqrt(-4*a/b**2 + 1)/2 - 1/2 - 1/(b*x*y(x))) - (sqrt(-4*a/b**2 + 1)/2 + 1/2)*log(-sqrt(-4*a/b**2 + 1)/2 - 1/2 - 1/(b*x*y(x))))/sqrt(-4*a/b**2 + 1), C1)"], "time": 0.1}
 {"number": "1.4.1.8", "order": 1, "status": "verified", "solutions": ["Eq(-exp(-3*a*b**2*x**4/2)/(2*(b*x + y(x))**2), C1 + sqrt(6)*sqrt(pi)*sqrt(a)*erf(sqrt(6)*sqrt(a)*b*x**2/2)/(12*b))"], "time": 0.4}
 {"number": "1.4.1.9", "order": 1, "status": "verified", "solutions": ["Eq(-log(y(x)), C1 + Integral((-_rho**(3*n + 3)*a*n - _rho**(3*n + 3)*a - b*n - b)/((_rho**(n + 1)*n + _rho**(n + 1) + _rho**(3*n + 3)*a + b)*(_rho**(n + 1))**(1/(n + 1))), (_rho, x*y(x)**(1/(n + 1)))))"], "time": 40.9}
 {"number": "1.4.1.10", "order": 1, "status": "verified", "solutions": ["Eq(-exp(-6*a*b**2*x**(2*m + n + 1)/(2*m + n + 1))/(2*(b*x**(m + n)/x**n + y(x))**2), C1 + a*(n*gamma(n/(2*m + n + 1) + 1/(2*m + n + 1))*lowergamma(n/(2*m + n + 1) + 1/(2*m + n + 1), 6*a*b**2*x*x**(2*m)*x**n/polar_lift(2*m + n + 1))*polar_lift(2*m + n + 1)**(n/(2*m + n + 1) + 1/(2*m + n + 1))/(4*6**("], "time": 1.5}
@@ -545,12 +545,12 @@
 {"number": "1.4.1.14", "order": 1, "status": "verified", "solutions": ["Eq(-exp(-3*a*b**2*x**(2*n)/n)/(2*(b*x**n + y(x))**2), C1 + a*Ei(3*a*b**2*x**(2*n)*exp_polar(I*pi)/n)/(2*n))"], "time": 0.6}
 {"number": "1.4.1.15", "order": 1, "status": "verified", "solutions": ["Eq(-n*x, C1 + Integral(-n/(_rho**3*a + _rho*b + c), (_rho, x**n*y(x))))"], "time": 3.2}
 {"number": "1.4.1.16", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), (a*x**(n + 2)*f(x)**3 + b*x**n*f(x) + c*x**(n - 1) - f(x))/x)", "time": 11.6}
-{"number": "1.4.1.17", "status": "timeout", "time": 60.0}
+{"number": "1.4.1.17", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=-18**(1/3)*_tau**(4/3)*(-a)**(1/3)*(C1*bessely(1/3, _tau) + besselj(1/3, _tau))**2/(9*a*(_tau**2*(C1*bessely(1/3, _tau) + besselj(1/3, _tau))**2 + (_tau*(C1*(bessely(-2/3, _tau)/2 - bessely(4/3, _tau)/2) + besselj(-2/3, _tau)/2 - besselj(4/3, _tau)/2) + C1*bessel"], "time": 0.5}
 {"number": "1.4.1.18", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), (-a*x*f(x) - b*x**m*f(x) + 1)*f(x)**2)", "time": 8.1}
 {"number": "1.4.1.19", "status": "timeout", "time": 60.1}
 {"number": "1.4.1.20", "status": "timeout", "time": 60.1}
-{"number": "1.4.1.21", "order": 1, "status": "unsolved", "message": "characteristic system of -exp(-2*_lam*_x)*D(_x) + __w0**2*(__w0 - _a*exp(_lam*_x))*exp(-2*_lam*_x)*D(__w0) not solved for [__w0]", "time": 15.8}
-{"number": "1.4.1.22", "order": 1, "status": "unsolved", "message": "characteristic system of -exp(-_lam*_x)/(2*_a**3)*D(_x) + __w0**3*exp(-_lam*_x)/(2*_a**3) - 3*__w0*exp(_lam*_x)/(2*_a) + exp(2*_lam*_x) - _lam/(2*_a**2)*D(__w0) not solved for [__w0]", "time": 19.2}
+{"number": "1.4.1.21", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=log(sqrt(2)*lam*sqrt(-1/lam)*exp(-_tau**2)/(2*a*(-C1 + Integral(exp(-rho**2), (rho, _tau)))))/lam, y=-sqrt(2)*(-C1 + Integral(exp(-rho**2), (rho, _tau)))/(sqrt(-1/lam)*(2*_tau*(-C1 + Integral(exp(-rho**2), (rho, _tau))) + exp(-_tau**2))))"], "time": 0.3}
+{"number": "1.4.1.22", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=log(-sqrt(2)*lam*sqrt(-1/lam)*exp(-_tau**2)/(6*a*(-C1 + Integral(exp(-rho**2), (rho, _tau)))))/lam, y=-sqrt(2)*lam*sqrt(-1/lam)*exp(-_tau**2)/(6*(-C1 + Integral(exp(-rho**2), (rho, _tau)))) - sqrt(2)*(-C1 + Integral(exp(-rho**2), (rho, _tau)))/(sqrt(-1/lam)*(2*_t"], "time": 0.3}
 {"number": "1.4.1.23", "order": 1, "status": "verified", "solutions": ["Eq(-log(y(x)), C1 + lam*(-1/(lam + exp(lam*(x + log(y(x))/lam))) - log(-2*lam + exp(lam*(x + log(y(x))/lam)))/(3*lam) + log(lam + exp(lam*(x + log(y(x))/lam)))/(3*lam) - log(exp(lam*(x + log(y(x))/lam)))/lam))"], "time": 3.2}
 {"number": "1.4.1.24", "status": "timeout", "time": 60.0}
 {"number": "1.4.1.25", "order": 1, "status": "verified", "solutions": ["Eq(-exp(2*c*x)*exp(-6*a*b**2*exp(lam*x)/lam)/(2*(b + y(x))**2), C1 + Integral(a*exp(2*_rho*c + _rho*lam - 6*a*b**2*exp(_rho*lam)/lam), (_rho, x)))"], "time": 0.5}
@@ -558,11 +558,11 @@
 {"number": "1.4.1.27", "order": 1, "status": "verified", "solutions": ["Eq(-exp(-2*a*b**2*exp(lam*x)*exp(2*mu*x)/(lam + 2*mu))/(2*(b*exp(mu*x) + y(x))**2), C1 + Integral(a*exp(_rho*lam - 2*a*b**2*exp(_rho*(lam + 2*mu))/(lam + 2*mu)), (_rho, x)))"], "time": 0.6}
 {"number": "1.4.1.28", "order": 1, "status": "verified", "solutions": ["Eq(-exp(2*mu*x)*exp(-6*a*b**2*exp(lam*x)*exp(2*mu*x)/(lam + 2*mu))/(2*(b*exp(mu*x) + y(x))**2), C1 + Integral(a*exp(_rho*lam + 2*_rho*mu - 6*a*b**2*exp(_rho*(lam + 2*mu))/(lam + 2*mu)), (_rho, x)))"], "time": 0.7}
 {"number": "1.4.1.29", "order": 1, "status": "verified", "solutions": ["Eq(-exp(2*s*x)*exp(2*c*exp(lam*x)*exp(2*mu*x)/(lam + 2*mu))/(2*(b*exp(mu*x) + y(x))**2), C1 + Integral(a*exp(_rho*lam + 2*_rho*s + 2*c*exp(_rho*(lam + 2*mu))/(lam + 2*mu)), (_rho, x)))"], "time": 0.8}
-{"number": "1.4.1.30", "order": 1, "status": "unsolved", "message": "characteristic system of (_a - _b*exp(2*_x/_a))*exp(-4*_x/_a)/_a**2*D(_x) + __w0**2*(_a**2*__w0 - _b**2*__w0*exp(4*_x/_a) + _a - _b*exp(2*_x/_a))*exp(-4*_x/_a)/_a**2*D(__w0) not solved for [__w0]", "time": 26.6}
-{"number": "1.4.1.31", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), (-2*a*f(x)**3*exp(3*a*x**2) + x*(-4*a*x**2 + 3))*exp(-a*x**2)/(3*x))", "time": 9.6}
-{"number": "1.4.1.32", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), (-2*a*x**3 - a*f(x)**3*exp(3*a*x**3) + 1)*exp(-a*x**3))", "time": 9.1}
-{"number": "1.4.1.33", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), (-a*f(x)**3*exp(3*a*x**3) + 2*x**3*(-a*x**3 + 1))*exp(-a*x**3)/x**2)", "time": 9.8}
-{"number": "1.4.1.34", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), (54*a**3*x**2 - 27*a**2*sqrt(x) - 8*sqrt(x)*f(x)**3*exp(3*a*x**(3/2)))*exp(-a*x**(3/2))/(36*a*x))", "time": 29.3}
+{"number": "1.4.1.30", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=-a*log(sqrt(_tau**2 + a*b)/(C1 + a*log(_tau + sqrt(_tau**2 + a*b)))), y=1/(_tau*(C1 + a*log(_tau + sqrt(_tau**2 + a*b)))/sqrt(_tau**2 + a*b) - a))"], "time": 0.2}
+{"number": "1.4.1.31", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=-sqrt(3)*sqrt(-a)*exp(-_tau**2)/(6*a*(-C1 + Integral(exp(-rho**2), (rho, _tau)))), y=-sqrt(3)*(-C1 + Integral(exp(-rho**2), (rho, _tau)))*exp(exp(-2*_tau**2)/(12*(-C1 + Integral(exp(-rho**2), (rho, _tau)))**2))/(sqrt(-a)*(2*_tau*(-C1 + Integral(exp(-rho**2), (rho"], "time": 0.4}
+{"number": "1.4.1.32", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=-2**(1/3)*3**(2/3)*sqrt((_tau*(C1*(bessely(-2/3, _tau)/2 - bessely(4/3, _tau)/2) + besselj(-2/3, _tau)/2 - besselj(4/3, _tau)/2) + C1*bessely(1/3, _tau)/3 + besselj(1/3, _tau)/3)**2/(_tau**(4/3)*a*(C1*bessely(1/3, _tau) + besselj(1/3, _tau))**2*(1/a)**(1/3)))/3, "], "time": 0.8}
+{"number": "1.4.1.33", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=18**(1/3)*_tau**(4/3)*(-a**2)**(1/3)*(C1*bessely(1/3, _tau) + besselj(1/3, _tau))**2/(9*a*(_tau**2*(C1*bessely(1/3, _tau) + besselj(1/3, _tau))**2 + (_tau*(C1*(bessely(-2/3, _tau)/2 - bessely(4/3, _tau)/2) + besselj(-2/3, _tau)/2 - besselj(4/3, _tau)/2) + C1*bess"], "time": 0.7}
+{"number": "1.4.1.34", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=-2**(2/3)*3**(1/3)*(-I/a)**(2/3)*(_tau*(C1*(bessely(-2/3, _tau)/2 - bessely(4/3, _tau)/2) + besselj(-2/3, _tau)/2 - besselj(4/3, _tau)/2) + C1*bessely(1/3, _tau)/3 + besselj(1/3, _tau)/3)**2/(3*_tau**(4/3)*(C1*bessely(1/3, _tau) + besselj(1/3, _tau))**2), y=2**(1"], "time": 0.9}
 {"number": "1.4.1.35", "status": "timeout", "time": 60.1}
 {"number": "1.4.1.36", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), (a*f(x) + b*cosh(lam*x))*f(x)**2)", "time": 5.8}
 {"number": "1.4.1.37", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), (a*f(x) + b*sinh(lam*x))*f(x)**2)", "time": 6.2}
@@ -572,7 +572,7 @@
 {"number": "1.4.1.41", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), (a*sin(lam*x) - f(x))*f(x)**2)", "time": 5.3}
 {"number": "1.4.1.42", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), 2*a**3*cos(lam*x)**3 + 3*a**2*f(x)*cos(lam*x)**2 + a*lam*sin(lam*x) - f(x)**3)", "time": 16.2}
 {"number": "1.4.1.43", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), -2*a**3*sin(lam*x)**3 + 3*a**2*f(x)*sin(lam*x)**2 + a*lam*cos(lam*x) - f(x)**3)", "time": 12.7}
-{"number": "1.4.1.44", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(x), x), ((a*f1(x)**3 + b*f1(x)*g(x)**2 + c*g(x)**3)*f(x)*g(x) + f1(x)*Derivative(g(x), x))/g(x))", "time": 14.4}
+{"number": "1.4.1.44", "order": 1, "status": "verified", "solutions": ["Eq(-log(-36*a*((sqrt(3)*a*sqrt((27*a*c**2 + 4*b**3)/a**3) + 9*c)/a)**(1/3)*(a*(sqrt(3)*a**2*c*sqrt((27*a*c**2 + 4*b**3)/a**3)*((sqrt(3)*a*sqrt((27*a*c**2 + 4*b**3)/a**3) + 9*c)/a)**(2/3) + 2**(1/3)*3**(1/6)*a*b**2*sqrt((27*a*c**2 + 4*b**3)/a**3)*((sqrt(3)*a*sqrt((27*a*c**2 + 4*b**3)/a**3) + 9*c)/a)*"], "time": 15.8}
 {"number": "1.4.1.45", "order": 1, "status": "verified", "solutions": ["Eq(-exp(2*Integral(g(_rho), (_rho, x)))/(2*(h(x) + y(x))**2), C1 + Integral(f(_rho)*exp(2*Integral(g(_rho), (_rho, _rho))), (_rho, x)))"], "time": 0.2}
 {"number": "1.4.1.46", "status": "timeout", "time": 60.1}
 {"number": "1.4.1.47", "status": "timeout", "time": 60.1}
@@ -790,7 +790,7 @@
 {"number": "1.5.2.11", "order": 1, "status": "unverified", "solutions": ["Eq(y(x), log(-a*exp(al*x)/b - be*LambertW(-a*al*exp(-C1*a**2*al**2/be - a**2*al*exp(al*x)/(b*be) - 1)/(b*be))/(a*al) - be/(a*al))/be)"], "time": 15.7}
 {"number": "1.5.2.12", "status": "timeout", "time": 60.1}
 {"number": "1.5.2.13", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), a*exp(f(x)) + b*x**n)", "time": 5.9}
-{"number": "1.5.2.14", "status": "timeout", "time": 60.1}
+{"number": "1.5.2.14", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=log(-sqrt(2)*sqrt(-a)*exp(-_tau**2)/(2*b*(-C1 + Integral(exp(-rho**2), (rho, _tau))))), y=-sqrt(2)*sqrt(-a)*(2*_tau*(-C1 + Integral(exp(-rho**2), (rho, _tau))) + exp(-_tau**2))/(2*(-C1 + Integral(exp(-rho**2), (rho, _tau)))))"], "time": 0.2}
 {"number": "1.5.2.15", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), a*exp(lam*f(x) + nu*x) + b*x**n)", "time": 9.0}
 {"number": "1.5.2.16", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), a*x**n*exp(lam*f(x)) + b*exp(nu*x))", "time": 8.9}
 {"number": "1.5.2.17", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), a*x**n*exp(lam*f(x)) + b*x**m)", "time": 8.2}
@@ -1053,7 +1053,7 @@
 {"number": "1.6.3.9", "order": 1, "status": "verified", "solutions": ["Eq(-y(x), C1 + Integral(-k*(A*exp(k*log(_rho)) + B)**(1/k)/(_rho*(k + (A*exp(k*log(_rho)) + B)**(1/k))), (_rho, x*exp(y(x)/k))))"], "time": 6.1}
 {"number": "1.6.3.10", "status": "timeout", "time": 60.0}
 {"number": "1.6.3.11", "order": 1, "status": "unsolved", "message": "characteristic system of __w0**2*_x/_A*D(_x) + __w0**(5/2)*_x + __w0**2*_B/_A*D(__w0) not solved for [__w0]", "time": 46.0}
-{"number": "1.6.3.12", "order": 1, "status": "unsolved", "message": "characteristic system of __w0**2*(sqrt(_x)*_B*__w0 + _A)*D(_x) + __w0**3*D(__w0) not solved for [_x]", "time": 29.5}
+{"number": "1.6.3.12", "order": 1, "status": "unverified", "solutions": ["ParametricSolution(parameter=_tau, x=-A/2 - A*(-2*(-C1 + Integral(exp(-rho**2), (rho, _tau)))**2 + (2*_tau*(-C1 + Integral(exp(-rho**2), (rho, _tau))) + exp(-_tau**2))**2)**2/(8*(-C1 + Integral(exp(-rho**2), (rho, _tau)))**2*(2*_tau*(-C1 + Integral(exp(-rho**2), (rho, _tau))) + exp(-_tau**2))**2) - "], "time": 1.6}
 {"number": "1.6.3.13", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), -sqrt(A*f(x) + B*log(x)))", "time": 15.8}
 {"number": "1.6.3.14", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), -sqrt(1/(A*log(f(x)) + B*x)))", "time": 21.5}
 {"number": "1.6.3.15", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), 1/(A*f(x)**s + B*x**2))", "time": 5.6}
@@ -1061,10 +1061,10 @@
 {"number": "1.6.3.17", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), (A*f(x)**s + B*x)**(-2))", "time": 18.4}
 {"number": "1.6.3.18", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), (A*f(x) + B*exp(x))**2)", "time": 2.6}
 {"number": "1.6.3.19", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), (A*exp(f(x)) + B*x)**(-2))", "time": 17.7}
-{"number": "1.6.3.20", "status": "timeout", "time": 60.0}
+{"number": "1.6.3.20", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=-6**(2/3)*B*(_tau**2*(C1*bessely(1/3, _tau) + besselj(1/3, _tau))**2 + (_tau*(C1*(bessely(-2/3, _tau)/2 - bessely(4/3, _tau)/2) + besselj(-2/3, _tau)/2 - besselj(4/3, _tau)/2) + C1*bessely(1/3, _tau)/3 + besselj(1/3, _tau)/3)**2)/(2*_tau**(4/3)*(-A*B)**(1/3)*(C1*"], "time": 0.4}
 {"number": "1.6.3.21", "status": "timeout", "time": 60.0}
-{"number": "1.6.3.22", "status": "timeout", "time": 60.1}
-{"number": "1.6.3.23", "status": "timeout", "time": 60.1}
+{"number": "1.6.3.22", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=-6**(1/3)*sqrt((A/(B*sqrt(1/B)))**(2/3)*(_tau*(C1*(bessely(-2/3, _tau)/2 - bessely(4/3, _tau)/2) + besselj(-2/3, _tau)/2 - besselj(4/3, _tau)/2) + C1*bessely(1/3, _tau)/3 + besselj(1/3, _tau)/3)**2/(_tau**(4/3)*B*(C1*bessely(1/3, _tau) + besselj(1/3, _tau))**2)),"], "time": 0.7}
+{"number": "1.6.3.23", "order": 1, "status": "verified", "solutions": ["ParametricSolution(parameter=_tau, x=6**(2/3)*B*(_tau**2*(C1*bessely(1/3, _tau) + besselj(1/3, _tau))**2 + (_tau*(C1*(bessely(-2/3, _tau)/2 - bessely(4/3, _tau)/2) + besselj(-2/3, _tau)/2 - besselj(4/3, _tau)/2) + C1*bessely(1/3, _tau)/3 + besselj(1/3, _tau)/3)**2)/(2*_tau**(4/3)*A*(B/A**2)**(1/3)*("], "time": 0.4}
 {"number": "1.6.3.24", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), A*sqrt(f(x)) + B/sqrt(x))", "time": 18.8}
 {"number": "1.6.3.25", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), sqrt(f(x))/(A + B*sqrt(x)*sqrt(f(x))))", "time": 19.0}
 {"number": "1.6.3.26", "order": 1, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(x), x), -sqrt(A*f(x) + B*sqrt(x)))", "time": 31.8}
