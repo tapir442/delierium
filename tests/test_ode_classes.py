@@ -5,7 +5,7 @@ second-order equations by a particular solution of their Riccati equation
 or in Bessel and Whittaker functions."""
 
 import pytest
-from sympy import Function, Rational, S, exp, integrate, ode_order, symbols
+from sympy import Function, Rational, S, cos, exp, integrate, ode_order, sin, sinh, symbols
 
 from delierium import integrate_ode
 from delierium.ode_classes import (
@@ -13,6 +13,8 @@ from delierium.ode_classes import (
     abel_first_solution,
     abel_second_coefficients,
     abel_second_solution,
+    changed_variable_solution,
+    changed_variables,
     emden_fowler_image,
     emden_fowler_parameters,
     emden_fowler_path,
@@ -272,3 +274,34 @@ def test_integrate_ode_gauss(number):
     (solution,) = integrate_ode(ode, y, x)
     assert len(constants(solution)) == 2
     assert residual(ode, solution, 2)
+
+
+def test_changed_variables_mixed():
+    # trigonometric and hyperbolic functions together: no candidate
+    assert not list(changed_variables((sin(x), sinh(x), S.Zero), x, symbols("t")))
+
+
+def test_changed_variables_no_common_argument():
+    # sin(x) and sin(x**2): no argument c x
+    assert not list(changed_variables((sin(x), sin(x**2), S.Zero), x, symbols("t")))
+
+
+def test_changed_variable_solution_multiple_argument():
+    """y'' + tan(x) y' - cos(x)**2 y = 0 with sin(2 x)/(2 cos(x)**2) for
+    tan(x): t = sin(x), y_tt = y, y = C1 exp(sin x) + C2 exp(-sin x)."""
+    P = sin(2 * x) / (2 * cos(x) ** 2)
+    c1, c2 = symbols("C1 C2")
+    solution = changed_variable_solution((P, -(cos(x) ** 2), S.Zero), x, y, (c1, c2), integrate)
+    ode = y.diff(x, 2) + P * y.diff(x) - cos(x) ** 2 * y
+    assert residual(ode, solution, 2)
+
+
+@pytest.mark.parametrize(
+    "number", ["2.1.4.6", "2.1.4.22", "2.1.4.24", "2.1.4.51", "2.1.6.21", "2.1.6.53", "3.1.6.79"]
+)
+def test_integrate_ode_changed_variable(number):
+    ode = BY_NUMBER[number].parsed()
+    order = ode_order(ode, y)
+    (solution,) = integrate_ode(ode, y, x)
+    assert len(constants(solution)) == order
+    assert residual(ode, solution, order)

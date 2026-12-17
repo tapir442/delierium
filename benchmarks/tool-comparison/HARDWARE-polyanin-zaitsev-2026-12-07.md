@@ -23,3 +23,4 @@ rerun 2026-12-10 (#218): the 380 unsolved first-order equations of Abel form (1.
 rerun 2026-12-11 (#218): the 500 unsolved linear equations of 2.1 and the 562 unsolved (not timed out) linear equations of order >= 3, Bessel and Whittaker solutions, 1 process (PZ_PROCESSES=1), nice 19, MemoryMax=5G, CPUQuota=100%, timeout 20 s; only verified and unverified results merged
 rerun 2026-12-11 (#218): the 396 still unsolved linear equations of 2.1 and 429 of order >= 3, Gauss hypergeometric solutions, 1 process, nice 19, MemoryMax=5G, CPUQuota=100%, timeout 20 s; only verified and unverified results merged
 ```
+rerun 2026-12-17 (#218): the 814 linear equations with trigonometric or hyperbolic functions, change of the independent variable, 1 process (PZ_PROCESSES=1), nice 19, ionice idle, MemoryMax=6G, CPUQuota=100%, timeout 20 s, branch pz-trig-218 on main 17953a4; only changes to verified or unverified merged

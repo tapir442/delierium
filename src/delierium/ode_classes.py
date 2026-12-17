@@ -40,7 +40,10 @@ parameters the particular solution for R. Without w0 (R = 0): the normal
 form u'' + I u = 0, y = exp(-int P/2 dx) u, I = Q - P**2/4 - P'/2, in
 Bessel or Whittaker functions of z = alpha x**k or beta exp(l x) (handbook
 2.1.2, 2.1.3). Or with three regular singular points: Gauss's 2F1
-by Riemann's P-symbol. Order n > 2: an exponential
+by Riemann's P-symbol. Coefficients in trigonometric or hyperbolic
+functions of one argument u = c x (handbook 2.1.4, 2.1.6): t = sin u, cos
+u, tan u (sinh u, cosh u, tanh u, exp u, exp 2u) as the new independent
+variable makes them rational in t, solved as above. Order n > 2: an exponential
 solution y1 = exp(int w dx), w = k b with b from the coefficients as for
 Riccati equations, and y = y1 u turns the equation into a linear one of
 order n - 1 in u' (reduction of order), solved the same way.
@@ -56,6 +59,7 @@ from sympy import (
     Dummy,
     Eq,
     Expr,
+    Function,
     Integral,
     Mul,
     Poly,
@@ -64,16 +68,26 @@ from sympy import (
     S,
     Symbol,
     Wild,
+    acos,
+    acosh,
+    asin,
+    asinh,
     atan,
+    atanh,
     besselj,
     bessely,
     binomial,
     cancel,
+    cos,
+    cosh,
     exp,
+    exp_polar,
     expand,
+    expand_trig,
     flatten,
     fraction,
     hyper,
+    ilcm,
     lambdify,
     limit,
     log,
@@ -83,11 +97,17 @@ from sympy import (
     preorder_traversal,
     roots,
     simplify,
+    sin,
+    sinh,
     solve,
     sqrt,
+    tan,
+    tanh,
     together,
 )
 from sympy.core.function import AppliedUndef
+from sympy.functions.elementary.hyperbolic import HyperbolicFunction
+from sympy.functions.elementary.trigonometric import TrigonometricFunction
 
 from delierium import abel_table as table
 from delierium.abel_table import TABLE
@@ -1133,9 +1153,11 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
         E = _exp_integral(-a[0], x, quadrature)
         return Eq(y, E * (constants[0] + quadrature(simplify(R / E), x)))
     if n == 2:
-        solution = linear_second_solution((a[1], a[0], R), x, y, tuple(constants[:2]), quadrature)
-        if solution is None and R == 0:
-            solution = special_second_solution((a[1], a[0]), x, y, tuple(constants[:2]), quadrature)
+        solution = _second_solution((a[1], a[0], R), x, y, tuple(constants[:2]), quadrature)
+        if solution is None:
+            solution = changed_variable_solution(
+                (a[1], a[0], R), x, y, tuple(constants[:2]), quadrature
+            )
         return solution
     w = exponential_solution(a, x)
     if w is None:
@@ -1153,6 +1175,111 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
     if rest != 0:
         integral += quadrature(rest, x)
     return Eq(y, y1 * (constants[n - 1] + integral))
+
+
+def _second_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    coefficients: tuple[Expr, Expr, Expr],
+    x: Symbol,
+    y: Expr,
+    constants: tuple[Symbol, Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Eq | None:
+    """y'' + P y' + Q y = R by linear_second_solution, for R = 0 also by
+    special_second_solution."""
+    solution = linear_second_solution(coefficients, x, y, constants, quadrature)
+    if solution is None and coefficients[2] == 0:
+        solution = special_second_solution(coefficients[:2], x, y, constants, quadrature)
+    return solution
+
+
+def _common_argument(e: Expr, x: Symbol) -> Expr | None:
+    """u = c x with c free of x such that every trigonometric and hyperbolic
+    function in e has an argument k u, k an integer; None if there is none."""
+    arguments = {f.args[0] for f in e.atoms(TrigonometricFunction, HyperbolicFunction)}
+    if not arguments:
+        return None
+    first = next(iter(arguments))
+    if first.diff(x).has(x) or first.subs(x, 0) != 0:
+        return None
+    q = 1
+    for argument in arguments:
+        ratio = cancel(argument / first)
+        if not ratio.is_Rational:
+            return None
+        q = ilcm(q, ratio.q)
+    return first / q
+
+
+def _new_variables(e: Expr, u: Expr, t: Symbol) -> list[tuple[Expr, Expr]]:
+    """Candidates (g, h) for t = g(u), u = h(t)."""
+    if e.has(HyperbolicFunction):
+        if e.has(TrigonometricFunction):
+            return []
+        return [
+            (sinh(u), asinh(t)),
+            (cosh(u), acosh(t)),
+            (tanh(u), atanh(t)),
+            (exp(u), log(t)),
+            (exp(2 * u), log(t) / 2),
+        ]
+    return [(sin(u), asin(t)), (cos(u), acos(t)), (tan(u), atan(t))]
+
+
+def changed_variables(
+    coefficients: tuple[Expr, Expr, Expr], x: Symbol, t: Symbol
+) -> Iterator[tuple[Expr, tuple[Expr, Expr, Expr]]]:
+    """For y'' + P y' + Q y = R with coefficients in trigonometric or
+    hyperbolic functions of one argument u = c x: t = g(u) and the
+    coefficients of the equation in t, y_tt + (g'' + P g')/g'**2 y_t +
+    Q/g'**2 y = R/g'**2, for each g of _new_variables that makes them
+    rational in t.
+
+    >>> from sympy import symbols
+    >>> x, t = symbols("x t")
+    >>> next(changed_variables((sin(x) / cos(x), S.Zero, S.Zero), x, t))
+    (sin(x), (0, 0, 0))
+    """
+    coefficients = tuple(expand_trig(c) for c in coefficients)
+    u = _common_argument(Add(*coefficients), x)
+    if u is None:
+        return
+    P, Q, R = coefficients
+    for g, h in _new_variables(Add(*coefficients), u, t):
+        back = h / u.diff(x)
+        g1, g2 = g.diff(x), g.diff(x, 2)
+        new = tuple(
+            cancel(together(c.subs(x, back))) for c in ((g2 + P * g1) / g1**2, Q / g1**2, R / g1**2)
+        )
+        if all(c.is_rational_function(t) for c in new):
+            yield g, new
+
+
+def changed_variable_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    coefficients: tuple[Expr, Expr, Expr],
+    x: Symbol,
+    y: Expr,
+    constants: tuple[Symbol, Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Eq | None:
+    """The general solution of y'' + P y' + Q y = R with coefficients in
+    trigonometric or hyperbolic functions (handbook 2.1.4, 2.1.6) by the
+    equation in t of changed_variables, solved as one with rational
+    coefficients; None if none is solved.
+
+    >>> from sympy import Function, integrate, symbols
+    >>> x, c1, c2 = symbols("x C1 C2")
+    >>> y = Function("y")(x)
+    >>> changed_variable_solution((sin(x) / cos(x), S.Zero, S.Zero), x, y, (c1, c2), integrate)
+    Eq(y(x), C1 + C2*sin(x))
+    """
+    t = Dummy("t")
+    Y = Function("Y")(t)  # pylint: disable=not-callable
+    for g, new in changed_variables(coefficients, x, t):
+        solution = _second_solution(new, t, Y, constants, quadrature)
+        if solution is not None:
+            # integrate's exp_polar(I*pi) in 2F1 arguments (PZ 2.1.4.24): -1
+            return Eq(y, solution.rhs.replace(exp_polar, exp).subs(t, g))
+    return None
 
 
 def _exponents(e: Expr, t: Symbol) -> set[Expr]:
