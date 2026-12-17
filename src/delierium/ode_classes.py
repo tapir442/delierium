@@ -58,6 +58,7 @@ from collections.abc import Callable, Iterator, Sequence
 from functools import cache
 
 import mpmath
+from mpmath.libmp import NoConvergence
 from sympy import (
     Add,
     Dummy,
@@ -1065,16 +1066,22 @@ def gauss_solutions(P: Expr, Q: Expr, x: Symbol) -> list[Expr] | None:
 
 def _solves(P: Expr, Q: Expr, u: Expr, x: Symbol) -> bool:
     """Whether u'' + P u' + Q u vanishes at a random point (the parameters
-    too)."""
+    too); the next of five points where a hypergeometric series does not
+    converge (PZ 2.1.4.22)."""
     rng = random.Random(5)
     residual = u.diff(x, 2) + P * u.diff(x) + Q * u
-    point = {v: Rational(rng.randint(31, 169), 100) for v in residual.free_symbols}
-    try:
-        value = complex(residual.subs(point).evalf(30))
-        size = complex(u.subs(point).evalf(30))
-    except (TypeError, ValueError, ZeroDivisionError):
-        return False
-    return abs(value) <= 1e-15 * max(1, abs(size))
+    variables = sorted(residual.free_symbols, key=str)
+    for _ in range(5):
+        point = {v: Rational(rng.randint(31, 169), 100) for v in variables}
+        try:
+            value = complex(residual.subs(point).evalf(30))
+            size = complex(u.subs(point).evalf(30))
+        except NoConvergence:
+            continue
+        except (TypeError, ValueError, ZeroDivisionError):
+            return False
+        return abs(value) <= 1e-15 * max(1, abs(size))
+    return False
 
 
 # larger invariants I: simplify and the matching take long, and they are of
