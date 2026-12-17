@@ -104,7 +104,9 @@ from delierium.invariants import FAST_HINTS, canonical_coordinates
 from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField
 from delierium.ode_classes import (
     abel_first_coefficients,
+    abel_first_particular,
     abel_first_solution,
+    abel_first_to_second,
     abel_second_coefficients,
     abel_second_curves,
     abel_second_solution,
@@ -1085,11 +1087,42 @@ def _first_order_by_class(ode: Expr | Eq, dependent: Expr, independent: Symbol) 
         solution = riccati_solution(*riccati, independent, dependent, constant, quadrature)
     elif (first := abel_first_coefficients(rhs, w[0])) is not None:
         solution = abel_first_solution(first, independent, dependent, constant, quadrature)
+        if solution is None:
+            solution = _abel_first_by_second(
+                ode, first, (independent, dependent, constant), quadrature
+            )
     elif (second := abel_second_coefficients(rhs, w[0])) is not None:
         solution = abel_second_solution(second, independent, dependent, constant, quadrature)
         if solution is None:
             solution = _abel_by_table(ode, second, (independent, dependent, constant), quadrature)
     return [] if solution is None else [solution]
+
+
+def _abel_first_by_second(
+    ode: Expr | Eq,
+    coefficients: tuple[Expr, Expr, Expr, Expr],
+    names: tuple[Symbol, Expr, Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Solution | None:
+    """An Abel equation of the first kind with a particular solution r
+    (abel_first_particular): y = r + 1/w gives one of the second kind
+    (abel_first_to_second), solved by abel_second_solution or the table;
+    None if there is no r or the second kind is not solved."""
+    independent, dependent, constant = names
+    r = abel_first_particular(coefficients, independent)
+    if r is None:
+        return None
+    second = abel_first_to_second(coefficients, r)
+    w = Function("w")(independent)  # pylint: disable=not-callable
+    solution = abel_second_solution(second, independent, w, constant, quadrature)
+    if solution is not None:
+        # the relation in w(x), w = 1/(y - r)
+        return solution.subs(w, 1 / (dependent - r))
+    for tau, X, W in abel_second_curves(second, independent, constant, quadrature):
+        curve = (tau, X, r.subs(independent, X) + 1 / W)
+        if curve_satisfies(_equation(ode), curve, independent, dependent, 1):
+            return ParametricSolution(*curve)
+    return None
 
 
 def _abel_by_table(

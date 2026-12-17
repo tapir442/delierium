@@ -10,7 +10,9 @@ from sympy import Function, Rational, S, cos, exp, integrate, ode_order, sin, si
 from delierium import integrate_ode
 from delierium.ode_classes import (
     abel_first_coefficients,
+    abel_first_particular,
     abel_first_solution,
+    abel_first_to_second,
     abel_second_coefficients,
     abel_second_solution,
     changed_variable_solution,
@@ -111,6 +113,13 @@ def test_abel_no_solution():
         "1.4.1.6",
         "1.4.1.10",
         "1.4.1.45",
+        # second kind, table entry after a shift of xi (A xi**(-1/2))
+        "1.3.2.1",
+        # first kind by a particular solution: r = 0, a x, a x**2, a exp(lam x)
+        "1.4.1.3",
+        "1.4.1.2",
+        "1.4.1.17",
+        "1.4.1.22",
     ],
 )
 def test_integrate_ode_abel(number):
@@ -118,6 +127,18 @@ def test_integrate_ode_abel(number):
     (solution,) = integrate_ode(ode, y, x)
     assert len(constants(solution)) == 1
     assert residual(ode, solution, 1)
+
+
+def test_abel_first_particular():
+    assert abel_first_particular((S.One, x, S.Zero, S.Zero), x) == 0
+    # y = 2 x: 2 = 8 x**3 - 8 x**3 + 2
+    assert abel_first_particular((S.One, S.Zero, S.Zero, 2 - 8 * x**3), x) == 2 * x
+    assert abel_first_particular((S.One, S.Zero, S.Zero, exp(x**2)), x) is None
+
+
+def test_abel_first_to_second():
+    # y' = y**3 + x y**2: y = 1/w gives w w' = -x w - 1
+    assert abel_first_to_second((S.One, x, S.Zero, S.Zero), S.Zero) == (0, 0, -x, -1)
 
 
 def test_abel_first_constant_invariant():

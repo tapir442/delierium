@@ -22,7 +22,9 @@ Abel equations (handbook 0.1.4-4/5, 1.3, 1.4.1) by their invariants: y = u z
 (second kind) makes the equation homogeneous. Whether Phi is constant or
 linear follows from the coefficients without a quadrature. Other Phi: the handbook's
 table of solvable canonical forms (abel_table), the parameters of an entry
-from the coefficients, its parametric solution mapped back.
+from the coefficients, its parametric solution mapped back; xi is also
+shifted by a constant (its integration constant is free). First kind
+otherwise: a particular solution r and y = r + 1/w give the second kind.
 
 Generalized Emden-Fowler equations y'' = A x**n y**m y'**l (handbook 2.3,
 2.5.2) by discrete transformations: the swap x <-> y, x = 1/t with y = w/t
@@ -64,6 +66,7 @@ from sympy import (
     Mul,
     Poly,
     PolynomialError,
+    Pow,
     Rational,
     S,
     Symbol,
@@ -83,6 +86,7 @@ from sympy import (
     exp,
     exp_polar,
     expand,
+    expand_power_base,
     expand_trig,
     flatten,
     fraction,
@@ -452,6 +456,65 @@ def abel_first_solution(  # pylint: disable=too-many-arguments,too-many-position
     v = Dummy("v")
     xi = quadrature(simplify(f3 * u**2), x)
     return Eq(_cubic_integral(v, phi).subs(v, (y + s) / u), xi + constant)
+
+
+def _abel_bases(coefficients: tuple[Expr, Expr, Expr, Expr], x: Symbol) -> list[Expr]:
+    """The functions b of the ansatz r = k b for abel_first_particular,
+    simplest first: the x-factors of the terms of f2/f3, f1/f2, f0/f1 and
+    their square and cube roots in f1/f3 and f0/f3."""
+    f3, f2, f1, f0 = coefficients
+    sources = [(f2 / f3, 1), (f1 / f3, 2), (f0 / f3, 3)]
+    sources += [(c / d, 1) for c, d in ((f1, f2), (f0, f1)) if d != 0]
+    found = {S.One, x, 1 / x}
+    for source, root in sources:
+        for term in Add.make_args(expand(powsimp(source))):
+            _, b = term.as_independent(x, as_Add=False)
+            if b.has(x):
+                found.add(powdenest(b ** Rational(1, root), force=True))
+    return sorted(found, key=lambda b: (b.count_ops(), str(b)))
+
+
+def abel_first_particular(coefficients: tuple[Expr, Expr, Expr, Expr], x: Symbol) -> Expr | None:
+    """A solution r = k b of y' = f3 y**3 + f2 y**2 + f1 y + f0, 0 for f0 =
+    0, else None: b from the coefficients as for Riccati equations (terms of
+    f2/f3, square roots of f1/f3, cube roots of f0/f3 and so on), k a common
+    root of the residual (handbook 1.4.1).
+
+    >>> from sympy import symbols
+    >>> x, a = symbols("x a")
+    >>> abel_first_particular((-S.One, S.Zero, 3 * a**2 * x**2, a - 2 * a**3 * x**3), x)
+    a*x
+    """
+    f3, f2, f1, f0 = coefficients
+    if f0 == 0:
+        return S.Zero
+    k = Dummy("k")
+    for b in _abel_bases(coefficients, x):
+        residual = f3 * k**3 * b**3 + f2 * k**2 * b**2 + f1 * k * b + f0 - k * b.diff(x)
+        for root in _common_roots(residual, k, x):
+            r = simplify(root * b)
+            if root != 0 and _vanishes([r.diff(x), -f3 * r**3, -f2 * r**2, -f1 * r, -f0]):
+                return r
+    return None
+
+
+def abel_first_to_second(
+    coefficients: tuple[Expr, Expr, Expr, Expr], r: Expr
+) -> tuple[Expr, Expr, Expr, Expr]:
+    """For a solution r of y' = f3 y**3 + f2 y**2 + f1 y + f0: y = r + 1/w
+    gives the Abel equation of the second kind w w' = -G1 w**2 - G2 w - f3,
+    G2 = 3 f3 r + f2, G1 = 3 f3 r**2 + 2 f2 r + f1; its coefficients (g, f2,
+    f1, f0) as abel_second_coefficients gives them.
+
+    >>> from sympy import symbols
+    >>> x, a = symbols("x a")
+    >>> abel_first_to_second((-S.One, S.Zero, 3 * a**2 * x**2, a - 2 * a**3 * x**3), a * x)
+    (0, 0, 3*a*x, 1)
+    """
+    f3, f2, f1, _ = coefficients
+    G2 = 3 * f3 * r + f2
+    G1 = 3 * f3 * r**2 + 2 * f2 * r + f1
+    return S.Zero, cancel(-G1), cancel(-G2), cancel(-f3)
 
 
 def abel_second_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
@@ -1558,10 +1621,46 @@ def abel_second_curves(
     t = Dummy("t")
     inverses = [S(t)] if xi == x else solve(xi - t, x)
     for inverse in inverses:
-        # expanded: simplify writes one fraction, x**(3/2)/sqrt(x) and so on
-        phi = expand(powsimp(simplify(F0 / (E * F1)).subs(x, inverse)))
+        phi = simplify(F0 / (E * F1)).subs(x, inverse)
         if phi.has(x):
             continue
-        for tau, X, W in abel_table_curves(phi, t, constant):
-            at = inverse.subs(t, X)
-            yield tau, at, (E * W - g).subs(x, at).subs(t, X)
+        # xi + beta for its free constant: (2 a xi + b**2)**(-1/2) is A xi**(-1/2)
+        for shift in [S.Zero, *_linear_shifts(phi, t)]:
+            for shifted in _expanded_forms(phi.subs(t, t - shift), shift == 0):
+                for tau, X, W in abel_table_curves(shifted, t, constant):
+                    at = inverse.subs(t, X - shift)
+                    yield tau, at, (E * W - g).subs(x, at)
+
+
+def _expanded_forms(phi: Expr, plain: bool) -> list[Expr]:
+    """phi expanded for the table: simplify writes one fraction, x**(3/2)/sqrt(x)
+    and so on (plain); and with the powers of products split, sqrt(2 a t) as
+    sqrt(2) sqrt(a) sqrt(t), which needs no assumptions as the caller checks
+    the curves."""
+    expanded = expand(powsimp(phi))
+    forced = expand(expand_power_base(expanded, force=True))
+    if not plain:
+        return [forced]
+    return [expanded] if forced == expanded else [expanded, forced]
+
+
+def _linear_shifts(phi: Expr, t: Symbol) -> list[Expr]:
+    """beta for the bases p t + q of the fractional powers in phi, beta =
+    q/p: phi(t - beta) has the power of p t instead.
+
+    >>> from sympy import symbols
+    >>> a, b, t = symbols("a b t")
+    >>> _linear_shifts(1 / sqrt(2 * a * t + b**2), t)
+    [b**2/(2*a)]
+    """
+    shifts = []
+    for power in phi.atoms(Pow):
+        base = power.base
+        if power.exp.is_Integer or not base.has(t):
+            continue
+        if not base.is_polynomial(t) or Poly(base, t).degree() != 1:
+            continue
+        p, q = Poly(base, t).all_coeffs()
+        if q != 0 and (shift := cancel(q / p)) not in shifts:
+            shifts.append(shift)
+    return shifts
