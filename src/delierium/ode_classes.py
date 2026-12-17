@@ -44,7 +44,8 @@ parameters the particular solution for R. Without w0 (R = 0): the normal
 form u'' + I u = 0, y = exp(-int P/2 dx) u, I = Q - P**2/4 - P'/2, in
 Bessel or Whittaker functions of z = alpha x**k or beta exp(l x) (handbook
 2.1.2, 2.1.3). Or with three regular singular points: Gauss's 2F1
-by Riemann's P-symbol. Coefficients in trigonometric or hyperbolic
+by Riemann's P-symbol (equal exponents, Legendre: s = (x - m)**2 about the
+midpoint m, or at infinity). Coefficients in trigonometric or hyperbolic
 functions of one argument u = c x (handbook 2.1.4, 2.1.6): t = sin u, cos
 u, tan u (sinh u, cosh u, tanh u, exp u, exp 2u) as the new independent
 variable makes them rational in t, solved as above. Order n > 2: an exponential
@@ -1036,8 +1037,10 @@ def gauss_solutions(P: Expr, Q: Expr, x: Symbol) -> list[Expr] | None:
     points x1, x2 and infinity only (Riemann's P-symbol, handbook 2.1.2): y =
     (x - x1)**r (x - x2)**s 2F1(a, b; c; z), z = (x - x1)/(x2 - x1), a, b = r
     + s + tau, c = 1 + r - r', and z**(1 - c) 2F1(a - c + 1, b - c + 1; 2 - c;
-    z); checked at random points, None if they do not solve it or are
-    dependent.
+    z); for c an integer (Legendre's equation: equal exponents at x1) the
+    solutions at infinity z**(-a) 2F1(a, a - c + 1; a - b + 1; 1/z) and the
+    same with a, b swapped. Checked at random points, None if they do not
+    solve it or are dependent.
 
     Gauss's equation x (1 - x) y'' + (1/2 - 3 x) y' - y = 0:
 
@@ -1049,19 +1052,61 @@ def gauss_solutions(P: Expr, Q: Expr, x: Symbol) -> list[Expr] | None:
     found = _riemann_exponents(P, Q, x)
     if found is None:
         return None
+    pairs = [_gauss_pair(found, x, False)]
+    if (symmetric := _symmetric_pair(P, Q, x, sum(found[0]) / 2)) is not None:
+        pairs.append(symmetric)
+    pairs.append(_gauss_pair(found, x, True))
+    for solutions in pairs:
+        if all(_solves(P, Q, u, x) for u in solutions) and _linearly_independent(
+            solutions[0], solutions[1], x
+        ):
+            return solutions
+    return None
+
+
+def _gauss_pair(found: tuple, x: Symbol, at_infinity: bool) -> list[Expr]:
+    """The two solutions of gauss_solutions from the singular points and
+    exponents (_riemann_exponents): at x1, or at infinity."""
     (x1, x2), ((r, r2), (s, _), (tau, tau2)) = found
     a, b, c = r + s + tau, r + s + tau2, 1 + r - r2
     z = (x - x1) / (x2 - x1)
     factor = (x - x1) ** r * (x - x2) ** s
-    solutions = [
+    if at_infinity:
+        return [
+            factor * z ** (-a) * hyper([a, a - c + 1], [a - b + 1], 1 / z),
+            factor * z ** (-b) * hyper([b, b - c + 1], [b - a + 1], 1 / z),
+        ]
+    return [
         factor * hyper([a, b], [c], z),
         factor * z ** (1 - c) * hyper([a - c + 1, b - c + 1], [2 - c], z),
     ]
-    if all(_solves(P, Q, u, x) for u in solutions) and _linearly_independent(
-        solutions[0], solutions[1], x
-    ):
-        return solutions
-    return None
+
+
+def _symmetric_pair(P: Expr, Q: Expr, x: Symbol, m: Expr) -> list[Expr] | None:
+    """Solutions of y'' + P y' + Q y = 0 symmetric about the midpoint m of
+    its singular points (u P and Q even in u = x - m, Legendre's equation):
+    s = u**2 gives 4 s y_ss + (2 + 2 u P) y_s + Q y = 0 with the singular
+    points 0 (exponents 0, 1/2), (x1 - m)**2 and infinity, solved at 0
+    (_gauss_pair) and mapped back; None if it is not symmetric.
+
+    >>> from sympy import symbols
+    >>> t, nu = symbols("t nu")
+    >>> _symmetric_pair(-2 * t / (1 - t**2), nu * (nu + 1) / (1 - t**2), t, S.Zero)[0]
+    hyper((-nu/2, nu/2 + 1/2), (1/2,), t**2)
+    """
+    u, s = Dummy("u"), Dummy("s", positive=True)
+    uP, Qu = cancel(u * P.subs(x, u + m)), cancel(Q.subs(x, u + m))
+    if cancel(uP.subs(u, -u) - uP) != 0 or cancel(Qu.subs(u, -u) - Qu) != 0:
+        return None
+    Ps = cancel((2 + 2 * uP.subs(u, sqrt(s))) / (4 * s))
+    Qs = cancel(Qu.subs(u, sqrt(s)) / (4 * s))
+    found = _riemann_exponents(Ps, Qs, s)
+    if found is None:
+        return None
+    # sqrt(s) = u, not |u|: the odd solution
+    return [
+        powdenest(e.subs(s, u**2), force=True).subs(u, x - m) for e in _gauss_pair(found, s, False)
+    ]
 
 
 def _solves(P: Expr, Q: Expr, u: Expr, x: Symbol) -> bool:

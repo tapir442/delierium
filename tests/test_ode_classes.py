@@ -302,10 +302,14 @@ def test_integrate_ode_linear_special(number):
 
 
 def test_gauss_solutions_legendre_degenerate():
-    """Legendre's equation of degree 1/2: c = 1 at both singular points,
-    the second 2F1 solution coincides with the first: None, not a wrong
-    general solution."""
-    assert gauss_solutions(2 * x / (x**2 - 1), -S(3) / 4 / (x**2 - 1), x) is None
+    """Legendre's equation of degree 1/2: c = 1 at both singular points, the
+    second 2F1 solution at x1 coincides with the first; s = x**2 (symmetric
+    about 0) gives two."""
+    P, Q = 2 * x / (x**2 - 1), -S(3) / 4 / (x**2 - 1)
+    solutions = gauss_solutions(P, Q, x)
+    assert solutions is not None
+    for u in solutions:
+        assert abs((u.diff(x, 2) + P * u.diff(x) + Q * u).subs(x, Rational(1, 3)).evalf()) < 1e-20
 
 
 def test_gauss_solutions_not_fuchsian():
@@ -342,7 +346,8 @@ def test_changed_variable_solution_multiple_argument():
 
 
 @pytest.mark.parametrize(
-    "number", ["2.1.4.6", "2.1.4.22", "2.1.4.24", "2.1.4.51", "2.1.6.21", "2.1.6.53", "3.1.6.79"]
+    "number",
+    ["2.1.4.6", "2.1.4.22", "2.1.4.24", "2.1.4.51", "2.1.6.21", "2.1.6.53", "2.1.6.82", "3.1.6.79"],
 )
 def test_integrate_ode_changed_variable(number):
     ode = BY_NUMBER[number].parsed()
