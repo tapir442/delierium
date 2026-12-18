@@ -48,7 +48,8 @@ by Riemann's P-symbol (equal exponents, Legendre: s = (x - m)**2 about the
 midpoint m, or at infinity). Coefficients in trigonometric or hyperbolic
 functions of one argument u = c x (handbook 2.1.4, 2.1.6): t = sin u, cos
 u, tan u (sinh u, cosh u, tanh u, exp u, exp 2u) as the new independent
-variable makes them rational in t, solved as above. Order n > 2: an exponential
+variable makes them rational in t, solved as above. Last, A + B cos(2 c x)
+(sin, cosh) in the normal form: Mathieu functions. Order n > 2: an exponential
 solution y1 = exp(int w dx), w = k b with b from the coefficients as for
 Riccati equations, and y = y1 u turns the equation into a linear one of
 order n - 1 in u' (reduction of order), solved the same way.
@@ -99,6 +100,8 @@ from sympy import (
     lambdify,
     limit,
     log,
+    mathieuc,
+    mathieus,
     meijerg,
     powdenest,
     powsimp,
@@ -948,6 +951,60 @@ def _in_exponentials(I: Expr, x: Symbol) -> list[Expr] | None:
     return None if W is None else [w / sqrt(z) for w in W]
 
 
+def _in_mathieu(I: Expr, x: Symbol) -> list[Expr] | None:
+    """Two solutions of u'' + I u = 0 for I = A + B1 exp(l x) + B2 exp(-l x)
+    (A + B cos(2 c x), sin, cosh, ...): Mathieu's equation u_zz + (a - 2 q
+    cos 2z) u = 0 in z = i l x/2 + i log(B1/B)/2, B = B1 sqrt(B2/B1), a = -4
+    A/l**2, q = 4 B/l**2; None if I is of another form.
+
+    >>> from sympy import symbols
+    >>> x, a, q = symbols("x a q")
+    >>> _in_mathieu(-a + 2 * q * cosh(2 * x), x)
+    [mathieuc(a, q, I*x), -mathieus(a, q, I*x)]
+    """
+    terms = _exponential_terms(I.rewrite(exp), x)
+    if terms is None:
+        return None
+    A = terms.pop(S.Zero, S.Zero)
+    if len(terms) != 2:
+        return None
+    l, m = terms
+    if simplify(l + m) != 0:
+        return None
+    B = terms[l] * sqrt(cancel(terms[m] / terms[l]))
+    z = S.ImaginaryUnit * (l * x + log(terms[l] / B)) / 2
+    a, q = -4 * A / l**2, 4 * B / l**2
+    return [mathieuc(a, q, z), mathieus(a, q, z)]
+
+
+def mathieu_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    coefficients: tuple[Expr, Expr],
+    x: Symbol,
+    y: Expr,
+    constants: tuple[Symbol, Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Eq | None:
+    """The general solution of y'' + P y' + Q y = 0 in Mathieu functions
+    (handbook 2.1.4.9, 2.1.6.29): y = exp(-int P/2 dx) u with u'' + I u = 0,
+    I = Q - P**2/4 - P'/2 (_in_mathieu); None if I is of no such form. Last
+    of the linear methods: no numeric values (mpmath has no Mathieu
+    functions), the solution holds symbolically.
+
+    >>> from sympy import Function, integrate, symbols
+    >>> x, a, q, c1, c2 = symbols("x a q C1 C2")
+    >>> y = Function("y")(x)
+    >>> mathieu_solution((S.Zero, a - 2 * q * cos(2 * x)), x, y, (c1, c2), integrate)
+    Eq(y(x), C1*mathieuc(a, q, x) + C2*mathieus(a, q, x))
+    """
+    P, Q = coefficients
+    c1, c2 = constants
+    I = simplify(Q - P**2 / 4 - P.diff(x) / 2)
+    if I.count_ops() > _SPECIAL_SIZE or (solutions := _in_mathieu(I, x)) is None:
+        return None
+    E = _exp_integral(-P / 2, x, quadrature) if P != 0 else S.One
+    return Eq(y, E * (c1 * solutions[0] + c2 * solutions[1]))
+
+
 def normal_form_solutions(I: Expr, x: Symbol) -> list[Expr] | None:
     """Two independent solutions of u'' + I u = 0 in Bessel or Whittaker
     functions (handbook 2.1.2, 2.1.3: z = alpha x**k or beta exp(l x) and
@@ -1275,6 +1332,8 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
             solution = changed_variable_solution(
                 (a[1], a[0], R), x, y, tuple(constants[:2]), quadrature
             )
+        if solution is None and R == 0:
+            solution = mathieu_solution((a[1], a[0]), x, y, tuple(constants[:2]), quadrature)
         return solution
     w = exponential_solution(a, x)
     if w is None:
