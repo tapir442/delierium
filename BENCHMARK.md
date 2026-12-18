@@ -534,8 +534,8 @@ None.
   finite entries; every generator it returns is verified (6 errors).
 - `integrate_ode` with the catalogue's generators: 362 of the 766 ODEs solved
   (326 unsolved, 71 timeouts at 300 s, 7 errors).
-- `integrate_ode` on Polyanin-Zaitsev's handbook (#216): 1483 of 5876 ODEs solved and
-  verified (266 solutions not verified, 2647 unsolved, 1462 timeouts
+- `integrate_ode` on Polyanin-Zaitsev's handbook (#216): 1494 of 5876 ODEs solved and
+  verified (266 solutions not verified, 2640 unsolved, 1458 timeouts
   at 20-60 s, 16 errors, 1 crashes); the gaps by section in
   [benchmarks/differences/polyanin-zaitsev.md](benchmarks/differences/polyanin-zaitsev.md).
 - Not supported: systems of PDEs (#21); Painleve VI and EqWorld ODE 3.11 (the Janet basis
