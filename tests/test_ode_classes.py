@@ -10,6 +10,7 @@ from sympy import Function, Rational, S, cos, exp, integrate, ode_order, sin, si
 from delierium import integrate_ode
 from delierium.ode_classes import (
     _exponential_form,
+    _in_mathieu,
     abel_exchanged_curve,
     abel_first_coefficients,
     abel_first_particular,
@@ -355,3 +356,21 @@ def test_integrate_ode_changed_variable(number):
     (solution,) = integrate_ode(ode, y, x)
     assert len(constants(solution)) == order
     assert residual(ode, solution, order)
+
+
+@pytest.mark.parametrize("number", ["2.1.4.9", "2.1.6.29"])
+def test_integrate_ode_mathieu(number):
+    ode = BY_NUMBER[number].parsed()
+    (solution,) = integrate_ode(ode, y, x)
+    assert len(constants(solution)) == 2
+    assert residual(ode, solution, 2)
+
+
+def test_in_mathieu():
+    # a + b sin(3 x): z = 3 x/2 + pi/4
+    I = a + b * sin(3 * x)
+    for u in _in_mathieu(I, x):
+        assert (u.diff(x, 2) + I * u).simplify() == 0
+    # two different exponents
+    assert _in_mathieu(a + exp(x) + exp(-2 * x), x) is None
+    assert _in_mathieu(x * cos(x), x) is None
