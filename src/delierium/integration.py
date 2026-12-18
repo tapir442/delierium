@@ -115,6 +115,7 @@ from delierium.ode_classes import (
     emden_fowler_image,
     emden_fowler_parameters,
     emden_fowler_path,
+    exact_solution,
     linear_coefficients,
     linear_solution,
     riccati_coefficients,
@@ -1083,7 +1084,8 @@ def _first_order_by_translation(
 def _first_order_by_class(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
     """A first-order ODE of a class solved by a transformation (#218,
     ode_classes): a Riccati equation by a particular solution, an Abel
-    equation with a constant (or, second kind, linear) invariant. [] if it is of
+    equation with a constant (or, second kind, linear) invariant, else by an
+    integrating factor (exact_solution). [] if it is of
     higher order, of no such class, or the transformation fails.
 
     >>> from sympy import Function, symbols
@@ -1104,20 +1106,37 @@ def _first_order_by_class(ode: Expr | Eq, dependent: Expr, independent: Symbol) 
     def quadrature(f: Expr, t: Symbol) -> Expr:
         return _quadrature(f, t, t)
 
-    solution = None
-    if (riccati := riccati_coefficients(rhs, w[0])) is not None:
-        solution = riccati_solution(*riccati, independent, dependent, constant, quadrature)
-    elif (first := abel_first_coefficients(rhs, w[0])) is not None:
+    names = (independent, dependent, constant)
+    solution = _riccati_or_abel(ode, rhs, w[0], names, quadrature)
+    if solution is not None:
+        return [solution]
+    exact = exact_solution(rhs, independent, w[0], dependent, constant, quadrature)
+    return [] if exact is None else [exact]
+
+
+def _riccati_or_abel(
+    ode: Expr | Eq,
+    rhs: Expr,
+    w0: Symbol,
+    names: tuple[Symbol, Expr, Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Solution | None:
+    """w0' = rhs as a Riccati or Abel equation (see _first_order_by_class);
+    None if it is neither or not solved."""
+    independent, dependent, constant = names
+    if (riccati := riccati_coefficients(rhs, w0)) is not None:
+        return riccati_solution(*riccati, independent, dependent, constant, quadrature)
+    if (first := abel_first_coefficients(rhs, w0)) is not None:
         solution = abel_first_solution(first, independent, dependent, constant, quadrature)
-        if solution is None:
-            solution = _abel_first_by_second(
-                ode, first, (independent, dependent, constant), quadrature
-            )
-    elif (second := abel_second_coefficients(rhs, w[0])) is not None:
+        if solution is not None:
+            return solution
+        return _abel_first_by_second(ode, first, names, quadrature)
+    if (second := abel_second_coefficients(rhs, w0)) is not None:
         solution = abel_second_solution(second, independent, dependent, constant, quadrature)
-        if solution is None:
-            solution = _abel_by_table(ode, second, (independent, dependent, constant), quadrature)
-    return [] if solution is None else [solution]
+        if solution is not None:
+            return solution
+        return _abel_by_table(ode, second, names, quadrature)
+    return None
 
 
 def _abel_first_by_second(
