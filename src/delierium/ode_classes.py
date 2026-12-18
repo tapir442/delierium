@@ -28,6 +28,10 @@ otherwise: a particular solution r and y = r + 1/w give the second kind.
 Second kind z z' = F1 z + c with c constant and int F1 in exp(+-k x):
 x as a function of z - int F1 dx, exp(k x) solves a Riccati equation.
 
+Other first-order equations y' = M/N (handbook 0.1.3-4, 1.4.2-5) by an
+integrating factor mu(z) of M dx - N dy, z = x, y, x -+ y, x**2 -+ y**2, x
+y or y/x: the potential F(x, y) = C1 by two quadratures.
+
 Generalized Emden-Fowler equations y'' = A x**n y**m y'**l (handbook 2.3,
 2.5.2) by discrete transformations: the swap x <-> y, x = 1/t with y = w/t
 (l = 0) and the Bäcklund transformation of order 3 (Zaitsev, Polyanin;
@@ -568,6 +572,105 @@ def abel_second_solution(  # pylint: disable=too-many-arguments,too-many-positio
         return Eq(z / E - phi * log(z / E + phi), xi + constant)
     xi = simplify(F0 / (k * E * F1))
     return Eq(_homogeneous_integral(v, k).subs(v, z / (E * xi)) - log(xi), constant)
+
+
+def _factor_variables(x: Symbol, y: Symbol, t: Symbol) -> list[tuple[Expr, Expr, Expr]]:
+    """The variables z of integrating factors mu(z), each with y and x at a
+    point where z = t."""
+    return [
+        (x, y, t),
+        (y, t, x),
+        (x - y, -t, 0),
+        (x + y, t, 0),
+        (x**2 - y**2, sqrt(-t), 0),
+        (x**2 + y**2, sqrt(t), 0),
+        (x * y, t, 1),
+        (y / x, t, 1),
+    ]
+
+
+def integrating_factor(
+    P: Expr, Q: Expr, x: Symbol, y: Symbol, quadrature: Callable[[Expr, Symbol], Expr]
+) -> tuple[Expr, Expr] | None:
+    """mu and z with mu(z) (P dx + Q dy) exact, z one of x, y, x -+ y, x**2
+    -+ y**2, x y or y/x (handbook 0.1.3-4); None if there is none of these.
+    mu(z) exists if R = (P_y - Q_x)/(Q z_x - P z_y) depends on z only, then
+    mu = exp(int R dz).
+
+    >>> from sympy import integrate, symbols
+    >>> x, y = symbols("x y")
+    >>> integrating_factor(y**2 - x**2 + x, y**2 - x**2 + y, x, y, integrate)
+    (1/(2*x - 2*y - 1), x - y)
+    """
+    r = cancel(P.diff(y) - Q.diff(x))
+    if r == 0:
+        return S.One, x
+    t = Dummy("t")
+    for z, y_at, x_at in _factor_variables(x, y, t):
+        den = cancel(Q * z.diff(x) - P * z.diff(y))
+        if den == 0:
+            continue
+        R = cancel(r / den)
+        if cancel(R.diff(x) * z.diff(y) - R.diff(y) * z.diff(x)) != 0:
+            continue
+        Rt = cancel(R.subs({x: x_at, y: y_at}, simultaneous=True))
+        if Rt.has(x, y, S.NaN, S.ComplexInfinity):
+            continue
+        return powdenest(_exp_integral(Rt, t, quadrature).subs(t, z), force=True), z
+    return None
+
+
+def _x_integral(
+    f: Expr, z: Expr, names: tuple[Symbol, Symbol], quadrature: Callable[[Expr, Symbol], Expr]
+) -> Expr:
+    """int f dx at fixed y, in z instead of x where z is x -+ y, x y or y/x
+    (x = u + y, ...: integrate finds exp(a/(x - y)) terms only in u)."""
+    x, y = names
+    u = Dummy("u")
+    inverse = {x - y: u + y, x + y: u - y, x * y: u / y, y / x: y / u}.get(z)
+    if inverse is None:
+        return quadrature(f, x)
+    integrand = cancel(f.subs(x, inverse) * inverse.diff(u))
+    return quadrature(integrand, u).subs(u, z)
+
+
+def exact_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    rhs: Expr,
+    x: Symbol,
+    w: Symbol,
+    y: Expr,
+    constant: Symbol,
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Eq | None:
+    """The general solution of w' = rhs = M/N, written M dx - N dw = 0, by an
+    integrating factor mu (integrating_factor): the potential F of mu (M dx
+    - N dw), F(x, y) = C1, integrated in x at fixed w (in z where mu is a
+    function of z = x -+ w, x w or w/x, else or then in x); None without mu
+    or if the dw part of F depends on x.
+
+    >>> from sympy import Function, integrate, symbols
+    >>> x, w, c = symbols("x w C1")
+    >>> y = Function("y")(x)
+    >>> exact_solution(-2 * x * w / (w**2 + x**2), x, w, y, c, integrate)
+    Eq(-x**2*y(x) - y(x)**3/3, C1)
+    """
+    M, N = fraction(cancel(rhs))
+    if not N.has(w) and not M.has(w):
+        return None
+    factor = integrating_factor(M, -N, x, w, quadrature)
+    if factor is None or factor[0].has(Integral):
+        # mu as an integral: the potential is a double integral that integrate cannot do
+        return None
+    mu, z = factor
+    # in z first; its antiderivative may hold Ei and expint on another branch
+    for variable in dict.fromkeys([z, x]):
+        F = _x_integral(cancel(mu * M), variable, (x, w), quadrature)
+        rest = cancel(-mu * N - F.diff(w))
+        # an integral in x (with x in its limits) cannot be tested at points
+        if not rest.has(x) or (not rest.has(Integral) and _independent(rest, x)):
+            F += quadrature(rest.subs(x, 1) if rest.has(x) else rest, w)
+            return Eq(F.subs(w, y), constant)
+    return None
 
 
 type EmdenFowler = tuple[Expr, Expr, Expr, Expr]

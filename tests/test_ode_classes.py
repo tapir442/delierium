@@ -24,8 +24,10 @@ from delierium.ode_classes import (
     emden_fowler_image,
     emden_fowler_parameters,
     emden_fowler_path,
+    exact_solution,
     exponential_solution,
     gauss_solutions,
+    integrating_factor,
     linear_coefficients,
     linear_second_solution,
     linear_solution,
@@ -374,3 +376,41 @@ def test_in_mathieu():
     # two different exponents
     assert _in_mathieu(a + exp(x) + exp(-2 * x), x) is None
     assert _in_mathieu(x * cos(x), x) is None
+
+
+@pytest.mark.parametrize(
+    "number",
+    [
+        # exact
+        "1.4.2.1",
+        # mu(y), mu(x - y) with exp(a/(x - y)), mu(x + y), mu(x**2 - y**2)
+        "1.4.2.2",
+        "1.4.3.2",
+        "1.4.3.19",
+        "1.4.5.2",
+    ],
+)
+def test_integrate_ode_integrating_factor(number):
+    ode = BY_NUMBER[number].parsed()
+    (solution,) = integrate_ode(ode, y, x)
+    assert len(constants(solution)) == 1
+    assert residual(ode, solution, 1)
+
+
+def test_integrating_factor():
+    w = symbols("w")
+    # (w**2 + x**2) w' + 2 x w = 0 is exact
+    assert integrating_factor(-2 * x * w, -(w**2 + x**2), x, w, integrate) == (1, x)
+    # y dx - x dy: mu = 1/x**2 (in x, the first variable tried)
+    mu, z = integrating_factor(w, -x, x, w, integrate)
+    assert ((mu * w).diff(w) - (-mu * x).diff(x)).simplify() == 0
+    assert z == x
+    # none of the variables: (x**3 + w) dx + x w**3 dw
+    assert integrating_factor(x**3 + w * x**2 + w, x * w**3 + x, x, w, integrate) is None
+
+
+def test_exact_solution():
+    C1, w = symbols("C1 w")
+    assert exact_solution(x / w, x, w, y, C1, integrate) is not None
+    # no integrating factor
+    assert exact_solution(x**3 + w**3 * x**2 + w, x, w, y, C1, integrate) is None
