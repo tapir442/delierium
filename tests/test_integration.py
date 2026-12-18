@@ -33,26 +33,42 @@ x, y_ = symbols("x y")
 y = Function("y")(x)
 
 
+def _with_limits(e):
+    """e with each indefinite Integral(f(r), r) as Integral(f(s), (s, r)):
+    a function of r, also where r is the variable of an outer integral
+    (PZ 2.8.4.11: C1 - a Integral(sinh(r lam)**m, r) inside an integral in r)."""
+    return e.replace(
+        lambda i: isinstance(i, Integral) and len(i.limits) == 1 and len(i.limits[0]) == 1,
+        lambda i: Integral(i.function.subs(i.variables[0], s := Dummy()), (s, i.variables[0])),
+    )
+
+
 def _antiderivatives(expressions, t=x):
-    """The expressions with each antiderivative Integral(f, (r, t)) replaced
-    by a function J_k(t), and the rules J_k'(t) -> f(t); in f too (nested
-    integrals)."""
+    """The expressions with each antiderivative Integral(f, (r, u)), u = t
+    or u one of the symbols t (x and Y = y(x)), replaced by a function
+    J_k(u), and the rules J_k'(u) -> f(u); in f too (nested integrals)."""
+    ts = t if isinstance(t, tuple) else (t,)
     functions, replacement, rules = {}, {}, {}
 
     def replaced(e):
-        found = [i for i in e.atoms(Integral) if i.limits == ((i.variables[0], t),)]
+        found = [
+            i
+            for i in e.atoms(Integral)
+            if len(i.limits) == 1 and len(i.limits[0]) == 2 and i.limits[0][1] in ts
+        ]
         for integral in sorted(found, key=str):
             (r,) = integral.variables
+            u = integral.limits[0][1]
             # constant factors out: Integral(a f) and a Integral(f) are one J
             factor, f = integral.function.as_independent(r, as_Add=False)
-            key = Integral(f, (r, t))
+            key = Integral(f, (r, u))
             if key not in functions:
-                functions[key] = J = Function(f"J{len(functions)}")(t)
-                rules[J.diff(t)] = replaced(f.subs(r, t))
+                functions[key] = J = Function(f"J{len(functions)}")(u)
+                rules[J.diff(u)] = replaced(f.subs(r, u))
             replacement[integral] = factor * functions[key]
         return e.xreplace(replacement)
 
-    return [replaced(e) for e in expressions], rules
+    return [replaced(_with_limits(e)) for e in expressions], rules
 
 
 def _as_symbols(expressions, rules):
@@ -117,19 +133,27 @@ def residual(ode, relation, order, points=3):
     return _relation_residual(ode, relation, order, points)
 
 
+def _implicit_derivatives(F, Y, rules, order):
+    """Y, y', ..., y^(order) on F(x, Y) = 0 by implicit differentiation,
+    the antiderivatives' rules in both variables."""
+
+    def d(e, v):
+        return e.diff(v).subs(rules)
+
+    first = -d(F, x) / d(F, Y)
+    derivatives = [Y, first]
+    for _ in range(2, order + 1):
+        derivatives.append(d(derivatives[-1], x) + d(derivatives[-1], Y) * first)
+    return derivatives
+
+
 def _relation_residual(ode, relation, order, points):
     """residual for an equation relation."""
     Y = Dummy("Y")
     F = (relation.lhs - relation.rhs).subs(y, Y)
-    (F,), rules = _antiderivatives([F])
-
-    def dx(e):
-        return e.diff(x).subs(rules)
-
-    first = -dx(F) / F.diff(Y)
-    derivatives = [Y, first]
-    for _ in range(2, order + 1):
-        derivatives.append(dx(derivatives[-1]) + derivatives[-1].diff(Y) * first)
+    # integrals in y(x) too (Integral(f, (r, y(x))) from a quadrature in y)
+    (F,), rules = _antiderivatives([F], (x, Y))
+    derivatives = _implicit_derivatives(F, Y, rules, order)
     e = ode
     for k in range(order, 0, -1):
         e = e.subs(Derivative(y, (x, k)), derivatives[k])
