@@ -30,7 +30,9 @@ x as a function of z - int F1 dx, exp(k x) solves a Riccati equation.
 
 Other first-order equations y' = M/N (handbook 0.1.3-4, 1.4.2-5) by an
 integrating factor mu(z) of M dx - N dy, z = x, y, x -+ y, x**2 -+ y**2, x
-y or y/x: the potential F(x, y) = C1 by two quadratures.
+y or y/x: the potential F(x, y) = C1 by two quadratures. M and N
+polynomials (handbook 1.4.2-5): x as a function of u = y - k x - c, an
+invariant line (or of y), is often a Riccati or Abel equation or exact.
 
 Generalized Emden-Fowler equations y'' = A x**n y**m y'**l (handbook 2.3,
 2.5.2) by discrete transformations: the swap x <-> y, x = 1/t with y = w/t
@@ -671,6 +673,33 @@ def exact_solution(  # pylint: disable=too-many-arguments,too-many-positional-ar
             F += quadrature(rest.subs(x, 1) if rest.has(x) else rest, w)
             return Eq(F.subs(w, y), constant)
     return None
+
+
+def invariant_lines(M: Expr, N: Expr, x: Symbol, w: Symbol) -> list[Expr] | None:
+    """The invariant lines w - k x - c (k, c constants) of x' = N, w' = M:
+    M - k N vanishes on them. None unless M and N are polynomials in x and w
+    of degree 3 at most (solve stays cheap).
+
+    >>> from sympy import symbols
+    >>> x, w = symbols("x w")
+    >>> invariant_lines(w**2 - x**2, w**2 - x**2 + x + w, x, w)
+    [w + x]
+    """
+    try:
+        degree = max(Poly(M, x, w).total_degree(), Poly(N, x, w).total_degree())
+    except PolynomialError:
+        return None
+    if degree > 3:
+        return None
+    k, c = Dummy("k"), Dummy("c")
+    e = expand((M - k * N).subs(w, k * x + c))
+    if e == 0:
+        return []
+    lines = []
+    for s in solve(Poly(e, x).coeffs(), [k, c], dict=True):
+        if set(s) == {k, c} and not any(v.has(k, c) for v in s.values()):
+            lines.append(w - s[k] * x - s[c])
+    return lines
 
 
 type EmdenFowler = tuple[Expr, Expr, Expr, Expr]

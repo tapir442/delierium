@@ -81,6 +81,7 @@ from sympy import (
     dsolve,
     exp,
     factor_list,
+    fraction,
     integrate,
     ode_order,
     simplify,
@@ -116,6 +117,7 @@ from delierium.ode_classes import (
     emden_fowler_parameters,
     emden_fowler_path,
     exact_solution,
+    invariant_lines,
     linear_coefficients,
     linear_solution,
     riccati_coefficients,
@@ -793,6 +795,9 @@ def _hard_denominator(g: Expr, t: Symbol) -> bool:
     [False, False, False]
     """
     denominator = cancel(g).as_numer_denom()[1]
+    if not denominator.has(t):
+        # factor_list fails on a constant (PZ 1.4.5.16)
+        return False
     for f, _ in factor_list(denominator)[1]:
         degree, parameters = Poly(f, t).degree(), len(f.free_symbols - {t})
         if parameters and (degree >= 3 or (degree == 2 and parameters >= 3)):
@@ -1081,11 +1086,14 @@ def _first_order_by_translation(
     return []
 
 
-def _first_order_by_class(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+def _first_order_by_class(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol, exchange: bool = True
+) -> list[Solution]:
     """A first-order ODE of a class solved by a transformation (#218,
     ode_classes): a Riccati equation by a particular solution, an Abel
     equation with a constant (or, second kind, linear) invariant, else by an
-    integrating factor (exact_solution). [] if it is of
+    integrating factor (exact_solution), else (exchange) the same for x as a
+    function of y or of an invariant line (_by_invariant_line). [] if it is of
     higher order, of no such class, or the transformation fails.
 
     >>> from sympy import Function, symbols
@@ -1111,7 +1119,41 @@ def _first_order_by_class(ode: Expr | Eq, dependent: Expr, independent: Symbol) 
     if solution is not None:
         return [solution]
     exact = exact_solution(rhs, independent, w[0], dependent, constant, quadrature)
-    return [] if exact is None else [exact]
+    if exact is not None:
+        return [exact]
+    exchanged = _by_invariant_line(rhs, w[0], (independent, dependent)) if exchange else None
+    return [] if exchanged is None else [exchanged]
+
+
+def _by_invariant_line(rhs: Expr, w0: Symbol, names: tuple[Symbol, Expr]) -> Eq | None:
+    """w0' = rhs = M/N, M and N polynomials (invariant_lines): x as a
+    function of t = L, L = w0 or an invariant line w0 - k x - c, solved by
+    _first_order_by_class (without a further exchange), t = L(x, y) put back;
+    None if none of them is solved.
+
+    >>> from sympy import Function, symbols
+    >>> x, w = symbols("x w")
+    >>> y = Function("y")(x)
+    >>> _by_invariant_line(1 / (x + w), w, (x, y))
+    Eq(-x*exp(-y(x)) - y(x)*exp(-y(x)) - exp(-y(x)), C1)
+    """
+    independent, dependent = names
+    M, N = fraction(cancel(rhs))
+    lines = invariant_lines(M, N, independent, w0)
+    if lines is None:
+        return None
+    t = Dummy("t")
+    X = Function("X")(t)  # pylint: disable=not-callable
+    for line in [w0, *lines]:
+        w_of_t = t + w0 - line  # line = t solved for w0 (line is w0 - k x - c)
+        dt = cancel(rhs.subs(w0, w_of_t) - w_of_t.diff(independent))
+        if dt == 0:
+            continue
+        ode = Eq(X.diff(t), cancel(1 / dt).subs(independent, X))
+        for relation in _first_order_by_class(ode, X, t, exchange=False):
+            if isinstance(relation, Eq):
+                return relation.subs(X, independent).subs(t, line.subs(w0, dependent))
+    return None
 
 
 def _riccati_or_abel(

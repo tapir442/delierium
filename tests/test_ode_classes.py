@@ -28,6 +28,7 @@ from delierium.ode_classes import (
     exponential_solution,
     gauss_solutions,
     integrating_factor,
+    invariant_lines,
     linear_coefficients,
     linear_second_solution,
     linear_solution,
@@ -414,3 +415,28 @@ def test_exact_solution():
     assert exact_solution(x / w, x, w, y, C1, integrate) is not None
     # no integrating factor
     assert exact_solution(x**3 + w**3 * x**2 + w, x, w, y, C1, integrate) is None
+
+
+@pytest.mark.parametrize(
+    "number",
+    [
+        # x as a function of y - 2 x (Abel, second kind), of y + 3 x (Riccati), of y
+        "1.4.2.10",
+        "1.4.5.5",
+        "1.4.5.19",
+    ],
+)
+def test_integrate_ode_invariant_line(number):
+    ode = BY_NUMBER[number].parsed()
+    (solution,) = integrate_ode(ode, y, x)
+    assert len(constants(solution)) == 1
+    assert residual(ode, solution, 1)
+
+
+def test_invariant_lines():
+    w = symbols("w")
+    # w' = w, x' = 1: no line w - k x - c except w = 0
+    assert invariant_lines(w, S.One, x, w) == [w]
+    # not polynomial, degree 4
+    assert invariant_lines(w / x, S.One, x, w) is None
+    assert invariant_lines(w**4, S.One, x, w) is None
