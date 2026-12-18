@@ -702,33 +702,55 @@ def _quadrature(f: Expr, t: Symbol, upper: Expr) -> Expr:
     log(x**2)
     """
     local = Dummy(str(t), positive=True)
-    g = f.subs(t, local)
-    attempts: list[tuple[dict[str, bool], Expr]] = []
-    if g.has(Integral):
-        # an integral that failed inside: integrate may not end (#218)
-        pass
-    elif g.has(BesselBase, TupleParametersBase):
-        # Bessel and hypergeometric solutions (#218): integrate's parts rule compares
-        # with equals at random points and may not end (PZ 3.1.2.86, about one run in seven)
-        pass
-    elif g.is_rational_function(local):
-        attempts = [] if _hard_denominator(g, local) else [({}, g)]
-    elif (g := simplify(g)).count_ops() <= _LARGE:
-        attempts = [({"manual": True}, g), ({"risch": True}, g)]
-        if g.count_ops() <= _SMALL:
-            attempts.append(({}, g))
-    for options, integrand in attempts:
+    for options, integrand in _attempts(f.subs(t, local), local):
         try:
             F = _generic(integrate(integrand, local, **options))
         except (NotImplementedError, TypeError, AttributeError):
             # TypeError: integrate compares None with 0 on some integrands (CRC 3, 8.2.2, L3;8 III);
             # AttributeError: a lazy exception message of SymPy (PZ 3.1.2.152)
             continue
-        # integrate's manual method may return nan
-        if not F.has(Integral, S.NaN, S.ComplexInfinity):
+        # integrate's manual method may return nan, or a wrong antiderivative
+        if F.has(Integral, S.NaN, S.ComplexInfinity):
+            continue
+        if _differentiates_to(F, integrand, local):
             return F.subs(local, upper)
     rho = Dummy("rho")
     return Integral(f.subs(t, rho), (rho, upper))
+
+
+def _attempts(g: Expr, t: Symbol) -> list[tuple[dict[str, bool], Expr]]:
+    """The options of integrate to try on g, with the integrand for each."""
+    if g.has(Integral):
+        # an integral that failed inside: integrate may not end (#218)
+        return []
+    if g.has(BesselBase, TupleParametersBase):
+        # Bessel and hypergeometric solutions (#218): integrate's parts rule compares
+        # with equals at random points and may not end (PZ 3.1.2.86, about one run in seven)
+        return []
+    if g.is_rational_function(t):
+        return [] if _hard_denominator(g, t) else [({}, g)]
+    if (g := simplify(g)).count_ops() > _LARGE:
+        return []
+    attempts: list[tuple[dict[str, bool], Expr]] = [({"manual": True}, g), ({"risch": True}, g)]
+    return [*attempts, ({}, g)] if g.count_ops() <= _SMALL else attempts
+
+
+def _differentiates_to(F: Expr, f: Expr, t: Symbol) -> bool:
+    """Whether F' = f at a random point (positive values), True where either
+    has no value there: integrate may return a wrong antiderivative
+    depending on SymPy's cache (exp(2 c x - G(x))/(2 c) for exp(2 c x -
+    G(x)), PZ 2.1.3.36 in the full test suite only).
+
+    >>> from sympy import exp, symbols
+    >>> x, c = symbols("x c", positive=True)
+    >>> _differentiates_to(exp(c * x) / c, exp(c * x), x)
+    True
+    >>> _differentiates_to(exp(c * x + x**2) / c, exp(c * x + x**2), x)
+    False
+    """
+    point = random_point(sorted(F.free_symbols | f.free_symbols, key=str), random.Random(2))
+    a, b = numeric_value(F.diff(t), point), numeric_value(f, point)
+    return a is None or b is None or numerically_zero(a - b, abs(b))
 
 
 def _absorbed[B: Basic](e: B, constants: Sequence[Symbol]) -> B:

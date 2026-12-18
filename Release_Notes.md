@@ -25,6 +25,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 
 ### Not released yet
 
+* integrate_ode: wrong antiderivatives from SymPy's `integrate` (cache-dependent) rejected by a derivative check; fixes the order-dependent failure of PZ 2.1.3.36 ([#218](https://github.com/tapir442/delierium/issues/218))
 * integrate_ode: linear ODEs of second order with the normal form A + B cos(2 c x) (sin, cosh) in Mathieu functions; 8 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
 * integrate_ode: linear ODEs of second order symmetric about the midpoint of their singular points (Legendre's equation with equal exponents) by s = (x − m)², else by solutions at infinity; 11 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
 * integrate_ode: Abel equations y y' = F(x) y + c with ∫F in exp(±k x), cosh, sin, … by exchanged variables (a Riccati equation in exp(k x)); 13 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
