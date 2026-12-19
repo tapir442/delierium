@@ -3477,7 +3477,7 @@
 {"number": "2.9.3.4", "order": 2, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (_w1**2 + f(x))/_w0", "time": 0.1}
 {"number": "2.9.3.5", "order": 2, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (-_w0**2*f(x) + _w1**2 - a)/(2*_w0)", "time": 1.0}
 {"number": "2.9.3.3", "status": "timeout", "time": 20.0}
-{"number": "2.9.3.6", "status": "timeout", "time": 20.1}
+{"number": "2.9.3.6", "order": 2, "status": "verified", "solutions": ["Eq(y(x)**2, C1 + C2*Integral(exp(-Integral(f(_rho), (_rho, _rho))), (_rho, x)) + Integral(-2*g(_rho)*exp(Integral(f(_rho), (_rho, _rho))), (_rho, x))*Integral(exp(-Integral(f(_rho), (_rho, _rho))), (_rho, x)) - Integral(-2*g(_rho)*exp(Integral(f(_rho), (_rho, _rho)))*Integral(exp(-Integral(f(_rho), "], "time": 0.3}
 {"number": "2.9.3.8", "order": 2, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (-_w0**(4*n - 2)*a - _w0**2*f(x) + _w1**2*n)/_w0", "time": 1.4}
 {"number": "2.9.3.7", "status": "timeout", "time": 20.0}
 {"number": "2.9.3.10", "order": 2, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f1(_r), _r), -a*f1(_r)**2 - f(_r)*f1(_r) - f1(_r)**2 - g(_r))", "time": 13.1}
@@ -4866,7 +4866,7 @@
 {"number": "3.4.1.62", "order": 3, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (-_r**4*a*f(_r)**2 - 2*_r**4*f(_r)**2 + _r**3*a*f(_r)**2 + 2*_r**3*f(_r)**2 - _r**2*a*f(_r) - 3*_r**2*f(_r) + 2*_r*f(_r) - 3)*f(_r)/_r)", "time": 1.1}
 {"number": "3.4.1.63", "order": 3, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), (_r*(-_r**3*a*f(_r) - 2*_r**3*f(_r) + _r**2*a*f(_r) - _r**2*b*f(_r) + 3*_r**2*f(_r) - _r*a + _r*b*f(_r) - _r*f(_r) - 3*_r - b + 3)*f(_r) - 3)*f(_r)/_r)", "time": 1.3}
 {"number": "3.4.1.64", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2/2, C3 + (-C1*x**(2 - a)*(n + 1)*(a**3 + a**2*n - 3*a**2 - 3*a*n + 2*a + 2*n)/(2 - a) + C2*x*(a - 1)*(a + n)*(n + 1) + b*x**(n + 2)*(a - 1)/(n + 2))/((a - 1)*(a + n)*(n + 1)))"], "time": 3.0}
-{"number": "3.4.1.65", "order": 3, "status": "unsolved", "message": "first order ODE without symmetries not solved: Eq(Derivative(f(_r), _r), 2*(2*_r*a**2*f(_r) + 4*_r*a*n*f(_r) - 2*_r*a*f(_r) + 2*_r*n**2*f(_r) - 2*_r*n*f(_r) + 2*a*n + 2*a - 2*b*f(_r) + 2*n**2 + n - 1)*f(_r)**2/(n**2 + 2*n + 1))", "time": 1.8}
+{"number": "3.4.1.65", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**(1 - a)/(1 - a) + C2*x**(2 - a)/(2 - a) + C3 + 2*b*x**(n + 1)/((a + n)*(n + 1)*(a + n - 1)))"], "time": 0.4}
 {"number": "3.4.1.61", "status": "timeout", "time": 20.1}
 {"number": "3.4.1.66", "order": 3, "status": "verified", "solutions": ["Eq(y(x), exp((C1*x**2 + C2*x + C3 + a*x**(n + 3))/((n + 1)*(n + 2)*(n + 3))))"], "time": 5.2}
 {"number": "3.4.1.68", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (_w0**3*_r*_w1*a - _w0**6*b + _w0**4*a + 2*_w1**2)/_w0", "time": 0.2}
@@ -4942,8 +4942,8 @@
 {"number": "3.4.2.34", "status": "timeout", "time": 20.0}
 {"number": "3.4.3.7", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -(-3*_w1**2*_r + _w0**5*a*sinh(_r*lam)**n + _w0**5*b + 3*_w0*_w1)/(_r*_w0)", "time": 0.6}
 {"number": "3.4.3.8", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -_r**n*_w0*a + b*sinh(_r*lam)**m", "time": 1.2}
-{"number": "3.4.3.6", "status": "timeout", "time": 20.0}
-{"number": "3.4.3.9", "status": "timeout", "time": 20.1}
+{"number": "3.4.3.6", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x + C2*x**2/2 + C3 + Integral(_rho*Integral(2*b, (_rho, _rho)) + _rho*Integral(2*a*sinh(_rho*lam)**n, (_rho, _rho)) - Integral(2*_rho*b, (_rho, _rho)) - Integral(2*_rho*a*sinh(_rho*lam)**n, (_rho, _rho)), (_rho, x)))"], "time": 4.6}
+{"number": "3.4.3.9", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, (C1*exp(a*x)/a + C2*(a*x - 1)*exp(a*x)/a**2 + C3 + Integral(_rho*exp(_rho*a)*Integral(2*b*sinh(_rho*lam)**n, (_rho, _rho)) - exp(_rho*a)*Integral(2*_rho*b*sinh(_rho*lam)**n, (_rho, _rho)), (_rho, x)))*exp(-a*x))"], "time": 2.0}
 {"number": "3.4.3.11", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (3*_w1**2*_r + _w0**4*c*sinh(_r*lam)**n - _w0*_w1*b + 3*_w1**2*a)/(_w0*(_r + a))", "time": 0.7}
 {"number": "3.4.3.10", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2/2, C3 + Integral(C2 + Integral(C1**2*exp(-a*Integral(sinh(_rho)**n, (_rho, _rho))), (_rho, _rho)), (_rho, x)))"], "time": 4.4}
 {"number": "3.4.3.13", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -(_w0**4*a*cosh(_r*lam) - 3*_w1**2)/_w0", "time": 0.3}
@@ -4956,8 +4956,8 @@
 {"number": "3.4.3.19", "order": 3, "status": "verified", "solutions": ["Eq(-2*a*sinh(lam*x)/lam**3 + y(x)**2, C1*x**2 + C2*x + C3)"], "time": 16.8}
 {"number": "3.4.3.21", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -(-3*_w1**2*_r + _w0**5*a*cosh(_r*lam)**n + _w0**5*b + 3*_w0*_w1)/(_r*_w0)", "time": 0.6}
 {"number": "3.4.3.22", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -_r**n*_w0*a + b*cosh(_r*lam)**m", "time": 1.1}
-{"number": "3.4.3.20", "status": "timeout", "time": 20.1}
-{"number": "3.4.3.23", "status": "timeout", "time": 20.0}
+{"number": "3.4.3.20", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x + C2*x**2/2 + C3 + Integral(_rho*Integral(2*a*cosh(_rho*lam)**n, (_rho, _rho)) - Integral(2*_rho*a*cosh(_rho*lam)**n, (_rho, _rho)), (_rho, x)))"], "time": 1.1}
+{"number": "3.4.3.23", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, (C1*exp(a*x)/a + C2*(a*x - 1)*exp(a*x)/a**2 + C3 + Integral(_rho*exp(_rho*a)*Integral(2*b*cosh(_rho*lam)**n, (_rho, _rho)) - exp(_rho*a)*Integral(2*_rho*b*cosh(_rho*lam)**n, (_rho, _rho)), (_rho, x)))*exp(-a*x))"], "time": 1.4}
 {"number": "3.4.3.25", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (3*_w1**2*_r + _w0**4*c*cosh(_r*lam)**n - _w0*_w1*b + 3*_w1**2*a)/(_w0*(_r + a))", "time": 0.6}
 {"number": "3.4.3.24", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2/2, C3 + Integral(C2 + Integral(C1**2*exp(-a*Integral(cosh(_rho)**n, (_rho, _rho))), (_rho, _rho)), (_rho, x)))"], "time": 3.7}
 {"number": "3.4.3.27", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w0**m*_w1**4*b + _w1**2*a*cosh(lam*x)**n + 3*_w2**2)/(2*_w1)", "time": 2.0}
@@ -4973,10 +4973,10 @@
 {"number": "3.4.3.26", "status": "timeout", "time": 20.0}
 {"number": "3.4.3.38", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -(-3*_w1**2*_r + _w0**5*a*tanh(_r*lam)**n + _w0**5*b + 3*_w0*_w1)/(_r*_w0)", "time": 0.8}
 {"number": "3.4.3.39", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -_r**n*_w0*a + b*tanh(_r*lam)**m", "time": 1.3}
-{"number": "3.4.3.37", "status": "timeout", "time": 20.0}
-{"number": "3.4.3.40", "order": 3, "status": "unsolved", "message": "Eq(Integral((_r**2*b*tanh(_r*lam)**n + _r*_w0*a - _w0)*exp(_r*a)/_r**2, _r), C2) not solved for the derivative", "time": 13.7}
+{"number": "3.4.3.37", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x + C2*x**2/2 + C3 + Integral(_rho*Integral(2*b, (_rho, _rho)) + _rho*Integral(2*a*tanh(_rho*lam)**n, (_rho, _rho)) - Integral(2*_rho*b, (_rho, _rho)) - Integral(2*_rho*a*tanh(_rho*lam)**n, (_rho, _rho)), (_rho, x)))"], "time": 0.9}
+{"number": "3.4.3.40", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, (C1*exp(a*x)/a + C2*(a*x - 1)*exp(a*x)/a**2 + C3 + Integral(_rho*exp(_rho*a)*Integral(2*b*tanh(_rho*lam)**n, (_rho, _rho)) - exp(_rho*a)*Integral(2*_rho*b*tanh(_rho*lam)**n, (_rho, _rho)), (_rho, x)))*exp(-a*x))"], "time": 0.9}
 {"number": "3.4.3.42", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (3*_w1**2*_r + _w0**4*c*tanh(_r*lam)**n - _w0*_w1*b + 3*_w1**2*a)/(_w0*(_r + a))", "time": 0.7}
-{"number": "3.4.3.41", "status": "timeout", "time": 20.0}
+{"number": "3.4.3.41", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x + C2*Integral(exp(-a*Integral(tanh(_rho)**n, (_rho, _rho))), (_rho, _rho), (_rho, x)) + C3)"], "time": 0.9}
 {"number": "3.4.3.44", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w1**4*b*tanh(_w0*mu)**m + _w1**2*a*tanh(lam*x)**n + 3*_w2**2)/(2*_w1)", "time": 3.5}
 {"number": "3.4.3.43", "status": "timeout", "time": 20.1}
 {"number": "3.4.3.45", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w0**m*_w1**4*b + _w1**2*a*tanh(lam*x)**n + 3*_w2**2)/(2*_w1)", "time": 2.5}
@@ -4991,10 +4991,10 @@
 {"number": "3.4.3.50", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -(_w0**6*b*(1/_w0)**(7/2)*tanh(_r*mu)**m + _w0**2*a*tanh(_r*lam)**n - 3*_w1**2)/(2*_w0)", "time": 4.3}
 {"number": "3.4.3.56", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -(-3*_w1**2*_r + _w0**5*a*coth(_r*lam)**n + _w0**5*b + 3*_w0*_w1)/(_r*_w0)", "time": 1.0}
 {"number": "3.4.3.57", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -_r**n*_w0*a + b*coth(_r*lam)**m", "time": 1.8}
-{"number": "3.4.3.55", "status": "timeout", "time": 20.0}
-{"number": "3.4.3.58", "status": "timeout", "time": 20.1}
+{"number": "3.4.3.55", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x + C2*x**2/2 + C3 + Integral(_rho*Integral(2*b, (_rho, _rho)) + _rho*Integral(2*a*(1/tanh(_rho*lam))**n, (_rho, _rho)) - Integral(2*_rho*b, (_rho, _rho)) - Integral(2*_rho*a*(1/tanh(_rho*lam))**n, (_rho, _rho)), (_rho, x)))"], "time": 1.2}
+{"number": "3.4.3.58", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, (C1*exp(a*x)/a + C2*(a*x - 1)*exp(a*x)/a**2 + C3 + Integral(_rho*exp(_rho*a)*Integral(2*b*coth(_rho*lam)**n, (_rho, _rho)) - exp(_rho*a)*Integral(2*_rho*b*coth(_rho*lam)**n, (_rho, _rho)), (_rho, x)))*exp(-a*x))"], "time": 1.9}
 {"number": "3.4.3.60", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (3*_w1**2*_r + _w0**4*c*(1/tanh(_r*lam))**n - _w0*_w1*b + 3*_w1**2*a)/(_w0*(_r + a))", "time": 0.9}
-{"number": "3.4.3.59", "status": "timeout", "time": 20.1}
+{"number": "3.4.3.59", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x + C2*Integral(exp(-a*Integral(coth(_rho)**n, (_rho, _rho))), (_rho, _rho), (_rho, x)) + C3)"], "time": 1.2}
 {"number": "3.4.3.62", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w1**2*(_w1**2*b*coth(_w0*mu)**m + a*coth(lam*x)**n) + 3*_w2**2)/(2*_w1)", "time": 3.4}
 {"number": "3.4.3.61", "status": "timeout", "time": 20.0}
 {"number": "3.4.3.63", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w1**2*(_w0**m*_w1**2*b + a*coth(lam*x)**n) + 3*_w2**2)/(2*_w1)", "time": 2.5}
@@ -5024,9 +5024,9 @@
 {"number": "3.4.4.17", "status": "timeout", "time": 20.0}
 {"number": "3.4.4.19", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: 3*_w1**2/_w0 - _w0**4*a*log(_r*b)**n/_r - 3*_w1/_r", "time": 0.3}
 {"number": "3.4.4.20", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -_r**n*_w0*a + b*log(_r*lam)**m", "time": 0.9}
-{"number": "3.4.4.18", "status": "timeout", "time": 20.1}
+{"number": "3.4.4.18", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x + C2*x**2/2 + C3 + Integral(_rho*Integral(2*a*log(_rho*b)**n, (_rho, _rho)) - Integral(2*_rho*a*log(_rho*b)**n, (_rho, _rho)), (_rho, x)))"], "time": 1.9}
 {"number": "3.4.4.22", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (3*_w1**2*_r + _w0**4*c*log(_r*lam)**n - _w0*_w1*b + 3*_w1**2*a)/(_w0*(_r + a))", "time": 0.4}
-{"number": "3.4.4.21", "status": "timeout", "time": 20.1}
+{"number": "3.4.4.21", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, (C1*exp(a*x)/a + C2*(a*x - 1)*exp(a*x)/a**2 + C3 + Integral(_rho*exp(_rho*a)*Integral(2*b*log(_rho*lam)**n, (_rho, _rho)) - exp(_rho*a)*Integral(2*_rho*b*log(_rho*lam)**n, (_rho, _rho)), (_rho, x)))*exp(-a*x))"], "time": 2.2}
 {"number": "3.4.4.23", "status": "timeout", "time": 20.1}
 {"number": "3.4.4.25", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w1**2*(_w1**2*b*log(_w0*mu)**m + a*log(lam*x)**n) + 3*_w2**2)/(2*_w1)", "time": 1.6}
 {"number": "3.4.4.26", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w1**2*(_w0**m*_w1**2*b + a*log(lam*x)**n) + 3*_w2**2)/(2*_w1)", "time": 1.5}
@@ -5046,8 +5046,8 @@
 {"number": "3.4.5.5", "order": 3, "status": "verified", "solutions": ["Eq(-2*a*cos(lam*x)/lam**3 + y(x)**2, C1*x**2 + C2*x + C3)"], "time": 3.8}
 {"number": "3.4.5.7", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (3*_w1**2*_r - _w0**5*a*sin(_r*lam)**n - _w0**5*b - 3*_w0*_w1)/(_r*_w0)", "time": 0.5}
 {"number": "3.4.5.8", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -_r**n*_w0*a + b*sin(_r*lam)**m", "time": 1.0}
-{"number": "3.4.5.6", "status": "timeout", "time": 20.0}
-{"number": "3.4.5.9", "status": "timeout", "time": 20.0}
+{"number": "3.4.5.6", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x + C2*x**2/2 + C3 + Integral(_rho*Integral(2*b, (_rho, _rho)) + _rho*Integral(2*a*sin(_rho*lam)**n, (_rho, _rho)) - Integral(2*_rho*b, (_rho, _rho)) - Integral(2*_rho*a*sin(_rho*lam)**n, (_rho, _rho)), (_rho, x)))"], "time": 3.3}
+{"number": "3.4.5.9", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, (C1*exp(a*x)/a + C2*(a*x - 1)*exp(a*x)/a**2 + C3 + Integral(_rho*exp(_rho*a)*Integral(2*b*sin(_rho*lam)**n, (_rho, _rho)) - exp(_rho*a)*Integral(2*_rho*b*sin(_rho*lam)**n, (_rho, _rho)), (_rho, x)))*exp(-a*x))"], "time": 2.5}
 {"number": "3.4.5.11", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (3*_w1**2*_r + _w0**4*c*sin(_r*lam)**n - _w0*_w1*b + 3*_w1**2*a)/(_w0*(_r + a))", "time": 0.6}
 {"number": "3.4.5.10", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2/2, C3 + Integral(C2 + Integral(C1**2*exp(-a*Integral(sin(_rho)**n, (_rho, _rho))), (_rho, _rho)), (_rho, x)))"], "time": 3.7}
 {"number": "3.4.5.13", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (-_w0**4*a*cos(_r*lam) + 3*_w1**2)/_w0", "time": 0.3}
@@ -5060,10 +5060,10 @@
 {"number": "3.4.5.12", "status": "timeout", "time": 20.0}
 {"number": "3.4.5.21", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (3*_w1**2*_r - _w0**5*a*cos(_r*lam)**n - _w0**5*b - 3*_w0*_w1)/(_r*_w0)", "time": 0.5}
 {"number": "3.4.5.22", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -_r**n*_w0*a + b*cos(_r*lam)**m", "time": 1.0}
-{"number": "3.4.5.20", "status": "timeout", "time": 20.0}
+{"number": "3.4.5.20", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x + C2*x**2/2 + C3 + Integral(_rho*Integral(2*a*cos(_rho*lam)**n, (_rho, _rho)) - Integral(2*_rho*a*cos(_rho*lam)**n, (_rho, _rho)), (_rho, x)))"], "time": 1.1}
 {"number": "3.4.5.24", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2/2, C3 + Integral(C2 + Integral(C1**2*exp(-a*Integral(cos(_rho)**n, (_rho, _rho))), (_rho, _rho)), (_rho, x)))"], "time": 5.0}
 {"number": "3.4.5.25", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (3*_w1**2*_r + _w0**4*c*cos(_r*lam)**n - _w0*_w1*b + 3*_w1**2*a)/(_w0*(_r + a))", "time": 0.6}
-{"number": "3.4.5.23", "status": "timeout", "time": 20.0}
+{"number": "3.4.5.23", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, (C1*exp(a*x)/a + C2*(a*x - 1)*exp(a*x)/a**2 + C3 + Integral(_rho*exp(_rho*a)*Integral(2*b*cos(_rho*lam)**n, (_rho, _rho)) - exp(_rho*a)*Integral(2*_rho*b*cos(_rho*lam)**n, (_rho, _rho)), (_rho, x)))*exp(-a*x))"], "time": 1.4}
 {"number": "3.4.5.27", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w0**m*_w1**4*b + _w1**2*a*cos(lam*x)**n + 3*_w2**2)/(2*_w1)", "time": 3.9}
 {"number": "3.4.5.28", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w1**4*b*cos(_w0*lam)**m + _w1**2*a*x**n + 3*_w2**2)/(2*_w1)", "time": 3.8}
 {"number": "3.4.5.29", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (_w0**(5/2)*b*cos(_r*mu)**m + _w0**2*a*cos(_r*lam)**n + 3*_w1**2)/(2*_w0)", "time": 0.7}
@@ -5077,10 +5077,10 @@
 {"number": "3.4.5.36", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: _w1*a*tan(_w0*lam) + b*tan(mu*x)", "time": 0.2}
 {"number": "3.4.5.38", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (3*_w1**2*_r - _w0**5*a*tan(_r*lam)**n - _w0**5*b - 3*_w0*_w1)/(_r*_w0)", "time": 0.7}
 {"number": "3.4.5.39", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -_r**n*_w0*a + b*tan(_r*lam)**m", "time": 1.1}
-{"number": "3.4.5.40", "order": 3, "status": "unsolved", "message": "Eq(Integral((_r**2*b*tan(_r*lam)**n + _r*_w0*a - _w0)*exp(_r*a)/_r**2, _r), C2) not solved for the derivative", "time": 15.5}
-{"number": "3.4.5.37", "status": "timeout", "time": 20.1}
+{"number": "3.4.5.40", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, (C1*exp(a*x)/a + C2*(a*x - 1)*exp(a*x)/a**2 + C3 + Integral(_rho*exp(_rho*a)*Integral(2*b*tan(_rho*lam)**n, (_rho, _rho)) - exp(_rho*a)*Integral(2*_rho*b*tan(_rho*lam)**n, (_rho, _rho)), (_rho, x)))*exp(-a*x))"], "time": 0.7}
+{"number": "3.4.5.37", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x + C2*x**2/2 + C3 + Integral(_rho*Integral(2*b, (_rho, _rho)) + _rho*Integral(2*a*tan(_rho*lam)**n, (_rho, _rho)) - Integral(2*_rho*b, (_rho, _rho)) - Integral(2*_rho*a*tan(_rho*lam)**n, (_rho, _rho)), (_rho, x)))"], "time": 0.7}
 {"number": "3.4.5.42", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (3*_w1**2*_r + _w0**4*c*tan(_r*lam)**n - _w0*_w1*b + 3*_w1**2*a)/(_w0*(_r + a))", "time": 0.6}
-{"number": "3.4.5.41", "status": "timeout", "time": 20.0}
+{"number": "3.4.5.41", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x + C2*Integral(exp(-a*Integral(tan(_rho)**n, (_rho, _rho))), (_rho, _rho), (_rho, x)) + C3)"], "time": 0.4}
 {"number": "3.4.5.43", "status": "timeout", "time": 20.0}
 {"number": "3.4.5.44", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w1**4*b*tan(_w0*mu)**m + _w1**2*a*tan(lam*x)**n + 3*_w2**2)/(2*_w1)", "time": 5.6}
 {"number": "3.4.5.45", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w0**m*_w1**4*b + _w1**2*a*tan(lam*x)**n + 3*_w2**2)/(2*_w1)", "time": 3.6}
@@ -5095,10 +5095,10 @@
 {"number": "3.4.5.50", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (-_w0**6*b*(1/_w0)**(7/2)*tan(_r*mu)**m - _w0**2*a*tan(_r*lam)**n + 3*_w1**2)/(2*_w0)", "time": 4.0}
 {"number": "3.4.5.56", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (3*_w1**2*_r - _w0**5*a*cot(_r*lam)**n - _w0**5*b - 3*_w0*_w1)/(_r*_w0)", "time": 0.7}
 {"number": "3.4.5.57", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -_r**n*_w0*a + b*cot(_r*lam)**m", "time": 1.7}
-{"number": "3.4.5.55", "status": "timeout", "time": 20.1}
-{"number": "3.4.5.58", "order": 3, "status": "unsolved", "message": "Eq(Integral((_r**2*b*cot(_r*lam)**n + _r*_w0*a - _w0)*exp(_r*a)/_r**2, _r), C2) not solved for the derivative", "time": 15.8}
+{"number": "3.4.5.55", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x + C2*x**2/2 + C3 + Integral(_rho*Integral(2*b, (_rho, _rho)) + _rho*Integral(2*a*cot(_rho*lam)**n, (_rho, _rho)) - Integral(2*_rho*b, (_rho, _rho)) - Integral(2*_rho*a*cot(_rho*lam)**n, (_rho, _rho)), (_rho, x)))"], "time": 0.9}
+{"number": "3.4.5.58", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, (C1*exp(a*x)/a + C2*(a*x - 1)*exp(a*x)/a**2 + C3 + Integral(_rho*exp(_rho*a)*Integral(2*b*cot(_rho*lam)**n, (_rho, _rho)) - exp(_rho*a)*Integral(2*_rho*b*cot(_rho*lam)**n, (_rho, _rho)), (_rho, x)))*exp(-a*x))"], "time": 0.8}
 {"number": "3.4.5.60", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (3*_w1**2*_r + _w0**4*c*cot(_r*lam)**n - _w0*_w1*b + 3*_w1**2*a)/(_w0*(_r + a))", "time": 0.6}
-{"number": "3.4.5.59", "status": "timeout", "time": 20.0}
+{"number": "3.4.5.59", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x + C2*Integral(exp(-a*Integral(cot(_rho)**n, (_rho, _rho))), (_rho, _rho), (_rho, x)) + C3)"], "time": 0.5}
 {"number": "3.4.5.61", "status": "timeout", "time": 20.1}
 {"number": "3.4.5.63", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w1**2*(_w0**m*_w1**2*b + a*cot(lam*x)**n) + 3*_w2**2)/(2*_w1)", "time": 3.6}
 {"number": "3.4.5.62", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w1**2*(_w1**2*b*cot(_w0*mu)**m + a*cot(lam*x)**n) + 3*_w2**2)/(2*_w1)", "time": 5.7}
@@ -5189,10 +5189,10 @@
 {"number": "3.5.3.11", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -4*_w0**3 - 6*_w0*_w1 - 4*_w0*f(_r) - Derivative(f(_r), _r)", "time": 2.9}
 {"number": "3.5.3.12", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w1*_w2*a + _w1*f(_w0) + g(x))/_w0", "time": 0.1}
 {"number": "3.5.3.1", "order": 3, "status": "verified", "solutions": ["Eq(exp(lam*y(x))/lam, C3 + Integral(C2 + Integral(2*C1 + Integral(f(_rho), (_rho, _rho)), (_rho, _rho)), (_rho, x)))"], "time": 12.2}
-{"number": "3.5.3.14", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -_w0*a**2 - 2*_w1*a + f(_r)", "time": 1.4}
+{"number": "3.5.3.14", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, (C1*x + C2*exp(a*x)/a**2 + C3 + Integral(-Integral(2*f(_rho)*exp(_rho*a)/a, (_rho, _rho)) + exp(_rho*a)*Integral(2*f(_rho), (_rho, _rho))/a, (_rho, x)))*exp(-a*x))"], "time": 0.5}
 {"number": "3.5.3.15", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: _w0**2*f(_r) - 2*_w0*_w1 + _w1*f(_r)", "time": 0.3}
 {"number": "3.5.3.16", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w0*_w2*f(x) - _w1**2*f(x) + _w1*_w2 + g(x))/_w0", "time": 0.2}
-{"number": "3.5.3.13", "order": 3, "status": "unsolved", "message": "Eq(Integral((_r**2*f(_r) + _r*_w0*a - _w0)*exp(_r*a)/_r**2, _r), C2) not solved for the derivative", "time": 4.4}
+{"number": "3.5.3.13", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, (C1*exp(a*x)/a + C2*(a*x - 1)*exp(a*x)/a**2 + C3 + Integral(_rho*exp(_rho*a)*Integral(2*f(_rho), (_rho, _rho)) - exp(_rho*a)*Integral(2*_rho*f(_rho), (_rho, _rho)), (_rho, x)))*exp(-a*x))"], "time": 0.4}
 {"number": "3.5.3.17", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2/2, C3 + Integral(C2 + Integral(C1**2*exp(-Integral(f(_rho), (_rho, _rho))), (_rho, _rho)), (_rho, x)))"], "time": 1.1}
 {"number": "3.5.3.19", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -_w0**3*f(_r) - _w0*_w1*f(_r) - 2*_w0*_w1 - _w0*f(_r)*g(_r) - Derivative(g(_r), _r)", "time": 0.4}
 {"number": "3.5.3.20", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w1*_w2*b + f(x))/(_w0 + a)", "time": 0.2}
@@ -5204,7 +5204,7 @@
 {"number": "3.5.3.26", "order": 3, "status": "verified", "solutions": ["Eq(log(y(x)), C3 + Integral(C2 + Integral(2*C1 + Integral(f(_rho), (_rho, _rho)), (_rho, _rho)), (_rho, x)))"], "time": 9.8}
 {"number": "3.5.3.23", "status": "timeout", "time": 20.0}
 {"number": "3.5.3.28", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w0*(_w1*Derivative(f(x), (x, 2)) + 3*_w2*Derivative(f(x), x))/2 + g(x))/(_w0*f(x))", "time": 0.2}
-{"number": "3.5.3.29", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (-_w0*Derivative(f(_r), (_r, 2)) - 2*_w1*Derivative(f(_r), _r) + g(_r))/f(_r)", "time": 1.9}
+{"number": "3.5.3.29", "order": 3, "status": "verified", "solutions": ["Eq(y(x)**2, C1*Integral(1/f(_rho), (_rho, x)) + C2*Integral(_rho/f(_rho), (_rho, x)) + C3 + Integral(_rho*Integral(2*g(_rho), (_rho, _rho))/f(_rho) - Integral(2*_rho*g(_rho), (_rho, _rho))/f(_rho), (_rho, x)))"], "time": 0.7}
 {"number": "3.5.3.30", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -_w0**n*f(x)*h(x) - _w0**n*Derivative(h(x), (x, 2)) - _w0**(n - 2)*_w1**2*n**2*h(x) + _w0**(n - 2)*_w1**2*h(x) - 2*_w0**(n - 1)*_w1*n*Derivative(h(x), x) - _w0**(n - 1)*_w1*Derivative(h(x), x) - _w0**(n - 1)*_w2*n*h(x) - 2*_w0**(n - 1)*_w2*h(x) - 3*_w0**(2*n", "time": 0.4}
 {"number": "3.5.3.31", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (_w0*(-_w0**3 - _w0**2*f(_r) - 3*_w0*_w1 - _w0*g(_r) - _w0*h(_r) - _w1*f(_r) - f(_r)*g(_r) - Derivative(g(_r), _r)) - _w1*g(_r) - g(_r)**2)/_w0", "time": 0.5}
 {"number": "3.5.3.32", "order": 3, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (-_w0**5*a*lam**2 - _w0**5*b*lam - _w0**5*c - _w0**5*lam**3 - 3*_w0**4*a*lam**3 - 4*_w0**4*b*lam**2 - 5*_w0**4*c*lam - 2*_w0**4*lam**4 - 3*_w0**3*a*lam**4 - 6*_w0**3*b*lam**3 - 10*_w0**3*c*lam**2 - _w0**3*lam**5 - _w0**2*_w1*a*lam**3 - 3*_w0**2*_w1*lam**4 - ", "time": 1.5}
@@ -5535,7 +5535,7 @@
 {"number": "4.2.1.43", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: _r**n*a - 3*_w0**2*_w1 - 3*_w0*_w2 - 3*_w1**2", "time": 0.3}
 {"number": "4.2.1.44", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: _r**4*_w0**4*a + 2*_w0**4*_r/9 - _w0**3 - 2*_w0*_w1/3 + 3*_w1**2/_w0 - 11*_w0**2/(3*_r) + 10*_w1/_r + 15*_w0/_r**2", "time": 0.9}
 {"number": "4.2.1.41", "status": "timeout", "time": 20.0}
-{"number": "4.2.1.45", "status": "timeout", "time": 20.0}
+{"number": "4.2.1.45", "order": 4, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**2/2 + C2*x**3/6 + C3*x + C4 + 2*a*x**(n + 4)/((n + 4)*(n**3 + 6*n**2 + 11*n + 6)))"], "time": 0.4}
 {"number": "4.2.1.47", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: (_r**2*_w0**2*(32*_r**5*_w0**3*a - 3*_w0**3*_r*n**3 - 26*_w0**3*_r*n**2 - 52*_w0**3*_r*n - 24*_w0**3*_r + 36*_w0**2*n**2 + 208*_w0**2*n + 208*_w0**2 - 56*_w1*n - 144*_w1) + 96*_r**2*_w1**2 + 40*_r*_w0*(-5*_w0**2*n - 14*_w0**2 + 8*_w1) + 480*_w0**2)/(32*_r**2", "time": 1.9}
 {"number": "4.2.1.48", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: _r**5*_w0**4*a + _w0**4*_r/12 - _w0**3/6 - 7*_w0*_w1/6 + 3*_w1**2/_w0 - 25*_w0**2/(6*_r) + 10*_w1/_r + 15*_w0/_r**2", "time": 0.7}
 {"number": "4.2.1.49", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: _r**5*_w0**4*a - _w0**4*_r/8 + 3*_w0**3/2 - 2*_w0*_w1 + 3*_w1**2/_w0 - 15*_w0**2/(2*_r) + 10*_w1/_r + 15*_w0/_r**2", "time": 0.7}
@@ -5592,7 +5592,7 @@
 {"number": "4.2.3.18", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2 - _w0**5*a*sinh(_r*lam)**k/_r - _w0**5*b/_r - 4*_w2/_r + 15*_w1**2/(_r*_w0)", "time": 0.5}
 {"number": "4.2.3.19", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -(_w0**7*a*cosh(_r*lam)**m + _w0**7*b - 10*_w0*_w1*_w2 + 15*_w1**3)/_w0**2", "time": 0.3}
 {"number": "4.2.3.20", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -(_w0**7*a*lam**7*cosh(_r*be) + _w0**7*b*lam**7 - 7*_w0**6*a*be*lam**6*cosh(_r*be) - 7*_w0**6*b*be*lam**6 + 21*_w0**5*a*be**2*lam**5*cosh(_r*be) + 21*_w0**5*b*be**2*lam**5 - 35*_w0**4*a*be**3*lam**4*cosh(_r*be) - 35*_w0**4*b*be**3*lam**4 + 35*_w0**3*a*be**4*", "time": 3.1}
-{"number": "4.2.3.17", "status": "timeout", "time": 20.0}
+{"number": "4.2.3.17", "order": 4, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**2/2 + C2*x**3/6 + C3*x + C4 + 2*a*sinh(lam*x)/lam**4)"], "time": 0.8}
 {"number": "4.2.3.22", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -_w0**5*a*cosh(_r*lam)**m - 6*_w0**4 - 11*_w0**2*_w1 + 6*_w0*_w2 - 18*_w1**2 + 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2", "time": 0.5}
 {"number": "4.2.3.23", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: _w1*a*cosh(_w0*lam) + b*cosh(be*x)", "time": 0.2}
 {"number": "4.2.3.24", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -4*_w0*a**3 - 6*_w1*a**2 - 4*_w2*a + b*(_w0*exp(_r*a))**k*exp(-_r*a)*cosh(_r*lam)", "time": 0.5}
@@ -5609,7 +5609,7 @@
 {"number": "4.2.3.34", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -3*_w0**2*_w1 - 3*_w0*_w2 - 3*_w1**2 + a*cosh(_r*lam)", "time": 0.4}
 {"number": "4.2.3.36", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2 - _w0**5*a*cosh(_r*lam)**k/_r - _w0**5*b/_r - 4*_w2/_r + 15*_w1**2/(_r*_w0)", "time": 0.5}
 {"number": "4.2.3.37", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -(_w0**7*a*tanh(_r*lam)**m + _w0**7*b - 10*_w0*_w1*_w2 + 15*_w1**3)/_w0**2", "time": 0.4}
-{"number": "4.2.3.35", "status": "timeout", "time": 20.0}
+{"number": "4.2.3.35", "order": 4, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**2/2 + C2*x**3/6 + C3*x + C4 + 2*a*cosh(lam*x)/lam**4)"], "time": 0.6}
 {"number": "4.2.3.39", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -_w0**5*a*tanh(_r*lam)**m - 6*_w0**4 - 11*_w0**2*_w1 + 6*_w0*_w2 - 18*_w1**2 + 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2", "time": 0.6}
 {"number": "4.2.3.40", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: _w1*a*tanh(_w0*lam) + b*tanh(be*x)", "time": 0.2}
 {"number": "4.2.3.38", "status": "timeout", "time": 20.0}
@@ -5622,7 +5622,7 @@
 {"number": "4.2.3.45", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -4*_w0*tanh(_r) - 6*_w1 - 4*_w2*tanh(_r) + a*(_w0*cosh(_r))**k/cosh(_r)", "time": 1.8}
 {"number": "4.2.3.49", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2 - _w0**5*a*tanh(_r*lam)**k/_r - _w0**5*b/_r - 4*_w2/_r + 15*_w1**2/(_r*_w0)", "time": 0.7}
 {"number": "4.2.3.50", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -(_w0**7*a*coth(_r*lam)**m + _w0**7*b - 10*_w0*_w1*_w2 + 15*_w1**3)/_w0**2", "time": 0.5}
-{"number": "4.2.3.48", "status": "timeout", "time": 20.0}
+{"number": "4.2.3.48", "order": 4, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**2/2 + C2*x**3/6 + C3*x + C4 + Integral(Integral(_rho*Integral(2*b, (_rho, _rho)), (_rho, _rho)) + Integral(_rho*Integral(2*a*tanh(_rho*lam)**k, (_rho, _rho)), (_rho, _rho)) + Integral(-Integral(2*_rho*b, (_rho, _rho)), (_rho, _rho)) + Integral(-Integral(2*_rho*a*tanh(_rho*lam)**k, "], "time": 1.1}
 {"number": "4.2.3.51", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -(_w0**7*a*lam**7*coth(_r*be) + _w0**7*b*lam**7 - 7*_w0**6*a*be*lam**6*coth(_r*be) - 7*_w0**6*b*be*lam**6 + 21*_w0**5*a*be**2*lam**5*coth(_r*be) + 21*_w0**5*b*be**2*lam**5 - 35*_w0**4*a*be**3*lam**4*coth(_r*be) - 35*_w0**4*b*be**3*lam**4 + 35*_w0**3*a*be**4*", "time": 19.1}
 {"number": "4.2.3.52", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -_w0**5*a*coth(_r*lam)**m - 6*_w0**4 - 11*_w0**2*_w1 + 6*_w0*_w2 - 18*_w1**2 + 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2", "time": 0.7}
 {"number": "4.2.3.53", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: _w1*a/tanh(_w0*lam) + b/tanh(be*x)", "time": 0.2}
@@ -5638,7 +5638,7 @@
 {"number": "4.2.4.2", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w0**7*a*lam**7*log(_r*be) - _w0**7*b*lam**7 + 7*_w0**6*a*be*lam**6*log(_r*be) + 7*_w0**6*b*be*lam**6 - 21*_w0**5*a*be**2*lam**5*log(_r*be) - 21*_w0**5*b*be**2*lam**5 + 35*_w0**4*a*be**3*lam**4*log(_r*be) + 35*_w0**4*b*be**3*lam**4 - 35*_w0**3*a*be**4*lam*", "time": 3.4}
 {"number": "4.2.4.3", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w0**7*lam**4*(a*log(_r*lam) + b) + 160*_w0*_w1*_w2*be**4 - 240*_w1**3*be**4)/(16*_w0**2*be**4)", "time": 0.5}
 {"number": "4.2.4.4", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -_w0**5*a*log(_r*lam)**m - 6*_w0**4 - 11*_w0**2*_w1 + 6*_w0*_w2 - 18*_w1**2 + 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2", "time": 0.3}
-{"number": "4.2.3.61", "status": "timeout", "time": 20.0}
+{"number": "4.2.3.61", "order": 4, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**2/2 + C2*x**3/6 + C3*x + C4 + Integral(Integral(_rho*Integral(2*b, (_rho, _rho)), (_rho, _rho)) + Integral(_rho*Integral(2*a*(1/tanh(_rho*lam))**k, (_rho, _rho)), (_rho, _rho)) + Integral(-Integral(2*_rho*b, (_rho, _rho)), (_rho, _rho)) + Integral(-Integral(2*_rho*a*(1/tanh(_rho*la"], "time": 1.4}
 {"number": "4.2.4.5", "status": "timeout", "time": 20.0}
 {"number": "4.2.4.7", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -_w0**5*a*log(_r) + 2*_w0**4 + _w0**2*_w1 + 2*_w0*_w2 - 6*_w1**2 + 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2", "time": 0.5}
 {"number": "4.2.4.8", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w0**7*a*log(_r) + 810*_w0*_w1*_w2 - 1215*_w1**3)/(81*_w0**2)", "time": 0.6}
@@ -5656,7 +5656,7 @@
 {"number": "4.2.4.20", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2 - _w0**5*a*log(_r*lam)**m/_r - _w0**5*b/_r - 4*_w2/_r + 15*_w1**2/(_r*_w0)", "time": 0.3}
 {"number": "4.2.5.1", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w0**7*a*sin(_r*lam)**m - _w0**7*b + 10*_w0*_w1*_w2 - 15*_w1**3)/_w0**2", "time": 0.3}
 {"number": "4.2.5.2", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w0**7*a*lam**7*sin(_r*be) - _w0**7*b*lam**7 + 7*_w0**6*a*be*lam**6*sin(_r*be) + 7*_w0**6*b*be*lam**6 - 21*_w0**5*a*be**2*lam**5*sin(_r*be) - 21*_w0**5*b*be**2*lam**5 + 35*_w0**4*a*be**3*lam**4*sin(_r*be) + 35*_w0**4*b*be**3*lam**4 - 35*_w0**3*a*be**4*lam*", "time": 3.8}
-{"number": "4.2.4.19", "status": "timeout", "time": 20.0}
+{"number": "4.2.4.19", "order": 4, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**2/2 + C2*x**3/6 + C3*x + C4 + Integral(Integral(_rho*Integral(2*b, (_rho, _rho)), (_rho, _rho)) + Integral(_rho*Integral(2*a*log(_rho*lam)**m, (_rho, _rho)), (_rho, _rho)) + Integral(-Integral(2*_rho*b, (_rho, _rho)), (_rho, _rho)) + Integral(-Integral(2*_rho*a*log(_rho*lam)**m, (_"], "time": 2.8}
 {"number": "4.2.5.4", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -_w0**5*a*sin(_r*lam)**m - 6*_w0**4 - 11*_w0**2*_w1 + 6*_w0*_w2 - 18*_w1**2 + 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2", "time": 0.4}
 {"number": "4.2.5.5", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: _w1*a*sin(_w0*lam) + b*sin(be*x)", "time": 0.2}
 {"number": "4.2.5.6", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -4*_w0*a**3 - 6*_w1*a**2 - 4*_w2*a + b*(_w0*exp(_r*a))**k*exp(-_r*a)*sin(_r*lam)", "time": 0.5}
@@ -5674,7 +5674,7 @@
 {"number": "4.2.5.18", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2 - _w0**5*a*sin(_r*lam)**k/_r - _w0**5*b/_r - 4*_w2/_r + 15*_w1**2/(_r*_w0)", "time": 0.4}
 {"number": "4.2.5.19", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w0**7*a*cos(_r*lam)**m - _w0**7*b + 10*_w0*_w1*_w2 - 15*_w1**3)/_w0**2", "time": 0.3}
 {"number": "4.2.5.20", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w0**7*a*lam**7*cos(_r*be) - _w0**7*b*lam**7 + 7*_w0**6*a*be*lam**6*cos(_r*be) + 7*_w0**6*b*be*lam**6 - 21*_w0**5*a*be**2*lam**5*cos(_r*be) - 21*_w0**5*b*be**2*lam**5 + 35*_w0**4*a*be**3*lam**4*cos(_r*be) + 35*_w0**4*b*be**3*lam**4 - 35*_w0**3*a*be**4*lam*", "time": 3.0}
-{"number": "4.2.5.17", "status": "timeout", "time": 20.0}
+{"number": "4.2.5.17", "order": 4, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**2/2 + C2*x**3/6 + C3*x + C4 + 2*a*sin(lam*x)/lam**4)"], "time": 0.4}
 {"number": "4.2.5.22", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -_w0**5*a*cos(_r*lam)**m - 6*_w0**4 - 11*_w0**2*_w1 + 6*_w0*_w2 - 18*_w1**2 + 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2", "time": 0.4}
 {"number": "4.2.5.23", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: _w1*a*cos(_w0*lam) + b*cos(be*x)", "time": 0.2}
 {"number": "4.2.5.24", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -4*_w0*a**3 - 6*_w1*a**2 - 4*_w2*a + b*(_w0*exp(_r*a))**k*exp(-_r*a)*cos(_r*lam)", "time": 0.5}
@@ -5701,7 +5701,7 @@
 {"number": "4.2.5.45", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -4*_w0*tan(_r) + 6*_w1 + 4*_w2*tan(_r) + a*(_w0*cos(_r))**k/cos(_r)", "time": 1.3}
 {"number": "4.2.5.46", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -6*_w0**3 - 2*_w0**2*a*tan(_r*lam)**k + 7*_w0*_w1 + _w1*a*tan(_r*lam)**k", "time": 0.5}
 {"number": "4.2.5.47", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -3*_w0**2*_w1 - 3*_w0*_w2 - 3*_w1**2 + a*tan(_r*lam)", "time": 0.4}
-{"number": "4.2.5.35", "status": "timeout", "time": 20.0}
+{"number": "4.2.5.35", "order": 4, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**2/2 + C2*x**3/6 + C3*x + C4 + 2*a*cos(lam*x)/lam**4)"], "time": 0.4}
 {"number": "4.2.5.49", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2 - _w0**5*a*tan(_r*lam)**k/_r - _w0**5*b/_r - 4*_w2/_r + 15*_w1**2/(_r*_w0)", "time": 0.6}
 {"number": "4.2.5.50", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w0**7*a*cot(_r*lam)**m - _w0**7*b + 10*_w0*_w1*_w2 - 15*_w1**3)/_w0**2", "time": 0.4}
 {"number": "4.2.5.51", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w0**7*a*lam**7*cot(_r*be) - _w0**7*b*lam**7 + 7*_w0**6*a*be*lam**6*cot(_r*be) + 7*_w0**6*b*be*lam**6 - 21*_w0**5*a*be**2*lam**5*cot(_r*be) - 21*_w0**5*b*be**2*lam**5 + 35*_w0**4*a*be**3*lam**4*cot(_r*be) + 35*_w0**4*b*be**3*lam**4 - 35*_w0**3*a*be**4*lam*", "time": 3.1}
@@ -5714,13 +5714,13 @@
 {"number": "4.2.5.58", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: 4*_w0/tan(_r) + 6*_w1 - 4*_w2/tan(_r) + a*(_w0*sin(_r))**k/sin(_r)", "time": 1.4}
 {"number": "4.2.5.59", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -6*_w0**3 - 2*_w0**2*a*cot(_r*lam)**k + 7*_w0*_w1 + _w1*a*cot(_r*lam)**k", "time": 0.5}
 {"number": "4.2.5.60", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -3*_w0**2*_w1 - 3*_w0*_w2 - 3*_w1**2 + a*cot(_r*lam)", "time": 0.4}
-{"number": "4.2.5.48", "status": "timeout", "time": 20.0}
+{"number": "4.2.5.48", "order": 4, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**2/2 + C2*x**3/6 + C3*x + C4 + Integral(Integral(_rho*Integral(2*b, (_rho, _rho)), (_rho, _rho)) + Integral(_rho*Integral(2*a*tan(_rho*lam)**k, (_rho, _rho)), (_rho, _rho)) + Integral(-Integral(2*_rho*b, (_rho, _rho)), (_rho, _rho)) + Integral(-Integral(2*_rho*a*tan(_rho*lam)**k, (_"], "time": 0.8}
 {"number": "4.2.5.62", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2 - _w0**5*a*cot(_r*lam)**k/_r - _w0**5*b/_r - 4*_w2/_r + 15*_w1**2/(_r*_w0)", "time": 0.6}
 {"number": "4.2.6.1", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w0**7*f(_r) + 10*_w0*_w1*_w2 - 15*_w1**3)/_w0**2", "time": 0.2}
 {"number": "4.2.6.2", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -_w0**5*f(_r) - 6*_w0**4 - 11*_w0**2*_w1 + 6*_w0*_w2 - 18*_w1**2 + 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2", "time": 0.3}
 {"number": "4.2.6.3", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -_w0**5*f(_r) + 2*_w0**4 + _w0**2*_w1 + 2*_w0*_w2 - 6*_w1**2 + 10*_w1*_w2/_w0 - 15*_w1**3/_w0**2", "time": 0.5}
 {"number": "4.2.6.4", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w0**7*f(_r) + 810*_w0*_w1*_w2 - 1215*_w1**3)/(81*_w0**2)", "time": 0.6}
-{"number": "4.2.5.61", "status": "timeout", "time": 20.0}
+{"number": "4.2.5.61", "order": 4, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**2/2 + C2*x**3/6 + C3*x + C4 + Integral(Integral(_rho*Integral(2*b, (_rho, _rho)), (_rho, _rho)) + Integral(_rho*Integral(2*a*cot(_rho*lam)**k, (_rho, _rho)), (_rho, _rho)) + Integral(-Integral(2*_rho*b, (_rho, _rho)), (_rho, _rho)) + Integral(-Integral(2*_rho*a*cot(_rho*lam)**k, (_"], "time": 1.0}
 {"number": "4.2.6.5", "status": "timeout", "time": 20.0}
 {"number": "4.2.6.6", "status": "timeout", "time": 20.1}
 {"number": "4.2.6.8", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (-_w0**7*f(_r + a0) + 10*_w0*_w1*_w2 - 15*_w1**3)/_w0**2", "time": 1.7}
@@ -5781,7 +5781,7 @@
 {"number": "4.2.6.63", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -_w0**4*f(_r) - 3*_w0**2*_w1*f(_r) - 3*_w0**2*_w1 - _w0*_w2*f(_r) - 3*_w0*_w2 - _w0*f(_r)*g(_r) - 3*_w1**2 - Derivative(g(_r), _r)", "time": 0.4}
 {"number": "4.2.6.58", "order": 4, "status": "verified", "solutions": ["Eq(y(x)**2/2, C4 + Integral(C3 + Integral(6*_rho*C1 + 2*C2 + Integral(f(_rho), (_rho, _rho), (_rho, _rho)), (_rho, _rho)), (_rho, x)))"], "time": 14.4}
 {"number": "4.2.6.65", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -_w0*h(_r) - _w1*g(_r) - _w2*f(_r) - F(_r)", "time": 1.1}
-{"number": "4.2.6.64", "status": "timeout", "time": 20.0}
+{"number": "4.2.6.64", "order": 4, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**2/2 + C2*Integral(exp(-Integral(f(_rho), (_rho, _rho))), (_rho, _rho), (_rho, _rho), (_rho, x)) + C3*x + C4 + Integral(Integral(Integral(-2*g(_rho)*exp(Integral(f(_rho), (_rho, _rho))), (_rho, _rho))*Integral(exp(-Integral(f(_rho), (_rho, _rho))), (_rho, _rho)), (_rho, _rho)) + Int"], "time": 0.4}
 {"number": "4.2.6.67", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: -_r**2*_w0**3*f(1/_r) - 12*_w0**3 + 3*_w1**2/_w0 + 10*_w1/_r + 15*_w0/_r**2", "time": 0.7}
 {"number": "4.2.6.68", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: -_w0**4 - 2*_w0**3*f(_r) - 2*_w0**2*_w1 - _w0**2*f(_r)**2 - 2*_w0*_w1*f(_r) - 2*_w0*_w2 - _w0*Derivative(f(_r), (_r, 2)) - 3*_w1**2 - 2*_w1*Derivative(f(_r), _r) - _w2*f(_r)", "time": 0.5}
 {"number": "4.2.6.69", "order": 4, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: _r*A - _w0**4 - 2*_w0**3*f(_r) - 2*_w0**2*_w1 - _w0**2*f(_r)**2 - 2*_w0*_w1*f(_r) - 2*_w0*_w2 - _w0*Derivative(f(_r), (_r, 2)) - 3*_w1**2 - 2*_w1*Derivative(f(_r), _r) - _w2*f(_r)", "time": 0.6}
@@ -5820,57 +5820,57 @@
 {"number": "5.2.1.4", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: (_w0**2*(8*_r**5*_w0**5 - 60*_r**4*_w0**5 + 160*_r**3*_w0**5 + 60*_r**3*_w0**4 - 180*_r**2*_w0**5 - 270*_r**2*_w0**4 - 50*_r**2*_w0**2*_w1 + 72*_w0**5*_r + 370*_w0**4*_r + 60*_w0**3*_r + 150*_w0**2*_r*_w1 - 20*_r*_w0*_w2 + 60*_w1**2*_r - 150*_w0**4 - 90*_w0*", "time": 3.8}
 {"number": "5.2.1.6", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: 4*_r**5*_w0**4*a - 4*_r**5*_w0**4 - 18*_r**4*_w0**4*a + 10*_r**4*_w0**4 + 26*_r**3*_w0**4*a + 10*_r**3*_w0**4 - 12*_r**2*_w0**4*a - 40*_r**2*_w0**4 + 7*_r**2*_w0**3*a + 5*_r**2*_w0**3 + 24*_w0**4*_r - 10*_w0**3*_r*a - 40*_w0**3*_r - _r*_w0*_w1*a - 5*_r*_w0*_", "time": 1.9}
 {"number": "5.2.1.7", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 2: _r**5*_w0**4*a + _r**5*_w0**4*b + _r**5*_w0**4 - 6*_r**4*_w0**4*a - 4*_r**4*_w0**4*b - 10*_r**4*_w0**4 + 11*_r**3*_w0**4*a + 5*_r**3*_w0**4*b + 35*_r**3*_w0**4 - 6*_r**2*_w0**4*a - 2*_r**2*_w0**4*b - 50*_r**2*_w0**4 + 4*_r**2*_w0**3*a + _r**2*_w0**3*b + 10*_", "time": 2.0}
-{"number": "5.2.1.8", "status": "timeout", "time": 20.0}
+{"number": "5.2.1.8", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**3/6 + C2*x**4/24 + C3*x**2/2 + C4*x + C5 + 2*a*x**(n + 5)/((n + 5)*(n**4 + 10*n**3 + 35*n**2 + 50*n + 24)))"], "time": 1.1}
 {"number": "5.2.1.9", "status": "timeout", "time": 20.1}
 {"number": "5.2.1.10", "status": "timeout", "time": 20.0}
 {"number": "5.2.2.1", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 5: _w0*_w4*a - _w2**2*a + b*exp(lam*x)", "time": 0.2}
 {"number": "5.2.2.2", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 3: 24*_w0**4 + 6*_w0**3*a*exp(_r*lam) - 46*_w0**2*_w1 - 7*_w0*_w1*a*exp(_r*lam) + 11*_w0*_w2 + 7*_w1**2 + _w2*a*exp(_r*lam)", "time": 0.4}
 {"number": "5.2.2.3", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 5: (a*exp(lam*x) + b)/_w0", "time": 0.2}
-{"number": "5.2.1.11", "status": "timeout", "time": 20.0}
+{"number": "5.2.1.11", "order": 6, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**4/24 + C2*x**5/120 + C3*x**3/6 + C4*x**2/2 + C5*x + C6 + 2*a*x**(n + 6)/((n + 6)*(n**5 + 15*n**4 + 85*n**3 + 225*n**2 + 274*n + 120)))"], "time": 6.2}
 {"number": "5.2.2.5", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: 15*_w1*_w3/_w0 + 10*_w2**2/_w0 - 105*_w1**2*_w2/_w0**2 + 105*_w1**4/_w0**3 - _w0**6*a*exp(_r*lam)/_r - 5*_w3/_r + 60*_w1*_w2/(_r*_w0) - 105*_w1**3/(_r*_w0**2)", "time": 0.4}
 {"number": "5.2.2.6", "order": 6, "status": "unsolved", "message": "no symmetries left for an ODE of order 5: (-_w0**11*(a*exp(_r*lam) + b) + 7*_w0**3*(3*_w1*_w4 + 5*_w2*_w3) - 70*_w0**2*_w1*(3*_w1*_w3 + 4*_w2**2) + 1260*_w1**3*_w0*_w2 - 945*_w1**5)/_w0**4", "time": 0.4}
 {"number": "5.2.2.4", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2/2, C1*x**4/24 + C2*x**3/6 + C3*x**2/2 + C4*x + C5 + a*exp(lam*x)/lam**5)"], "time": 16.2}
 {"number": "5.2.3.1", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 5: _w0*_w4*a - _w2**2*a + b*sinh(lam*x)", "time": 0.3}
-{"number": "5.2.2.7", "status": "timeout", "time": 20.0}
-{"number": "5.2.3.2", "status": "timeout", "time": 20.1}
+{"number": "5.2.2.7", "order": 6, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**4/24 + C2*x**5/120 + C3*x**3/6 + C4*x**2/2 + C5*x + C6 + 2*a*exp(lam*x)/lam**6)"], "time": 3.3}
+{"number": "5.2.3.2", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**3/6 + C2*x**4/24 + C3*x**2/2 + C4*x + C5 + 2*a*cosh(lam*x)/lam**5)"], "time": 2.2}
 {"number": "5.2.3.4", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: 15*_w1*_w3/_w0 + 10*_w2**2/_w0 - 105*_w1**2*_w2/_w0**2 + 105*_w1**4/_w0**3 - _w0**6*a*sinh(_r*lam)**m/_r - _w0**6*b/_r - 5*_w3/_r + 60*_w1*_w2/(_r*_w0) - 105*_w1**3/(_r*_w0**2)", "time": 0.7}
-{"number": "5.2.3.3", "status": "timeout", "time": 20.1}
+{"number": "5.2.3.3", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**3/6 + C2*x**4/24 + C3*x**2/2 + C4*x + C5 + Integral(Integral(_rho*Integral(2*b, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(_rho*Integral(2*a*sinh(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*b, (_rho, _rho)), (_rho, _rho), (_rho, _"], "time": 5.1}
 {"number": "5.2.3.13", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 5: _w0*_w4*a - _w2**2*a + b*cosh(lam*x)", "time": 0.2}
-{"number": "5.2.3.5", "status": "timeout", "time": 20.0}
-{"number": "5.2.3.14", "status": "timeout", "time": 20.1}
+{"number": "5.2.3.5", "order": 6, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**4/24 + C2*x**5/120 + C3*x**3/6 + C4*x**2/2 + C5*x + C6 + Integral(Integral(_rho*Integral(2*a*sinh(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*a*sinh(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)), (_rho,"], "time": 3.8}
+{"number": "5.2.3.14", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**3/6 + C2*x**4/24 + C3*x**2/2 + C4*x + C5 + 2*a*sinh(lam*x)/lam**5)"], "time": 1.9}
 {"number": "5.2.3.16", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: 15*_w1*_w3/_w0 + 10*_w2**2/_w0 - 105*_w1**2*_w2/_w0**2 + 105*_w1**4/_w0**3 - _w0**6*a*cosh(_r*lam)**m/_r - _w0**6*b/_r - 5*_w3/_r + 60*_w1*_w2/(_r*_w0) - 105*_w1**3/(_r*_w0**2)", "time": 0.6}
-{"number": "5.2.3.15", "status": "timeout", "time": 20.0}
+{"number": "5.2.3.15", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**3/6 + C2*x**4/24 + C3*x**2/2 + C4*x + C5 + Integral(Integral(_rho*Integral(2*b, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(_rho*Integral(2*a*cosh(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*b, (_rho, _rho)), (_rho, _rho), (_rho, _"], "time": 2.5}
 {"number": "5.2.3.25", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 5: _w0*_w4*a - _w2**2*a + b*tanh(lam*x) + c", "time": 0.4}
-{"number": "5.2.3.17", "status": "timeout", "time": 20.0}
+{"number": "5.2.3.17", "order": 6, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**4/24 + C2*x**5/120 + C3*x**3/6 + C4*x**2/2 + C5*x + C6 + Integral(Integral(_rho*Integral(2*a*cosh(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*a*cosh(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)), (_rho,"], "time": 2.6}
 {"number": "5.2.3.27", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: 15*_w1*_w3/_w0 + 10*_w2**2/_w0 - 105*_w1**2*_w2/_w0**2 + 105*_w1**4/_w0**3 - _w0**6*a*tanh(_r*lam)**m/_r - _w0**6*b/_r - 5*_w3/_r + 60*_w1*_w2/(_r*_w0) - 105*_w1**3/(_r*_w0**2)", "time": 0.8}
-{"number": "5.2.3.26", "status": "timeout", "time": 20.0}
+{"number": "5.2.3.26", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**3/6 + C2*x**4/24 + C3*x**2/2 + C4*x + C5 + Integral(Integral(_rho*Integral(2*b, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(_rho*Integral(2*a*tanh(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*b, (_rho, _rho)), (_rho, _rho), (_rho, _"], "time": 1.5}
 {"number": "5.2.3.37", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 5: _w0*_w4*a - _w2**2*a + b*coth(lam*x) + c", "time": 0.5}
-{"number": "5.2.3.28", "status": "timeout", "time": 20.0}
+{"number": "5.2.3.28", "order": 6, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**4/24 + C2*x**5/120 + C3*x**3/6 + C4*x**2/2 + C5*x + C6 + Integral(Integral(_rho*Integral(2*a*tanh(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*a*tanh(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)), (_rho,"], "time": 2.2}
 {"number": "5.2.3.39", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: 15*_w1*_w3/_w0 + 10*_w2**2/_w0 - 105*_w1**2*_w2/_w0**2 + 105*_w1**4/_w0**3 - _w0**6*a*(1/tanh(_r*lam))**m/_r - _w0**6*b/_r - 5*_w3/_r + 60*_w1*_w2/(_r*_w0) - 105*_w1**3/(_r*_w0**2)", "time": 1.0}
-{"number": "5.2.3.38", "status": "timeout", "time": 20.0}
+{"number": "5.2.3.38", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**3/6 + C2*x**4/24 + C3*x**2/2 + C4*x + C5 + Integral(Integral(_rho*Integral(2*b, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(_rho*Integral(2*a*(1/tanh(_rho*lam))**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*b, (_rho, _rho)), (_rho, _rho), (_rh"], "time": 1.7}
 {"number": "5.2.5.1", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 5: _w0*_w4*a - _w2**2*a + b*sin(lam*x)", "time": 0.2}
-{"number": "5.2.3.40", "status": "timeout", "time": 20.0}
-{"number": "5.2.5.2", "status": "timeout", "time": 20.1}
+{"number": "5.2.3.40", "order": 6, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**4/24 + C2*x**5/120 + C3*x**3/6 + C4*x**2/2 + C5*x + C6 + Integral(Integral(_rho*Integral(2*a*coth(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*a*coth(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)), (_rho,"], "time": 3.3}
+{"number": "5.2.5.2", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**3/6 + C2*x**4/24 + C3*x**2/2 + C4*x + C5 - 2*a*cos(lam*x)/lam**5)"], "time": 0.8}
 {"number": "5.2.5.4", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: 15*_w1*_w3/_w0 + 10*_w2**2/_w0 - 105*_w1**2*_w2/_w0**2 + 105*_w1**4/_w0**3 - _w0**6*a*sin(_r*lam)**m/_r - _w0**6*b/_r - 5*_w3/_r + 60*_w1*_w2/(_r*_w0) - 105*_w1**3/(_r*_w0**2)", "time": 0.6}
-{"number": "5.2.5.3", "status": "timeout", "time": 20.1}
+{"number": "5.2.5.3", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**3/6 + C2*x**4/24 + C3*x**2/2 + C4*x + C5 + Integral(Integral(_rho*Integral(2*b, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(_rho*Integral(2*a*sin(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*b, (_rho, _rho)), (_rho, _rho), (_rho, _r"], "time": 5.1}
 {"number": "5.2.5.13", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 5: _w0*_w4*a - _w2**2*a + b*cos(lam*x)", "time": 0.2}
-{"number": "5.2.5.5", "status": "timeout", "time": 20.1}
-{"number": "5.2.5.14", "status": "timeout", "time": 20.1}
+{"number": "5.2.5.5", "order": 6, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**4/24 + C2*x**5/120 + C3*x**3/6 + C4*x**2/2 + C5*x + C6 + Integral(Integral(_rho*Integral(2*a*sin(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*a*sin(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)), (_rho, x"], "time": 3.7}
+{"number": "5.2.5.14", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**3/6 + C2*x**4/24 + C3*x**2/2 + C4*x + C5 + 2*a*sin(lam*x)/lam**5)"], "time": 0.8}
 {"number": "5.2.5.16", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: 15*_w1*_w3/_w0 + 10*_w2**2/_w0 - 105*_w1**2*_w2/_w0**2 + 105*_w1**4/_w0**3 - _w0**6*a*cos(_r*lam)**m/_r - _w0**6*b/_r - 5*_w3/_r + 60*_w1*_w2/(_r*_w0) - 105*_w1**3/(_r*_w0**2)", "time": 0.6}
-{"number": "5.2.5.15", "status": "timeout", "time": 20.0}
+{"number": "5.2.5.15", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**3/6 + C2*x**4/24 + C3*x**2/2 + C4*x + C5 + Integral(Integral(_rho*Integral(2*b, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(_rho*Integral(2*a*cos(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*b, (_rho, _rho)), (_rho, _rho), (_rho, _r"], "time": 2.5}
 {"number": "5.2.5.25", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 5: _w0*_w4*a - _w2**2*a + b*tan(lam*x) + c", "time": 0.2}
-{"number": "5.2.5.17", "status": "timeout", "time": 20.0}
+{"number": "5.2.5.17", "order": 6, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**4/24 + C2*x**5/120 + C3*x**3/6 + C4*x**2/2 + C5*x + C6 + Integral(Integral(_rho*Integral(2*a*cos(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*a*cos(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)), (_rho, x"], "time": 2.7}
 {"number": "5.2.5.27", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: 15*_w1*_w3/_w0 + 10*_w2**2/_w0 - 105*_w1**2*_w2/_w0**2 + 105*_w1**4/_w0**3 - _w0**6*a*tan(_r*lam)**m/_r - _w0**6*b/_r - 5*_w3/_r + 60*_w1*_w2/(_r*_w0) - 105*_w1**3/(_r*_w0**2)", "time": 0.8}
-{"number": "5.2.5.26", "status": "timeout", "time": 20.0}
+{"number": "5.2.5.26", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**3/6 + C2*x**4/24 + C3*x**2/2 + C4*x + C5 + Integral(Integral(_rho*Integral(2*b, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(_rho*Integral(2*a*tan(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*b, (_rho, _rho)), (_rho, _rho), (_rho, _r"], "time": 1.2}
 {"number": "5.2.5.37", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 5: _w0*_w4*a - _w2**2*a + b*cot(lam*x) + c", "time": 0.2}
-{"number": "5.2.5.28", "status": "timeout", "time": 20.0}
+{"number": "5.2.5.28", "order": 6, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**4/24 + C2*x**5/120 + C3*x**3/6 + C4*x**2/2 + C5*x + C6 + Integral(Integral(_rho*Integral(2*a*tan(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*a*tan(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)), (_rho, x"], "time": 2.0}
 {"number": "5.2.5.39", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: 15*_w1*_w3/_w0 + 10*_w2**2/_w0 - 105*_w1**2*_w2/_w0**2 + 105*_w1**4/_w0**3 - _w0**6*a*(1/tan(_r*lam))**m/_r - _w0**6*b/_r - 5*_w3/_r + 60*_w1*_w2/(_r*_w0) - 105*_w1**3/(_r*_w0**2)", "time": 0.8}
-{"number": "5.2.5.38", "status": "timeout", "time": 20.0}
+{"number": "5.2.5.38", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**3/6 + C2*x**4/24 + C3*x**2/2 + C4*x + C5 + Integral(Integral(_rho*Integral(2*b, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(_rho*Integral(2*a*cot(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*b, (_rho, _rho)), (_rho, _rho), (_rho, _r"], "time": 1.4}
 {"number": "5.2.6.1", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 5: _w0*_w4*a - _w2**2*a + f(x)", "time": 0.2}
-{"number": "5.2.5.40", "status": "timeout", "time": 20.0}
+{"number": "5.2.5.40", "order": 6, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**4/24 + C2*x**5/120 + C3*x**3/6 + C4*x**2/2 + C5*x + C6 + Integral(Integral(_rho*Integral(2*a*cot(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*a*cot(_rho*lam)**m, (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)), (_rho, x"], "time": 2.0}
 {"number": "5.2.6.3", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 4: 15*_w1*_w3/_w0 + 10*_w2**2/_w0 - 105*_w1**2*_w2/_w0**2 + 105*_w1**4/_w0**3 - _w0**6*f(_r)/_r - 5*_w3/_r + 60*_w1*_w2/(_r*_w0) - 105*_w1**3/(_r*_w0**2)", "time": 0.4}
 {"number": "5.2.6.4", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 5: (-_w1*_w4*a - 3*_w2*_w3*a + 5*_w2*_w3 + f(x))/_w0", "time": 0.2}
 {"number": "5.2.6.5", "order": 5, "status": "unsolved", "message": "no symmetries left for an ODE of order 5: (-_w1*_w4*b - _w2*_w3*c + f(x))/(_w0 + a)", "time": 0.3}
-{"number": "5.2.6.2", "status": "timeout", "time": 20.0}
-{"number": "5.2.6.6", "status": "timeout", "time": 20.1}
+{"number": "5.2.6.2", "order": 5, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**3/6 + C2*x**4/24 + C3*x**2/2 + C4*x + C5 + Integral(Integral(_rho*Integral(2*f(_rho), (_rho, _rho)), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*f(_rho), (_rho, _rho)), (_rho, _rho), (_rho, _rho)), (_rho, x)))"], "time": 0.5}
+{"number": "5.2.6.6", "order": 6, "status": "verified", "solutions": ["Eq(y(x)**2, C1*x**4/24 + C2*x**5/120 + C3*x**3/6 + C4*x**2/2 + C5*x + C6 + Integral(Integral(_rho*Integral(2*f(_rho), (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)) + Integral(-Integral(2*_rho*f(_rho), (_rho, _rho)), (_rho, _rho), (_rho, _rho), (_rho, _rho)), (_rho, x)))"], "time": 1.7}
 {"number": "5.2.6.7", "status": "timeout", "time": 20.0}
