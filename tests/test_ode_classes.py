@@ -440,3 +440,21 @@ def test_invariant_lines():
     # not polynomial, degree 4
     assert invariant_lines(w / x, S.One, x, w) is None
     assert invariant_lines(w**4, S.One, x, w) is None
+
+
+@pytest.mark.parametrize(
+    "number",
+    [
+        # linear in w = y**2: w'''' = 2 a x**n, repeated integrals, arbitrary f
+        "4.2.1.45",
+        "3.4.3.41",
+        "3.5.3.29",
+    ],
+)
+def test_integrate_ode_by_square(number):
+    ode = BY_NUMBER[number].parsed()
+    order = ode_order(ode, y)
+    (solution,) = integrate_ode(ode, y, x)
+    assert solution.lhs == y**2
+    assert len(constants(solution)) == order
+    assert residual(ode, solution, order)

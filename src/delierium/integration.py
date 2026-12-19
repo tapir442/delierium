@@ -86,7 +86,9 @@ from sympy import (
     ode_order,
     simplify,
     solve,
+    sqrt,
     symbols,
+    together,
 )
 from sympy.core.function import AppliedUndef
 from sympy.functions.special.bessel import BesselBase
@@ -1043,6 +1045,7 @@ def integrate_ode(
     if generators is None and (
         transformed := _linear(ode, dependent, independent)
         or _second_order_by_emden_fowler(ode, dependent, independent)
+        or _by_square(ode, dependent, independent)
     ):
         return transformed
     symmetries = None
@@ -1288,6 +1291,32 @@ def _curve(solution: Solution, y: Expr, x: Symbol) -> tuple[Symbol, Expr, Expr] 
     if lhs == x and not (g := rhs.subs(y, p)).has(x):
         return p, g, p
     return None
+
+
+def _by_square(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """An ODE of order >= 2 linear in w = y**2 (y y''' + 3 y' y'' = w'''/2,
+    PZ 3.4.2.24, 4.2.6.65, #218) by _linear; its solutions w = R as
+    y**2 = R. [] if it is of first order, not linear in w or unsolved.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _by_square(y * y.diff(x, 3) + 3 * y.diff(x) * y.diff(x, 2) - 1, y, x)
+    [Eq(y(x)**2, C1*x + C2*x**2/2 + C3 + x**3/3)]
+    """
+    equation = _equation(ode)
+    if ode_order(equation, dependent) < 2:
+        return []
+    w = Function(_fresh(equation, ["w"])[0])(independent)  # pylint: disable=not-callable
+    transformed = fraction(together(equation.subs(dependent, sqrt(w)).doit()))[0]
+    if transformed.has(sqrt(w)):
+        return []
+    solutions = _linear(transformed, w, independent)
+    return [
+        Eq(dependent**2, s.rhs)
+        for s in solutions
+        if isinstance(s, Eq) and s.lhs == w and not s.rhs.has(w)
+    ]
 
 
 def _second_order_by_emden_fowler(
