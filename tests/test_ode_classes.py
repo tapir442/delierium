@@ -468,3 +468,13 @@ def test_integrate_ode_by_exchange(number):
     assert solution.lhs in (x, x**2)
     assert len(constants(solution)) == order
     assert residual(ode, solution, order)
+
+
+@pytest.mark.parametrize("number", ["3.1.2.57", "3.1.9.52"])
+def test_integrate_ode_second_exponential(number):
+    # third order linear, the reduced second-order equation solved by the
+    # particular solution a second exponential solution gives
+    ode = BY_NUMBER[number].parsed()
+    (solution,) = integrate_ode(ode, y, x)
+    assert len(constants(solution)) == 3
+    assert residual(ode, solution, 3)

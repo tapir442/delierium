@@ -62,7 +62,7 @@ order n - 1 in u' (reduction of order), solved the same way.
 """
 
 import random
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from functools import cache
 
 import mpmath
@@ -74,6 +74,7 @@ from sympy import (
     Expr,
     Function,
     Integral,
+    Matrix,
     Mul,
     Poly,
     PolynomialError,
@@ -99,12 +100,14 @@ from sympy import (
     expand,
     expand_power_base,
     expand_trig,
+    factor_terms,
     flatten,
     fraction,
     hyper,
     ilcm,
     lambdify,
     limit,
+    linear_eq_to_matrix,
     log,
     mathieuc,
     mathieus,
@@ -118,6 +121,7 @@ from sympy import (
     sinh,
     solve,
     sqrt,
+    symbols,
     tan,
     tanh,
     together,
@@ -885,10 +889,11 @@ def linear_second_solution(  # pylint: disable=too-many-arguments,too-many-posit
     y: Expr,
     constants: tuple[Symbol, Symbol],
     quadrature: Callable[[Expr, Symbol], Expr],
+    w0: Expr | None = None,
 ) -> Eq | None:
     """The general solution of y'' + P y' + Q y = R (handbook 2.1) by a
     particular solution w0 of the Riccati equation w' = -w**2 - P w - Q of
-    w = y'/y (riccati_particular), else None: y1 = exp(int w0 dx), y2 = y1
+    w = y'/y (riccati_particular, or given), else None: y1 = exp(int w0 dx), y2 = y1
     int E/y1**2 dx with E = exp(-int P dx) (reduction of order, E is the
     Wronskian), and for R != 0 variation of the constants.
 
@@ -899,7 +904,8 @@ def linear_second_solution(  # pylint: disable=too-many-arguments,too-many-posit
     Eq(y(x), C1*x + C2*x**2)
     """
     P, Q, R = coefficients
-    w0 = riccati_particular(-S.One, -P, -Q, x)
+    if w0 is None:
+        w0 = riccati_particular(-S.One, -P, -Q, x)
     if w0 is None:
         return None
     y1 = _exp_integral(w0, x, quadrature)
@@ -1396,12 +1402,24 @@ def _common_roots(e: Expr, k: Symbol, t: Symbol) -> list[Expr]:
 
 def exponential_solution(a: Sequence[Expr], x: Symbol) -> Expr | None:
     """w with y = exp(int w dx) a solution of y^(n) + sum a_k y^(k) = 0, w =
-    k b (see the module), or None.
+    k b (see the module), or None: the first of exponential_solutions.
 
     >>> from sympy import symbols
     >>> x = symbols("x")
     >>> exponential_solution([-2 / x**3, 2 / x**2, -2 / x], x)
     1/x
+    """
+    return next(exponential_solutions(a, x), None)
+
+
+def exponential_solutions(a: Sequence[Expr], x: Symbol) -> Iterator[Expr]:
+    """Each w = k b (see the module) with y = exp(int w dx) a solution of
+    y^(n) + sum a_k y^(k) = 0, in the order found (repetitions possible).
+
+    >>> from sympy import symbols
+    >>> x = symbols("x")
+    >>> sorted(set(exponential_solutions([S.Zero, -S.One, S.Zero], x)), key=str)
+    [-1, 0, 1]
     """
     n = len(a)
     t = Dummy("x", positive=True)
@@ -1412,7 +1430,77 @@ def exponential_solution(a: Sequence[Expr], x: Symbol) -> Expr | None:
         residual = B[n] + Add(*(c * B[j] for j, c in enumerate(coefficients)))
         for root in _common_roots(residual, k, t):
             if (root != 0 or b == 1) and _vanishes([residual.subs(k, root)]):
-                return simplify(root * b.subs(t, x))
+                yield simplify(root * b.subs(t, x))
+
+
+def _numerically_singular(M: Matrix, rng: random.Random) -> bool:
+    """Whether M, its parameters at random values, has a null space: the
+    smallest singular value at 30 digits below 1e-20 (the symbolic null
+    space of a matrix in parameters and transcendental numbers may not end).
+
+    >>> from sympy import Matrix, symbols
+    >>> a = symbols("a")
+    >>> _numerically_singular(Matrix([[a, 2 * a], [1, 2]]), random.Random(3))
+    True
+    >>> _numerically_singular(Matrix([[a, 0], [0, 1]]), random.Random(3))
+    False
+    """
+    values = {s: Rational(rng.randint(31, 169), 100) for s in M.free_symbols}
+    with mpmath.workdps(30):
+        try:
+            A = mpmath.matrix(
+                [[mpmath.mpmathify(e.subs(values).evalf(30)) for e in row] for row in M.tolist()]
+            )
+            singular = list(mpmath.svd_r(A, compute_uv=False))
+        except (TypeError, ValueError, ZeroDivisionError):
+            return True
+        return min(singular) < mpmath.mpf("1e-20") * max([1, *singular])
+
+
+def polynomial_solution(a: Sequence[Expr], x: Symbol, degree: int = 3) -> Expr | None:
+    """A polynomial P of degree <= degree, the lowest, with y = P a solution
+    of y^(n) + sum a_k y^(k) = 0 (PZ 3.1.9.40: y = x), or None. Its
+    coefficients from the null space of the residual at random points (an
+    arbitrary function there p + q exp(r u), as in _vanishes), P checked by
+    _vanishes.
+
+    >>> from sympy import Function, symbols
+    >>> x, a, b = symbols("x a b")
+    >>> f = Function("f")(x)
+    >>> polynomial_solution([-a * f, (a * x + b) * f, S.Zero], x)
+    a*x + b
+    >>> polynomial_solution([S.One, S.Zero, S.Zero], x) is None
+    True
+    """
+    n = len(a)
+    rng = random.Random(3)
+
+    def number() -> Rational:
+        return Rational(rng.randint(31, 169), 100)
+
+    functions = sorted(set().union(*(c.atoms(AppliedUndef) for c in a)), key=str)
+    for d in range(degree + 1):
+        c = symbols(f"c0:{d + 1}", cls=Dummy)
+        P = Add(*(c[j] * x**j for j in range(d + 1)))
+        L = P.diff(x, n) + Add(*(a[k] * P.diff(x, k) for k in range(n)))
+        equations = []
+        for _ in range(d + 3):
+            concrete = {f: number() + number() * exp(number() * Add(*f.args)) for f in functions}
+            equations.append(L.subs(concrete).doit().subs(x, number()))
+        try:
+            M, _ = linear_eq_to_matrix(equations, c)
+            if not _numerically_singular(M, rng):
+                continue
+            null = M.nullspace(simplify=True)
+        except (ValueError, TypeError, NotImplementedError):
+            continue
+        for v in null:
+            candidate = factor_terms(
+                fraction(together(Add(*(v[j] * x**j for j in range(d + 1)))))[0]
+            )
+            residual = candidate.diff(x, n) + Add(*(a[k] * candidate.diff(x, k) for k in range(n)))
+            if candidate != 0 and _vanishes([residual]):
+                return candidate
     return None
 
 
@@ -1442,10 +1530,14 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
     y: Expr,
     constants: Sequence[Symbol],
     quadrature: Callable[[Expr, Symbol], Expr],
+    known: Sequence[Expr] = (),
 ) -> Eq | None:
     """The general solution of y^(n) + sum a_k y^(k) = R by exponential
     solutions and reduction of order (see the module), else None; constants
-    C1 ... Cn.
+    C1 ... Cn. known: w = y'/y of solutions y found before (of order 2 the
+    particular solution of the Riccati equation). Where the reduced equation
+    is not solved, a second exponential solution y2 gives one of it,
+    (y2/y1)' (PZ 3.1, #218).
 
     >>> from sympy import Function, integrate, symbols
     >>> x = symbols("x")
@@ -1459,21 +1551,35 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
         E = _exp_integral(-a[0], x, quadrature)
         return Eq(y, E * (constants[0] + quadrature(simplify(R / E), x)))
     if n == 2:
-        solution = _second_solution((a[1], a[0], R), x, y, tuple(constants[:2]), quadrature)
-        if solution is None:
-            solution = changed_variable_solution(
-                (a[1], a[0], R), x, y, tuple(constants[:2]), quadrature
-            )
-        if solution is None and R == 0:
-            solution = mathieu_solution((a[1], a[0]), x, y, tuple(constants[:2]), quadrature)
-        return solution
-    w = exponential_solution(a, x)
-    if w is None:
+        return _linear_second_order((a[1], a[0], R), x, y, tuple(constants[:2]), quadrature, known)
+    found = exponential_solutions(a, x)
+    w = known[0] if known else next(found, None)
+    if w is not None:
+        y1 = _exp_integral(w, x, quadrature)
+    elif (P := polynomial_solution(a, x)) is not None:
+        w, y1 = cancel(P.diff(x) / P), P
+    else:
         return None
-    y1 = _exp_integral(w, x, quadrature)
-    reduced = linear_solution(
-        _reduced_order(a, w, x), simplify(R / y1), x, y, constants[: n - 1], quadrature
-    )
+
+    def reduced_known(others: Iterable[Expr]) -> list[Expr]:
+        # y2/y1 = exp(int d), d = w2 - w: its derivative v = d exp(int d), v'/v = d'/d + d
+        differences = [d for o in others if (d := cancel(o - w)) != 0]
+        return [cancel(d.diff(x) / d + d) for d in differences]
+
+    def attempt(others: Iterable[Expr]) -> Eq | None:
+        return linear_solution(
+            _reduced_order(a, w, x),
+            simplify(R / y1),
+            x,
+            y,
+            constants[: n - 1],
+            quadrature,
+            reduced_known(others),
+        )
+
+    reduced = attempt(known[1:])
+    if reduced is None and (more := [*known[1:], *found]):
+        reduced = attempt(more)
     if reduced is None:
         return None
     v = expand(reduced.rhs)
@@ -1483,6 +1589,29 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
     if rest != 0:
         integral += quadrature(rest, x)
     return Eq(y, y1 * (constants[n - 1] + integral))
+
+
+def _linear_second_order(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    coefficients: tuple[Expr, Expr, Expr],
+    x: Symbol,
+    y: Expr,
+    constants: tuple[Symbol, Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+    known: Sequence[Expr],
+) -> Eq | None:
+    """y'' + P y' + Q y = R by a known particular solution w0 of its Riccati
+    equation, _second_solution, a changed variable, Mathieu functions."""
+    for w0 in known:
+        if (
+            solution := linear_second_solution(coefficients, x, y, constants, quadrature, w0)
+        ) is not None:
+            return solution
+    solution = _second_solution(coefficients, x, y, constants, quadrature)
+    if solution is None:
+        solution = changed_variable_solution(coefficients, x, y, constants, quadrature)
+    if solution is None and coefficients[2] == 0:
+        solution = mathieu_solution(coefficients[:2], x, y, constants, quadrature)
+    return solution
 
 
 def _second_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
