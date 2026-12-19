@@ -13,10 +13,12 @@ from sympy import (
     Eq,
     Function,
     Integral,
+    Lambda,
     Rational,
     Symbol,
     checkodesol,
     exp,
+    expand,
     lambdify,
     log,
     nsolve,
@@ -43,24 +45,67 @@ def _with_limits(e):
     )
 
 
+def _outer(integral):
+    """A repeated Integral(f, ..., (r, u)) as r, u and the integrand in r:
+    Integral(f, ...), or f (PZ 3.1.3.18: Integral(g, (s, r), (r, x)));
+    None unless the last limit is (r, u)."""
+    if len(integral.limits[-1]) != 2:
+        return None
+    r, u = integral.limits[-1]
+    inner = integral.limits[:-1]
+    return r, u, Integral(integral.function, *inner) if inner else integral.function
+
+
+class _Antiderivative(Function):
+    """J(u) with J' = f for an Integral(f(r), (r, u)), u any expression."""
+
+    integrand = None
+
+    def fdiff(self, argindex=1):
+        return self.integrand(self.args[0])
+
+
+def _antiderivative(f, r, replaced, classes):
+    """The function J(u) with J'(u) = f(u), the antiderivatives in f
+    replaced too; one per integrand in classes."""
+    key = Lambda(r, f)
+    if key not in classes:
+        classes[key] = type(
+            f"K{len(classes)}",
+            (_Antiderivative,),
+            {"integrand": staticmethod(lambda u: replaced(f.subs(r, u)))},
+        )
+    return classes[key]
+
+
 def _antiderivatives(expressions, t=x):
     """The expressions with each antiderivative Integral(f, (r, u)), u = t
     or u one of the symbols t (x and Y = y(x)), replaced by a function
-    J_k(u), and the rules J_k'(u) -> f(u); in f too (nested integrals)."""
+    J_k(u), and the rules J_k'(u) -> f(u); in f too (nested integrals).
+    An integrand free of t at a limit u in t, Integral(f, (r, Y/x)) (PZ
+    2.9.2.33), becomes a function K(u) whose derivative is f(u)."""
     ts = t if isinstance(t, tuple) else (t,)
-    functions, replacement, rules = {}, {}, {}
+    functions, replacement, rules, classes = {}, {}, {}, {}
+
+    def other(e):
+        for integral in sorted(e.atoms(Integral), key=str):
+            if (outer := _outer(integral)) is None:
+                continue
+            r, u, f = outer
+            if u in ts or not u.has(*ts) or f.has(*ts):
+                continue
+            factor, f = f.as_independent(r, as_Add=False)
+            replacement[integral] = factor * _antiderivative(f, r, replaced, classes)(u)
+        return e.xreplace(replacement)
 
     def replaced(e):
-        found = [
-            i
-            for i in e.atoms(Integral)
-            if len(i.limits) == 1 and len(i.limits[0]) == 2 and i.limits[0][1] in ts
-        ]
-        for integral in sorted(found, key=str):
-            (r,) = integral.variables
-            u = integral.limits[0][1]
+        e = other(e)
+        for integral in sorted(e.atoms(Integral), key=str):
+            if (outer := _outer(integral)) is None or outer[1] not in ts:
+                continue
+            r, u, f = outer
             # constant factors out: Integral(a f) and a Integral(f) are one J
-            factor, f = integral.function.as_independent(r, as_Add=False)
+            factor, f = f.as_independent(r, as_Add=False)
             key = Integral(f, (r, u))
             if key not in functions:
                 functions[key] = J = Function(f"J{len(functions)}")(u)
@@ -77,6 +122,17 @@ def _as_symbols(expressions, rules):
     a point."""
     values = {J.args[0]: Dummy(J.args[0].name) for J in rules}
     expressions = [e.xreplace(values) for e in expressions]
+    found = sorted(set().union(*(e.atoms(_Antiderivative) for e in expressions)), key=str)
+    expressions = [e.xreplace({K: Dummy(str(K.func)) for K in found}) for e in expressions]
+    # one value for f(a (x + b Y/a) + c) and f(a x + b Y + c) (PZ 1.7.1.1),
+    # f(log(x exp(Y))) and f(log(x) + Y) (1.7.5.15; positive values)
+    expressions = [
+        e.replace(
+            lambda a: isinstance(a, AppliedUndef),
+            lambda a: a.func(*(expand(v, force=True) for v in a.args)),
+        )
+        for e in expressions
+    ]
     for kind in (Derivative, AppliedUndef):
         found = sorted(set().union(*(e.atoms(kind) for e in expressions)), key=str)
         arbitrary = {a: Dummy(str(a)) for a in found}

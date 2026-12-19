@@ -95,6 +95,7 @@ from sympy.polys.polyerrors import BasePolynomialError
 
 from delierium.canonical_forms import canonical_form
 from delierium.helpers import (
+    NUMERIC_TOLERANCE,
     matching_hints,
     numeric_value,
     numerically_zero,
@@ -750,10 +751,20 @@ def _differentiates_to(F: Expr, f: Expr, t: Symbol) -> bool:
     True
     >>> _differentiates_to(exp(c * x + x**2) / c, exp(c * x + x**2), x)
     False
+    >>> _differentiates_to(exp(c * x - x**9) / c, exp(c * x - x**9), x)
+    False
     """
     point = random_point(sorted(F.free_symbols | f.free_symbols, key=str), random.Random(2))
-    a, b = numeric_value(F.diff(t), point), numeric_value(f, point)
-    return a is None or b is None or numerically_zero(a - b, abs(b))
+    # SymPy floats: values like exp(-10**4) underflow as complex numbers,
+    # and both sides 0 would accept any F (PZ 2.1.3.36 again)
+    try:
+        difference = abs((F.diff(t) - f).xreplace(point).evalf(30))
+        size = abs(f.xreplace(point).evalf(30))
+        if not (difference.is_number and size.is_number):
+            return True
+        return bool(difference <= NUMERIC_TOLERANCE * size if size != 0 else difference == 0)
+    except (TypeError, ValueError):
+        return True
 
 
 def _absorbed[B: Basic](e: B, constants: Sequence[Symbol]) -> B:
