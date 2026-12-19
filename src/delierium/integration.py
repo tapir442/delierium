@@ -1046,6 +1046,7 @@ def integrate_ode(
         transformed := _linear(ode, dependent, independent)
         or _second_order_by_emden_fowler(ode, dependent, independent)
         or _by_square(ode, dependent, independent)
+        or _by_exchange(ode, dependent, independent)
     ):
         return transformed
     symmetries = None
@@ -1316,6 +1317,52 @@ def _by_square(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Sol
         Eq(dependent**2, s.rhs)
         for s in solutions
         if isinstance(s, Eq) and s.lhs == w and not s.rhs.has(w)
+    ]
+
+
+def _exchanged(equation: Expr, dependent: Expr, independent: Symbol, X: Expr) -> Expr:
+    """The equation for x = X(t) as a function of t = y: d/dx = (1/X') d/dt.
+
+    >>> from sympy import Function, symbols
+    >>> x, t = symbols("x t")
+    >>> y, X = Function("y")(x), Function("X")(t)
+    >>> _exchanged(y.diff(x, 2) + y.diff(x) ** 3, y, x, X)
+    -Derivative(X(t), (t, 2))/Derivative(X(t), t)**3 + Derivative(X(t), t)**(-3)
+    """
+    (t,) = X.args
+    order = ode_order(equation, dependent)
+    derivatives = [t, 1 / X.diff(t)]
+    for _ in range(order - 1):
+        derivatives.append(derivatives[-1].diff(t) / X.diff(t))
+    for k in range(order, 0, -1):
+        equation = equation.subs(dependent.diff(independent, k), derivatives[k])
+    return equation.subs(dependent, t).subs(independent, X)
+
+
+def _by_exchange(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """An ODE of order >= 2 that is linear, or linear in x**2, for x as a
+    function of y (PZ 2.6.2.3, #218): solved so (_linear, _by_square), the
+    solutions x = R(y) or x**2 = R(y). [] otherwise.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _by_exchange(y.diff(x, 2) + y.diff(x) ** 3, y, x)
+    [Eq(x, C1 + C2*y(x) + y(x)**2/2)]
+    """
+    equation = _equation(ode)
+    if ode_order(equation, dependent) < 2:
+        return []
+    t = Dummy("t")
+    X = Function(_fresh(equation, ["X"])[0])(t)  # pylint: disable=not-callable
+    exchanged = fraction(together(_exchanged(equation, dependent, independent, X)))[0]
+    if exchanged.has(dependent):
+        return []
+    solutions = _linear(exchanged, X, t) or _by_square(exchanged, X, t)
+    return [
+        Eq(s.lhs.subs(X, independent), s.rhs.subs(t, dependent))
+        for s in solutions
+        if isinstance(s, Eq) and not s.rhs.has(X)
     ]
 
 
