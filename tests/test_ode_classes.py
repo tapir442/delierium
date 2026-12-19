@@ -458,3 +458,13 @@ def test_integrate_ode_by_square(number):
     assert solution.lhs == y**2
     assert len(constants(solution)) == order
     assert residual(ode, solution, order)
+
+
+@pytest.mark.parametrize("number", ["2.6.2.3", "2.5.2.28"])
+def test_integrate_ode_by_exchange(number):
+    ode = BY_NUMBER[number].parsed()
+    order = ode_order(ode, y)
+    (solution,) = integrate_ode(ode, y, x)
+    assert solution.lhs in (x, x**2)
+    assert len(constants(solution)) == order
+    assert residual(ode, solution, order)
