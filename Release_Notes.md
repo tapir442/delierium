@@ -10,7 +10,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 
 **Next**
 
-* integrate_ode on more of Polyanin-Zaitsev's 5876 ODEs (1961 solved and verified now): the remaining Abel equations, nonlinear equations of higher order ([#218](https://github.com/tapir442/delierium/issues/218))
+* integrate_ode on more of Polyanin-Zaitsev's 5876 ODEs (1968 solved and verified now): the remaining Abel equations, nonlinear equations of higher order ([#218](https://github.com/tapir442/delierium/issues/218))
 * stepwise integration by a solvable symmetry algebra ([#43](https://github.com/tapir442/delierium/issues/43)); the linearizable ODEs of Kamke's group E ([#175](https://github.com/tapir442/delierium/issues/175)); point transformations as a public tool, with the back transformation of solutions ([#192](https://github.com/tapir442/delierium/issues/192)); a toolbox for linear ODEs: rational solutions, factorization, Loewy decomposition ([#23](https://github.com/tapir442/delierium/issues/23))
 * catalogue: more sources ([#196](https://github.com/tapir442/delierium/issues/196), [#187](https://github.com/tapir442/delierium/issues/187), [#178](https://github.com/tapir442/delierium/issues/178), [#225](https://github.com/tapir442/delierium/issues/225)), the entries still too slow ([#176](https://github.com/tapir442/delierium/issues/176)); benchmark against Borgqvist's symSys ([#177](https://github.com/tapir442/delierium/issues/177))
 
@@ -29,6 +29,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 * integrate_ode: linear ODEs of order ≥ 3 by a second exponential (or a polynomial) solution when the reduced equation is not solved; 75 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
 * integrate_ode: linear ODEs of order ≥ 3 with constant coefficients or of Euler type by the roots of the characteristic (indicial) polynomial; 7 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
 * tests: the residual check takes Mathieu functions as free values, re-evaluates large cancelling values exactly and identifies equal antiderivatives; 31 more Polyanin-Zaitsev solutions verified (1.2.6.52 only on one branch) ([#218](https://github.com/tapir442/delierium/issues/218))
+* integrate_ode: exact ODEs of order ≥ 2 (a total derivative) by a first integral F = C1 and the ODE of lower order; 7 more Polyanin-Zaitsev equations verified ([#218](https://github.com/tapir442/delierium/issues/218))
 
 * tests: the residual check of integrate_ode's solutions handles integrals in y(x) and indefinite integrals inside them; 127 more Polyanin-Zaitsev solutions verified ([#218](https://github.com/tapir442/delierium/issues/218))
 * tests: the residual check takes integrals whose limit is an expression in x and y(x), and repeated integrals, as antiderivatives; 54 more Polyanin-Zaitsev solutions verified ([#218](https://github.com/tapir442/delierium/issues/218))

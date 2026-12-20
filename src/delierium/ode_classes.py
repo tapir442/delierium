@@ -106,6 +106,7 @@ from sympy import (
     fraction,
     hyper,
     ilcm,
+    integrate,
     lambdify,
     limit,
     linear_eq_to_matrix,
@@ -1432,6 +1433,46 @@ def exponential_solutions(a: Sequence[Expr], x: Symbol) -> Iterator[Expr]:
         for root in _common_roots(residual, k, t):
             if (root != 0 or b == 1) and _vanishes([residual.subs(k, root)]):
                 yield simplify(root * b.subs(t, x))
+
+
+def first_integral(L: Expr, x: Symbol, ys: Sequence[Symbol]) -> Expr | None:
+    """F(x, y, ..., y^(n-1)) with D F = L, D the total derivative (ys the
+    symbols y, y', y'', ...), if L (of order n) is exact, else None: L is
+    linear in its highest derivative y^(m), A its coefficient, F gets
+    G = int A dy^(m-1), and L - D G (of lower order) continues; order 0
+    must leave a function of x (PZ 3.4.3.35: y''' = a tanh(y) y' gives
+    y'' - a log(cosh(y)) = C).
+
+    >>> from sympy import symbols
+    >>> x, y0, y1, y2, y3 = symbols("x y0:4")
+    >>> first_integral(y0 * y3 + 3 * y1 * y2 + 1, x, [y0, y1, y2, y3])
+    x + y0*y2 + y1**2
+    >>> first_integral(y3 + y0**2, x, [y0, y1, y2, y3]) is None
+    True
+    """
+
+    def total(f: Expr) -> Expr:
+        return f.diff(x) + Add(*(ys[k + 1] * f.diff(ys[k]) for k in range(len(ys) - 1)))
+
+    F, R = S.Zero, L
+    for _ in range(len(ys) + 1):
+        R = cancel(R)
+        if R == 0:
+            return F
+        m = max((k for k, s in enumerate(ys) if R.has(s)), default=-1)
+        if m == 0:
+            return None
+        if m < 0:
+            integral = integrate(R, x, conds="none")
+            return None if integral.has(Integral) else F + integral
+        A = R.diff(ys[m])
+        if A.has(ys[m]):
+            return None
+        G = integrate(A, ys[m - 1], conds="none")
+        if G.has(Integral):
+            return None
+        F, R = F + G, R - total(G)
+    return None
 
 
 def characteristic_basis(a: Sequence[Expr], x: Symbol) -> list[Expr] | None:
