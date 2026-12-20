@@ -101,6 +101,7 @@ from sympy import (
     expand_power_base,
     expand_trig,
     factor_terms,
+    ff,
     flatten,
     fraction,
     hyper,
@@ -1433,6 +1434,42 @@ def exponential_solutions(a: Sequence[Expr], x: Symbol) -> Iterator[Expr]:
                 yield simplify(root * b.subs(t, x))
 
 
+def characteristic_basis(a: Sequence[Expr], x: Symbol) -> list[Expr] | None:
+    """n solutions of y^(n) + sum a_k y^(k) = 0 with constant a_k
+    (x^j e^(r x), r a root of multiplicity > j of the characteristic
+    polynomial) or of Euler's equation, a_k = c_k / x^(n-k) (x^r log(x)^j,
+    r a root of the indicial polynomial); None if neither or the roots are
+    not all found.
+
+    >>> from sympy import symbols
+    >>> x = symbols("x")
+    >>> characteristic_basis([S.Zero, S.One, 2 * S.One], x)
+    [exp(-x), x*exp(-x), 1]
+    >>> characteristic_basis([S.Zero, 1 / x**2, 3 / x], x)
+    [1, log(x), log(x)**2]
+    >>> characteristic_basis([x, S.Zero, S.Zero], x) is None
+    True
+    """
+    n = len(a)
+    r = Dummy("r")
+    euler = [cancel(c * x ** (n - k)) for k, c in enumerate(a)]
+    constant = all(not c.has(x) for c in a)
+    if constant:
+        polynomial = r**n + Add(*(c * r**k for k, c in enumerate(a)))
+    elif all(not c.has(x) for c in euler):
+        polynomial = ff(r, n) + Add(*(c * ff(r, k) for k, c in enumerate(euler)))
+    else:
+        return None
+    found = roots(expand(polynomial), r)
+    if sum(found.values()) != n:
+        return None
+    return [
+        x**j * exp(root * x) if constant else x**root * log(x) ** j
+        for root, m in found.items()
+        for j in range(m)
+    ]
+
+
 def _numerically_singular(M: Matrix, rng: random.Random) -> bool:
     """Whether M, its parameters at random values, has a null space: the
     smallest singular value at 30 digits below 1e-20 (the symbolic null
@@ -1544,7 +1581,7 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
     >>> y = Function("y")(x)
     >>> c = symbols("C1:4")
     >>> linear_solution([S.Zero, S.Zero, S.Zero], S.Zero, x, y, c, integrate)
-    Eq(y(x), C1*x + C2*x**2/2 + C3)
+    Eq(y(x), C1 + C2*x + C3*x**2)
     """
     n = len(a)
     if n == 1:
@@ -1552,6 +1589,24 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
         return Eq(y, E * (constants[0] + quadrature(simplify(R / E), x)))
     if n == 2:
         return _linear_second_order((a[1], a[0], R), x, y, tuple(constants[:2]), quadrature, known)
+    if not known and (basis := characteristic_basis(a, x)) is not None:
+        if R == 0:
+            return Eq(y, Add(*(c * b for c, b in zip(constants, basis, strict=True))))
+        known = [cancel(b.diff(x) / b) for b in basis]
+    return _reduced_solution(a, R, x, y, constants, quadrature, known)
+
+
+def _reduced_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    a: Sequence[Expr],
+    R: Expr,
+    x: Symbol,
+    y: Expr,
+    constants: Sequence[Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+    known: Sequence[Expr],
+) -> Eq | None:
+    # order n >= 3: y = y1 u, y1 from known, an exponential or a polynomial solution
+    n = len(a)
     found = exponential_solutions(a, x)
     w = known[0] if known else next(found, None)
     if w is not None:

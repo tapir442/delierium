@@ -5,7 +5,19 @@ second-order equations by a particular solution of their Riccati equation
 or in Bessel and Whittaker functions."""
 
 import pytest
-from sympy import Function, Rational, S, cos, exp, integrate, ode_order, sin, sinh, symbols
+from sympy import (
+    Function,
+    Integral,
+    Rational,
+    S,
+    cos,
+    exp,
+    integrate,
+    ode_order,
+    sin,
+    sinh,
+    symbols,
+)
 
 from delierium import integrate_ode
 from delierium.ode_classes import (
@@ -478,3 +490,14 @@ def test_integrate_ode_second_exponential(number):
     (solution,) = integrate_ode(ode, y, x)
     assert len(constants(solution)) == 3
     assert residual(ode, solution, 3)
+
+
+@pytest.mark.parametrize("number", ["4.1.2.1", "4.1.2.6", "5.1.2.1"])
+def test_integrate_ode_characteristic(number):
+    # constant coefficients (y'''' + a y = 0, y^(6) + a y = 0) and Euler's equation
+    ode = BY_NUMBER[number].parsed()
+    order = ode_order(ode, y)
+    (solution,) = integrate_ode(ode, y, x)
+    assert not solution.has(Integral)
+    assert len(constants(solution)) == order
+    assert residual(ode, solution, order)
