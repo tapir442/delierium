@@ -120,6 +120,7 @@ from delierium.ode_classes import (
     emden_fowler_parameters,
     emden_fowler_path,
     exact_solution,
+    first_integral,
     invariant_lines,
     linear_coefficients,
     linear_solution,
@@ -1047,6 +1048,7 @@ def integrate_ode(
         or _second_order_by_emden_fowler(ode, dependent, independent)
         or _by_square(ode, dependent, independent)
         or _by_exchange(ode, dependent, independent)
+        or _by_first_integral(ode, dependent, independent)
     ):
         return transformed
     symmetries = None
@@ -1363,6 +1365,54 @@ def _by_exchange(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[S
         Eq(s.lhs.subs(X, independent), s.rhs.subs(t, dependent))
         for s in solutions
         if isinstance(s, Eq) and not s.rhs.has(X)
+    ]
+
+
+def _by_first_integral(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """An exact ODE of order >= 2 (the total derivative of F(x, y, ...,
+    y^(n-1)), ode_classes.first_integral; PZ 3.4.3.35, #218): F = C1
+    solved by integrate_ode, its constants C2, C3, ... [] otherwise or if
+    the ODE of lower order is not solved.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _by_first_integral(y * y.diff(x, 2) + y.diff(x) ** 2, y, x)
+    [Eq(x, C2 + y(x)**2/(2*C1))]
+    """
+    equation = _equation(ode)
+    n = ode_order(equation, dependent)
+    if n < 2:
+        return []
+    ys = symbols(f"_y0:{n + 1}", cls=Dummy)
+    plain = equation
+    for k in range(n, 0, -1):
+        plain = plain.subs(dependent.diff(independent, k), ys[k])
+    plain = plain.subs(dependent, ys[0])
+    F = first_integral(fraction(together(plain))[0], independent, ys)
+    if F is None or not F.has(ys[n - 1]):
+        return []
+    K = Symbol(_fresh(equation, ["K"])[0])
+    reduced = F.subs({ys[k]: dependent.diff(independent, k) for k in range(n)}) - K
+    try:
+        solutions = integrate_ode(reduced, dependent, independent)
+    except NotImplementedError:
+        return []
+    known = equation.free_symbols
+
+    def renamed(e: Expr) -> Expr:
+        shift = {
+            c: Symbol(f"C{int(c.name[1:]) + 1}")
+            for c in e.free_symbols - known
+            if c.name[0] == "C" and c.name[1:].isdigit()
+        }
+        return e.xreplace({**shift, K: Symbol("C1")})
+
+    return [
+        ParametricSolution(s.parameter, renamed(s.x), renamed(s.y))
+        if isinstance(s, ParametricSolution)
+        else Eq(renamed(s.lhs), renamed(s.rhs))
+        for s in solutions
     ]
 
 

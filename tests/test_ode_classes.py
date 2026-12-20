@@ -20,6 +20,7 @@ from sympy import (
 )
 
 from delierium import integrate_ode
+from delierium.integration import _by_first_integral
 from delierium.ode_classes import (
     _exponential_form,
     _in_mathieu,
@@ -501,3 +502,15 @@ def test_integrate_ode_characteristic(number):
     assert not solution.has(Integral)
     assert len(constants(solution)) == order
     assert residual(ode, solution, order)
+
+
+@pytest.mark.parametrize("number", ["2.1.2.189", "3.4.1.48", "3.4.1.61"])
+def test_by_first_integral(number):
+    # exact ODEs: a first integral F = C1, then the ODE of lower order
+    ode = BY_NUMBER[number].parsed()
+    order = ode_order(ode, y)
+    solutions = _by_first_integral(ode, y, x)
+    assert solutions
+    for solution in solutions:
+        assert len(constants(solution)) == order
+        assert residual(ode, solution, order)
