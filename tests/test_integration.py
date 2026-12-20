@@ -21,11 +21,17 @@ from sympy import (
     expand,
     lambdify,
     log,
+    mathieuc,
+    mathieucprime,
+    mathieus,
+    mathieusprime,
     nsolve,
+    powsimp,
     simplify,
     solve,
     symbols,
 )
+from sympy.core.evalf import PrecisionExhausted
 from sympy.core.function import AppliedUndef
 
 from delierium import OrderReduction, ParametricSolution, integrate_ode, lie_solve, reduce_order
@@ -56,6 +62,10 @@ def _outer(integral):
     return r, u, Integral(integral.function, *inner) if inner else integral.function
 
 
+# the variable of integration in the keys of antiderivatives
+_VARIABLE = Dummy("r")
+
+
 class _Antiderivative(Function):
     """J(u) with J' = f for an Integral(f(r), (r, u)), u any expression."""
 
@@ -68,7 +78,7 @@ class _Antiderivative(Function):
 def _antiderivative(f, r, replaced, classes):
     """The function J(u) with J'(u) = f(u), the antiderivatives in f
     replaced too; one per integrand in classes."""
-    key = Lambda(r, f)
+    key = powsimp(f.xreplace({r: _VARIABLE}))
     if key not in classes:
         classes[key] = type(
             f"K{len(classes)}",
@@ -106,7 +116,8 @@ def _antiderivatives(expressions, t=x):
             r, u, f = outer
             # constant factors out: Integral(a f) and a Integral(f) are one J
             factor, f = f.as_independent(r, as_Add=False)
-            key = Integral(f, (r, u))
+            # one J for one integrand: any variable r, r**n/r = r**(n - 1) (PZ 1.2.8.7)
+            key = (powsimp(f.xreplace({r: _VARIABLE})), u)
             if key not in functions:
                 functions[key] = J = Function(f"J{len(functions)}")(u)
                 rules[J.diff(u)] = replaced(f.subs(r, u))
@@ -133,7 +144,17 @@ def _as_symbols(expressions, rules):
         )
         for e in expressions
     ]
-    for kind in (Derivative, AppliedUndef):
+    # Mathieu functions (no numeric values in mpmath): their derivatives use only
+    # Mathieu's equation, so values and first derivatives are free (PZ 3.1.6.1)
+    mathieu = (mathieuc, mathieus, mathieucprime, mathieusprime)
+    expressions = [
+        e.replace(
+            lambda a: isinstance(a, mathieu),
+            lambda a: a.func(*(expand(v, force=True) for v in a.args)),
+        )
+        for e in expressions
+    ]
+    for kind in (*mathieu, Derivative, AppliedUndef):
         found = sorted(set().union(*(e.atoms(kind) for e in expressions)), key=str)
         arbitrary = {a: Dummy(str(a)) for a in found}
         expressions = [e.xreplace(arbitrary) for e in expressions]
@@ -203,6 +224,19 @@ def _implicit_derivatives(F, Y, rules, order):
     return derivatives
 
 
+def _value(e):
+    """e at 30 digits; where that is not small, again with all the precision
+    needed (strict): values like exp(exp(8)) cancel (PZ 1.2.3.12), and an
+    exact zero then cannot be distinguished from 0 (counted as 0)."""
+    value = complex(e.evalf(30))
+    if abs(value) < 1e-8:
+        return value
+    try:
+        return complex(e.evalf(30, strict=True, maxn=4000))
+    except PrecisionExhausted:
+        return 0j
+
+
 def _relation_residual(ode, relation, order, points):
     """residual for an equation relation."""
     Y = Dummy("Y")
@@ -230,7 +264,7 @@ def _relation_residual(ode, relation, order, points):
                 point[c] = explicit[0].xreplace(point)
             elif e.has(c):
                 point[c] = nsolve(F.xreplace(point), c, 1)
-            value = complex(e.xreplace(point).evalf(30))
+            value = _value(e.xreplace(point))
         # hypergeometric values may not converge at a point (PZ 2.1.4.22 on 3.13)
         except (ValueError, ZeroDivisionError, TypeError, NotImplementedError, NoConvergence):
             continue
