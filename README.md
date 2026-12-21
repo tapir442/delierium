@@ -165,16 +165,14 @@ y1 = exp(a x²/2) and the second solution by reduction of order:
 
 A linear second-order ODE has eight symmetries, but seven of them are built from its
 solutions: to find them one has to solve the equation first. `lie_symmetries` finds the
-eighth, y → λy, and the order it removes leaves a first-order equation without a known
-symmetry:
+eighth, y → λy. The order it removes leaves a first-order Riccati equation that inherits no
+symmetry; `integrate_ode` integrates it anew, as an equation of its own (#43):
 
     >>> generators = lie_symmetries(linear, y, x).generators()
     >>> print(generators)
     [(0, y)]
-    >>> integrate_ode(linear, y, x, generators=generators)
-    Traceback (most recent call last):
-    ...
-    NotImplementedError: first order ODE without symmetries not solved: ...
+    >>> print(integrate_ode(linear, y, x, generators=generators))
+    [Eq(y(x), C2*(C1*sqrt(-a) + sqrt(pi)*erfi(x*sqrt(-a))/2)*exp(a*x**2/2)/sqrt(-a))]
 
 **An Abel equation.** The handbook reduces it to a canonical form w w' − w = Φ(ξ) and looks Φ
 up in a table of solvable cases; the solution is a curve in Bessel functions:
