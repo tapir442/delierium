@@ -1,0 +1,15 @@
+trajectory 0: frames 14, dt 6.46, eps 0.0387
+transformation                                 rel res w  rel res s      div
+original                                           0.701      0.866    0.059
+boost x, f = eps t (symmetry)                      0.702      0.869    0.060
+  same margin, original                            0.700      0.870    0.058
+boost y, g = eps t (symmetry)                      0.701      0.874    0.058
+  same margin, original                            0.700      0.870    0.058
+boost x, f = eps t^2/T (symmetry)                  0.697      0.869    0.058
+  same margin, original                            0.700      0.870    0.058
+shift x by eps t, u unchanged (control)            0.706      0.870    0.060
+  same margin, original                            0.700      0.870    0.058
+scaling lam = 2 (symmetry)                         0.701      0.866    0.059
+scaling lam = 2, s unscaled (control)              0.693      0.866    0.059
+rotation 90 deg (control: buoyancy)                0.701      0.866    0.059
+s -> s + 1 (symmetry)                              0.701      0.866    0.059
