@@ -25,6 +25,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 
 ### Not released yet
 * Release: the sdist as a pax tar archive (the format the sdist specification and PyPI require; uv_build writes GNU tar)
+* integrate_ode: reduced ODEs without inherited symmetries integrated anew with their own symmetries (Hydon 6.2); 4 more Polyanin-Zaitsev equations verified, unsolvable ones take longer ([#43](https://github.com/tapir442/delierium/issues/43))
 * Benchmarks: delierium's symmetries of PDEArena's smoke equations against its data and solver (pilot): reflection, scaling and s + c commute with the solver, walls and the semi-Lagrangian step break translations and boosts ([#262](https://github.com/tapir442/delierium/issues/262))
 
 ### 2.14.0

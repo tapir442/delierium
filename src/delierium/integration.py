@@ -83,6 +83,7 @@ from sympy import (
     factor_list,
     fraction,
     integrate,
+    log,
     ode_order,
     simplify,
     solve,
@@ -91,6 +92,7 @@ from sympy import (
     together,
 )
 from sympy.core.function import AppliedUndef
+from sympy.functions.elementary.trigonometric import InverseTrigonometricFunction
 from sympy.functions.special.bessel import BesselBase
 from sympy.functions.special.hyper import TupleParametersBase
 from sympy.polys.polyerrors import BasePolynomialError
@@ -150,6 +152,9 @@ type Solution = Eq | ParametricSolution
 
 # reductions tried per integration, choices that fail included
 _BUDGET = 12
+# seconds for the Janet basis of the symmetries of a reduced ODE whose
+# inherited symmetries are used up (Hydon 6.2, #43)
+_ANEW_TIMEOUT = 10.0
 # integrands small enough for all of integrate's methods, and too large
 # for any (they may not end)
 _SMALL = 30
@@ -159,12 +164,13 @@ _LARGE = 80
 @dataclass
 class _Level:
     """An ODE w_n = rhs(t, w_0, ..., w_{n-1}) in jet symbols, with symmetries
-    (xi, eta) in (t, w_0)."""
+    (xi, eta) in (t, w_0); reduced: obtained by a reduction of order."""
 
     t: Symbol
     w: list[Symbol]
     rhs: Expr
     generators: list[tuple[Expr, Expr]]
+    reduced: bool = False
 
     @property
     def order(self) -> int:
@@ -361,7 +367,7 @@ def _reduce(
             b = _prolonged(other, t, w, derivatives[0], 1).subs(w[1], solved[w[1]])
             b = _in_invariant(simplify(b), t, w[0], r, new_t)
             induced.append((simplify(a), simplify(b)))
-    return _Level(new_t, v, rhs, _independent(induced, new_t, v[0])), r, s
+    return _Level(new_t, v, rhs, _independent(induced, new_t, v[0]), reduced=True), r, s
 
 
 def _independent(
@@ -510,8 +516,9 @@ class _Integration:
     """The integration of one ODE: constants C1, C2, ... and the budget of
     reductions."""
 
-    def __init__(self) -> None:
-        """Fresh constants and the full budget.
+    def __init__(self, anew: bool = False) -> None:
+        """Fresh constants and the full budget; anew: reduced ODEs without
+        inherited symmetries are integrated on their own (_anew).
 
         >>> _Integration().constant()
         C1
@@ -519,6 +526,7 @@ class _Integration:
         self.constants = count(1)
         self.used: set[Symbol] = set()
         self.budget = _BUDGET
+        self.anew = anew
 
     def constant(self) -> Symbol:
         """The next constant.
@@ -608,8 +616,9 @@ class _Integration:
         quadrature = _quadrature(cancel(curve.y * curve.x.diff(p)), p, p) + self.constant()
         return _through(ParametricSolution(p, curve.x, quadrature), r, s, t, w0)
 
-    def _without_symmetries(self, level: _Level) -> list[Eq]:
-        """A first order ODE by dsolve's fast methods.
+    def _without_symmetries(self, level: _Level) -> list[Solution]:
+        """A first order ODE by dsolve's fast methods; a reduced ODE (of any
+        order) then anew (_anew).
 
         >>> from sympy import symbols
         >>> x, w0, w1 = symbols("x w0 w1")
@@ -617,6 +626,8 @@ class _Integration:
         [Eq(w0, C1*exp(x**2/2))]
         """
         if level.order > 1:
+            if level.reduced and self.anew:
+                return self._anew(level)
             raise NotImplementedError(
                 f"no symmetries left for an ODE of order {level.order}: {level.rhs}"
             )
@@ -639,19 +650,81 @@ class _Integration:
             return [
                 Eq(e.lhs.subs(f, w0), e.rhs.subs(f, w0)).subs(Symbol("C1"), c) for e in solutions
             ]
+        if level.reduced and self.anew:
+            return self._anew(level)
         raise NotImplementedError(f"first order ODE without symmetries not solved: {ode}")
+
+    def _anew(self, level: _Level) -> list[Solution]:
+        """A reduced ODE without inherited symmetries, on its own (Hydon 6.2:
+        it may have symmetries the ODE does not induce, or belong to a class):
+        of first order by integrate_ode's first-order strategies (Riccati,
+        Abel, integrating factors, inherited symmetries), of higher order by
+        integrate_ode, the Janet basis of its symmetries limited to
+        _ANEW_TIMEOUT seconds. Its constants are renamed to the next ones of
+        this integration.
+
+        w'' = w' / t, left without symmetries:
+
+        >>> from sympy import symbols
+        >>> t, w0, w1, w2 = symbols("t w0 w1 w2")
+        >>> integration = _Integration(anew=True)
+        >>> integration.constant()
+        C1
+        >>> integration._anew(_Level(t, [w0, w1, w2], w1 / t, [], reduced=True))
+        [Eq(w0, C2 + C3*t**2/2)]
+        """
+        t, w, n = level.t, level.w, level.order
+        f = Function(_fresh(level.rhs, ["f"])[0])(t)  # pylint: disable=not-callable
+        ode = f.diff(t, n) - level.rhs.xreplace({w[k]: f.diff(t, k) for k in range(n)})
+        # pylint: disable-next=import-outside-toplevel  # janet_basis imports symmetries
+        from delierium.janet_basis import LimitExceededError
+
+        try:
+            solutions = (
+                _first_order_by_translation(ode, f, t)
+                or _first_order_by_class(ode, f, t)
+                or _first_order_by_inherited(ode, f, t)
+                if n == 1
+                else integrate_ode(ode, f, t, timeout=_ANEW_TIMEOUT)
+            )
+        except (NotImplementedError, LimitExceededError) as e:
+            raise NotImplementedError(
+                f"no symmetries left for an ODE of order {n}: {level.rhs}"
+            ) from e
+        if not solutions:
+            raise NotImplementedError(f"first order ODE without symmetries not solved: {ode}")
+        old = sorted(_constants(solutions), key=lambda c: int(c.name[1:]))
+        new = {c: self.constant() for c in old}
+        result: list[Solution] = []
+        for s in solutions:
+            if isinstance(s, ParametricSolution):
+                x, y = S(s.x).xreplace(new), S(s.y).xreplace(new)
+                result.append(ParametricSolution(s.parameter, x, y))
+            else:
+                result.append(Eq(s.lhs.subs(f, w[0]), s.rhs.subs(f, w[0])).xreplace(new))
+        return result
 
 
 def _branches(relation: Eq, v: Symbol) -> list[Expr]:
-    """relation solved for v, [] if solve fails.
+    """relation solved for v, [] if solve fails, or without trying where v
+    is inside an inverse trigonometric function and a log or exp (a first
+    integral of an Abel equation, PZ 3.4.1.4: solve searches for Lambert W
+    solutions without end).
 
-    >>> from sympy import log, symbols
+    >>> from sympy import atan, log, symbols
     >>> r, v = symbols("r v")
     >>> _branches(Eq(v**2, r), v), _branches(Eq(r, v + log(v) + v**v), v)
     ([-sqrt(r), sqrt(r)], [])
+    >>> _branches(Eq(r, log(v + 1) + atan(v)), v)
+    []
     """
     if relation.lhs == v and not relation.rhs.has(v):
         return [relation.rhs]
+    kinds = {
+        type(f) for f in relation.atoms(Function) if f.has(v) and not isinstance(f, AppliedUndef)
+    }
+    if any(issubclass(k, InverseTrigonometricFunction) for k in kinds) and kinds & {log, exp}:
+        return []
     try:
         # v left inside an integral (its limit) is no solution for v
         return [s for s in _solve(relation, v) if not s.has(v)]
@@ -1010,6 +1083,8 @@ def integrate_ode(
     dependent: Expr,
     independent: Symbol,
     generators: Sequence[Generator] | None = None,
+    *,
+    timeout: float | None = None,
 ) -> list[Solution]:
     """The general solution of a scalar ODE (= 0, or an Eq) by its point
     symmetries, as equations between the independent variable and the
@@ -1021,7 +1096,8 @@ def integrate_ode(
     two or more without symmetries remains) or a step fails, and for an ODE
     of order two or three the canonical form of its symmetry class does not
     help either (lie_solve, #14: for groups that are not solvable, or
-    generators that are not all given).
+    generators that are not all given). timeout limits the Janet basis of the
+    symmetries, in seconds (LimitExceededError).
 
     y'' = y'**2/y by the translation d/dx and the scaling y d/dy:
 
@@ -1055,7 +1131,7 @@ def integrate_ode(
     if ode_order(_equation(ode), dependent) in (2, 3):
         from delierium.symmetries import LieSymmetries  # pylint: disable=import-outside-toplevel
 
-        symmetries = LieSymmetries(_equation(ode), dependent, independent)
+        symmetries = LieSymmetries(_equation(ode), dependent, independent, timeout=timeout)
         if generators is None:
             # a group that is not solvable: the generators cannot integrate
             # the ODE (and may take long to find that out), the canonical form can
@@ -1065,7 +1141,7 @@ def integrate_ode(
                 return solved
             generators = symmetries.generators()
     try:
-        return _integrated(ode, dependent, independent, generators)
+        return _integrated(ode, dependent, independent, generators, timeout)
     except NotImplementedError:
         if symmetries is None or not (solved := _lie_solved(ode, dependent, symmetries)):
             raise
@@ -1540,6 +1616,7 @@ def _integrated(
     dependent: Expr,
     independent: Symbol,
     generators: Sequence[Generator] | None = None,
+    timeout: float | None = None,
 ) -> list[Solution]:
     """integrate_ode by the generators alone, without lie_solve.
 
@@ -1551,14 +1628,14 @@ def _integrated(
     """
     expression, w, branches = _solved(ode, dependent, independent)
     if generators is None:
-        from delierium.symmetries import lie_symmetries  # pylint: disable=import-outside-toplevel
+        from delierium.symmetries import LieSymmetries  # pylint: disable=import-outside-toplevel
 
-        generators = lie_symmetries(expression, dependent, independent).generators()
+        generators = LieSymmetries(expression, dependent, independent, timeout=timeout).generators()
     gens = _independent(_generators(generators, dependent, w[0]), independent, w[0])
     result: list[Solution] = []
     for rhs in branches:
-        integration = _Integration()
-        for relation in integration.solve(_Level(independent, w, rhs, gens)):
+        integration, relations = _integration(_Level(independent, w, rhs, gens))
+        for relation in relations:
             constants = sorted(integration.used, key=str)
             if isinstance(relation, ParametricSolution):
                 result.append(_named(relation, constants))
@@ -1568,6 +1645,24 @@ def _integrated(
                 _renumbered(Eq(relation.lhs, _absorbed(relation.rhs, constants)), constants)
             )
     return result
+
+
+def _integration(level: _Level) -> tuple[_Integration, list[Solution]]:
+    """The level solved by the generators alone, else also with the reduced
+    ODEs integrated anew (Hydon 6.2, #43): that may take long, and the first
+    try keeps the solutions and their time where it is not needed.
+
+    >>> from sympy import symbols
+    >>> x, w0, w1, w2, w3 = symbols("x w0 w1 w2 w3")
+    >>> _integration(_Level(x, [w0, w1, w2, w3], w2 / x, [(0, 1)]))[1]
+    [Eq(w0, C1*x + C2*x**3/6 + C3)]
+    """
+    try:
+        integration = _Integration()
+        return integration, integration.solve(level)
+    except NotImplementedError:
+        integration = _Integration(anew=True)
+        return integration, integration.solve(level)
 
 
 def _named(curve: ParametricSolution, constants: Sequence[Symbol]) -> ParametricSolution:
