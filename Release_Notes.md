@@ -24,6 +24,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 * equivalence groups ([#156](https://github.com/tapir442/delierium/issues/156)), complete symmetry groups ([#159](https://github.com/tapir442/delierium/issues/159)), mappings between equations ([#47](https://github.com/tapir442/delierium/issues/47)), boundary value problems ([#49](https://github.com/tapir442/delierium/issues/49)), stochastic ([#189](https://github.com/tapir442/delierium/issues/189)), difference ([#152](https://github.com/tapir442/delierium/issues/152)) and fractional ([#87](https://github.com/tapir442/delierium/issues/87)) equations; an experimental port to the Wolfram Language ([#230](https://github.com/tapir442/delierium/issues/230))
 
 ### Not released yet
+* Release: the sdist as a pax tar archive (the format the sdist specification and PyPI require; uv_build writes GNU tar)
 * Benchmarks: delierium's symmetries of PDEArena's smoke equations against its data and solver (pilot): reflection, scaling and s + c commute with the solver, walls and the semi-Lagrangian step break translations and boosts ([#262](https://github.com/tapir442/delierium/issues/262))
 
 ### 2.14.0
