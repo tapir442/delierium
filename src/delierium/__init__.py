@@ -29,6 +29,8 @@ The public interface is what this package exports (``from delierium import
 * integration of an ODE: integrate_ode (the general solution of a scalar ODE
   by quadratures along its symmetries), reduce_order (an ODE of one order
   less by one generator: OrderReduction)
+* point transformations of an ODE: transform_ode (the ODE in new variables u, v(u),
+  e.g. canonical coordinates), back_transform (its solutions in the old ones)
 * algebraic Thomas decomposition: thomas_decomposition (polynomial equations
   and inequations split into simple systems with disjoint solutions),
   SimpleSystem; differential Thomas decomposition:
@@ -65,7 +67,7 @@ metadata; the only place it is written is ``pyproject.toml``.
 
 from importlib.metadata import version as _version
 
-from .canonical_forms import CanonicalForm, canonical_form
+from .canonical_forms import CanonicalForm, canonical_form, transform_ode
 from .classification import Case, classify, group_classification, symmetry_algebra
 from .derivative_operators import (
     adjoint_frechet_derivative,
@@ -97,6 +99,7 @@ from .infinitesimals import (
 from .integration import (
     OrderReduction,
     ParametricSolution,
+    back_transform,
     integrate_ode,
     lie_solve,
     reduce_order,
@@ -154,6 +157,7 @@ __all__ = [
     "adjoint_frechet_derivative",
     "adjoint_invariants",
     "adjoint_matrix",
+    "back_transform",
     "branch_symmetries",
     "canonical_coordinates",
     "canonical_form",
@@ -194,6 +198,7 @@ __all__ = [
     "similarity_reduction",
     "symmetry_algebra",
     "thomas_decomposition",
+    "transform_ode",
     "variational_derivative",
     "verify_symmetries",
     "verify_symmetry",

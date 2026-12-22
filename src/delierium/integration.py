@@ -57,7 +57,7 @@ tried.
 import random
 import re
 from cmath import isfinite
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from itertools import count, pairwise
 from typing import Any
@@ -130,7 +130,14 @@ from delierium.ode_classes import (
     riccati_solution,
 )
 
-__all__ = ["OrderReduction", "ParametricSolution", "integrate_ode", "lie_solve", "reduce_order"]
+__all__ = [
+    "OrderReduction",
+    "ParametricSolution",
+    "back_transform",
+    "integrate_ode",
+    "lie_solve",
+    "reduce_order",
+]
 
 type Generator = VectorField | Sequence[Any]
 
@@ -1797,31 +1804,47 @@ def lie_solve(ode: Expr | Eq, y: Expr, symmetries: Any = None) -> list[Solution]
     if form.equation is None:
         raise NotImplementedError(f"{form.symmetry_class}: x and y not solved for")
     # fresh names: the dependent function may be called u or v
-    u, V = Dummy("u"), Dummy("v")
+    u = Dummy("u")
     v = Function("v")(u)  # pylint: disable=not-callable
     equation = form.equation.xreplace({Symbol("u"): u})
-    to_y = {plain_symbol(y): y}
-    result: list[Solution] = []
-    for s in _canonical_solutions(equation, v, order):
-        if isinstance(s, ParametricSolution):
-            result.extend(_back(s, form.sigma, form.rho, y))
-            continue
-        relation = s.xreplace({v: V}).xreplace({u: form.sigma, V: form.rho}).xreplace(to_y)
-        result.append(_explicit(relation, y))
-    return result
+    return back_transform(_canonical_solutions(equation, v, order), (form.sigma, form.rho), y, v)
 
 
-def _back(curve: ParametricSolution, sigma: Expr, rho: Expr, y: Expr) -> list[ParametricSolution]:
-    """A curve u(p), v(p) of the canonical form as curves x(p), y(p):
-    sigma(x, y) = u(p), rho(x, y) = v(p) solved for x and y.
+def back_transform(
+    solutions: Solution | Iterable[Solution],
+    transformation: tuple[Expr, Expr],
+    y: Expr,
+    v: Expr,
+) -> list[Solution]:
+    """Solutions of transform_ode(ode, y, transformation, v) as solutions of ode
+    (MathLie's BackTrafoCanonical, #192): an Eq in u and v(u) becomes the
+    relation sigma(x, y), rho(x, y) in their place, solved for y where it has a
+    single solution; a curve u(p), v(p) becomes the curves x(p), y(p) with
+    sigma(x, y) = u(p), rho(x, y) = v(p) (NotImplementedError if these are not
+    solved for x and y). transformation = (sigma, rho) in x and y(x) or a
+    symbol named like y.
 
-    >>> from sympy import Function, symbols
-    >>> x, y_, p = symbols("x y p")
-    >>> y = Function("y")(x)
-    >>> _back(ParametricSolution(p, p, p**2), y_, x, y)
+    >>> from sympy import Eq, Function, log, symbols
+    >>> x, u, p, c1, c2 = symbols("x u p C1 C2")
+    >>> y, v = Function("y")(x), Function("v")(u)
+    >>> back_transform(Eq(v, c1 + c2 * u), (log(x), y / x), y, v)
+    [Eq(y(x), x*(C1 + C2*log(x)))]
+    >>> back_transform(ParametricSolution(p, p, p**2), (y, x), y, v)
     [ParametricSolution(parameter=p, x=p**2, y=p)]
     """
-    return _through(curve, sigma, rho, y.args[0], plain_symbol(y))
+    if isinstance(solutions, Eq | ParametricSolution):
+        solutions = [solutions]
+    x, u = y.args[0], v.args[0]
+    ys, V = plain_symbol(y), Dummy("v")
+    sigma, rho = (e.xreplace({y: ys}) for e in transformation)
+    result: list[Solution] = []
+    for s in solutions:
+        if isinstance(s, ParametricSolution):
+            result.extend(_through(s, sigma, rho, x, ys))
+            continue
+        relation = s.xreplace({v: V}).xreplace({u: sigma, V: rho}).xreplace({ys: y})
+        result.append(_explicit(relation, y))
+    return result
 
 
 def _through(

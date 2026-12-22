@@ -455,6 +455,23 @@ gives up:
     >>> print(differential_invariants((0, Symbol("y")), y, x, 1))
     [x, Derivative(y(x), x)/y(x)]
 
+### Point transformations of an ODE
+
+`transform_ode` rewrites an ODE in new variables u = σ(x, y), v = ρ(x, y), and
+`back_transform` takes the solutions of the new ODE back to x and y (MathLie's
+`CanonicalRepresentation` and `BackTrafoCanonical`). In the canonical coordinates of the
+scaling, Euler's equation becomes v'' = 0:
+
+    >>> from delierium import back_transform, integrate_ode, transform_ode
+    >>> (r,), s = canonical_coordinates((x, Symbol("y")), [x, Symbol("y")])
+    >>> u = Symbol("u")
+    >>> v = Function("v")(u)
+    >>> euler = x**2 * diff(y, x, 2) - x * diff(y, x) + y
+    >>> print(transform_ode(euler, y, (s, r), v))
+    Derivative(v(u), (u, 2))
+    >>> print(back_transform(integrate_ode(diff(v, u, 2), v, u), (s, r), y, v))
+    [Eq(y(x), x*(C1 + C2*log(x)))]
+
 ### Similarity reduction
 
 `similarity_reduction` reduces a PDE (or a system) by a given generator: the invariant
@@ -669,6 +686,7 @@ The public interface is what `delierium` exports; `help(delierium)` lists it:
 * canonical forms of second and third order ODEs (Schwarz ch. 6; all second order classes,
   third order S^3_1, S^3_{2,1}, S^3_{2,2}, S^3_{4,5}, S^3_6, S^3_7):
   `canonical_form`, `CanonicalForm`
+* point transformations of an ODE: `transform_ode`, `back_transform`
 * integration of ODEs: `integrate_ode`, `lie_solve`, `ParametricSolution`, `reduce_order`,
   `OrderReduction`
 * optimal systems (experimental): `optimal_system`, `OptimalSystem`, `adjoint_matrix`,
