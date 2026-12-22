@@ -188,6 +188,7 @@ class LieSymmetries:  # pylint: disable=too-many-instance-attributes
         functions: Sequence[Expr] | None = None,
         trace: bool | int = False,
         steps: Sequence[Step] | None = None,
+        linearize: bool = False,
     ) -> list[tuple[Expr, ...]]:
         """Generators of the symmetry algebra, each a tuple with one component
         per coordinate, by solve_determining_equations on the Janet basis
@@ -197,7 +198,9 @@ class LieSymmetries:  # pylint: disable=too-many-instance-attributes
         functions, by default log, sqrt, exp of them). All of them if as
         many as the dimension are found (complete()); for an infinite
         algebra the ones of this form. trace (1 or True) prints every step,
-        2 also their details.
+        2 also their details. For y'' = F with 8 generators of which fewer are
+        found, the rest by linearization; linearize: also by the transformation
+        to v'' = 0 of the canonical form, which may take minutes (#175).
 
         >>> from sympy import Function, Symbol
         >>> x = Symbol("x")
@@ -206,7 +209,7 @@ class LieSymmetries:  # pylint: disable=too-many-instance-attributes
         >>> s.generators()
         [(1, 0), (-x, y)]
         """
-        key = (max_degree, None if functions is None else tuple(functions))
+        key = (max_degree, None if functions is None else tuple(functions), linearize)
         if key not in self._generators or trace or steps is not None:
             result = solve_determining_equations(
                 self.determining_equations,
@@ -227,20 +230,33 @@ class LieSymmetries:  # pylint: disable=too-many-instance-attributes
                 and len(self.equations) == 1
                 and len(self.independent) == 1
             ):
-                result = self._linearized(result)
+                result = self._linearized(result, linearize)
             self._generators[key] = result
         return self._generators[key]
 
-    def _linearized(self, generators: list[tuple[Expr, ...]]) -> list[tuple[Expr, ...]]:
-        """All 8 generators of a second-order ODE by generators_by_linearization
-        if it finds them and they are symmetries; else the generators."""
+    def _linearized(
+        self, generators: list[tuple[Expr, ...]], canonical: bool
+    ) -> list[tuple[Expr, ...]]:
+        """All 8 generators of a second-order ODE by generators_by_linearization,
+        else (canonical) by the transformation to v'' = 0 of its canonical form
+        (S^2_8, Theorem 6.14), if they are symmetries; else the generators (#175)."""
         # pylint: disable-next=import-outside-toplevel,cyclic-import
-        from delierium.linearization import generators_by_linearization
+        from delierium.canonical_forms import canonical_form
 
-        found = generators_by_linearization(
-            self.equations[0], self.dependent[0], self.independent[0], generators
-        )
-        if found is None or not all(self.verify(found)):
+        # pylint: disable-next=import-outside-toplevel,cyclic-import
+        from delierium.linearization import generators_by_linearization, sl3_back
+
+        ode, y, x = self.equations[0], self.dependent[0], self.independent[0]
+        found = generators_by_linearization(ode, y, x, generators)
+        if found is None:
+            if not canonical:
+                return generators
+            try:
+                form = canonical_form(ode, y, self)
+            except NotImplementedError:
+                return generators
+            found = sl3_back(form.sigma, form.rho, x, self.coordinates[1])
+        if not all(self.verify(found)):
             return generators
         return [tuple(g) for g in found]
 

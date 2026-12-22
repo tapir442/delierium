@@ -145,3 +145,16 @@ def test_kamke_6_193_completed_by_linearization():
     s = lie_symmetries(ode, y, x)
     generators = s.generators()
     assert s.complete(generators) and all(s.verify(generators))
+
+
+@pytest.mark.slow
+def test_completed_by_the_canonical_form():
+    """#175: Hydon Example 4.1, y'' = (3/x - 2 x) y' + 4 y: the solver finds
+    (0, y), (0, x**2 - 1), no commuting pair X2 = rho X1; with linearize the
+    transformation to v'' = 0 of its canonical form gives all 8."""
+    x = Symbol("x")
+    y = Function("y")(x)
+    s = lie_symmetries(y.diff(x, 2) - (3 / x - 2 * x) * y.diff(x) - 4 * y, y, x)
+    assert len(s.generators()) == 2
+    generators = s.generators(linearize=True)
+    assert s.complete(generators) and all(s.verify(generators))

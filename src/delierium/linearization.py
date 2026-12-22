@@ -240,13 +240,26 @@ def generators_by_linearization(
     if f is None:
         return None
     v = u - integrate(integrate(f, T), T).subs(T, rho)
+    return sl3_back(rho, v, x, Y)
+
+
+def sl3_back(sigma: Expr, rho: Expr, x: Symbol, y: Symbol) -> list[tuple[Expr, Expr]]:
+    """The 8 generators of v'' = 0 (u = sigma(x, y), v = rho(x, y)) in x and y.
+
+    >>> from sympy import symbols
+    >>> x, y = symbols("x y")
+    >>> sl3_back(y, x, x, y)[:3]
+    [(1, 0), (y, 0), (x, 0)]
+    """
     t_, v_ = Dummy("t"), Dummy("v")
     sl3 = [(S.Zero, S.One), (S.Zero, t_), (S.Zero, v_), (S.One, S.Zero), (t_, S.Zero),
            (v_, S.Zero), (t_**2, t_ * v_), (t_ * v_, v_**2)]  # fmt: skip
-    inverse_jacobian = Matrix([[diff(rho, x), diff(rho, Y)], [diff(v, x), diff(v, Y)]]).inv()
+    inverse_jacobian = Matrix(
+        [[diff(sigma, x), diff(sigma, y)], [diff(rho, x), diff(rho, y)]]
+    ).inv()
     back = []
     for g in sl3:
-        c = inverse_jacobian * Matrix([e.subs({t_: rho, v_: v}) for e in g])
+        c = inverse_jacobian * Matrix([e.subs({t_: sigma, v_: rho}) for e in g])
         back.append((cancel(c[0]), cancel(c[1])))
     return back
 
