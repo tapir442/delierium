@@ -47,6 +47,7 @@ from more_itertools import unique_everseen
 from sympy import (
     Derivative,
     Dummy,
+    Eq,
     Expr,
     Function,
     I,
@@ -163,7 +164,7 @@ def canonical_form(ode: Expr, y: Expr, symmetries: "LieSymmetries | None" = None
     u = Symbol("u")
     v = Function("v")(u)  # pylint: disable=not-callable
     # d/dv is a symmetry of the canonical forms of these classes
-    return CanonicalForm(cls, sigma, rho, transform_ode(ode, y, (sigma, rho), v, ys, True))
+    return CanonicalForm(cls, sigma, rho, _transform_ode(ode, y, (sigma, rho), v, ys, True))
 
 
 def _three_parameters(ode: Expr, y: Expr, s: "LieSymmetries", cls: str) -> CanonicalForm:
@@ -188,7 +189,7 @@ def _three_parameters(ode: Expr, y: Expr, s: "LieSymmetries", cls: str) -> Canon
         for sigma, rho in alternatives:
             if simplify(sigma.diff(x) * rho.diff(ys) - sigma.diff(ys) * rho.diff(x)) == 0:
                 continue
-            equation = transform_ode(ode, y, (sigma, rho), v, ys, True)
+            equation = _transform_ode(ode, y, (sigma, rho), v, ys, True)
             if equation is not None and _is_canonical(equation, v, c):
                 return CanonicalForm(cls, sigma, rho, equation)
     raise NotImplementedError(
@@ -196,7 +197,43 @@ def _three_parameters(ode: Expr, y: Expr, s: "LieSymmetries", cls: str) -> Canon
     )
 
 
-def transform_ode(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+def transform_ode(ode: Expr | Eq, y: Expr, transformation: tuple[Expr, Expr], v: Expr) -> Expr:
+    """The ODE in y(x) after the point transformation u = sigma(x, y), v = rho(x, y)
+    (transformation = (sigma, rho), written in x and y(x) or a symbol named like
+    y), as an expression (= 0) in v = v(u), solved for the highest derivative
+    and without factors free of the derivatives (MathLie's
+    CanonicalRepresentation, #192). With canonical coordinates of a
+    symmetry the result does not depend on v; back_transform takes its
+    solutions back. NotImplementedError if the ODE cannot be solved for its
+    highest derivative or the transformation not for x and y.
+
+    Euler's equation in the canonical coordinates of the scaling
+    (x, y) -> (lambda x, lambda y):
+
+    >>> from sympy import Function, log, symbols
+    >>> x, u = symbols("x u")
+    >>> y, v = Function("y")(x), Function("v")(u)
+    >>> transform_ode(x**2 * y.diff(x, 2) - x * y.diff(x) + y, y, (log(x), y / x), v)
+    Derivative(v(u), (u, 2))
+
+    A Bernoulli equation, linear in v = 1/y:
+
+    >>> transform_ode(y.diff(x) - y - x * y**2, y, (x, 1 / y), v)
+    u + v(u) + Derivative(v(u), u)
+    """
+    if isinstance(ode, Eq):
+        ode = ode.lhs - ode.rhs
+    ys = Symbol(y.func.__name__)
+    sigma, rho = (e.xreplace({y: ys}) for e in transformation)
+    result = _transform_ode(ode, y, (sigma, rho), v, ys)
+    if result is None:
+        raise NotImplementedError(
+            f"{ode} not solved for its highest derivative or u = {sigma}, v = {rho} not for x, y"
+        )
+    return result
+
+
+def _transform_ode(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     ode: Expr,
     y: Expr,
     transformation: tuple[Expr, Expr],
@@ -204,7 +241,7 @@ def transform_ode(  # pylint: disable=too-many-arguments,too-many-positional-arg
     y_symbol: Symbol | None = None,
     translation: bool = False,
 ) -> Expr | None:
-    """The ode of order n >= 2 (= 0, solved for the highest derivative) in y(x)
+    """The ode of order n >= 1 (= 0, solved for the highest derivative) in y(x)
     after u = sigma(x, y), v = rho(x, y) (transformation = (sigma, rho), in x and
     a symbol for y: y_symbol, by default named like the function), as an
     expression (= 0) in v = v(u) without factors free of the derivatives. None
@@ -215,9 +252,9 @@ def transform_ode(  # pylint: disable=too-many-arguments,too-many-positional-arg
     >>> from sympy import Function, symbols
     >>> x, ys, u = symbols("x y u")
     >>> y, v = Function("y")(x), Function("v")(u)
-    >>> transform_ode(y.diff(x, 2) - y.diff(x), y, (ys, x), v)  # x and y exchanged
+    >>> _transform_ode(y.diff(x, 2) - y.diff(x), y, (ys, x), v)  # x and y exchanged
     Derivative(v(u), u)**2 + Derivative(v(u), (u, 2))
-    >>> transform_ode(y.diff(x, 3), y, (ys, x), v)
+    >>> _transform_ode(y.diff(x, 3), y, (ys, x), v)
     Derivative(v(u), u)*Derivative(v(u), (u, 3)) - 3*Derivative(v(u), (u, 2))**2
     """
     x, u = y.args[0], v.args[0]
@@ -274,16 +311,19 @@ def _highest_derivative(
     derivatives = [total(rho) / d_sigma]
     for _ in range(n - 1):
         derivatives.append(total(derivatives[-1]) / d_sigma)
-    # y', ..., y^(n-1) in terms of v', ..., v^(n-1) = ws, one after the other
-    inverse = {
-        ps[0]: (sigma.diff(x) * ws[0] - rho.diff(x)) / (rho.diff(ys) - sigma.diff(ys) * ws[0])
-    }
-    for k in range(1, n - 1):
-        solved_k = solve(derivatives[k].subs(inverse) - ws[k], ps[k])
-        if len(solved_k) != 1:
-            return None
-        inverse[ps[k]] = solved_k[0]
-    highest = derivatives[-1].subs(inverse)
+    if n == 1:
+        highest = derivatives[0].subs(ps[0], top)
+    else:
+        # y', ..., y^(n-1) in terms of v', ..., v^(n-1) = ws, one after the other
+        inverse = {
+            ps[0]: (sigma.diff(x) * ws[0] - rho.diff(x)) / (rho.diff(ys) - sigma.diff(ys) * ws[0])
+        }
+        for k in range(1, n - 1):
+            solved_k = solve(derivatives[k].subs(inverse) - ws[k], ps[k])
+            if len(solved_k) != 1:
+                return None
+            inverse[ps[k]] = solved_k[0]
+        highest = derivatives[-1].subs(inverse)
     up, vs = Dummy("u", positive=True), Dummy("v", real=True)
     points = solve([sigma - up, rho - vs], [x, ys], dict=True)
     if not points:
@@ -665,7 +705,7 @@ def _riccati_classes(ode: Expr, y: Expr, s: "LieSymmetries", cls: str) -> Canoni
     for sigma, rho in alternatives:
         if simplify(sigma.diff(x) * rho.diff(ys) - sigma.diff(ys) * rho.diff(x)) == 0:
             continue
-        equation = transform_ode(ode, y, (sigma, rho), v, ys)
+        equation = _transform_ode(ode, y, (sigma, rho), v, ys)
         if equation is not None and _is_canonical_riccati(equation, v, cls):
             return CanonicalForm(cls, sigma, rho, equation)
     raise NotImplementedError(
@@ -823,7 +863,7 @@ def _projective(ode: Expr, y: Expr, ys: Symbol) -> CanonicalForm:
     for sigma, rho in _projective_candidates(solutions, system, w, x, ys):
         if simplify(sigma.diff(x) * rho.diff(ys) - sigma.diff(ys) * rho.diff(x)) == 0:
             continue
-        equation = transform_ode(ode, y, (sigma, rho), v, ys)
+        equation = _transform_ode(ode, y, (sigma, rho), v, ys)
         if equation is not None and equation.subs(Derivative(v, (u, 2)), 0) == 0:
             return CanonicalForm("S^2_8", sigma, rho, equation)
     raise NotImplementedError(f"no transformation to v'' = 0 from the solutions {solutions}")
@@ -948,7 +988,7 @@ def _linear_third_order(ode: Expr, y: Expr, s: "LieSymmetries") -> CanonicalForm
     rho = _s45_rho(c, X, Y)
     u = Symbol("u")
     v = Function("v")(u)  # pylint: disable=not-callable
-    equation = transform_ode(ode, y, (X, rho), v, ys)
+    equation = _transform_ode(ode, y, (X, rho), v, ys)
     if equation is None or not _is_linear_normal_form(equation, v):
         raise NotImplementedError(f"no canonical form from sigma = {X}, rho = {rho}: {equation}")
     return CanonicalForm("S^3_{4,5}", X, rho, equation)
@@ -1048,7 +1088,7 @@ def _seven(ode: Expr, y: Expr, ys: Symbol) -> CanonicalForm:
                 rho.as_independent(x, ys, as_Add=False)[1],
             )
             for pair in unique_everseen([stripped, (sigma, rho)]):
-                equation = transform_ode(ode, y, pair, v, ys)
+                equation = _transform_ode(ode, y, pair, v, ys)
                 if equation is not None and equation.subs(Derivative(v, (u, 3)), 0) == 0:
                     return CanonicalForm("S^3_7", pair[0], pair[1], equation)
     raise NotImplementedError("no transformation to v''' = 0 found")
@@ -1186,7 +1226,7 @@ def _six(ode: Expr, y: Expr, ys: Symbol) -> CanonicalForm:
     for sigma, rho in _six_candidates(_six_coefficients(ode, y, ys), x, ys):
         if simplify(sigma.diff(x) * rho.diff(ys) - sigma.diff(ys) * rho.diff(x)) == 0:
             continue
-        equation = transform_ode(ode, y, (sigma, rho), v, ys)
+        equation = _transform_ode(ode, y, (sigma, rho), v, ys)
         if equation is not None and _is_schwarzian(equation, v):
             return CanonicalForm("S^3_6", sigma, rho, equation)
     raise NotImplementedError("no transformation to v' v''' - 3/2 v''**2 = 0 found")
@@ -1316,7 +1356,7 @@ def _five(ode: Expr, y: Expr, ys: Symbol, cls: str) -> CanonicalForm:
             sigma = logcombine(_tidy(integrate(derivative, x)), force=True)
             rho = _tidy(weight * exp((value + 1) * sigma / 3) * derivative)
             try:
-                equation = transform_ode(ode, y, (sigma, rho), v, ys)
+                equation = _transform_ode(ode, y, (sigma, rho), v, ys)
             except (NotImplementedError, IndexError):  # IndexError: SymPy
                 continue
             if equation is not None and _is_constant_linear(equation, v, value):
