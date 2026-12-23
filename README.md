@@ -596,6 +596,15 @@ smallest operator with the solutions of both), `rational_solutions` and `right_f
     >>> print([F.ode(y) for F in LinearOperator((-1 - x**2, 0, 1), x).right_factors()])
     [-x*y(x) + Derivative(y(x), x)]
 
+`loewy` decomposes an operator of order 1, 2 or 3 into its Loewy components, each the
+`lclm` of irreducible operators; here (D + 1) o (D^2 - x), with Airy's operator:
+
+    >>> airy = LinearOperator((-x, 0, 1), x)
+    >>> for factors in (LinearOperator((1, 1), x) * airy).loewy():
+    ...     print([F.ode(y) for F in factors])
+    [y(x) + Derivative(y(x), x)]
+    [-x*y(x) + Derivative(y(x), (x, 2))]
+
 ### Optimal systems (experimental)
 
 `optimal_system` lists one generator of every class of one-dimensional subalgebras under the

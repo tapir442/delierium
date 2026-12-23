@@ -74,6 +74,7 @@ from sympy import (
     Matrix,
     Piecewise,
     Poly,
+    Pow,
     S,
     Symbol,
     Tuple,
@@ -819,7 +820,29 @@ def _attempts(g: Expr, t: Symbol) -> list[tuple[dict[str, bool], Expr]]:
     if (g := simplify(g)).count_ops() > _LARGE:
         return []
     attempts: list[tuple[dict[str, bool], Expr]] = [({"manual": True}, g), ({"risch": True}, g)]
-    return [*attempts, ({}, g)] if g.count_ops() <= _SMALL else attempts
+    if g.count_ops() > _SMALL or _root_of_symbolic_power(g, t):
+        return attempts
+    return [*attempts, ({}, g)]
+
+
+def _root_of_symbolic_power(g: Expr, t: Symbol) -> bool:
+    """Whether g has a root of a sum with t**a written exp(a log(t)), a not a
+    number: integrate's heuristic method takes hours there (PZ 3.2.4.17).
+
+    >>> from sympy import exp, log, sqrt, symbols
+    >>> t, a = symbols("t a")
+    >>> _root_of_symbolic_power(1 / sqrt(t * exp(a * log(t)) - 1), t)
+    True
+    >>> _root_of_symbolic_power(1 / sqrt(t * exp(2 * t) - 1), t)
+    False
+    """
+    return any(
+        e.args[0].has(log(t)) and e.args[0].free_symbols - {t}
+        for root in g.atoms(Pow)
+        if not root.exp.is_integer
+        for total in root.base.atoms(Add)
+        for e in total.atoms(exp)
+    )
 
 
 def _differentiates_to(F: Expr, f: Expr, t: Symbol) -> bool:

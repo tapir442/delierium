@@ -58,7 +58,10 @@ variable makes them rational in t, solved as above. Last, A + B cos(2 c x)
 (sin, cosh) in the normal form: Mathieu functions. Order n > 2: an exponential
 solution y1 = exp(int w dx), w = k b with b from the coefficients as for
 Riccati equations, and y = y1 u turns the equation into a linear one of
-order n - 1 in u' (reduction of order), solved the same way.
+order n - 1 in u' (reduction of order), solved the same way. With
+coefficients rational in x the exponential solutions are complete: the
+first-order right factors of the operator (linear_operators, #23); an
+operator of order 3 without them may have a right factor of order 2.
 """
 
 import random
@@ -135,6 +138,7 @@ from sympy.functions.elementary.trigonometric import TrigonometricFunction
 from delierium import abel_table as table
 from delierium.abel_table import TABLE
 from delierium.helpers import numeric_value, numerically_zero
+from delierium.linear_operators import LinearOperator
 
 
 def riccati_coefficients(rhs: Expr, w: Symbol) -> tuple[Expr, Expr, Expr] | None:
@@ -1634,7 +1638,68 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
         if R == 0:
             return Eq(y, Add(*(c * b for c, b in zip(constants, basis, strict=True))))
         known = [cancel(b.diff(x) / b) for b in basis]
-    return _reduced_solution(a, R, x, y, constants, quadrature, known)
+    solution = _reduced_solution(a, R, x, y, constants, quadrature, known)
+    if solution is None:
+        solution = _solution_by_right_factors(a, R, x, y, constants, quadrature)
+    return solution
+
+
+def _rational_operator(a: Sequence[Expr], x: Symbol) -> LinearOperator | None:
+    """D^n + sum a_k D^k if the a_k are rational in x, else None."""
+    if not all(c.is_rational_function(x) for c in a):
+        return None
+    return LinearOperator((*a, S.One), x)
+
+
+def _right_factors(L: LinearOperator) -> list[LinearOperator]:
+    """L.right_factors(), [] where that fails (too many combinations, or SymPy
+    does not see that a coefficient with radicals is 0)."""
+    try:
+        return L.right_factors()
+    except (NotImplementedError, ArithmeticError, PolynomialError):
+        return []
+
+
+def _solution_by_right_factors(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    a: Sequence[Expr],
+    R: Expr,
+    x: Symbol,
+    y: Expr,
+    constants: Sequence[Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Eq | None:
+    """linear_solution for order >= 3 and coefficients rational in x: by the
+    first-order right factors; for order 3 and R = 0 by the irreducible right
+    factor M of order 2, L = (D - v) M: solutions y1, y2 of M y = 0 and y3 of
+    M y = exp(int v dx), by variation of the constants.
+
+    >>> from sympy import Function, integrate, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> c = symbols("C1:4")
+    >>> solution = _solution_by_right_factors([-S.One, -x, S.Zero], S.Zero, x, y, c, integrate)
+    >>> solution.rhs.coeff(c[0])  # y'' = x y
+    sqrt(x)*besselj(1/3, 2*I*x**(3/2)/3)
+    >>> _solution_by_right_factors([-2 * S.One, -4 * x, S.Zero], S.Zero, x, y, c, integrate)
+    """
+    L = _rational_operator(a, x)
+    if L is None:
+        return None
+    if factors := _right_factors(L):
+        known = [-f.coefficients[0] for f in factors]
+        return _reduced_solution(a, R, x, y, constants, quadrature, known)
+    if R != 0 or not (second := L.second_order_right_factors()):
+        return None
+    M = second[0]
+    two = linear_solution(M.coefficients[:2], S.Zero, x, y, constants[:2], quadrature)
+    if two is None:
+        return None
+    y1, y2 = (two.rhs.subs({c: int(c == d) for c in constants[:2]}) for d in constants[:2])
+    v = -L.divmod_right(M)[0].coefficients[0]
+    # exp(int v dx) over the Wronskian of y1 and y2, up to a constant factor
+    g = _exp_integral(v + M.coefficients[1], x, quadrature)
+    y3 = y2 * quadrature(simplify(y1 * g), x) - y1 * quadrature(simplify(y2 * g), x)
+    return Eq(y, constants[0] * y1 + constants[1] * y2 + constants[2] * y3)
 
 
 def _reduced_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
@@ -1703,6 +1768,13 @@ def _linear_second_order(  # pylint: disable=too-many-arguments,too-many-positio
         ) is not None:
             return solution
     solution = _second_solution(coefficients, x, y, constants, quadrature)
+    if (
+        solution is None
+        and (L := _rational_operator((coefficients[1], coefficients[0]), x))
+        and (factors := _right_factors(L))
+    ):
+        w0 = -factors[0].coefficients[0]
+        solution = linear_second_solution(coefficients, x, y, constants, quadrature, w0)
     if solution is None:
         solution = changed_variable_solution(coefficients, x, y, constants, quadrature)
     if solution is None and coefficients[2] == 0:
