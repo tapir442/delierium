@@ -1669,9 +1669,10 @@ def _solution_by_right_factors(  # pylint: disable=too-many-arguments,too-many-p
     quadrature: Callable[[Expr, Symbol], Expr],
 ) -> Eq | None:
     """linear_solution for order >= 3 and coefficients rational in x: by the
-    first-order right factors; for order 3 and R = 0 by the irreducible right
-    factor M of order 2, L = (D - v) M: solutions y1, y2 of M y = 0 and y3 of
-    M y = exp(int v dx), by variation of the constants.
+    first-order right factors D - w (for R = 0 and n of them the basis exp(int
+    w dx)); for order 3 and R = 0 by the irreducible right factor M of order
+    2, L = (D - v) M: solutions y1, y2 of M y = 0 and y3 of M y = exp(int v
+    dx), by variation of the constants.
 
     >>> from sympy import Function, integrate, symbols
     >>> x = symbols("x")
@@ -1687,6 +1688,10 @@ def _solution_by_right_factors(  # pylint: disable=too-many-arguments,too-many-p
         return None
     if factors := _right_factors(L):
         known = [-f.coefficients[0] for f in factors]
+        if R == 0 and len(known) == len(a):
+            # their solutions are linearly independent (right_factors)
+            basis = (_exp_integral(w, x, quadrature) for w in known)
+            return Eq(y, Add(*(c * b for c, b in zip(constants, basis, strict=True))))
         return _reduced_solution(a, R, x, y, constants, quadrature, known)
     if R != 0 or not (second := L.second_order_right_factors()):
         return None

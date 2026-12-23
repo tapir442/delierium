@@ -14,6 +14,7 @@ from sympy import (
     exp,
     integrate,
     ode_order,
+    simplify,
     sin,
     sinh,
     symbols,
@@ -514,3 +515,15 @@ def test_by_first_integral(number):
     for solution in solutions:
         assert len(constants(solution)) == order
         assert residual(ode, solution, order)
+
+
+def test_linear_basis_by_right_factors():
+    # PZ 4.1.2.49: x y^(4) + 4 y^(3) + a x y = 0, y = exp(k x)/x, k**4 = -a
+    a = symbols("a")
+    C = symbols("C1:5")
+    solution = linear_solution([a, S.Zero, S.Zero, 4 / x], S.Zero, x, y, C, integrate)
+    assert not solution.rhs.has(Integral)
+    for c in C:
+        b = solution.rhs.coeff(c)
+        assert b != 0
+        assert simplify(x * b.diff(x, 4) + 4 * b.diff(x, 3) + a * x * b) == 0
