@@ -583,8 +583,9 @@ With parameters the systems contain the conditions under which the ODE is linear
 
 `LinearOperator` holds L = a_0 + a_1 D + ... + a_n D^n with coefficients rational in x:
 products (composition), right division, `gcrd` (the common solutions), `lclm` (the
-smallest operator with the solutions of both) and `rational_solutions` (Schwarz,
-Algorithms 2.1, 2.9, 2.10):
+smallest operator with the solutions of both), `rational_solutions` and `right_factors`
+(the D - w, w rational, of the solutions y = exp(int w dx)) (Schwarz, Algorithms 2.1,
+2.2, 2.9, 2.10):
 
     >>> from delierium import LinearOperator
     >>> L = LinearOperator.from_ode(x**2 * diff(y, x, 2) - 2 * y, y)
@@ -592,6 +593,8 @@ Algorithms 2.1, 2.9, 2.10):
     [1/x, x**2]
     >>> print(LinearOperator((-1, 1), x).lclm(LinearOperator((-1 / x, 1), x)).ode(y))
     -x*Derivative(y(x), x)/(x - 1) + Derivative(y(x), (x, 2)) + y(x)/(x - 1)
+    >>> print([F.ode(y) for F in LinearOperator((-1 - x**2, 0, 1), x).right_factors()])
+    [-x*y(x) + Derivative(y(x), x)]
 
 ### Optimal systems (experimental)
 

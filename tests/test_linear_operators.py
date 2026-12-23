@@ -1,7 +1,8 @@
 """Ordinary linear differential operators (#23)."""
 
 import pytest
-from sympy import Function, Symbol, cancel, exp, simplify, sin, symbols
+from sympy import Function, Symbol, cancel, exp, simplify, sin, sqrt, symbols
+from sympy.solvers.ode.riccati import solve_riccati
 
 from delierium import LinearOperator
 
@@ -107,3 +108,79 @@ def test_rational_solutions_from_lclm():
     assert len(solutions) == 2
     assert L(1 / x) == 0
     assert L(x**2) == 0
+
+
+def _first(w):
+    return _op(-w, 1)
+
+
+def _logarithmic(L):
+    return {cancel(-f.coefficients[0]) for f in L.right_factors()}
+
+
+@pytest.mark.parametrize(
+    ("L", "expected"),
+    [
+        (_op(-x, 0, 1), set()),  # Airy
+        (_op(x**2 - 1, x, x**2), set()),  # Bessel, order 1
+        (_op(-1 - x**2, 0, 1), {x}),
+        (_op(0, 0, 0, 1), {0, 1 / x, 2 / x}),
+        (_op(-a * (a - 1), 0, x**2), {a / x, (1 - a) / x}),
+        (_op(-2, 0, 1), {sqrt(2), -sqrt(2)}),
+        (_op(1, 1, 0, 1), set()),  # constants of degree 3: documented limit
+        (_op(5), set()),
+    ],
+)
+def test_right_factors(L, expected):
+    found = _logarithmic(L)
+    assert len(found) == len(expected)
+    assert all(any(simplify(w - e) == 0 for e in expected) for w in found)
+
+
+@pytest.mark.parametrize(
+    "ws",
+    [
+        (1 / x, 1, x),
+        (1 / x**2, a / x + b / (x - 1)),  # apparent singularities with parameters
+        (1 / (2 * (x - sqrt(2))), 0),  # different exponents at conjugate poles
+        (a / (x**2 - 2), x),
+        (3 * x**2 / (x**3 - 2), 1),
+        ((3 * x**2 + 1) / (2 * (x**3 + x + 1)), 1),
+        (sqrt(2) / x, sqrt(2) / x + 1),
+    ],
+)
+def test_right_factors_of_lclm(ws):
+    L = _first(ws[0])
+    for w in ws[1:]:
+        L = L.lclm(_first(w))
+    found = _logarithmic(L)
+    assert len(found) == len(ws)
+    assert all(any(simplify(w - f) == 0 for f in found) for w in ws)
+
+
+@pytest.mark.parametrize("w", [x + 1 / (x - 1), 2 / x**2 + x**2, a / x, 1 / x**3 - 1 / x])
+def test_right_factors_of_products(w):
+    L = _first(1 / x**2) * _first(w)
+    found = L.right_factors()
+    assert any(simplify(f.coefficients[0] + w) == 0 for f in found)
+    assert all(L.divmod_right(f)[1].is_zero() for f in found)
+
+
+@pytest.mark.parametrize(("p", "q"), [(2 + 1 / x, -4 / x**2), (0, -2 / x**2)])
+def test_right_factors_against_solve_riccati(p, q):
+    # w' = -q - p w - w**2; SymPy finds only some of the solutions (none for (-2 x, 6))
+    w = Function("w")(x)
+    expected = [e.rhs for e in solve_riccati(w, x, cancel(-q), cancel(-p), cancel(-1))]
+    L = _op(q, p, 1)
+    found = _logarithmic(L)
+    assert expected
+    for r in expected:
+        assert L.divmod_right(_first(r))[1].is_zero()
+    assert found
+
+
+def test_right_factors_errors():
+    with pytest.raises(ValueError, match="zero operator"):
+        _op(0).right_factors()
+    with pytest.raises(NotImplementedError, match="combinations"):
+        _op(-1, 0, 1).right_factors(limit=1)
