@@ -184,3 +184,52 @@ def test_right_factors_errors():
         _op(0).right_factors()
     with pytest.raises(NotImplementedError, match="combinations"):
         _op(-1, 0, 1).right_factors(limit=1)
+
+
+AIRY = _op(-x, 0, 1)
+
+
+def _product(L):
+    P = _op(1)
+    for factors in L.loewy():
+        component = factors[0]
+        for f in factors[1:]:
+            component = component.lclm(f)
+        P = P * component
+    return P
+
+
+@pytest.mark.parametrize("L", OPERATORS)
+@pytest.mark.parametrize("M", OPERATORS)
+def test_adjoint(L, M):
+    assert L.adjoint().adjoint() == L
+    assert (L * M).adjoint() == M.adjoint() * L.adjoint()
+
+
+@pytest.mark.parametrize(
+    ("L", "orders"),
+    [
+        (_first(a), [[1]]),
+        (AIRY, [[2]]),
+        (_first(1) * _first(1), [[1, 1]]),  # exp(x), x exp(x): equivalent factors
+        (_op(-1, 2 - x, 1), [[1], [1]]),
+        (_op(-2, -4 * x, 0, 1), [[3]]),  # symmetric square of Airy
+        (_first(-1) * AIRY, [[1], [2]]),
+        (AIRY * _first(1 / x), [[2], [1]]),
+        (AIRY.lclm(_first(1)), [[1, 2]]),
+        (_first(x) * _first(1 / x) * _first(1), [[1], [1, 1]]),
+        (_first(1 / x).lclm(_first(x)) * _first(x**2), [[1, 1], [1]]),
+        (_first(a / x) * _first(b) * _first(x), [[1], [1], [1]]),
+        (_op(0, 0, 0, 1), [[1, 1, 1]]),
+    ],
+)
+def test_loewy(L, orders):
+    assert [[f.order for f in factors] for factors in L.loewy()] == orders
+    assert all(simplify(c) == 0 for c in (_product(L) - L.monic()).coefficients)
+
+
+def test_loewy_order():
+    with pytest.raises(NotImplementedError, match="order 4"):
+        _op(0, 0, 0, 0, 1).loewy()
+    with pytest.raises(NotImplementedError, match="order 0"):
+        _op(1).loewy()

@@ -41,7 +41,8 @@ The public interface is what this package exports (``from delierium import
   differential Thomas decomposition), generators_by_linearization (all 8
   generators of y'' = F from a commuting pair among some of them)
 * linear differential operators: LinearOperator (product, right division,
-  gcrd, lclm, rational solutions, first-order right factors)
+  gcrd, lclm, rational solutions, right factors,
+  Loewy decomposition)
 * first-order ODEs and systems: inherited_symmetries (finitely many point
   symmetries from the differentiated equations, Sinkala's method)
 * rankings: Context, Mgrevlex, Mgrlex, Mlex

@@ -18,6 +18,11 @@ Algorithmic Lie Theory for Solving Ordinary Differential Equations, chapter 2.
   (indicial equation) of a solution y = exp(int w dx); for each combination
   w0 of them the polynomial solutions u of the equation of y = exp(int w0 dx) u,
   w = w0 + u'/u
+* loewy: the Loewy decomposition for the orders 1 to 3 (Schwarz, Loewy
+  Decomposition of Linear Differential Equations, 2012, chapter 2): L is the
+  product of its Loewy components, each the lclm of irreducible operators,
+  the rightmost one of all irreducible right factors. Those of order 2 of an
+  operator of order 3 come from the first-order right factors of the adjoint
 
 The coefficients are kept as cancelled rational functions.
 """
@@ -352,10 +357,80 @@ class LinearOperator:
             for u in _solutions_over(reduced, S.One, _degree_bound(a, Dummy("m"))):
                 factors.append(LinearOperator((-(w0 + diff(u, x) / u), 1), x))
         for factor in factors:
-            remainder = self.divmod_right(factor)[1]
-            if any(simplify(c) != 0 for c in remainder.coefficients):
+            if not _is_zero(self.divmod_right(factor)[1]):
                 raise ArithmeticError(f"{factor} does not divide {self}")
         return sorted(factors, key=lambda f: str(f.coefficients))
+
+    def adjoint(self) -> LinearOperator:
+        """The adjoint, sum of (-D)^k a_k: (L M)* = M* L*, L** = L.
+
+        >>> from sympy import symbols
+        >>> x = symbols("x")
+        >>> LinearOperator((0, x), x).adjoint()  # -D x = -x D - 1
+        LinearOperator(coefficients=(-1, -x), x=x)
+        """
+        result = LinearOperator((0,), self.x)
+        power = LinearOperator((1,), self.x)
+        for a in self.coefficients:
+            result += power * LinearOperator((a,), self.x)
+            power = LinearOperator((0, -1), self.x) * power
+        return result
+
+    def loewy(self) -> list[list[LinearOperator]]:
+        """The Loewy decomposition of an operator of order 1, 2 or 3: lists
+        F_1, ..., F_m of monic irreducible operators with L = a_n lclm(F_1)
+        ... lclm(F_m), F_m for all irreducible right factors of L, F_(m-1)
+        for those of the quotient, and so on.
+
+        Irreducible as far as right_factors finds the factors: see its
+        limits on constants. NotImplementedError for higher orders.
+
+        >>> from sympy import symbols
+        >>> x = symbols("x")
+        >>> for factors in LinearOperator((-1, 2 - x, 1), x).loewy():
+        ...     print([f.coefficients for f in factors])
+        [(0, 1)]
+        [(2 - x, 1)]
+        """
+        if not 1 <= self.order <= 3:
+            raise NotImplementedError(f"Loewy decomposition for order {self.order}")
+        components: list[list[LinearOperator]] = []
+        rest = self.monic()
+        while rest.order > 0:
+            factors = rest.right_factors() + rest.second_order_right_factors() or [rest]
+            components.insert(0, factors)
+            component = factors[0]
+            for f in factors[1:]:
+                component = component.lclm(f)
+            rest = rest.divmod_right(component)[0]
+        return components
+
+    def second_order_right_factors(self) -> list[LinearOperator]:
+        """The irreducible right factor of order 2 of an operator of order 3,
+        [] if there is none (or for other orders): L = (D - v) M, D + v a
+        right factor of the adjoint. There is at most one: two of them have a
+        common solution, and so a common right factor of order 1.
+
+        >>> from sympy import symbols
+        >>> x = symbols("x")
+        >>> airy = LinearOperator((-x, 0, 1), x)
+        >>> (LinearOperator((1, 1), x) * airy).second_order_right_factors() == [airy]
+        True
+        """
+        if self.order != 3:
+            return []
+        L = self.monic()
+        for f in L.adjoint().right_factors():
+            left = LinearOperator((-f.coefficients[0], 1), self.x)  # D + w for f = D - w
+            M = L.adjoint().divmod_right(f)[0].adjoint().monic()
+            if not M.right_factors() and _is_zero(left * M - L):
+                return [M]
+        return []
+
+
+def _is_zero(L: LinearOperator) -> bool:
+    """Whether L = 0, with radicals in the coefficients simplified."""
+    return all(simplify(c) == 0 for c in L.coefficients)
 
 
 def _substituted(coefficients: Sequence[Expr], M: LinearOperator) -> LinearOperator:
