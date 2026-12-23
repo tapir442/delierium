@@ -24,6 +24,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 * equivalence groups ([#156](https://github.com/tapir442/delierium/issues/156)), complete symmetry groups ([#159](https://github.com/tapir442/delierium/issues/159)), mappings between equations ([#47](https://github.com/tapir442/delierium/issues/47)), boundary value problems ([#49](https://github.com/tapir442/delierium/issues/49)), stochastic ([#189](https://github.com/tapir442/delierium/issues/189)), difference ([#152](https://github.com/tapir442/delierium/issues/152)) and fractional ([#87](https://github.com/tapir442/delierium/issues/87)) equations; an experimental port to the Wolfram Language ([#230](https://github.com/tapir442/delierium/issues/230))
 
 ### Not released yet
+* `LinearOperator`: linear ODE operators with rational coefficients, product, right division, gcrd, lclm, rational solutions ([#23](https://github.com/tapir442/delierium/issues/23))
 * `LieSymmetries.generators(linearize=True)`: the rest of the 8 generators of y'' = F by the transformation to v'' = 0 of its canonical form; Hydon 4.1, Kamke 6.191, 6.192 complete (may take minutes) ([#175](https://github.com/tapir442/delierium/issues/175))
 * `transform_ode` and `back_transform`: an ODE in new variables and its solutions back, public, any order ([#192](https://github.com/tapir442/delierium/issues/192))
 * Release: the sdist as a pax tar archive (the format the sdist specification and PyPI require; uv_build writes GNU tar)

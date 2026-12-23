@@ -579,6 +579,20 @@ decomposition (Lyakhov, Gerdt, Michels 2020). y'' + y'²/y = 0 is u'' = 0 for u 
 
 With parameters the systems contain the conditions under which the ODE is linearizable.
 
+### Linear differential operators
+
+`LinearOperator` holds L = a_0 + a_1 D + ... + a_n D^n with coefficients rational in x:
+products (composition), right division, `gcrd` (the common solutions), `lclm` (the
+smallest operator with the solutions of both) and `rational_solutions` (Schwarz,
+Algorithms 2.1, 2.9, 2.10):
+
+    >>> from delierium import LinearOperator
+    >>> L = LinearOperator.from_ode(x**2 * diff(y, x, 2) - 2 * y, y)
+    >>> print(L.rational_solutions())
+    [1/x, x**2]
+    >>> print(LinearOperator((-1, 1), x).lclm(LinearOperator((-1 / x, 1), x)).ode(y))
+    -x*Derivative(y(x), x)/(x - 1) + Derivative(y(x), (x, 2)) + y(x)/(x - 1)
+
 ### Optimal systems (experimental)
 
 `optimal_system` lists one generator of every class of one-dimensional subalgebras under the
@@ -687,6 +701,7 @@ The public interface is what `delierium` exports; `help(delierium)` lists it:
   third order S^3_1, S^3_{2,1}, S^3_{2,2}, S^3_{4,5}, S^3_6, S^3_7):
   `canonical_form`, `CanonicalForm`
 * point transformations of an ODE: `transform_ode`, `back_transform`
+* linear differential operators: `LinearOperator`
 * integration of ODEs: `integrate_ode`, `lie_solve`, `ParametricSolution`, `reduce_order`,
   `OrderReduction`
 * optimal systems (experimental): `optimal_system`, `OptimalSystem`, `adjoint_matrix`,
