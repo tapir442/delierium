@@ -12,6 +12,12 @@ Algorithmic Lie Theory for Solving Ordinary Differential Equations, chapter 2.
   poles among the zeros of the leading coefficient, their orders and the
   degree from the indicial equations there and at infinity, then a linear
   system for the coefficients
+* right_factors: the right factors D - w with w rational (Algorithm 2.2: w
+  solves the Riccati equation of L), for any order: at every pole and at
+  infinity the possible principal parts of w (Newton polygon) and exponents
+  (indicial equation) of a solution y = exp(int w dx); for each combination
+  w0 of them the polynomial solutions u of the equation of y = exp(int w0 dx) u,
+  w = w0 + u'/u
 
 The coefficients are kept as cancelled rational functions.
 """
@@ -20,6 +26,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import product
+from math import prod
 from typing import Any
 
 from sympy import (
@@ -28,19 +36,25 @@ from sympy import (
     Expr,
     Mul,
     Poly,
+    Pow,
     S,
     Symbol,
     binomial,
     cancel,
+    default_sort_key,
     diff,
     expand,
+    factor_list,
     ff,
+    gcd_list,
     lcm,
     linsolve,
     roots,
+    simplify,
     sympify,
     together,
 )
+from sympy.polys.polyerrors import PolynomialError
 
 __all__ = ["LinearOperator"]
 
@@ -243,9 +257,17 @@ class LinearOperator:
     def polynomial_coefficients(self) -> tuple[Expr, ...]:
         """The coefficients times the least common multiple of their
         denominators: polynomials in x."""
-        denominators = [together(c).as_numer_denom()[1] for c in self.coefficients]
+        fractions = [together(c).as_numer_denom() for c in self.coefficients]
+        denominators = [d for _, d in fractions]
         common = lcm(denominators) if len(denominators) > 1 else denominators[0]
-        return tuple(cancel(c * common) for c in self.coefficients)
+        result = tuple(cancel(c * common) for c in self.coefficients)
+        if all(c.is_polynomial(self.x) for c in result):
+            return result
+        # radicals hide common factors: the product of the denominators
+        return tuple(
+            expand(n * Mul(*(d for j, d in enumerate(denominators) if j != k)))
+            for k, (n, _) in enumerate(fractions)
+        )
 
     def rational_solutions(self) -> list[Expr]:
         """A basis of the rational solutions of L(y) = 0 (Schwarz, Algorithm
@@ -272,24 +294,283 @@ class LinearOperator:
         degree = _degree_bound(a, m) + sum(poles.values())
         if degree < 0:
             return []
-        cs = [Dummy(f"c{k}") for k in range(degree + 1)]
-        denominator = Mul(*[(x - p) ** k for p, k in poles.items()])
-        candidate = sum((c * x**k for k, c in enumerate(cs)), S.Zero) / denominator
-        residual = Poly(
-            expand(together(self(candidate) * denominator ** (self.order + 1))).as_numer_denom()[0],
-            x,
-        )
-        solution = linsolve(residual.coeffs(), cs)
-        if not solution:
+        return _solutions_over(self, Mul(*[(x - p) ** k for p, k in poles.items()]), degree)
+
+    def twisted(self, w: Any) -> LinearOperator:
+        """The operator of u in y = exp(int w dx) u: D replaced by D + w.
+
+        >>> from sympy import symbols
+        >>> x = symbols("x")
+        >>> LinearOperator((1, -2, 1), x).twisted(1)  # y'' - 2 y' + y = 0, y = exp(x) u
+        LinearOperator(coefficients=(0, 0, 1), x=x)
+        """
+        return _substituted(self.coefficients, LinearOperator((w, 1), self.x))
+
+    def right_factors(self, limit: int = 4096) -> list[LinearOperator]:
+        """The first-order right factors D - w of L, w rational in x: L =
+        Q (D - w), y = exp(int w dx) a solution of L(y) = 0 (Schwarz,
+        Algorithm 2.2), for linearly independent solutions y. If the quotient
+        of some of these y is rational, their linear combinations give
+        further factors: D and D - 1/x (y = 1, x) for D^2, whose factors are
+        D - c/(c x + 1) and D - 1/x.
+
+        Parameters are generic. Constants (poles, principal parts, exponents)
+        are roots of polynomials whose irreducible factors are quadratic or
+        c**n = r; factors with other constants are not found (D**3 + D + 1
+        has none here), except for poles at all roots of an irreducible q of
+        higher degree, with the same exponent e: e q'/q in w.
+        NotImplementedError for more than limit combinations of the local parts.
+
+        >>> from sympy import symbols
+        >>> x = symbols("x")
+        >>> for factor in LinearOperator((-1, 0, 1), x).right_factors():  # exp(-x), exp(x)
+        ...     print(factor.coefficients)
+        (-1, 1)
+        (1, 1)
+        >>> LinearOperator((-x, 0, 1), x).right_factors()  # Airy
+        []
+        """
+        x = self.x
+        if self.is_zero():
+            raise ValueError("right factors of the zero operator")
+        if self.order == 0:
             return []
-        general = next(iter(solution))
-        free = sorted(set().union(*(e.free_symbols for e in general)) & set(cs), key=cs.index)
-        basis = []
-        for f in free:
-            values = {g: (1 if g == f else 0) for g in free}
-            numerator = sum((e.subs(values) * x**k for k, e in enumerate(general)), S.Zero)
-            basis.append(cancel(numerator / denominator))
-        return basis
+        # (w, e): y = exp(int w dx) of exponent e, for each singular point
+        local = [_at_infinity(self)]
+        for q in _irreducible_factors(self.polynomial_coefficients()[-1], x):
+            local += _at_roots(self, q)
+        if (count := prod(len(parts) for parts in local)) > limit:
+            raise NotImplementedError(f"{count} combinations of local solutions (limit {limit})")
+        factors = []
+        for combination in product(*local):
+            # u = x**N + ..., N = - (sum of all exponents)
+            if not _maybe_natural(-sum(e for _, e in combination)):
+                continue
+            w0 = sum((w for w, _ in combination), S.Zero)
+            reduced = self.twisted(w0)
+            a = [Poly(c, x) for c in reduced.polynomial_coefficients()]
+            for u in _solutions_over(reduced, S.One, _degree_bound(a, Dummy("m"))):
+                factors.append(LinearOperator((-(w0 + diff(u, x) / u), 1), x))
+        for factor in factors:
+            remainder = self.divmod_right(factor)[1]
+            if any(simplify(c) != 0 for c in remainder.coefficients):
+                raise ArithmeticError(f"{factor} does not divide {self}")
+        return sorted(factors, key=lambda f: str(f.coefficients))
+
+
+def _substituted(coefficients: Sequence[Expr], M: LinearOperator) -> LinearOperator:
+    """sum of coefficients[k] M^k."""
+    result, power = LinearOperator((0,), M.x), LinearOperator((1,), M.x)
+    for k, c in enumerate(coefficients):
+        if k:
+            power = M * power
+        result += c * power
+    return result
+
+
+def _solutions_over(L: LinearOperator, denominator: Expr, degree: int) -> list[Expr]:
+    """A basis of the solutions P/denominator, P a polynomial of at most this degree."""
+    if degree < 0:
+        return []
+    x = L.x
+    cs = [Dummy(f"c{k}") for k in range(degree + 1)]
+    candidate = sum((c * x**k for k, c in enumerate(cs)), S.Zero) / denominator
+    residual = Poly(
+        expand(together(L(candidate) * denominator ** (L.order + 1))).as_numer_denom()[0], x
+    )
+    solution = linsolve(residual.coeffs(), cs)
+    if not solution:
+        return []
+    general = next(iter(solution))
+    free = sorted(set().union(*(e.free_symbols for e in general)) & set(cs), key=cs.index)
+    basis = []
+    for f in free:
+        values = {g: (1 if g == f else 0) for g in free}
+        numerator = sum((e.subs(values) * x**k for k, e in enumerate(general)), S.Zero)
+        basis.append(cancel(numerator / denominator))
+    return basis
+
+
+def _lowest_terms(L: LinearOperator) -> dict[int, tuple[int, Expr]]:
+    """k: (v, c) with a_k = c x**v + higher powers, for the a_k != 0 (up to a
+    common factor of the coefficients)."""
+    result = {}
+    for k, a in enumerate(L.polynomial_coefficients()):
+        for (v,), c in reversed(Poly(a, L.x).terms()):
+            if c != 0 and (c.is_Rational or simplify(c) != 0):  # radicals may hide a zero
+                result[k] = (v, c)
+                break
+    return result
+
+
+def _local_solutions(L: LinearOperator, below: int | None = None) -> list[tuple[Expr, Expr]]:
+    """The (w, e) of the formal solutions exp(int w dx) x**e (1 + ...) at x =
+    0, w a sum of c/x**r with integers 1 < r (< below); of the e that differ
+    by integers only the least.
+
+    >>> from sympy import symbols
+    >>> x = symbols("x")
+    >>> _local_solutions(LinearOperator((-2, 0, x**2), x))  # 1/x, x**2
+    [(0, -1)]
+    >>> _local_solutions(LinearOperator((-1, x**2), x))  # exp(-1/x)
+    [(x**(-2), 0)]
+    """
+    x, lowest = L.x, _lowest_terms(L)
+    m = Dummy("m")
+    least = min(v - k for k, (v, _) in lowest.items())
+    indicial = sum((c * ff(m, k) for k, (v, c) in lowest.items() if v - k == least), S.Zero)
+    result = [(S.Zero, e) for e in _least(_constants(indicial, m))]
+    # w = c/x**r + ...: at least two of the terms a_k w**k are of lowest order
+    slopes = {
+        (vk - vj) // (k - j)
+        for k, (vk, _) in lowest.items()
+        for j, (vj, _) in lowest.items()
+        if j < k and (vk - vj) % (k - j) == 0
+    }
+    for r in sorted(slopes):
+        if r < 2 or (below is not None and r >= below):
+            continue
+        least = min(v - r * k for k, (v, _) in lowest.items())
+        edge = sum((c * m**k for k, (v, c) in lowest.items() if v - r * k == least), S.Zero)
+        for c in _constants(edge, m):
+            if c != 0:
+                w = c / x**r
+                result += [(w + rest, e) for rest, e in _local_solutions(L.twisted(w), r)]
+    return result
+
+
+def _at_infinity(L: LinearOperator) -> list[tuple[Expr, Expr]]:
+    """The polynomial parts w at infinity and the exponents e in 1/x of the
+    solutions exp(int w dx) x**(-e) (1 + ...).
+
+    >>> from sympy import symbols
+    >>> x = symbols("x")
+    >>> _at_infinity(LinearOperator((-1 - x**2, 0, 1), x))  # x exp(-x**2/2)..., exp(x**2/2)
+    [(-x, 1), (x, 0)]
+    """
+    x, t = L.x, Dummy("t")
+    # x = 1/t: d/dx = -t**2 d/dt, w dx = -w/t**2 dt
+    inverted = _substituted(
+        [c.subs(x, 1 / t) for c in L.coefficients], LinearOperator((0, -(t**2)), t)
+    )
+    return [(cancel(-(t**2) * w).subs(t, 1 / x), e) for w, e in _local_solutions(inverted)]
+
+
+def _at_roots(L: LinearOperator, q: Expr) -> list[list[tuple[Expr, Expr]]]:
+    """The parts w of y'/y with poles at the roots of the irreducible q, and
+    the exponents: a list for each root, or one for all roots together
+    (_conjugate; e then the sum of the exponents)."""
+    x, t = L.x, Dummy("t")
+    poles = _radical_roots(q, x)
+    if len(poles) != 1:
+        exponents, complete = _conjugate(L, q)
+        if complete or not poles:
+            return [[(e * q.diff(x) / q, e * Poly(q, x).degree()) for e in exponents]]
+    result = []
+    for p in poles:
+        shifted = LinearOperator(tuple(c.subs(x, p + t) for c in L.coefficients), t)
+        result.append([(w.subs(t, x - p) + e / (x - p), e) for w, e in _local_solutions(shifted)])
+    return result
+
+
+def _least(exponents: Sequence[Expr]) -> list[Expr]:
+    """Of the exponents that differ by integers only the least."""
+    result: list[Expr] = []
+    for e in exponents:
+        for i, other in enumerate(result):
+            difference = cancel(e - other)
+            if difference.is_integer:
+                if difference < 0:
+                    result[i] = e
+                break
+        else:
+            result.append(e)
+    return result
+
+
+def _conjugate(L: LinearOperator, q: Expr) -> tuple[list[Expr], bool]:
+    """The exponents (_least) common to all roots of the irreducible q, for
+    solutions q**e (1 + ...): a_k = q**v b, at a root p b(p) q'(p)**v is the
+    lowest coefficient; the indicial equation holds modulo q. And whether
+    these are the only local solutions at each root (all exponents there are
+    known and differ by integers).
+
+    >>> from sympy import symbols
+    >>> x = symbols("x")
+    >>> q = x**3 + x + 1
+    >>> _conjugate(LinearOperator((-2 * q.diff(x), q), x), q)
+    ([2], True)
+    """
+    x, m = L.x, Dummy("m")
+    modulus = Poly(q, x)
+    lowest = {}
+    for k, c in enumerate(L.polynomial_coefficients()):
+        if c == 0:
+            continue
+        b, v = Poly(c, x), 0
+        while (division := b.div(modulus))[1].is_zero:
+            b, v = division[0], v + 1
+        lowest[k] = (v, b * modulus.diff(x) ** v)
+    least = min(v - k for k, (v, _) in lowest.items())
+    indicial = sum(
+        (b.as_expr() * ff(m, k) for k, (v, b) in lowest.items() if v - k == least), S.Zero
+    )
+    conditions = Poly(expand(indicial), x).rem(modulus).coeffs()
+    common = Poly(gcd_list(conditions), m)
+    exponents = _least(_constants(common.as_expr(), m))
+    return exponents, len(exponents) == 1 and common.degree() == L.order and all(
+        _radical_roots(f, m) for f in _irreducible_factors(common.as_expr(), m)
+    )
+
+
+def _irreducible_factors(polynomial: Expr, m: Symbol) -> list[Expr]:
+    """The different irreducible factors in m, over the numeric radicals of
+    the coefficients; unfactored where SymPy does not factor.
+
+    >>> from sympy import symbols
+    >>> m = symbols("m")
+    >>> _irreducible_factors((m - 1) ** 2 * (m**2 - 2), m)
+    [m - 1, m**2 - 2]
+    """
+    e = expand(polynomial)
+    radicals = any(p.exp.is_Rational and not p.exp.is_Integer for p in e.atoms(Pow))
+    try:
+        factors = factor_list(e, m, extension=True) if radicals else factor_list(e, m)
+    except (PolynomialError, NotImplementedError):  # parameters under the root
+        factors = (S.One, [(e, 1)])
+    return [f for f, _ in factors[1] if f.has(m)]
+
+
+def _radical_roots(q: Expr, m: Symbol) -> list[Expr]:
+    """The roots of the irreducible q in m, without the formulas for cubics
+    and quartics ([] for m**3 + m + 1: they make the coefficients too large)."""
+    found = roots(Poly(q, m), cubics=False, quartics=False, quintics=False)
+    return sorted(found, key=default_sort_key)
+
+
+def _constants(polynomial: Expr, m: Symbol) -> list[Expr]:
+    """The roots in m of the irreducible factors by _radical_roots.
+
+    >>> from sympy import symbols
+    >>> m = symbols("m")
+    >>> _constants((m - 1) ** 2 * (m**2 - 2) * (m**3 + m + 1), m)
+    [1, -sqrt(2), sqrt(2)]
+    """
+    return [r for q in _irreducible_factors(polynomial, m) for r in _radical_roots(q, m)]
+
+
+def _maybe_natural(e: Expr) -> bool:
+    """Whether e can be 0, 1, 2, ...: numbers with radicals are only checked
+    numerically."""
+    e = cancel(e)
+    if e.free_symbols:
+        e = simplify(e)
+    if e.free_symbols:
+        return False
+    if e.is_Rational:
+        return bool(e.is_integer and e >= 0)
+    value = complex(e.evalf(30))
+    return abs(value - round(value.real)) < 1e-12 and round(value.real) >= 0
 
 
 def _integer_roots(polynomial: Expr, m: Symbol) -> list[int]:
