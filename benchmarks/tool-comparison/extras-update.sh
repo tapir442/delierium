@@ -1,9 +1,9 @@
 #!/bin/bash
-# sympy-extras master @ fbca643a (fixes of #71, #72), 2026-11-27; <= 3 processes, nice 19.
+# sympy-extras main @ 1d0c9578 (fixes of #71, #72, #76), 2026-12-23; <= 3 processes, nice 19.
 cd /home/tapir/research-disk/delierium
 D=benchmarks/tool-comparison
 export LC_ALL=C
-G="sympy-extras @ git+https://github.com/Upabjojr/sympy-extras@fbca643a"
+G="sympy-extras @ git+https://github.com/Upabjojr/sympy-extras@1d0c9578"
 N="nice -n 19"
 stage() { echo "STAGE $1 $(date +%H:%M:%S)" >> $D/stages3.log; }
 stage extras-catalog; $N uv run --quiet --with "$G" python benchmarks/sympy_symmetries.py run --out $D/extras-catalog.jsonl --jobs 3 --timeout 60 --suites catalog --tools extras,extras_gens > $D/extras-catalog.log 2>&1
