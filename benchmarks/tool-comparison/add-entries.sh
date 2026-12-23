@@ -9,7 +9,7 @@ D=benchmarks/tool-comparison
 export WOLFRAMSCRIPT_KERNELPATH=/opt/Wolfram/WolframKernel LC_ALL=C
 stage() { echo "STAGE $1 $(date +%H:%M:%S)" >> $D/stages-add.log; }
 N="nice -n 19"
-G="sympy-extras @ git+https://github.com/Upabjojr/sympy-extras@fbca643a"
+G="sympy-extras @ git+https://github.com/Upabjojr/sympy-extras@1d0c9578"
 # merge FILE NEW [KEY...]: rows of NEW replace those of FILE with the same key, meta rows dropped
 merge() {
   python3 - "$@" <<'PY'

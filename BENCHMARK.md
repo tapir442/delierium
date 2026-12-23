@@ -39,8 +39,8 @@ paragraph.
   - [Entries that differ (39)](#entries-that-differ-39)
 - [sympy-extras](#sympy-extras)
   - [Wrong generators (0)](#wrong-generators-0)
-  - [Published generators rejected (73)](#published-generators-rejected-73)
-  - [Fewer generators than the dimension (553)](#fewer-generators-than-the-dimension-553)
+  - [Published generators rejected (1)](#published-generators-rejected-1)
+  - [Fewer generators than the dimension (512)](#fewer-generators-than-the-dimension-512)
   - [Kamke chapters 1 and 2](#kamke-chapters-1-and-2)
 - [LIEPDE (REDUCE)](#liepde-reduce)
   - [Entries that differ (163)](#entries-that-differ-163)
@@ -67,7 +67,7 @@ paragraph.
 | tool | computes | entries compared | same as delierium | differ |
 |---|---|---|---|---|
 | [SymPy 1.14](#sympy) | some generators of first order ODEs | first order ODEs only | see below | [see below](#entries-that-differ-39) |
-| [sympy-extras fbca643a](#sympy-extras) | generators, polynomial ansatz of degree ≤ 2 | 1819 | 1266 | 0 wrong; fewer by design |
+| [sympy-extras 1d0c9578](#sympy-extras) | generators, polynomial ansatz of degree ≤ 2 | 1827 | 1315 | 0 wrong; fewer by design |
 | [LIEPDE (REDUCE)](#liepde-reduce) | generators (CRACK) | 2056 | 1893 | [163](#entries-that-differ-163) |
 | [ReLie 3.0 (REDUCE)](#relie-reduce) | generators (CRACK) | 2127 | 2068 | [59](#entries-that-differ-59) |
 | [DIMSYM 2.3 (REDUCE)](#dimsym-reduce) | generators | 2126 | 2107 | [19](#entries-that-differ-19) |
@@ -93,7 +93,7 @@ Generators: delierium's `lie_symmetries(...).generators()` (finite entries, 300 
 
 | tool | computes | entries | median s<br>tool / delierium | 90 % s<br>tool / delierium | total s<br>tool / delierium | tool faster | tool failed (limit) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| sympy-extras fbca643a | generators (ansatz) | 1813 | 0.14 / 0.89 | 0.58 / 3.83 | 805 / 6306 | 1671 | 17 (60 s) |
+| sympy-extras 1d0c9578 | generators (ansatz) | 1821 | 0.16 / 0.89 | 0.58 / 3.91 | 850 / 6370 | 1669 | 14 (60 s) |
 | LIEPDE | generators | 1821 | 0.080 / 0.89 | 0.19 / 3.91 | 353 / 5852 | 1771 | 13 (120 s) |
 | ReLie 3.0 | generators | 1819 | 0.12 / 0.89 | 0.43 / 3.91 | 629 / 5821 | 1707 | 15 (120 s) |
 | DIMSYM 2.3 | generators | 1731 | 0.13 / 0.90 | 0.36 / 3.92 | 494 / 5718 | 1624 | 14 (120 s) |
@@ -156,32 +156,31 @@ Kamke chapters 1 and 2: SymPy's generators of the first order ODEs (every heuris
 
 ## sympy-extras
 
-sympy-extras fbca643a (master after 0.0.3; `symmetries`, `check_symmetry`): explicit generators by a polynomial ansatz of total degree ≤ 2, so a lower bound of the dimension (`benchmarks/sympy_symmetries.py`, 60 s per task).
+sympy-extras 1d0c9578 (main after 0.0.3; `symmetries`, `check_symmetry`): explicit generators by a polynomial ansatz of total degree ≤ 2, so a lower bound of the dimension (`benchmarks/sympy_symmetries.py`, 60 s per task).
 
 | | entries |
 |---|---|
-| finite catalogue entries answered | 1819 of 1842 |
-| as many generators as the dimension | 1266 |
-| fewer, all correct (degree ≤ 2) | 553 |
+| finite catalogue entries answered | 1827 of 1842 |
+| as many generators as the dimension | 1315 |
+| fewer, all correct (degree ≤ 2) | 512 |
 | wrong generators | 0 |
-| published generators rejected by `check_symmetry` | 73 entries |
+| published generators rejected by `check_symmetry` | 1 entry |
 
 ### Wrong generators (0)
 
 None.
 
-### Published generators rejected (73)
+### Published generators rejected (1)
 
 sympy-extras' `check_symmetry` rejects published generators that delierium confirms.
 
-- [Regression after 0.0.3 (72)](benchmarks/differences/sympy-extras.md#regression-after-003-72): sympy-extras 0.0.3 accepts these generators, fbca643a rejects them; most equations have an arbitrary function of a compound argument, e.g. y'' = f(x + y) with (1, -1) (Upabjojr/sympy-extras#76).
 - [Simplification without assumptions (1)](benchmarks/differences/sympy-extras.md#simplification-without-assumptions-1): The residue has ((1 - x)/(1 + x))<sup>A</sup> next to (1 + x)<sup>A + 2</sup> (1 - x)<sup>2 - A</sup>; it vanishes once the power is split, which holds on -1 < x < 1, where c(x) is real (checked with x = (1 - q)/(1 + q), q > 0). sympy-extras' `check_symmetry` simplifies without assumptions on x; delierium checks locally, for positive bases.
-### Fewer generators than the dimension (553)
+### Fewer generators than the dimension (512)
 
-- [Polynomial ansatz of degree ≤ 2 (553)](benchmarks/differences/sympy-extras.md#polynomial-ansatz-of-degree--2-553): sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the generators of higher degree or with other functions; the ones it finds are correct. Where the published list has the missing generators, they are named.
+- [Polynomial ansatz of degree ≤ 2 (512)](benchmarks/differences/sympy-extras.md#polynomial-ansatz-of-degree--2-512): sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the generators of higher degree or with other functions; the ones it finds are correct. Where the published list has the missing generators, they are named.
 ### Kamke chapters 1 and 2
 
-sympy-extras' generators of the first order ODEs, checked by delierium 2.12.0 + main debe307: 1059 generators, 0 rejected (0.0.2: 55, one branch of y', Upabjojr/sympy-extras#72, fixed in fbca643a).
+sympy-extras' generators of the first order ODEs, checked by delierium 2.12.0 + main debe307: 1081 generators, 0 rejected (0.0.2: 55, one branch of y', Upabjojr/sympy-extras#72, fixed in fbca643a).
 
 [↑ Contents](#contents)
 
@@ -644,7 +643,7 @@ Articles:
     benchmarks/tool-comparison/refresh-181.sh  # new entries (only-181.txt) and delierium's runs, about 4 hours
     benchmarks/tool-comparison/pipeline.sh     # all tools
     benchmarks/tool-comparison/rerun.sh        # the stages repeated after the fix
-    benchmarks/tool-comparison/extras-update.sh  # sympy-extras fbca643a
+    benchmarks/tool-comparison/extras-update.sh  # sympy-extras 1d0c9578
     benchmarks/tool-comparison/add-entries.sh NAMES  # only new entries, merged by name
     uv run python benchmarks/tool-comparison/report.py > BENCHMARK.md
 
