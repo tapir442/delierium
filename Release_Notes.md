@@ -26,6 +26,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 ### Not released yet
 * `LinearOperator.loewy`: Loewy decomposition for the orders 1 to 3, `adjoint`, irreducible right factors of order 2; integrate_ode uses the right factors for linear ODEs with rational coefficients; 40 more Polyanin-Zaitsev equations verified ([#23](https://github.com/tapir442/delierium/issues/23))
 * `LinearOperator.right_factors`: the first-order right factors with rational coefficients (rational solutions of the Riccati equation), any order ([#23](https://github.com/tapir442/delierium/issues/23))
+* integrate_ode: no heuristic integration of roots of sums with a symbolic power; Polyanin-Zaitsev 3.2.4.17 in seconds again, not hours ([#276](https://github.com/tapir442/delierium/issues/276))
 * `LinearOperator`: linear ODE operators with rational coefficients, product, right division, gcrd, lclm, rational solutions ([#23](https://github.com/tapir442/delierium/issues/23))
 * `LieSymmetries.generators(linearize=True)`: the rest of the 8 generators of y'' = F by the transformation to v'' = 0 of its canonical form; Hydon 4.1, Kamke 6.191, 6.192 complete (may take minutes) ([#175](https://github.com/tapir442/delierium/issues/175))
 * `transform_ode` and `back_transform`: an ODE in new variables and its solutions back, public, any order ([#192](https://github.com/tapir442/delierium/issues/192))
