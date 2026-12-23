@@ -581,16 +581,12 @@ def section_symmgrp():
 
 
 DELI = "delierium 2.12.0 + main debe307"
-EXTRAS = "sympy-extras fbca643a"  # master after 0.0.3, with the fixes of #71 and #72
+EXTRAS = "sympy-extras 1d0c9578"  # main after 0.0.3, with the fixes of #71, #72 and #76
 
 DIVERGENCE = ("Divergence form",
               "The equation is in divergence form, e.g. (u^s u_x)_x as an unevaluated Derivative "
               "of a product; sympy-extras does not evaluate it and returns transformations that "
               "are no symmetries (Upabjojr/sympy-extras#71).", "")
-EXTRAS_REGRESSION = ("Regression after 0.0.3",
-                     "sympy-extras 0.0.3 accepts these generators, fbca643a rejects them; most "
-                     "equations have an arbitrary function of a compound argument, e.g. "
-                     "y'' = f(x + y) with (1, -1) (Upabjojr/sympy-extras#76).", "")
 EXTRAS_BRANCH = ("One branch of y'",
                  "The equation is of degree >= 2 in y'; sympy-extras' generators and its check "
                  "are those of one branch only (Upabjojr/sympy-extras#72).", "")
@@ -646,7 +642,7 @@ def section_extras():
                       "-1 < x < 1, where c(x) is real (checked with x = (1 - q)/(1 + q), q > 0). "
                       "sympy-extras' `check_symmetry` simplifies without assumptions on x; "
                       "delierium checks locally, for positive bases.", "")
-                     if e.name.startswith("Bluman-Anco (4.64)") else EXTRAS_REGRESSION)
+                     if e.name.startswith("Bluman-Anco (4.64)") else ("Not traced", "", ""))
             listed_gens = ", ".join(fmt_gen(g) for g in rejected)
             para = paragraph(e, "Rejected by `check_symmetry`: " + listed_gens + ".", cause)
             if not cause[2]:  # a detail of the entry needs the paragraph form
@@ -657,7 +653,7 @@ def section_extras():
     ok = [e for e in finite if x.get(e.name, {}).get("status") == "ok"]
     same = sum(int(x[e.name]["n"]) == e.dimension for e in ok)
     text = ["## sympy-extras\n",
-            f"{EXTRAS} (master after 0.0.3; `symmetries`, `check_symmetry`): explicit "
+            f"{EXTRAS} (main after 0.0.3; `symmetries`, `check_symmetry`): explicit "
             "generators by a "
             "polynomial ansatz of total degree <= 2, so a lower bound of the dimension "
             "(`benchmarks/sympy_symmetries.py`, 60 s per task).\n",
@@ -666,7 +662,8 @@ def section_extras():
             f"| as many generators as the dimension | {same} |",
             f"| fewer, all correct (degree <= 2) | {len(fewer_p)} |",
             f"| wrong generators | {len(wrong_p)} |",
-            f"| published generators rejected by `check_symmetry` | {len(rejected_p)} entries |",
+            f"| published generators rejected by `check_symmetry` | {len(rejected_p)} "
+            f"{'entry' if len(rejected_p) == 1 else 'entries'} |",
             "", f"### Wrong generators ({len(wrong_p)})\n",
             *grouped(wrong_p, header=["entry", "equation", "dimension", "generators", "rejected",
                                       "examples of rejected"]),
@@ -913,7 +910,7 @@ def section_performance():
         return out
 
     gens = [
-        perf_row("sympy-extras fbca643a", "generators (ansatz)",
+        perf_row(EXTRAS, "generators (ansatz)",
                  times(catalog["extras"].values(), lambda r: r["time"],
                        lambda r: r["status"] == "ok"), solver, "60 s"),
     ]
@@ -1168,7 +1165,7 @@ REPRO = """## Reproduction
     benchmarks/tool-comparison/refresh-181.sh  # new entries (only-181.txt) and delierium's runs, about 4 hours
     benchmarks/tool-comparison/pipeline.sh     # all tools
     benchmarks/tool-comparison/rerun.sh        # the stages repeated after the fix
-    benchmarks/tool-comparison/extras-update.sh  # sympy-extras fbca643a
+    benchmarks/tool-comparison/extras-update.sh  # sympy-extras 1d0c9578
     benchmarks/tool-comparison/add-entries.sh NAMES  # only new entries, merged by name
     uv run python benchmarks/tool-comparison/report.py > BENCHMARK.md
 
