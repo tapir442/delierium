@@ -2,91 +2,7 @@
 
 Part of [BENCHMARK.md](../../BENCHMARK.md#sympy-extras), which explains the comparison; each entry with the equation, the dimension of its symmetry algebra (delierium's, the catalogue's) and what the tool returned.
 
-## Published generators rejected (73)
-
-### Regression after 0.0.3 (72)
-
-sympy-extras 0.0.3 accepts these generators, fbca643a rejects them; most equations have an arbitrary function of a compound argument, e.g. y'' = f(x + y) with (1, -1) (Upabjojr/sympy-extras#76).
-
-<details><summary>The 72 entries</summary>
-
-
-| entry | equation | dimension | published | rejected | rejected generators |
-|---|---|---|---:|---:|---|
-| Olver 2.62 | $u'' x^{2} - H(-u + u' x) = 0$ | 2 | 2 | 2 | (0, x), (x, 0) |
-| PDEBench SWE: shallow water, flat bottom | $(h u)_{x} + (h v)_{y} + h_{t} = 0,\quad (g h^{2}/2 + h u^{2})_{x} + (h u v)_{y} + (h u)_{t} = 0,\quad (g h^{2}/2 + h v^{2})_{y} + (h u v)_{x} + (h v)_{t} = 0$ | 9 | 9 | 6 | (t, 0, 0, 0, 1, 0), (0, t, 0, 0, 0, 1), (-y, x, 0, 0, -v, u), (x, y, t, 0, 0, 0), (x, y, 0, 2 h, u, v), (t x, t y, t<sup>2</sup>, -2 h t, -t u + x, -t v + y) |
-| Baumann 5.6.11: Taylor's spherical blast wave | $ρ (u_{r} + 2 u/r) + ρ_{r} u + ρ_{t} = 0,\quad p0 p_{r}/ρ + u u_{r} + u_{t} = 0,\quad (p/ρ^{g})_{r} u + (p/ρ^{g})_{t} = 0$ | 4 | 4 | 3 | (0, t, 2 ρ, -u, 0), (r, 0, -2 ρ, u, 0), (0, 0, -ρ, 0, -p) |
-| Didovych: (1+2)-dimensional simplified Keller-Segel system | $(c_{x} ρ)_{x} + (c_{y} ρ)_{y} + ρ_{t} - ρ_{xx} - ρ_{yy} = 0,\quad c_{xx} + c_{yy} + ρ = 0$ | infinite | 9 | 1 | (x, y, 2 t, -2 ρ, 0) |
-| Cherniha-Davydovych-King Table 1, case 3 | $-(u^{k} u_{x})_{x} - u^{c + 1} F(u^{a} e^{v}) + u_{t} = 0,\quad u^{c - k} G(u^{a} e^{v}) + v_{xx} = 0$ | 3 | 3 | 1 | (x (c - k), 2 c t, -2 u, 2 a) |
-| Cherniha-Davydovych-King Table 1, case 4 | $-(u^{k} u_{x})_{x} - u^{c + 1} F(u^{b} v) + u_{t} = 0,\quad u^{c - k} v G(u^{b} v) + v_{xx} = 0$ | 3 | 3 | 1 | (x (c - k), 2 c t, -2 u, 2 b v) |
-| Cherniha-Davydovych-King Table 1, case 8 | $-(u_{x}/u^{4/3})_{x} - u F(u v^{3}) + u_{t} = 0,\quad u G(u v^{3}) + v_{xx} = 0$ | 4 | 4 | 2 | (2 x, 0, -3 u, v), (x<sup>2</sup>, 0, -3 u x, v x) |
-| Cherniha-Davydovych-King Table 1, case 10 | $-(u_{x} e^{u})_{x} + u_{t} - F(a u + v) e^{u (c + 1)} = 0,\quad v_{xx} + G(a u + v) e^{c u} = 0$ | 3 | 3 | 1 | (c x, t (2 c + 2), -2, 2 a) |
-| Cherniha-Davydovych-King Table 1, case 11 | $-(u_{x} e^{u})_{x} + u_{t} - F(v e^{b u}) e^{u (c + 1)} = 0,\quad v G(v e^{b u}) e^{c u} + v_{xx} = 0$ | 3 | 3 | 1 | (c x, t (2 c + 2), -2, 2 b v) |
-| CRC 2, 11.2.1: 2D shallow water equations | $H_{x} g + u u_{x} + u_{t} + u_{y} v = 0,\quad H_{y} g + u v_{x} + v v_{y} + v_{t} = 0,\quad H (u_{x} + v_{y}) + H_{t} + H_{x} u + H_{y} v = 0$ | 9 | 9 | 4 | (y, -x, 0, v, -u, 0), (x, y, t, 0, 0, 0), (x, y, 0, u, v, 2 H), (t x, t y, t<sup>2</sup>, -t u + x, -t v + y, -2 H t) |
-| CRC 2, 12.1.2.2 | $t^{-a - 2} f(t^{a} x) + u u_{x} + u_{t} + u_{y} v - u_{yy} = 0,\quad u_{x} + v_{y} = 0$ | infinite | 4 | 1 | (-2 a x, y, 2 t, u (-2 a - 2), -v) |
-| CRC 2, 12.1.2.2 | $u u_{x} + u_{t} + u_{y} v - u_{yy} + f(x e^{-t}) e^{t} = 0,\quad u_{x} + v_{y} = 0$ | infinite | 4 | 1 | (x, 0, 1, u, 0) |
-| CRC 2, 14.1.3.1: nonlinear elasticity, homogeneous | $-(v_{x}/(v_{x}^{2} + w_{x}^{2})^{m})_{x} + v_{tt} = 0,\quad -(w_{x}/(v_{x}^{2} + w_{x}^{2})^{m})_{x} + w_{tt} = 0$ | 9 | 9 | 3 | (x, t, v, w), (0, m t, v, w), (0, 0, -w, v) |
-| CRC 2, 14.2.1.1: plane plasticity, stresses | $-2 K (th_{x} \sin(2 th) - th_{y} \cos(2 th)) + s_{x} = 0,\quad 2 K (th_{x} \cos(2 th) + th_{y} \sin(2 th)) + s_{y} = 0$ | infinite | 5 | 2 | (x, y, 0, 0), (y, -x, 0, -1) |
-| CRC 2, 14.2.1.1: plane plasticity with velocities | $-2 K (th_{x} \sin(2 th) - th_{y} \cos(2 th)) + s_{x} = 0,\quad 2 K (th_{x} \cos(2 th) + th_{y} \sin(2 th)) + s_{y} = 0,\quad (u_{x} - v_{y}) \sin(2 th) - (u_{y} + v_{x}) \cos(2 th) = 0,\quad u_{x} + v_{y} = 0$ | infinite | 9 | 2 | (x, y, 0, 0, 0, 0), (y, -x, 0, -1, v, -u) |
-| CRC 2, 15.1 | $2 hf/r + hf_{r} + p_{r} + ρ (v v_{r} + v_{t}) = 0,\quad ρ (v_{r} + v/r) + ρ_{r} v + ρ_{t} = 0,\quad gam p (v_{r} + v/r) + p_{r} v + p_{t} = 0,\quad hf (2 v_{r} + v/r) + hf_{r} v + hf_{t} = 0$ | 4 | 4 | 3 | (r, t, 0, 0, 0, 0), (0, t, -v, 2 ρ, 0, 0), (0, 0, 0, ρ, p, hf) |
-| CRC 2, 15.1 | $hz_{r} + p_{r} + ρ (v v_{r} + v_{t}) = 0,\quad ρ (v_{r} + v/r) + ρ_{r} v + ρ_{t} = 0,\quad gam p (v_{r} + v/r) + p_{r} v + p_{t} = 0,\quad 2 hz (v_{r} + v/r) + hz_{r} v + hz_{t} = 0$ | 4 | 4 | 3 | (r, t, 0, 0, 0, 0), (0, t, -v, 2 ρ, 0, 0), (0, 0, 0, ρ, p, hz) |
-| CRC 2, 15.1 | $hz_{r} + p_{r} + ρ (v v_{r} + v_{t}) = 0,\quad ρ (v_{r} + v/r) + ρ_{r} v + ρ_{t} = 0,\quad 2 p (v_{r} + v/r) + p_{r} v + p_{t} = 0,\quad 2 hz (v_{r} + v/r) + hz_{r} v + hz_{t} = 0$ | infinite | 7 | 6 | (r, t, 0, 0, 0, 0), (0, t, -v, 2 ρ, 0, 0), (0, 0, 0, ρ, p, hz), (r t, t<sup>2</sup>, r - t v, -2 ρ t, -4 p t, -4 hz t), (0, 0, 0, 0, -hz, hz), (0, 0, 0, 0, -hz<sup>2</sup>/p, hz<sup>2</sup>/p) |
-| CRC 2, 15.2: 2D ideal MHD | $ρ (v1_{x} + v2_{y}) + ρ_{t} + ρ_{x} v1 + ρ_{y} v2 = 0,\quad R h h_{x} + p_{x} + ρ (v1 v1_{x} + v1_{t} + v1_{y} v2) = 0,\quad R h h_{y} + p_{y} + ρ (v1 v2_{x} + v2 v2_{y} + v2_{t}) = 0,\quad h (v1_{x} + v2_{y}) + h_{t} + h_{x} v1 + h_{y} v2 = 0,\quad gam p (v1_{x} + v2_{y}) + p_{t} + p_{x} v1 + p_{y} v2 = 0$ | 9 | 9 | 4 | (y, -x, 0, v2, -v1, 0, 0, 0), (x, y, 0, v1, v2, -2 ρ, 0, 0), (0, 0, t, -v1, -v2, 2 ρ, 0, 0), (0, 0, 0, 0, 0, 2 ρ, h, 2 p) |
-| CRC 2, 15.2 | $ρ (v1_{x} + v2_{y}) + ρ_{t} + ρ_{x} v1 + ρ_{y} v2 = 0,\quad R h h_{x} + p_{x} + ρ (v1 v1_{x} + v1_{t} + v1_{y} v2) = 0,\quad R h h_{y} + p_{y} + ρ (v1 v2_{x} + v2 v2_{y} + v2_{t}) = 0,\quad h (v1_{x} + v2_{y}) + h_{t} + h_{x} v1 + h_{y} v2 = 0,\quad 2 p (v1_{x} + v2_{y}) + p_{t} + p_{x} v1 + p_{y} v2 = 0$ | infinite | 12 | 7 | (y, -x, 0, v2, -v1, 0, 0, 0), (x, y, 0, v1, v2, -2 ρ, 0, 0), (0, 0, t, -v1, -v2, 2 ρ, 0, 0), (0, 0, 0, 0, 0, 2 ρ, h, 2 p), (t x, t y, t<sup>2</sup>, -t v1 + x, -t v2 + y, -2 ρ t, -2 h t, -4 p t), (0, 0, 0, 0, 0, 0, ρ, -R h ρ), (0, 0, 0, 0, 0, 0, h, -R h<sup>2</sup>) |
-| CRC 2, 15.3.2: 1D viscous MHD | $(ρ v)_{x} + ρ_{t} = 0,\quad h h_{x}/(4 π ρ) + p_{x}/ρ + v v_{x} + v_{t} = 0,\quad (h v)_{x} - (h_{x} k/(p/ρ)^{m})_{x} + h_{t} = 0,\quad gam p v_{x} - h_{x}^{2} k (gam - 1)/(4 π (p/ρ)^{m}) + p_{t} + p_{x} v = 0$ | 5 | 5 | 2 | (0, 0, 0, ρ, p, h/2), (x, t (2 m + 2)/(2 m + 1), -v/(2 m + 1), 0, -2 p/(2 m + 1), -h/(2 m + 1)) |
-| CRC 2, 17.9: nonlinear geometric optics | $-a ρ_{x} + v v_{x} + v_{t} = 0,\quad (ρ v)_{x} + ρ_{t} = 0$ | infinite | 7 | 4 | (x, t, 0, 0), (0, -t, v, 2 ρ), (-3 a ρ t - 3 t v<sup>2</sup>/2, -3 t v + x, -2 a ρ + v<sup>2</sup>/2, 2 ρ v), (a ρ + v<sup>2</sup>/2, v, 0, 0) |
-| EqWorld 1.4.2 | $a k (a^{2} + b^{2})^{n} + a_{xx} - b_{t} = 0,\quad a_{t} + b k (a^{2} + b^{2})^{n} + b_{xx} = 0$ | 5 | 5 | 1 | (x, 2 t, -a/n, -b/n) |
-| Bluman-Kumei Exercise 3.3-4 | $2 (lam y' (kap + y)^{ν})' + x y' = 0$ | 1 | 1 | 1 | (ν x, 2 kap + 2 y) |
-| CRC 1, 10.11 | $-(lam u_{x} (μ + u)^{ν})_{x} + u_{t} + u_{tt} = 0$ | 3 | 3 | 1 | (ν x, 0, 2 μ + 2 u) |
-| EqWorld ODE 3.4 | $y'' - f(a y + b x + c) = 0$ | 1 | 1 | 1 | (-a/b, 1) |
-| EqWorld ODE 3.5 | $y'' - f(a x^{2} + b x + c + y) = 0$ | 1 | 1 | 1 | (-1, 2 a x + b) |
-| EqWorld ODE 3.6 | $y'' - f(y/x)/x = 0$ | 1 | 1 | 1 | (x, y) |
-| EqWorld ODE 3.7 | $y'' - f(y/x)/x^{3} = 0$ | 1 | 1 | 1 | (x<sup>2</sup>, x y) |
-| EqWorld ODE 3.8 | $y'' - f(y/\sqrt{x})/x^{3/2} = 0$ | 1 | 1 | 1 | (2 x, y) |
-| EqWorld ODE 3.9 | $-x^{k - 2} f(y/x^{k}) + y'' = 0$ | 1 | 1 | 1 | (x/k, y) |
-| EqWorld ODE 3.10 | $y'' - y f(x^{n} y^{m})/x^{2} = 0$ | 1 | 1 | 1 | (-m x/n, y) |
-| EqWorld ODE 3.11 | $y'' - f(y/\sqrt{a x^{2} + b x + c})/(a x^{2} + b x + c)^{3/2} = 0$ | 1 | 1 | 1 | (a x<sup>2</sup> + b x + c, y (2 a x + b)/2) |
-| EqWorld ODE 3.12 | $y'' - f(y e^{a x}) e^{-a x} = 0$ | 1 | 1 | 1 | (-1/a, y) |
-| EqWorld ODE 3.13 | $-y f(y^{m} e^{a x}) + y'' = 0$ | 1 | 1 | 1 | (-m/a, y) |
-| EqWorld ODE 3.14 | $y'' - f(x^{n} e^{a y})/x^{2} = 0$ | 1 | 1 | 1 | (-a x/n, 1) |
-| EqWorld ODE 3.15 | $-ψ''(x) y/ψ(x) + y'' - f(y/ψ(x))/ψ(x)^{3} = 0$ | 1 | 1 | 1 | (ψ(x)<sup>2</sup>, y D(ψ(x), x) ψ(x)) |
-| EqWorld ODE 3.29 | $x y'' - x^{n - 1} f(x^{n} y) + y' (n + 1) = 0$ | 1 | 1 | 1 | (-x/(n x<sup>n</sup>), y/x<sup>n</sup>) |
-| EqWorld ODE 3.31 | $a y' + y'' - f(y e^{a x}) e^{a x} = 0$ | 1 | 1 | 1 | (-e<sup>-a x</sup>/a, y e<sup>-a x</sup>) |
-| EqWorld ODE 3.32 | $x y'' - y' f(x^{n} e^{a y}) = 0$ | 1 | 1 | 1 | (-a x/n, 1) |
-| EqWorld ODE 3.33 | $x^{2} y'' + x y' - f(x^{n} e^{a y}) = 0$ | 1 | 1 | 1 | (-a x/n, 1) |
-| EqWorld ODE 3.48 | $y'' - f(x) g(x y' - y) = 0$ | 1 | 1 | 1 | (0, x) |
-| EqWorld ODE 3.49 | $y'' - y f(x y'/y)/x^{2} = 0$ | 2 | 2 | 2 | (0, y), (x, 0) |
-| EqWorld ODE 3.50 | $g'(x) y'/2 + y'' g(x) - f(y) h(y' √(g(x))) = 0$ | 1 | 1 | 1 | (√(g(x)), 0) |
-| CRC 2, 8.16.1 (8.385) | $b (u_{t}^{2} u_{tt} - 2 u_{t} u_{tx} u_{x} - 2 u_{t} u_{ty} u_{y} + u_{x}^{2} u_{xx} + 2 u_{x} u_{xy} u_{y} + u_{y}^{2} u_{yy}) + (u_{tt} - u_{xx} - u_{yy}) a(u_{t}^{2} - u_{x}^{2} - u_{y}^{2}) - f(u_{t}^{2} - u_{x}^{2} - u_{y}^{2})/u = 0$ | 7 | 7 | 3 | (0, y, -x, 0), (x, t, 0, 0), (y, 0, t, 0) |
-| CRC 2, 8.16.1 (8.386) | $b (u_{t}^{2} u_{tt} - 2 u_{t} u_{tx} u_{x} - 2 u_{t} u_{ty} u_{y} + u_{x}^{2} u_{xx} + 2 u_{x} u_{xy} u_{y} + u_{y}^{2} u_{yy}) + (u_{tt} - u_{xx} - u_{yy}) a(u_{t}^{2} - u_{x}^{2} - u_{y}^{2}) - f(u_{t}^{2} - u_{x}^{2} - u_{y}^{2}) = 0$ | 7 | 7 | 3 | (0, y, -x, 0), (x, t, 0, 0), (y, 0, t, 0) |
-| CRC 2, 8.16.1 (8.390) | $u_{t}^{2} u_{tt} - 2 u_{t} u_{tx} u_{x} - 2 u_{t} u_{ty} u_{y} + u_{x}^{2} u_{xx} + 2 u_{x} u_{xy} u_{y} + u_{y}^{2} u_{yy} + (u_{tt} - u_{xx} - u_{yy}) a(u_{t}^{2} - u_{x}^{2} - u_{y}^{2}) = 0$ | 8 | 8 | 3 | (0, y, -x, 0), (x, t, 0, 0), (y, 0, t, 0) |
-| CRC 2, 9.3.1, glacier case 2 | $-(H^{2} Φ(H ((A \sqrt{x})_{x} + H_{x})))_{x} - C + H_{t} = 0$ | 2 | 2 | 1 | (2 x, t, H) |
-| CRC 2, 9.3.1, glacier case 2, A = 0 | $-(H^{2} Φ(H ((0)_{x} + H_{x})))_{x} - C + H_{t} = 0$ | 3 | 3 | 1 | (2 x, t, H) |
-| CRC 3, 8.3.3, L2;2 I | $-y''^{2} f(y', x y'') + y''' = 0$ | 2 | 2 | 1 | (x, y) |
-| CRC 3, 8.3.3, L2;2 II | $-y' f(x, y''/y') + y''' = 0$ | 2 | 2 | 1 | (0, y) |
-| CRC 3, 8.3.3, L3;3 I | $-y''^{2} f(y'' e^{y'}) + y''' = 0$ | 3 | 3 | 1 | (x, x + y) |
-| CRC 3, 8.3.3, L3;3 II | $-y'' f(e^{x}/y'') + y''' = 0$ | 3 | 3 | 1 | (1, y) |
-| CRC 3, 8.3.3, L3;4 I | $-y''^{3/2} f(y''/y'^{2}) + y''' = 0$ | 3 | 3 | 1 | (x, 0) |
-| CRC 3, 8.3.3, L3;4 II | $-y''^{2} f(x y'') + y''' = 0$ | 3 | 3 | 1 | (x, y) |
-| CRC 3, 8.3.3, L3;6 I | $-y''^{(a - 3)/(a - 2)} f(y'^{a - 2} y''^{1 - a}) + y''' = 0$ | 3 | 3 | 1 | (x, a y) |
-| CRC 3, 8.3.3, L3;6 II | $-y''^{(2 - 3 a)/(1 - 2 a)} f(x^{1 - 2 a} y''^{1 - a}) + y''' = 0$ | 3 | 3 | 1 | (x (1 - a), y) |
-| CRC 3, 8.3.3, L3;7 I | $-y''^{2} (3 y' + f(y'' e^{-b \arctan(y')}/(y'^{2} + 1)^{3/2}))/(y'^{2} + 1) + y''' = 0$ | 3 | 3 | 1 | (b x + y, b y - x) |
-| CRC 3, 8.3.3, L3;7 II | $-y'' (-3 x + f(y'' (x^{2} + 1)^{3/2} e^{-b \arctan(x)}))/(x^{2} + 1) + y''' = 0$ | 3 | 3 | 1 | (x<sup>2</sup> + 1, y (b + x)) |
-| CRC 3, 8.3.3, L3;8 I | $y''' - 3 y''^{2}/y' - y'^{4} f((2 x y'' + y')/y'^{3})/x^{2} = 0$ | 3 | 3 | 2 | (x, y), (2 x y, y<sup>2</sup>) |
-| CRC 3, 8.3.3, L3;8 II | $-3 y' y''^{2}/(y'^{2} + 1) + y''' - (y'^{2} + 1)^{2} f((x y'' - y'^{3} - y')/(y'^{2} + 1)^{3/2})/x^{2} = 0$ | 3 | 3 | 2 | (x, y), (2 x y, -x<sup>2</sup> + y<sup>2</sup>) |
-| CRC 3, 8.3.3, L3;8 III | $-3 y' y''^{2}/(y'^{2} - 1) + y''' - (y'^{2} - 1)^{2} f((x y'' + y'^{3} - y')/(1 - y'^{2})^{3/2})/x^{2} = 0$ | 3 | 3 | 2 | (x, y), (2 x y, x<sup>2</sup> + y<sup>2</sup>) |
-| Orhan (10) | $(c n y^{n - 1} y'/m^{2})' - c y^{n} = 0$ | 8 | 8 | 2 | (sinh(2 m x), m y<sup>n</sup> y<sup>1 - n</sup> cosh(2 m x)/n), (cosh(2 m x), m y<sup>n</sup> y<sup>1 - n</sup> sinh(2 m x)/n) |
-| Marquez, Bruzon, case 2 | $-(((f1 + u)^{p})_{x} c_{1})_{x} - (u_{tx} (b1 x + b2))_{x} + u_{tt} = 0$ | 2 | 2 | 1 | (b1 x + b2, b1 t, 0) |
-| Marquez, Bruzon, case 5 | $-(((f1 + u)^{p})_{x} c_{1})_{x} - (b1 u_{tx})_{x} + u_{tt} = 0$ | 3 | 3 | 1 | (x, 2 t, (2 f1 + 2 u)/(1 - p)) |
-| Bruzon, Garrido, Recio (6) | $(f1 (a + u)^{m} + f2 u)_{x} + (g1 (a + u)^{n})_{xxx} + (h1 (a + u)^{q})_{xyy} + u_{t} = 0$ | 4 | 4 | 1 | (t (3 m - n - 2), 2 f2 t (m - 1) + x (m - n), y (m - q), -2 a - 2 u) |
-| Marquez, Recio, Gandarias (2) | $-(a (c + u)^{p} - u_{xx})_{xx} + ν u_{t} = 0$ | 3 | 3 | 1 | (x, 4 t, (-2 c - 2 u)/(p - 1)) |
-| GeM (4.3) | $(R V)_{x} + R_{t} = 0,\quad P_{x} + R (V V_{x} + V_{t}) = 0,\quad 3 P V_{x} + P_{t} + P_{x} V = 0$ | 7 | 7 | 4 | (x, t, 0, 0, 0), (x, 0, V, P, -R), (0, 0, 0, P, R), (t x, t<sup>2</sup>, -V t + x, -3 P t, -R t) |
-| SymPy test_lie_group abaco2_similar: -F(a*x + b*y(x)) + D(y(x), x) | $y' - F(a x + b y) = 0$ | infinite | 1 | 1 | (1, -a/b) |
-| SymPy test_lie_group abaco2_unique_unknown: -x<sup>a - 1</sup>*F(y(x)<sup>b</sup>/b + x<sup>a</sup>/a)*y(x)<sup>1 - b</sup> + D(y(x), x) | $-x^{a - 1} y^{1 - b} F(y^{b}/b + x^{a}/a) + y' = 0$ | infinite | 1 | 1 | (x/x<sup>a</sup>, -y/y<sup>b</sup>) |
-| SymPy test_lie_group abaco2_unique_unknown eq2: tan(F(x<sup>2</sup> + y(x)<sup>2</sup>) + atan(x/y(x))) + D(y(x), x) | $y' + \tan(F(x^{2} + y^{2}) + \arctan(x/y)) = 0$ | infinite | 1 | 1 | (-y, x) |
-| Polyanin-Zaitsev 2.6.1.2 | $-A x^{n + 1} y^{m} + x y'' - y' (-m - n - 3)/(m + 1) = 0$ | 2 | 2 | 1 | (x<sup>(m - n - 1)/(m + 1)</sup>, x<sup>(-n - 2)/(m + 1)</sup> y (-n - 2)/(m + 1)) |
-
-</details>
+## Published generators rejected (1)
 
 ### Simplification without assumptions (1)
 
@@ -97,13 +13,13 @@ The residue has ((1 - x)/(1 + x))<sup>A</sup> next to (1 + x)<sup>A + 2</sup> (1
 |---|---|---|---:|---:|---|
 | Bluman-Anco (4.64) | $u_{tt} - u_{xx} (1 - x)^{2 - A} (x + 1)^{A + 2} = 0$ | infinite | 4 | 1 | (t (1 - x<sup>2</sup>), -A t<sup>2</sup>/2 - ((1 - x)/(x + 1))<sup>A</sup>/(2 A), t u (A/2 - x)) |
 
-## Fewer generators than the dimension (553)
+## Fewer generators than the dimension (512)
 
-### Polynomial ansatz of degree ≤ 2 (553)
+### Polynomial ansatz of degree ≤ 2 (512)
 
 sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the generators of higher degree or with other functions; the ones it finds are correct. Where the published list has the missing generators, they are named.
 
-<details><summary>The 553 entries</summary>
+<details><summary>The 512 entries</summary>
 
 
 | entry | equation | dimension | sympy-extras | published generators outside the ansatz |
@@ -139,18 +55,11 @@ sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the gene
 | Schwarz canonical form (6.81) | $v''' + 8 v'/(u^{4} (u - 2)) - 8 v/(u^{5} (u - 2)) = 0$ | 4 | 2 | – |
 | Schwarz canonical form 6.35 | $-v'' + v''' = 0$ | 5 | 4 | (0, e<sup>u</sup>) |
 | Schwarz canonical form 6.36 | $3 v' - 4 v'' + v''' = 0$ | 5 | 3 | (0, e<sup>u</sup>), (0, e<sup>3 u</sup>) |
-| Olver 2.62 | $u'' x^{2} - H(-u + u' x) = 0$ | 2 | 0 | – |
 | Kamke 1.535 | $8 x y'^{3} - 12 y y'^{2} + 9 y = 0$ | 3 | 1 | ((3 x + √(9 x<sup>2</sup> - 4 y<sup>2</sup>))<sup>2/3</sup>, 3 y/(3 x + √(9 x<sup>2</sup> - 4 y<sup>2</sup>))<sup>1/3</sup>), ((3 x - √(9 x<sup>2</sup> - 4 y<sup>2</sup>))<sup>2/3</sup>, 3 y/(3 x - √(9 x<sup>2</sup> - 4 y<sup>2</sup>))<sup>1/3</sup>) |
 | isotropic harmonic oscillator in the plane | $x + x'' = 0,\quad y + y'' = 0$ | 15 | 5 | (0, sin(t), 0) |
 | heat equation with logarithmic source | $-u \log(u) + u_{t} - u_{xx} = 0$ | 4 | 2 | (e<sup>t</sup>, 0, -u x e<sup>t</sup>/2), (0, 0, u e<sup>t</sup>) |
-| Baumann 5.6.11: Taylor's spherical blast wave | $ρ (u_{r} + 2 u/r) + ρ_{r} u + ρ_{t} = 0,\quad p0 p_{r}/ρ + u u_{r} + u_{t} = 0,\quad (p/ρ^{g})_{r} u + (p/ρ^{g})_{t} = 0$ | 4 | 1 | – |
 | Torrisi, Tracina (98): advection reaction diffusion system | $-f_{0} u u_{xx} - f_{0} u_{x}^{2} + g0 u - g1 u^{2} - g2 v - g3 - u u_{x} + u_{t} = 0,\quad v_{t} - (-2 g0 + u) (g2 v + g3)/g2 = 0$ | 3 | 2 | (0, e<sup>g0 t</sup>, -g0 u e<sup>g0 t</sup>, -2 g0 (g2 v + g3) e<sup>g0 t</sup>/g2) |
-| Cherniha-Davydovych-King Table 1, case 3 | $-(u^{k} u_{x})_{x} - u^{c + 1} F(u^{a} e^{v}) + u_{t} = 0,\quad u^{c - k} G(u^{a} e^{v}) + v_{xx} = 0$ | 3 | 2 | – |
-| Cherniha-Davydovych-King Table 1, case 4 | $-(u^{k} u_{x})_{x} - u^{c + 1} F(u^{b} v) + u_{t} = 0,\quad u^{c - k} v G(u^{b} v) + v_{xx} = 0$ | 3 | 2 | – |
-| Cherniha-Davydovych-King Table 1, case 8 | $-(u_{x}/u^{4/3})_{x} - u F(u v^{3}) + u_{t} = 0,\quad u G(u v^{3}) + v_{xx} = 0$ | 4 | 2 | – |
-| Cherniha-Davydovych-King Table 1, case 10 | $-(u_{x} e^{u})_{x} + u_{t} - F(a u + v) e^{u (c + 1)} = 0,\quad v_{xx} + G(a u + v) e^{c u} = 0$ | 3 | 2 | – |
-| Cherniha-Davydovych-King Table 1, case 11 | $-(u_{x} e^{u})_{x} + u_{t} - F(v e^{b u}) e^{u (c + 1)} = 0,\quad v G(v e^{b u}) e^{c u} + v_{xx} = 0$ | 3 | 2 | – |
-| CRC 2, 11.2.1: 2D shallow water equations | $H_{x} g + u u_{x} + u_{t} + u_{y} v = 0,\quad H_{y} g + u v_{x} + v v_{y} + v_{t} = 0,\quad H (u_{x} + v_{y}) + H_{t} + H_{x} u + H_{y} v = 0$ | 9 | 5 | – |
+| CRC 2, 13.3 | $-(u_{x} μ(lam))_{x} + u_{t} = 0,\quad lam_{t} - (u_{x}^{a} μ(lam) + 1) μ(lam)/μ'(lam(x, t)) = 0$ | 5 | 3 | (a x, 0, u (a - 2), 2 a μ(lam)/D(μ(lam), lam)), (0, e<sup>-t</sup>, 0, μ(lam) e<sup>-t</sup>/D(μ(lam), lam)) |
 | CRC 2, 18.1 case 1.4 | $-J ph_{t} th_{t} \sin(2 th) - J ph_{tt} \sin(th)^{2} - b ph_{t} \sin(th)^{2} + ph_{x} th_{x} (k \sin(th)^{2} + k \cos(th)^{2}) \sin(2 th) + ph_{xx} (k \sin(th)^{2} + k \cos(th)^{2}) \sin(th)^{2} = 0,\quad J ph_{t}^{2} \sin(2 th)/2 - J th_{tt} - b th_{t} - ph_{x}^{2} (k \sin(th)^{2} + k \cos(th)^{2}) \sin(2 th)/2 + th_{xx} (k \sin(th)^{2} + k \cos(th)^{2}) = 0$ | 5 | 3 | (0, 0, cos(ph), -sin(ph) cos(th)/sin(th)), (0, 0, sin(ph), cos(ph) cos(th)/sin(th)) |
 | CRC 2, 18.1 case 2.3 | $-b ph_{t} \sin(th)^{2} + ph_{x} th_{x} (k \sin(th)^{2} + k \cos(th)^{2}) \sin(2 th) + ph_{xx} (k \sin(th)^{2} + k \cos(th)^{2}) \sin(th)^{2} = 0,\quad -b th_{t} - ph_{x}^{2} (k \sin(th)^{2} + k \cos(th)^{2}) \sin(2 th)/2 + th_{xx} (k \sin(th)^{2} + k \cos(th)^{2}) = 0$ | 6 | 4 | (0, 0, cos(ph), -sin(ph) cos(th)/sin(th)), (0, 0, sin(ph), cos(ph) cos(th)/sin(th)) |
 | EqWorld 1.4.2 | $a k (a^{2} + b^{2})^{2} + a_{xx} - b_{t} = 0,\quad a_{t} + b k (a^{2} + b^{2})^{2} + b_{xx} = 0$ | 6 | 5 | (t x, t<sup>2</sup>, -a t/2 - b x<sup>2</sup>/4, a x<sup>2</sup>/4 - b t/2) |
@@ -356,17 +265,6 @@ sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the gene
 | Kamke 7.8 | $4 y^{2} y''' - 18 y y' y'' + 15 y'^{3} = 0$ | 7 | 4 | – |
 | Kamke 7.9 | $9 y^{2} y''' - 45 y y' y'' + 40 y'^{3} = 0$ | 7 | 4 | – |
 | EqWorld ODE 3.3 | $-a/y^{3} + y f(x) + y'' = 0$ | 3 | 0 | – |
-| EqWorld ODE 3.4 | $y'' - f(a y + b x + c) = 0$ | 1 | 0 | – |
-| EqWorld ODE 3.5 | $y'' - f(a x^{2} + b x + c + y) = 0$ | 1 | 0 | – |
-| EqWorld ODE 3.6 | $y'' - f(y/x)/x = 0$ | 1 | 0 | – |
-| EqWorld ODE 3.7 | $y'' - f(y/x)/x^{3} = 0$ | 1 | 0 | – |
-| EqWorld ODE 3.8 | $y'' - f(y/\sqrt{x})/x^{3/2} = 0$ | 1 | 0 | – |
-| EqWorld ODE 3.9 | $-x^{k - 2} f(y/x^{k}) + y'' = 0$ | 1 | 0 | – |
-| EqWorld ODE 3.10 | $y'' - y f(x^{n} y^{m})/x^{2} = 0$ | 1 | 0 | – |
-| EqWorld ODE 3.11 | $y'' - f(y/\sqrt{a x^{2} + b x + c})/(a x^{2} + b x + c)^{3/2} = 0$ | 1 | 0 | – |
-| EqWorld ODE 3.12 | $y'' - f(y e^{a x}) e^{-a x} = 0$ | 1 | 0 | – |
-| EqWorld ODE 3.13 | $-y f(y^{m} e^{a x}) + y'' = 0$ | 1 | 0 | – |
-| EqWorld ODE 3.14 | $y'' - f(x^{n} e^{a y})/x^{2} = 0$ | 1 | 0 | – |
 | EqWorld ODE 3.15 | $-ψ''(x) y/ψ(x) + y'' - f(y/ψ(x))/ψ(x)^{3} = 0$ | 1 | 0 | (ψ(x)<sup>2</sup>, y D(ψ(x), x) ψ(x)) |
 | EqWorld ODE 3.20 | $-a y' + y'' - f(y) e^{2 a x} = 0$ | 1 | 0 | (e<sup>-a x</sup>, 0) |
 | EqWorld ODE 3.22 | $y' (-al - f(y) e^{al x}) + y'' = 0$ | 1 | 0 | (e<sup>-al x</sup>, 0) |
@@ -376,8 +274,6 @@ sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the gene
 | EqWorld ODE 3.29 | $x y'' - x^{n - 1} f(x^{n} y) + y' (n + 1) = 0$ | 1 | 0 | (-x/(n x<sup>n</sup>), y/x<sup>n</sup>) |
 | EqWorld ODE 3.30 | $g'(x) y'/2 + y'' g(x) - f(y) = 0$ | 1 | 0 | (√(g(x)), 0) |
 | EqWorld ODE 3.31 | $a y' + y'' - f(y e^{a x}) e^{a x} = 0$ | 1 | 0 | (-e<sup>-a x</sup>/a, y e<sup>-a x</sup>) |
-| EqWorld ODE 3.32 | $x y'' - y' f(x^{n} e^{a y}) = 0$ | 1 | 0 | – |
-| EqWorld ODE 3.33 | $x^{2} y'' + x y' - f(x^{n} e^{a y}) = 0$ | 1 | 0 | – |
 | EqWorld ODE 3.34 | $y y' f(x) + y y'' + y'^{2} + g(x) = 0$ | 8 | 0 | (0, 1/y) |
 | EqWorld ODE 3.35 | $y^{2} g(x) + y y' f(x) + y y'' - y'^{2} = 0$ | 8 | 1 | – |
 | EqWorld ODE 3.36 | $a y^{4 n - 2} - n y'^{2} + y^{2} f(x) + y y'' = 0$ | 3 | 0 | – |
@@ -390,14 +286,7 @@ sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the gene
 | EqWorld ODE 3.45 | $y'^{2} f(y) - y'/2 + y'' - g(y) e^{x} = 0$ | 1 | 0 | (e<sup>-x/2</sup>, 0) |
 | EqWorld ODE 3.46 | $-x y'^{3} f(y) + y'' = 0$ | 8 | 1 | – |
 | EqWorld ODE 3.47 | $-y'^{2} f(y) - y' g(x) + y'' = 0$ | 8 | 0 | – |
-| EqWorld ODE 3.48 | $y'' - f(x) g(x y' - y) = 0$ | 1 | 0 | – |
-| EqWorld ODE 3.49 | $y'' - y f(x y'/y)/x^{2} = 0$ | 2 | 0 | – |
 | EqWorld ODE 3.50 | $g'(x) y'/2 + y'' g(x) - f(y) h(y' √(g(x))) = 0$ | 1 | 0 | (√(g(x)), 0) |
-| CRC 2, 8.16.1 (8.385) | $b (u_{t}^{2} u_{tt} - 2 u_{t} u_{tx} u_{x} - 2 u_{t} u_{ty} u_{y} + u_{x}^{2} u_{xx} + 2 u_{x} u_{xy} u_{y} + u_{y}^{2} u_{yy}) + (u_{tt} - u_{xx} - u_{yy}) a(u_{t}^{2} - u_{x}^{2} - u_{y}^{2}) - f(u_{t}^{2} - u_{x}^{2} - u_{y}^{2})/u = 0$ | 7 | 4 | – |
-| CRC 2, 8.16.1 (8.386) | $b (u_{t}^{2} u_{tt} - 2 u_{t} u_{tx} u_{x} - 2 u_{t} u_{ty} u_{y} + u_{x}^{2} u_{xx} + 2 u_{x} u_{xy} u_{y} + u_{y}^{2} u_{yy}) + (u_{tt} - u_{xx} - u_{yy}) a(u_{t}^{2} - u_{x}^{2} - u_{y}^{2}) - f(u_{t}^{2} - u_{x}^{2} - u_{y}^{2}) = 0$ | 7 | 4 | – |
-| CRC 2, 8.16.1 (8.390) | $u_{t}^{2} u_{tt} - 2 u_{t} u_{tx} u_{x} - 2 u_{t} u_{ty} u_{y} + u_{x}^{2} u_{xx} + 2 u_{x} u_{xy} u_{y} + u_{y}^{2} u_{yy} + (u_{tt} - u_{xx} - u_{yy}) a(u_{t}^{2} - u_{x}^{2} - u_{y}^{2}) = 0$ | 8 | 5 | – |
-| CRC 2, 9.3.1, glacier case 2 | $-(H^{2} Φ(H ((A \sqrt{x})_{x} + H_{x})))_{x} - C + H_{t} = 0$ | 2 | 1 | – |
-| CRC 2, 9.3.1, glacier case 2, A = 0 | $-(H^{2} Φ(H ((0)_{x} + H_{x})))_{x} - C + H_{t} = 0$ | 3 | 2 | – |
 | CRC 2, 9.3.1, glacier case 6 | $-(H^{2} (H ((0)_{x} + H_{x}))^{α})_{x} - C H^{2 α + 2} - H d/(2 α + 1) + H_{t} = 0$ | 3 | 2 | (0, e<sup>-d t</sup>/d, H e<sup>-d t</sup>/(2 α + 1)) |
 | CRC 2, 9.3.1, glacier case 6, C = 0 | $-(H^{2} (H ((0)_{x} + H_{x}))^{α})_{x} - H d/(2 α + 1) + H_{t} = 0$ | 4 | 3 | (0, e<sup>-d t</sup>/d, H e<sup>-d t</sup>/(2 α + 1)) |
 | CRC 2, 9.8, soil water II.1, C != 0 | $-(u_{x} e^{u})_{x} - (u_{z} e^{u})_{z} - A u_{z} e^{u} - Bc e^{u} - C + u_{t} = 0$ | 4 | 3 | (e<sup>-C t</sup>, 0, 0, C e<sup>-C t</sup>) |
@@ -422,19 +311,6 @@ sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the gene
 | CRC 3, 8.2.3 | $x y'' + y'^{3} - 6 y'^{2} + 11 y' - 6 = 0$ | 8 | 3 | – |
 | CRC 3, 8.2.4 | $-k/y^{3} + y b(x) + y'' = 0$ | 3 | 0 | – |
 | CRC 3, 8.2.4 | $A'(x) y' - k e^{-2 A(x)}/y^{3} + y b(x) + y'' = 0$ | 3 | 0 | – |
-| CRC 3, 8.3.3, L2;2 I | $-y''^{2} f(y', x y'') + y''' = 0$ | 2 | 1 | – |
-| CRC 3, 8.3.3, L2;2 II | $-y' f(x, y''/y') + y''' = 0$ | 2 | 1 | – |
-| CRC 3, 8.3.3, L3;3 I | $-y''^{2} f(y'' e^{y'}) + y''' = 0$ | 3 | 2 | – |
-| CRC 3, 8.3.3, L3;3 II | $-y'' f(e^{x}/y'') + y''' = 0$ | 3 | 2 | – |
-| CRC 3, 8.3.3, L3;4 I | $-y''^{3/2} f(y''/y'^{2}) + y''' = 0$ | 3 | 2 | – |
-| CRC 3, 8.3.3, L3;4 II | $-y''^{2} f(x y'') + y''' = 0$ | 3 | 2 | – |
-| CRC 3, 8.3.3, L3;6 I | $-y''^{(a - 3)/(a - 2)} f(y'^{a - 2} y''^{1 - a}) + y''' = 0$ | 3 | 2 | – |
-| CRC 3, 8.3.3, L3;6 II | $-y''^{(2 - 3 a)/(1 - 2 a)} f(x^{1 - 2 a} y''^{1 - a}) + y''' = 0$ | 3 | 2 | – |
-| CRC 3, 8.3.3, L3;7 I | $-y''^{2} (3 y' + f(y'' e^{-b \arctan(y')}/(y'^{2} + 1)^{3/2}))/(y'^{2} + 1) + y''' = 0$ | 3 | 2 | – |
-| CRC 3, 8.3.3, L3;7 II | $-y'' (-3 x + f(y'' (x^{2} + 1)^{3/2} e^{-b \arctan(x)}))/(x^{2} + 1) + y''' = 0$ | 3 | 2 | – |
-| CRC 3, 8.3.3, L3;8 I | $y''' - 3 y''^{2}/y' - y'^{4} f((2 x y'' + y')/y'^{3})/x^{2} = 0$ | 3 | 1 | – |
-| CRC 3, 8.3.3, L3;8 II | $-3 y' y''^{2}/(y'^{2} + 1) + y''' - (y'^{2} + 1)^{2} f((x y'' - y'^{3} - y')/(y'^{2} + 1)^{3/2})/x^{2} = 0$ | 3 | 1 | – |
-| CRC 3, 8.3.3, L3;8 III | $-3 y' y''^{2}/(y'^{2} - 1) + y''' - (y'^{2} - 1)^{2} f((x y'' + y'^{3} - y')/(1 - y'^{2})^{3/2})/x^{2} = 0$ | 3 | 1 | – |
 | CRC 3, 8.3.3, L3;8 IV | $-y' f(x) + y''' - 3 y''^{2}/(2 y') = 0$ | 6 | 3 | – |
 | CRC 3, 8.3.3, L4;1 | $-h'''(x) y''/h''(x) + y''' = 0$ | 4 | 3 | (0, h(x)) |
 | CRC 3, 8.3.3, L4;3 | $-C y''^{(b - 2)/(b - 1)} + y''' = 0$ | 4 | 3 | – |
@@ -474,7 +350,6 @@ sympy-extras' ansatz has polynomials of degree ≤ 2 only, so it misses the gene
 | Gungor Example 4.16, (137) | $-y (k^{2} - 1)/4 - y^{(1 - 3 k)/(k + 1)} - y' + y'' = 0$ | 2 | 1 | (e<sup>k x</sup>, y (k + 1) e<sup>k x</sup>/2) |
 | Gungor Example 5.12 | $-s y'^{2}/y + x y + y'' = 0$ | 8 | 1 | – |
 | Gungor Example 5.13 | $-a y'^{3} + x y'' - y' = 0$ | 8 | 3 | (1/x, 0), (y/x, 0) |
-| GeM (4.3) | $(R V)_{x} + R_{t} = 0,\quad P_{x} + R (V V_{x} + V_{t}) = 0,\quad 3 P V_{x} + P_{t} + P_{x} V = 0$ | 7 | 4 | – |
 | LieNLSD: 2D cubic Schroedinger equation as a real system | $-u^{2} v + u_{t} - v^{3} + v_{xx}/2 + v_{yy}/2 = 0,\quad u^{3} + u v^{2} - u_{xx}/2 - u_{yy}/2 + v_{t} = 0$ | 9 | 8 | (-t<sup>2</sup>, -t x, -t y, t u + v (x<sup>2</sup> + y<sup>2</sup>)/2, t v - u (x<sup>2</sup> + y<sup>2</sup>)/2) |
 | LieDiscover | $μ u + u u_{x} + u_{t} - u_{xx} = 0$ | 3 | 2 | (e<sup>-μ t</sup>, 0, -μ e<sup>-μ t</sup>) |
 | Timoshenko beam, damped, χ nonlinear, d<sup>2</sup> = 4 k ρ2 | $-(φ_{x} + ψ)_{x} d^{2}/(4 ρ2) + φ_{tt} ρ1 = 0,\quad -χ'(ψ_{x}) + d^{2} (φ_{x} + ψ)/(4 ρ2) + d ψ_{t} + ψ_{tt} ρ2 = 0$ | 8 | 6 | (0, 0, 0, e<sup>-d t/(2 ρ2)</sup>), (0, 0, 0, t e<sup>-d t/(2 ρ2)</sup>) |

@@ -29,18 +29,11 @@
 {"name": "Schwarz canonical form (6.81)", "n": 2, "wrong": [], "generators": ["(0, v)", "(0, u)"]}
 {"name": "Schwarz canonical form 6.35", "n": 4, "wrong": [], "generators": ["(1, 0)", "(0, v)", "(0, 1)", "(0, u)"]}
 {"name": "Schwarz canonical form 6.36", "n": 3, "wrong": [], "generators": ["(1, 0)", "(0, v)", "(0, 1)"]}
-{"name": "Olver 2.62: x**2 u'' = H(x u' - u)", "n": 0, "wrong": [], "generators": []}
 {"name": "Kamke 1.535", "n": 1, "wrong": [], "generators": ["(x, y)"]}
 {"name": "isotropic harmonic oscillator in the plane", "n": 5, "wrong": [], "generators": ["(1, 0, 0)", "(0, x, 0)", "(0, y, 0)", "(0, 0, x)", "(0, 0, y)"]}
 {"name": "heat equation with logarithmic source", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
-{"name": "Baumann 5.6.11: Taylor's spherical blast wave", "n": 1, "wrong": [], "generators": ["(0, 1, 0, 0, 0)"]}
 {"name": "Torrisi, Tracina (98): advection reaction diffusion system", "n": 2, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)"]}
-{"name": "Cherniha-Davydovych-King Table 1, case 3", "n": 2, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)"]}
-{"name": "Cherniha-Davydovych-King Table 1, case 4", "n": 2, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)"]}
-{"name": "Cherniha-Davydovych-King Table 1, case 8", "n": 2, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)"]}
-{"name": "Cherniha-Davydovych-King Table 1, case 10", "n": 2, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)"]}
-{"name": "Cherniha-Davydovych-King Table 1, case 11", "n": 2, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)"]}
-{"name": "CRC 2, 11.2.1: 2D shallow water equations", "n": 5, "wrong": [], "generators": ["(1, 0, 0, 0, 0, 0)", "(t, 0, 0, 1, 0, 0)", "(0, 1, 0, 0, 0, 0)", "(0, t, 0, 0, 1, 0)", "(0, 0, 1, 0, 0, 0)"]}
+{"name": "CRC 2, 13.3: visco-elastic medium, Phi = (mu/mu')(1 + mu u_x**a)", "n": 3, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)", "(0, 0, 1, 0)"]}
 {"name": "CRC 2, 18.1 case 1.4: nematic orientation waves, k1 = k2 = k3", "n": 3, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)", "(0, 0, 0, 1)"]}
 {"name": "CRC 2, 18.1 case 2.3: nematic orientation waves, I = 0, k1 = k2 = k3", "n": 4, "wrong": [], "generators": ["(1, 0, 0, 0)", "(x, 2*t, 0, 0)", "(0, 1, 0, 0)", "(0, 0, 0, 1)"]}
 {"name": "EqWorld 1.4.2: power-law Schroedinger, n = 2, w = a + i b", "n": 5, "wrong": [], "generators": ["(1, 0, 0, 0)", "(t, 0, -b*x/2, a*x/2)", "(x, 2*t, -a/2, -b/2)", "(0, 1, 0, 0)", "(0, 0, b, -a)"]}
@@ -246,17 +239,6 @@
 {"name": "Kamke 7.8", "n": 4, "wrong": [], "generators": ["(1, 0)", "(x, 0)", "(x**2, -4*x*y)", "(0, y)"]}
 {"name": "Kamke 7.9", "n": 4, "wrong": [], "generators": ["(1, 0)", "(x, 0)", "(x**2, -3*x*y)", "(0, y)"]}
 {"name": "EqWorld ODE 3.3: y'' = a/y**3 - f(x) y", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.4: y'' = f(a y + b x + c)", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.5: y'' = f(a x**2 + b x + c + y)", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.6: y'' = f(y/x)/x", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.7: y'' = f(y/x)/x**3", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.8: y'' = f(y/sqrt(x))/x**(3/2)", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.9: y'' = x**(k - 2) f(y/x**k)", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.10: y'' = f(x**n y**m) y/x**2", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.11: y'' = (a x**2 + b x + c)**(-3/2) f(y/sqrt(a x**2 + b x + c))", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.12: y'' = f(y exp(a x)) exp(-a x)", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.13: y'' = f(y**m exp(a x)) y", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.14: y'' = f(x**n exp(a y))/x**2", "n": 0, "wrong": [], "generators": []}
 {"name": "EqWorld ODE 3.15: y'' = (f(y/psi(x))/psi(x)**2 + y psi''(x))/psi(x)", "n": 0, "wrong": [], "generators": []}
 {"name": "EqWorld ODE 3.20: y'' = a y' + f(y) exp(2 a x)", "n": 0, "wrong": [], "generators": []}
 {"name": "EqWorld ODE 3.22: y'' = (al + f(y) exp(al x)) y'", "n": 0, "wrong": [], "generators": []}
@@ -266,8 +248,6 @@
 {"name": "EqWorld ODE 3.29: x y'' = x**(n - 1) f(x**n y) - (n + 1) y'", "n": 0, "wrong": [], "generators": []}
 {"name": "EqWorld ODE 3.30: g(x) y'' = f(y) - g'(x) y'/2", "n": 0, "wrong": [], "generators": []}
 {"name": "EqWorld ODE 3.31: y'' = -a y' + f(y exp(a x)) exp(a x)", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.32: x y'' = f(x**n exp(a y)) y'", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.33: x**2 y'' = -x y' + f(x**n exp(a y))", "n": 0, "wrong": [], "generators": []}
 {"name": "EqWorld ODE 3.34: y y'' = -f(x) y y' - g(x) - y'**2", "n": 0, "wrong": [], "generators": []}
 {"name": "EqWorld ODE 3.35: y y'' = -f(x) y y' - g(x) y**2 + y'**2", "n": 1, "wrong": [], "generators": ["(0, y)"]}
 {"name": "EqWorld ODE 3.36: y y'' = n y'**2 - (a y**(4 n - 2) + f(x) y**2)", "n": 0, "wrong": [], "generators": []}
@@ -280,14 +260,7 @@
 {"name": "EqWorld ODE 3.45: y'' = -f(y) y'**2 + g(y) exp(x) + y'/2", "n": 0, "wrong": [], "generators": []}
 {"name": "EqWorld ODE 3.46: y'' = x f(y) y'**3", "n": 1, "wrong": [], "generators": ["(x, 0)"]}
 {"name": "EqWorld ODE 3.47: y'' = f(y) y'**2 + g(x) y'", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.48: y'' = f(x) g(x y' - y)", "n": 0, "wrong": [], "generators": []}
-{"name": "EqWorld ODE 3.49: y'' = f(x y'/y) y/x**2", "n": 0, "wrong": [], "generators": []}
 {"name": "EqWorld ODE 3.50: g(x) y'' = f(y) h(sqrt(g(x)) y') - g'(x) y'/2", "n": 0, "wrong": [], "generators": []}
-{"name": "CRC 2, 8.16.1 (8.385): (a(s) eta + b du du) d2u = f(s)/u", "n": 4, "wrong": [], "generators": ["(1, 0, 0, 0)", "(t, x, y, u)", "(0, 1, 0, 0)", "(0, 0, 1, 0)"]}
-{"name": "CRC 2, 8.16.1 (8.386): (a(s) eta + b du du) d2u = f(s)", "n": 4, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)", "(0, 0, 1, 0)", "(0, 0, 0, 1)"]}
-{"name": "CRC 2, 8.16.1 (8.390): (a(s) eta + du du) d2u = 0", "n": 5, "wrong": [], "generators": ["(1, 0, 0, 0)", "(t, x, y, u)", "(0, 1, 0, 0)", "(0, 0, 1, 0)", "(0, 0, 0, 1)"]}
-{"name": "CRC 2, 9.3.1, glacier case 2: H_t = (H**2 Phi(sigma))_x + F, F = C, z0 = A sqrt(x)", "n": 1, "wrong": [], "generators": ["(0, 1, 0)"]}
-{"name": "CRC 2, 9.3.1, glacier case 2, A = 0: H_t = (H**2 Phi(sigma))_x + F, F = C, z0 = 0", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
 {"name": "CRC 2, 9.3.1, glacier case 6: H_t = (H**2 Phi(sigma))_x + F, Phi = sigma**alpha, F = C H**(2 (alpha + 1)) + d H/(2 alpha + 1), z0 = 0", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
 {"name": "CRC 2, 9.3.1, glacier case 6, C = 0: H_t = (H**2 Phi(sigma))_x + F, Phi = sigma**alpha, F = d H/(2 alpha + 1), z0 = 0", "n": 3, "wrong": [], "generators": ["(1, 0, 0)", "(x, 0, H*alpha/(2*alpha + 1) + H/(2*alpha + 1))", "(0, 1, 0)"]}
 {"name": "CRC 2, 9.8, soil water II.1, C != 0: u_t = (k u_x)_x + (k u_z)_z + l u_z + p, k = exp(u), l = A exp(u), p = Bc exp(u) + C", "n": 3, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)", "(0, 0, 1, 0)"]}
@@ -312,19 +285,6 @@
 {"name": "CRC 3, 8.2.3: x y'' = -y'**3 + 6 y'**2 - 11 y' + 6", "n": 3, "wrong": [], "generators": ["(x, y)", "(x**2 - x*y/2, 3*x**2/4 - y**2/4)", "(0, 1)"]}
 {"name": "CRC 3, 8.2.4: Ermakov equation y'' + b(x) y = k/y**3", "n": 0, "wrong": [], "generators": []}
 {"name": "CRC 3, 8.2.4: y'' + a(x) y' + b(x) y = k exp(-2 A(x))/y**3, A' = a", "n": 0, "wrong": [], "generators": []}
-{"name": "CRC 3, 8.3.3, L2;2 I: y''' = y''**2 f(y', x y'')", "n": 1, "wrong": [], "generators": ["(0, 1)"]}
-{"name": "CRC 3, 8.3.3, L2;2 II: y''' = y' f(x, y''/y')", "n": 1, "wrong": [], "generators": ["(0, 1)"]}
-{"name": "CRC 3, 8.3.3, L3;3 I: y''' = y''**2 f(y'' exp(y'))", "n": 2, "wrong": [], "generators": ["(1, 0)", "(0, 1)"]}
-{"name": "CRC 3, 8.3.3, L3;3 II: y''' = y'' f(exp(x)/y'')", "n": 2, "wrong": [], "generators": ["(0, 1)", "(0, x)"]}
-{"name": "CRC 3, 8.3.3, L3;4 I: y''' = y''**(3/2) f(y''/y'**2)", "n": 2, "wrong": [], "generators": ["(1, 0)", "(0, 1)"]}
-{"name": "CRC 3, 8.3.3, L3;4 II: y''' = y''**2 f(x y'')", "n": 2, "wrong": [], "generators": ["(0, 1)", "(0, x)"]}
-{"name": "CRC 3, 8.3.3, L3;6 I: y''' = y''**((a - 3)/(a - 2)) f(y''**(1 - a) y'**(a - 2))", "n": 2, "wrong": [], "generators": ["(1, 0)", "(0, 1)"]}
-{"name": "CRC 3, 8.3.3, L3;6 II: y''' = y''**((2 - 3 a)/(1 - 2 a)) f(x**(1 - 2 a) y''**(1 - a))", "n": 2, "wrong": [], "generators": ["(0, 1)", "(0, x)"]}
-{"name": "CRC 3, 8.3.3, L3;7 I: y''' = y''**2/(1 + y'**2) (3 y' + f(y'' (1 + y'**2)**(-3/2) exp(-b atan(y'))))", "n": 2, "wrong": [], "generators": ["(1, 0)", "(0, 1)"]}
-{"name": "CRC 3, 8.3.3, L3;7 II: y''' = y''/(1 + x**2) (-3 x + f(y'' (1 + x**2)**(3/2) exp(-b atan(x))))", "n": 2, "wrong": [], "generators": ["(0, 1)", "(0, x)"]}
-{"name": "CRC 3, 8.3.3, L3;8 I: y''' = 3 y''**2/y' + y'**4/x**2 f((2 x y'' + y')/y'**3)", "n": 1, "wrong": [], "generators": ["(0, 1)"]}
-{"name": "CRC 3, 8.3.3, L3;8 II: y''' = 3 y' y''**2/(1 + y'**2) + (1 + y'**2)**2/x**2 f((x y'' - y' - y'**3)/(1 + y'**2)**(3/2))", "n": 1, "wrong": [], "generators": ["(0, 1)"]}
-{"name": "CRC 3, 8.3.3, L3;8 III: y''' = 3 y' y''**2/(y'**2 - 1) + (y'**2 - 1)**2/x**2 f((x y'' - y' + y'**3)/(1 - y'**2)**(3/2))", "n": 1, "wrong": [], "generators": ["(0, 1)"]}
 {"name": "CRC 3, 8.3.3, L3;8 IV: y''' = 3 y''**2/(2 y') + y' f(x)", "n": 3, "wrong": [], "generators": ["(0, y)", "(0, y**2)", "(0, 1)"]}
 {"name": "CRC 3, 8.3.3, L4;1: y''' = h'''(x)/h''(x) y''", "n": 3, "wrong": [], "generators": ["(0, y)", "(0, 1)", "(0, x)"]}
 {"name": "CRC 3, 8.3.3, L4;3: y''' = C y''**((b - 2)/(b - 1))", "n": 3, "wrong": [], "generators": ["(1, 0)", "(0, 1)", "(0, x)"]}
@@ -364,7 +324,6 @@
 {"name": "Gungor Example 4.16, (137)", "n": 1, "wrong": [], "generators": ["(1, 0)"]}
 {"name": "Gungor Example 5.12", "n": 1, "wrong": [], "generators": ["(0, y)"]}
 {"name": "Gungor Example 5.13", "n": 3, "wrong": [], "generators": ["(x, y)", "(x*y, y**2/2 - x**2/(2*a))", "(0, 1)"]}
-{"name": "GeM (4.3): planar polytropic gas dynamics, gamma = 3", "n": 4, "wrong": [], "generators": ["(1, 0, 0, 0, 0)", "(t, 0, 1, 0, 0)", "(x, t, 0, P, R)", "(0, 1, 0, 0, 0)"]}
 {"name": "LieNLSD: 2D cubic Schroedinger equation as a real system", "n": 8, "wrong": [], "generators": ["(1, 0, 0, 0, 0)", "(t, x/2, y/2, -u/2, -v/2)", "(0, 1, 0, 0, 0)", "(0, t, 0, -v*x, u*x)", "(0, y, -x, 0, 0)", "(0, 0, 1, 0, 0)", "(0, 0, t, -v*y, u*y)", "(0, 0, 0, v, -u)"]}
 {"name": "LieDiscover: damped Burgers u_t = u_xx - u u_x - mu u", "n": 2, "wrong": [], "generators": ["(1, 0, 0)", "(0, 1, 0)"]}
 {"name": "Timoshenko beam, damped, chi nonlinear, d**2 = 4 k rho2", "n": 6, "wrong": [], "generators": ["(1, 0, 0, 0)", "(0, 1, 0, 0)", "(0, 0, 1, 0)", "(0, 0, t, 0)", "(0, 0, x, -1)", "(0, 0, t*x, -t + 4*rho2/d)"]}
