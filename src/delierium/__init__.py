@@ -40,6 +40,8 @@ The public interface is what this package exports (``from delierium import
   symmetry algebra), linearizing_system (the transformations, by the
   differential Thomas decomposition), generators_by_linearization (all 8
   generators of y'' = F from a commuting pair among some of them)
+* linear differential operators: LinearOperator (product, right division,
+  gcrd, lclm)
 * first-order ODEs and systems: inherited_symmetries (finitely many point
   symmetries from the differentiated equations, Sinkala's method)
 * rankings: Context, Mgrevlex, Mgrlex, Mlex
@@ -117,6 +119,7 @@ from .janet_basis import (
 )
 from .lie_algebra import LieAlgebra, NotClosedError, VectorField
 from .lie_algebra_types import LieAlgebraType
+from .linear_operators import LinearOperator
 from .linearization import generators_by_linearization, is_linearizable, linearizing_system
 from .matrix_order import Context, Mgrevlex, Mgrlex, Mlex
 from .optimal_systems import OptimalSystem, adjoint_invariants, adjoint_matrix, optimal_system
@@ -141,6 +144,7 @@ __all__ = [
     "LieAlgebraType",
     "LieSymmetries",
     "LimitExceededError",
+    "LinearOperator",
     "Mgrevlex",
     "Mgrlex",
     "Mlex",
