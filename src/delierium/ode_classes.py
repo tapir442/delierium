@@ -69,7 +69,7 @@ operator of order 3 without them may have a right factor of order 2.
 import random
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from functools import cache, partial
-from itertools import permutations
+from itertools import combinations, permutations
 
 import mpmath
 from mpmath.libmp import NoConvergence
@@ -108,10 +108,12 @@ from sympy import (
     exp,
     exp_polar,
     expand,
+    expand_func,
     expand_power_base,
     expand_trig,
     factor_list,
     factor_terms,
+    factorial,
     ff,
     flatten,
     fraction,
@@ -128,6 +130,7 @@ from sympy import (
     powdenest,
     powsimp,
     preorder_traversal,
+    rf,
     roots,
     simplify,
     sin,
@@ -1580,6 +1583,215 @@ def characteristic_basis(a: Sequence[Expr], x: Symbol) -> list[Expr] | None:
     ]
 
 
+def symmetric_power(a: Sequence[Expr], x: Symbol) -> list[Expr] | None:
+    """[b0, b1] with the products of m = 2 or 3 solutions of u'' + b1 u' + b0 u
+    = 0 (u1**2, u1 u2, u2**2) the solutions of y^(m + 1) + sum a_k y^(k) = 0;
+    None if it is no such equation. The operator of the products is L_(m + 1):
+    L_0 = 1, L_1 = D, L_(k + 1) = (D + k b1) L_k + k (m - k + 1) b0 L_(k - 1).
+
+    >>> from sympy import symbols
+    >>> x, a, b = symbols("x a b")
+    >>> symmetric_power([a, 2 * a * x + b, S.Zero], x)  # handbook 3.1.2.28
+    [a*x/2 + b/4, 0]
+    >>> symmetric_power([9 * x**2, S(10), 10 * x, S.Zero], x)  # u'' + x u = 0
+    [x, 0]
+    >>> symmetric_power([S.One, x, S.Zero], x) is None
+    True
+    """
+    m = len(a) - 1
+    if m not in (2, 3):
+        return None
+    b1 = a[m] / binomial(m + 1, 2)
+    # the coefficient of y^(m - 1) in L_(m + 1), without b0 and that of b0
+    square, slope, factor = (2, 1, 4) if m == 2 else (11, 4, 10)
+    b0 = expand((a[m - 1] - square * b1**2 - slope * b1.diff(x)) / factor)
+    before, last = [S.One], [S.Zero, S.One]
+    for k in range(1, m + 1):
+        new = [S.Zero] * (k + 2)
+        for i, c in enumerate(last):
+            new[i] += c.diff(x) + k * b1 * c
+            new[i + 1] += c
+        for i, c in enumerate(before):
+            new[i] += k * (m - k + 1) * b0 * c
+        before, last = last, new
+    t = Dummy("x", positive=True)
+    for c, d in zip(a, last, strict=False):
+        terms = [*Add.make_args(expand(c)), *(-e for e in Add.make_args(expand(d)))]
+        if not _vanishes([e.subs(x, t) for e in terms]):
+            return None
+    return [b0, b1]
+
+
+def _theta_parts(a: Sequence[Expr], x: Symbol) -> dict[Expr, Poly] | None:
+    """{e: P_e} with x**n (D^n + sum a_k D^k) = sum x**e P_e(theta), theta = x
+    D, for coefficients that are sums of powers of x, else None.
+
+    >>> from sympy import symbols
+    >>> x, a = symbols("x a")
+    >>> [(e, P.as_expr().factor()) for e, P in _theta_parts([-a * x, S.Zero, S.Zero], x).items()]
+    [(4, -a), (0, _theta*(_theta - 2)*(_theta - 1))]
+    """
+    n, theta = len(a), Dummy("theta")
+    parts: dict[Expr, Expr] = {}
+    for k, c in enumerate((*a, S.One)):
+        terms = _power_terms(expand(c * x ** (n - k)), x)
+        if terms is None:
+            return None
+        for e, coefficient in terms.items():
+            parts[e] = parts.get(e, S.Zero) + coefficient * ff(theta, k)
+    polynomials = {e: Poly(expand_func(P), theta) for e, P in parts.items()}
+    return {e: P for e, P in polynomials.items() if not P.is_zero}
+
+
+def _all_roots(P: Poly) -> list[Expr] | None:
+    """The roots of P with multiplicity, None if there is no simple form."""
+    found = roots(P, cubics=False, quartics=False)
+    if sum(found.values()) != P.degree():
+        return None
+    return [r for r, k in found.items() for _ in range(k)]
+
+
+def _pfq(above: Sequence[Expr], below: Sequence[Expr], z: Expr) -> Expr:
+    """hyper(above, below, z), a polynomial if it ends, 0F0, 0F1(1/2) and
+    0F1(3/2) as exp, cosh, sinh.
+
+    >>> from sympy import symbols
+    >>> z = symbols("z")
+    >>> _pfq([S.Zero], [S.Half], z), _pfq([S(-1), S(2)], [S(3)], z)
+    (1, 1 - 2*z/3)
+    >>> _pfq([S(3)], [S(3)], z), _pfq([S(2)], [S(2), S.Half], z)
+    (exp(z), cosh(2*sqrt(z)))
+    """
+    above, below = list(above), list(below)
+    ends = [-p for p in above if p.is_integer and p.is_nonpositive]
+    if ends and min(ends) <= 10:
+        return Add(
+            *(
+                Mul(*(rf(p, k) for p in above))
+                / Mul(*(rf(p, k) for p in below))
+                / factorial(k)
+                * z**k
+                for k in range(int(min(ends)) + 1)
+            )
+        )
+    for p in list(above):
+        if p in below:
+            above.remove(p)
+            below.remove(p)
+    if not above and not below:
+        return exp(z)
+    if not above and below == [S.Half]:
+        return cosh(2 * sqrt(z))
+    if not above and below == [Rational(3, 2)]:
+        return sinh(2 * sqrt(z)) / (2 * sqrt(z))
+    return hyper(above, below, z)
+
+
+def _exponential_basis(r: Sequence[Expr], m: Expr, q: Expr, x: Symbol) -> list[Expr] | None:
+    """x**c exp(k x**h), k**n = q/h**n, solving prod (theta - r_i) y = q x**m y
+    for the exponents r = c, c + h, ..., c + (n - 1) h, h = m/n; else None.
+
+    >>> from sympy import symbols
+    >>> x, a = symbols("x a")
+    >>> _exponential_basis([S(2), S.Zero], S(4), a, x)  # x y'' = y' + a x**3 y
+    [exp(sqrt(a)*x**2/2), exp(-sqrt(a)*x**2/2)]
+    >>> _exponential_basis([S(1), S.Zero], S(4), a, x) is None
+    True
+    """
+    n = len(r)
+    h = m / n
+    steps = set(range(n))
+    c = next((c for c in r if {cancel((e - c) / h) for e in r} == steps), None)
+    if c is None:
+        return None
+    unit = Dummy("unit")
+    k = q ** Rational(1, n) / h
+    return [x**c * exp(expand(u * k) * x**h) for u in reversed(list(roots(unit**n - 1, unit)))]
+
+
+def hypergeometric_solutions(
+    a: Sequence[Expr], R: Expr, x: Symbol
+) -> tuple[list[Expr], Expr] | None:
+    """A basis and a particular solution of y^(n) + sum a_k y^(k) = R in
+    generalized hypergeometric functions: x**n times the equation is P(theta)
+    y + x**m Q(theta) y = r, theta = x D, P of degree n with roots r_i no two of
+    which differ by a multiple of m (else logarithms), Q with roots s_j: y =
+    x**r_i pFq((r_i - s_j)/m; 1 + (r_i - r_k)/m; z), z = -q0/p0 m**(p - n)
+    x**m; r a sum of powers of x (handbook 3.1.2.7, 125 to 128). Elementary
+    basis where _exponential_basis has one. Else None.
+
+    >>> from sympy import symbols
+    >>> x, a = symbols("x a")
+    >>> hypergeometric_solutions([-a * x, S.Zero, S.Zero], S.Zero, x)[0][0]
+    x**2*hyper((), (5/4, 3/2), a*x**4/64)
+    """
+    n = len(a)
+    parts = _theta_parts(a, x)
+    right = _power_terms(expand(R * x**n), x) if R != 0 else {}
+    if parts is None or right is None or len(parts) != 2:
+        return None
+    (e, P), (f, Q) = sorted(parts.items(), key=lambda item: -item[1].degree())
+    m = expand(f - e)
+    r, s = _all_roots(P), _all_roots(Q)
+    if P.degree() != n or r is None or s is None:
+        return None
+    if any(cancel((p - q) / m).is_integer for p, q in combinations(r, 2)):
+        return None
+    z = -Q.LC() / P.LC() * m ** (len(s) - n) * x**m
+
+    def series(start: Expr, lower: Sequence[Expr], upper: Sequence[Expr]) -> Expr:
+        above = [*upper, *(cancel((start - q) / m) for q in s)]
+        below = [cancel(1 + (start - q) / m) for q in lower]
+        return x**start * _pfq(above, below, z)
+
+    basis = _exponential_basis(r, m, -Q.LC() / P.LC(), x) if not s else None
+    if basis is None:
+        basis = [series(q, [*r[:i], *r[i + 1 :]], []) for i, q in enumerate(r)]
+    particular = S.Zero
+    for power, coefficient in right.items():
+        # a single power, P(end) = 0 (3.1.2.157, y = -b/(a x**2))
+        end = expand(power - f)
+        if cancel(P.eval(end)) == 0 and (value := cancel(Q.eval(end))) != 0:
+            particular += coefficient / value * x**end
+            continue
+        start = expand(power - e)
+        # P(start + k m) = 0 for a k >= 0 (not known for symbols: generic)
+        steps = [cancel((q - start) / m) for q in r]
+        if any(k.is_integer and k.is_negative is not True for k in steps):
+            return None
+        particular += coefficient / P.eval(start) * series(start, r, [S.One])
+    return basis, particular
+
+
+def _special_higher_order(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    a: Sequence[Expr],
+    R: Expr,
+    x: Symbol,
+    y: Expr,
+    constants: Sequence[Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Eq | None:
+    """linear_solution for order >= 3 by the factors of kernel_factor or
+    kernel_left_factor, by symmetric_power (R = 0) or by
+    hypergeometric_solutions."""
+    for factorization in (kernel_factor, kernel_left_factor):
+        if (factors := factorization(a, x)) is not None:
+            solution = _solution_by_kernel_factor(factors, R, x, y, constants, quadrature)
+            if solution is not None:
+                return solution
+    if R == 0 and (b := symmetric_power(a, x)) is not None:
+        two = linear_solution(b, S.Zero, x, y, constants[:2], quadrature)
+        if two is not None:
+            u, v = (two.rhs.subs({c: int(c == d) for c in constants[:2]}) for d in constants[:2])
+            m = len(a) - 1
+            products = (u ** (m - k) * v**k for k in range(m + 1))
+            return Eq(y, Add(*(c * p for c, p in zip(constants, products, strict=True))))
+    if (found := hypergeometric_solutions(a, R, x)) is None:
+        return None
+    basis, particular = found
+    return Eq(y, Add(*(c * b for c, b in zip(constants, basis, strict=True))) + particular)
+
+
 def _numerically_singular(M: Matrix, rng: random.Random) -> bool:
     """Whether M, its parameters at random values, has a null space: the
     smallest singular value at 30 digits below 1e-20 (the symbolic null
@@ -1707,12 +1919,9 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
             return Eq(y, Add(*(c * b for c, b in zip(constants, basis, strict=True))))
         known = [cancel(b.diff(x) / b) for b in basis]
     if not known:
-        for factorization in (kernel_factor, kernel_left_factor):
-            if (factors := factorization(a, x)) is None:
-                continue
-            solution = _solution_by_kernel_factor(factors, R, x, y, constants, quadrature)
-            if solution is not None:
-                return solution
+        solution = _special_higher_order(a, R, x, y, constants, quadrature)
+        if solution is not None:
+            return solution
     solution = _reduced_solution(a, R, x, y, constants, quadrature, known)
     if solution is None:
         solution = _solution_by_right_factors(a, R, x, y, constants, quadrature)
