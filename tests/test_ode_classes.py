@@ -23,8 +23,13 @@ from sympy import (
 
 from delierium import integrate_ode
 from delierium.integration import _by_first_integral
-from delierium.ode_classes import (
+from delierium.kernel_factors import (
     _divided,
+    kernel_factor,
+    kernel_left_factor,
+    kernel_particular,
+)
+from delierium.ode_classes import (
     _exponential_form,
     _in_mathieu,
     abel_exchanged_curve,
@@ -42,11 +47,10 @@ from delierium.ode_classes import (
     emden_fowler_path,
     exact_solution,
     exponential_solution,
+    function_variable_solutions,
     gauss_solutions,
     integrating_factor,
     invariant_lines,
-    kernel_factor,
-    kernel_particular,
     linear_coefficients,
     linear_second_solution,
     linear_solution,
@@ -604,3 +608,70 @@ def test_integrate_ode_kernel_factor(number):
     (solution,) = integrate_ode(ode, y, x)
     assert len(constants(solution)) == 3
     assert residual(ode, solution, 3)
+
+
+def test_kernel_left_factor():
+    """(D**2 + b)(D + f): f only in the right factor (the adjoint of 3.1.9)."""
+    a0, a1 = F.diff(x, 2) + b * F, 2 * F.diff(x) + b
+    assert kernel_factor([a0, a1, F], x) is None
+    Q, M = kernel_left_factor([a0, a1, F], x)
+    assert [simplify(e) for e in Q] == [b, 0, 1]
+    assert [simplify(e) for e in M] == [F, 1]
+
+
+@pytest.mark.parametrize(
+    "P, Q",
+    [
+        # t = int dx/f, constant coefficients
+        (F.diff(x) / F, a**2 / F**2),
+        # t = int f dx
+        (-F.diff(x) / F, a**2 * F**2),
+        # t = f, Bessel's equation (handbook 2.1.9.88 in normal form)
+        (
+            F.diff(x) / F - F.diff(x, 2) / F.diff(x),
+            F.diff(x) ** 2 * (1 - a**2 / F**2),
+        ),
+    ],
+)
+def test_function_variable_solutions(P, Q):
+    assert function_variable_solutions(P, Q, x) is not None
+
+
+def test_function_variable_solutions_none():
+    """y'' + f y = 0 (handbook 2.1.10.24) has no solution for arbitrary f."""
+    assert function_variable_solutions(S.Zero, F, x) is None
+
+
+@pytest.mark.parametrize(
+    "number",
+    [
+        # left factor free of f; y = f; t = int f dx, int dx/f, f
+        "2.1.9.64",
+        "2.1.9.83",
+        "2.1.9.76",
+        "2.1.9.84",
+        "2.1.9.88",
+        # Whittaker functions, x**(2 n) and x**(n - 1) together
+        "2.1.9.59",
+        # t = log(x), atan(x), exp(lam x), x**n, 1/x (Mathieu)
+        "2.1.5.7",
+        "2.1.7.62",
+        "2.1.3.6",
+        "2.1.2.122",
+        "2.1.6.18",
+        # t = (a exp(lam x) + b)/(c exp(lam x) + d)
+        "2.1.3.47",
+        # t = coth(lam x), tanh(3 a x), sin(x)**2
+        "2.1.4.44",
+        "2.1.4.23",
+        "2.1.6.122",
+        # y = the leading coefficient; w = a x log(x)
+        "2.1.3.78",
+        "2.1.5.1",
+    ],
+)
+def test_integrate_ode_arbitrary_function(number):
+    ode = BY_NUMBER[number].parsed()
+    (solution,) = integrate_ode(ode, y, x)
+    assert len(constants(solution)) == 2
+    assert residual(ode, solution, 2)

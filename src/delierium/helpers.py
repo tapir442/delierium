@@ -245,7 +245,8 @@ def numeric_value(e: Expr, point: dict[Basic, Expr]) -> complex | None:
     """
     try:
         return complex(e.xreplace(point).evalf(30))
-    except (TypeError, ValueError):
+    # OverflowError: rational powers with large exponents (PZ 4.1.4.1)
+    except (TypeError, ValueError, OverflowError):
         return None
 
 

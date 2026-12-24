@@ -267,8 +267,16 @@ def _relation_residual(ode, relation, order, points):
             elif e.has(c):
                 point[c] = nsolve(F.xreplace(point), c, 1)
             value = _value(e.xreplace(point))
-        # hypergeometric values may not converge at a point (PZ 2.1.4.22 on 3.13)
-        except (ValueError, ZeroDivisionError, TypeError, NotImplementedError, NoConvergence):
+        # hypergeometric values may not converge at a point (PZ 2.1.4.22 on 3.13),
+        # powers with large exponents overflow (2.1.4.31)
+        except (
+            ValueError,
+            ZeroDivisionError,
+            TypeError,
+            NotImplementedError,
+            NoConvergence,
+            OverflowError,
+        ):
             continue
         if value != value or abs(value) == float("inf"):
             continue
