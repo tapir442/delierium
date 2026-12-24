@@ -134,7 +134,9 @@ def _as_symbols(expressions, rules):
     values = {J.args[0]: Dummy(J.args[0].name) for J in rules}
     expressions = [e.xreplace(values) for e in expressions]
     found = sorted(set().union(*(e.atoms(_Antiderivative) for e in expressions)), key=str)
-    expressions = [e.xreplace({K: Dummy(str(K.func)) for K in found}) for e in expressions]
+    # the same symbol in every expression (PZ 2.1.4.46)
+    values = {K: Dummy(str(K.func)) for K in found}
+    expressions = [e.xreplace(values) for e in expressions]
     # one value for f(a (x + b Y/a) + c) and f(a x + b Y + c) (PZ 1.7.1.1),
     # f(log(x exp(Y))) and f(log(x) + Y) (1.7.5.15; positive values)
     expressions = [

@@ -103,6 +103,7 @@ from sympy import (
     expand,
     expand_power_base,
     expand_trig,
+    factor_list,
     factor_terms,
     ff,
     flatten,
@@ -138,6 +139,7 @@ from sympy.functions.elementary.trigonometric import TrigonometricFunction
 from delierium import abel_table as table
 from delierium.abel_table import TABLE
 from delierium.helpers import numeric_value, numerically_zero
+from delierium.hyperexponential import parametric_denominator, rational_integral
 from delierium.linear_operators import LinearOperator
 
 
@@ -336,7 +338,20 @@ def riccati_solution(  # pylint: disable=too-many-arguments,too-many-positional-
     if y0 is None:
         return None
     mu = _exp_integral(2 * P * y0 + Q, x, quadrature)
-    return Eq(y, y0 + mu / (constant - quadrature(simplify(P * mu), x)))
+    return Eq(y, y0 + mu / (constant - quadrature(_simplified(P * mu), x)))
+
+
+def _simplified(e: Expr) -> Expr:
+    """simplify, an unevaluated integral in e (quadrature) kept: evaluated it
+    may differ by a constant from the same integral elsewhere in the solution
+    (PZ 1.2.3.39).
+
+    >>> from sympy import Integral, symbols
+    >>> x, t = symbols("x t")
+    >>> _simplified((x**2 + x) / x * Integral(t, (t, x)))
+    (x + 1)*Integral(t, (t, x))
+    """
+    return simplify(e, doit=not e.has(Integral))
 
 
 def _exp_integral(f: Expr, x: Symbol, quadrature: Callable[[Expr, Symbol], Expr]) -> Expr:
@@ -349,6 +364,10 @@ def _exp_integral(f: Expr, x: Symbol, quadrature: Callable[[Expr, Symbol], Expr]
     >>> _exp_integral(2 / x + 1, x, integrate)
     x**2*exp(x)
     """
+    if f.is_rational_function(x) and parametric_denominator(f, x):
+        F = rational_integral(f, x)
+        if F is not None:
+            return Mul(*(powdenest(exp(term)) for term in Add.make_args(F)))
     terms = Add.make_args(expand(simplify(f)))
     exponent = expand(Add(*(quadrature(term, x) for term in terms)))
     return Mul(*(powdenest(exp(term)) for term in Add.make_args(exponent)))
@@ -477,7 +496,7 @@ def abel_first_solution(  # pylint: disable=too-many-arguments,too-many-position
     if phi is None and (phi := _constant_value(simplify(c0 / (f3 * u**3)), x)) is None:
         return None
     v = Dummy("v")
-    xi = quadrature(simplify(f3 * u**2), x)
+    xi = quadrature(_simplified(f3 * u**2), x)
     return Eq(_cubic_integral(v, phi).subs(v, (y + s) / u), xi + constant)
 
 
@@ -568,21 +587,21 @@ def abel_second_solution(  # pylint: disable=too-many-arguments,too-many-positio
     z = y + g
     if _vanishes([F1]):
         E2 = _exp_integral(2 * f2, x, quadrature)
-        return Eq(z**2, E2 * (constant + quadrature(simplify(2 * F0 / E2), x)))
+        return Eq(z**2, E2 * (constant + quadrature(_simplified(2 * F0 / E2), x)))
     k = _constant_value((F0.diff(x) - F0 * f2 - F0 * F1.diff(x) / F1) / F1**2, x)
     if k is None:
         return None
     E = _exp_integral(f2, x, quadrature)
     v = Dummy("v")
     if k == 0:
-        phi = S.Zero if _vanishes([F0]) else _constant_value(simplify(F0 / (E * F1)), x)
+        phi = S.Zero if _vanishes([F0]) else _constant_value(_simplified(F0 / (E * F1)), x)
         if phi is None:
             return None
-        xi = quadrature(simplify(F1 / E), x)
+        xi = quadrature(_simplified(F1 / E), x)
         if phi == 0:
             return Eq(y, E * (xi + constant) - g)
         return Eq(z / E - phi * log(z / E + phi), xi + constant)
-    xi = simplify(F0 / (k * E * F1))
+    xi = _simplified(F0 / (k * E * F1))
     return Eq(_homogeneous_integral(v, k).subs(v, z / (E * xi)) - log(xi), constant)
 
 
@@ -916,12 +935,17 @@ def linear_second_solution(  # pylint: disable=too-many-arguments,too-many-posit
         return None
     y1 = _exp_integral(w0, x, quadrature)
     E = _exp_integral(-P, x, quadrature)
-    y2 = y1 * quadrature(simplify(E / y1**2), x)
+    r = cancel(-P - 2 * w0)
+    if R == 0 and r.is_rational_function(x):
+        # E/y1**2 up to a constant factor, without simplify (PZ 2.1.2.205)
+        y2 = y1 * quadrature(_exp_integral(r, x, quadrature), x)
+    else:
+        y2 = y1 * quadrature(_simplified(E / y1**2), x)
     c1, c2 = constants
     solution = c1 * y1 + c2 * y2
     if R != 0:
-        solution += y2 * quadrature(simplify(y1 * R / E), x) - y1 * quadrature(
-            simplify(y2 * R / E), x
+        solution += y2 * quadrature(_simplified(y1 * R / E), x) - y1 * quadrature(
+            _simplified(y2 * R / E), x
         )
     return Eq(y, solution)
 
@@ -973,12 +997,18 @@ def _exponential_terms(I: Expr, x: Symbol) -> dict[Expr, Expr] | None:
 
 
 def _shifted(I: Expr, x: Symbol) -> tuple[Expr, Expr]:
-    """I in t = x + s and s: for I of degree 1 (a t) or 2 (a t**2 + c) in x;
-    else I and 0."""
+    """I in t = x + s and s: for I of degree 1 (a t) or 2 (a t**2 + c) in x,
+    or rational with the only pole t = 0; else I and 0.
+
+    >>> from sympy import symbols
+    >>> x, a, b = symbols("x a b")
+    >>> _shifted(x / (a * x + b), x)
+    (1/a - b/(a**2*x), b/a)
+    """
     try:
         polynomial = Poly(I, x)
     except PolynomialError:
-        return I, S.Zero
+        return _shifted_to_pole(I, x)
     coefficients = polynomial.all_coeffs()
     if polynomial.degree() == 1:
         s = coefficients[1] / coefficients[0]
@@ -987,6 +1017,17 @@ def _shifted(I: Expr, x: Symbol) -> tuple[Expr, Expr]:
     else:
         return I, S.Zero
     return expand(I.subs(x, x - s)), s
+
+
+def _shifted_to_pole(I: Expr, x: Symbol) -> tuple[Expr, Expr]:
+    """_shifted for a rational I with one pole x = -s, else I and 0."""
+    if not I.is_rational_function(x):
+        return I, S.Zero
+    factors = [q for q, _ in factor_list(fraction(cancel(I))[1])[1] if q.has(x)]
+    if len(factors) != 1 or (q := Poly(factors[0], x)).degree() != 1:
+        return I, S.Zero
+    s = cancel(q.eval(0) / q.LC())
+    return expand(cancel(I.subs(x, x - s))), s
 
 
 def _bessel(nu: Expr, z: Expr) -> list[Expr]:
@@ -1631,7 +1672,7 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
     n = len(a)
     if n == 1:
         E = _exp_integral(-a[0], x, quadrature)
-        return Eq(y, E * (constants[0] + quadrature(simplify(R / E), x)))
+        return Eq(y, E * (constants[0] + quadrature(_simplified(R / E), x)))
     if n == 2:
         return _linear_second_order((a[1], a[0], R), x, y, tuple(constants[:2]), quadrature, known)
     if not known and (basis := characteristic_basis(a, x)) is not None:
@@ -1703,7 +1744,7 @@ def _solution_by_right_factors(  # pylint: disable=too-many-arguments,too-many-p
     v = -L.divmod_right(M)[0].coefficients[0]
     # exp(int v dx) over the Wronskian of y1 and y2, up to a constant factor
     g = _exp_integral(v + M.coefficients[1], x, quadrature)
-    y3 = y2 * quadrature(simplify(y1 * g), x) - y1 * quadrature(simplify(y2 * g), x)
+    y3 = y2 * quadrature(_simplified(y1 * g), x) - y1 * quadrature(_simplified(y2 * g), x)
     return Eq(y, constants[0] * y1 + constants[1] * y2 + constants[2] * y3)
 
 
@@ -1735,7 +1776,7 @@ def _reduced_solution(  # pylint: disable=too-many-arguments,too-many-positional
     def attempt(others: Iterable[Expr]) -> Eq | None:
         return linear_solution(
             _reduced_order(a, w, x),
-            simplify(R / y1),
+            _simplified(R / y1),
             x,
             y,
             constants[: n - 1],
@@ -2230,13 +2271,13 @@ def abel_second_curves(
     if (curve := abel_exchanged_curve(coefficients, x, constant, quadrature)) is not None:
         yield curve
     E = _exp_integral(f2, x, quadrature)
-    xi = quadrature(simplify(F1 / E), x)
+    xi = quadrature(_simplified(F1 / E), x)
     if xi.has(Integral):
         return
     t = Dummy("t")
     inverses = [S(t)] if xi == x else solve(xi - t, x)
     for inverse in inverses:
-        phi = simplify(F0 / (E * F1)).subs(x, inverse)
+        phi = _simplified(F0 / (E * F1)).subs(x, inverse)
         if phi.has(x):
             continue
         # xi + beta for its free constant: (2 a xi + b**2)**(-1/2) is A xi**(-1/2)

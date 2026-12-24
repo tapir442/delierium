@@ -78,10 +78,10 @@ from sympy import (
     S,
     Symbol,
     Tuple,
+    atan,
     cancel,
     dsolve,
     exp,
-    factor_list,
     fraction,
     integrate,
     log,
@@ -106,6 +106,12 @@ from delierium.helpers import (
     numerically_zero,
     plain_symbol,
     random_point,
+)
+from delierium.hyperexponential import (
+    hard_denominator,
+    hyperexponential_integral,
+    logarithmic_derivative,
+    rational_integral,
 )
 from delierium.invariants import FAST_HINTS, canonical_coordinates
 from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField
@@ -790,7 +796,10 @@ def _quadrature(f: Expr, t: Symbol, upper: Expr) -> Expr:
     log(x**2)
     """
     local = Dummy(str(t), positive=True)
-    for options, integrand in _attempts(f.subs(t, local), local):
+    g = f.subs(t, local)
+    if (F := _direct_integral(g, local)) is not None:
+        return F.subs(local, upper)
+    for options, integrand in _attempts(g, local):
         try:
             F = _generic(integrate(integrand, local, **options))
         except (NotImplementedError, TypeError, AttributeError):
@@ -806,23 +815,56 @@ def _quadrature(f: Expr, t: Symbol, upper: Expr) -> Expr:
     return Integral(f.subs(t, rho), (rho, upper))
 
 
+def _direct_integral(g: Expr, t: Symbol) -> Expr | None:
+    """int g dt without integrate: a rational function with a denominator
+    where integrate is slow, or a hyperexponential function.
+
+    >>> from sympy import exp, symbols
+    >>> t, a = symbols("t a")
+    >>> _direct_integral(t**a * (a + 1 + t) * exp(t), t)
+    t**(a + 1)*exp(t)
+    >>> _direct_integral(exp(t**2), t)
+    """
+    if g.is_rational_function(t):
+        return rational_integral(g, t) if hard_denominator(g, t) else None
+    r = logarithmic_derivative(g, t)
+    return None if r is None else hyperexponential_integral(g, r, t)
+
+
 def _attempts(g: Expr, t: Symbol) -> list[tuple[dict[str, bool], Expr]]:
     """The options of integrate to try on g, with the integrand for each."""
-    if g.has(Integral):
-        # an integral that failed inside: integrate may not end (#218)
-        return []
-    if g.has(BesselBase, TupleParametersBase):
-        # Bessel and hypergeometric solutions (#218): integrate's parts rule compares
-        # with equals at random points and may not end (PZ 3.1.2.86, about one run in seven)
+    if g.has(Integral, BesselBase, TupleParametersBase):
+        # an integral that failed inside: integrate may not end (#218); Bessel and
+        # hypergeometric solutions: its parts rule compares with equals at random
+        # points and may not end (PZ 3.1.2.86, about one run in seven)
         return []
     if g.is_rational_function(t):
-        return [] if _hard_denominator(g, t) else [({}, g)]
+        return [] if hard_denominator(g, t) else [({}, g)]
+    r = logarithmic_derivative(g, t)
+    if r is not None and (g.count_ops() > _LARGE or hard_denominator(r, t) or g.has(atan)):
+        # not elementary (_direct_integral); exp(atan(t)): risch may not end (PZ 2.1.2.170)
+        return []
     if (g := simplify(g)).count_ops() > _LARGE:
         return []
     attempts: list[tuple[dict[str, bool], Expr]] = [({"manual": True}, g), ({"risch": True}, g)]
-    if g.count_ops() > _SMALL or _root_of_symbolic_power(g, t):
+    # without an elementary integral (_direct_integral) integrate may not end for a
+    # symbolic power (PZ 3.1.2.144, 3.1.2.151)
+    symbolic = r is not None and _symbolic_exponent(g, t)
+    if symbolic or g.count_ops() > _SMALL or _root_of_symbolic_power(g, t):
         return attempts
     return [*attempts, ({}, g)]
+
+
+def _symbolic_exponent(g: Expr, t: Symbol) -> bool:
+    """Whether g has a power of a function of t with an exponent that is not
+    a number.
+
+    >>> from sympy import exp, symbols
+    >>> t, a = symbols("t a")
+    >>> _symbolic_exponent((a * t + 1) ** a * exp(t), t), _symbolic_exponent(t**3 * exp(a * t), t)
+    (True, False)
+    """
+    return any(p.base.has(t) and p.exp.free_symbols for p in g.atoms(Pow))
 
 
 def _root_of_symbolic_power(g: Expr, t: Symbol) -> bool:
@@ -895,31 +937,6 @@ def _absorbed[B: Basic](e: B, constants: Sequence[Symbol]) -> B:
         else:
             e = e.xreplace(replacement)
     return e
-
-
-def _hard_denominator(g: Expr, t: Symbol) -> bool:
-    """Whether the denominator of the rational function g of t has an
-    irreducible factor with parameters of degree >= 3 in t, or of degree 2
-    with three or more parameters: integrate's logarithmic part works on
-    subresultants with symbolic coefficients then, which may exhaust the
-    memory (ODEBench 14, 15, 18).
-
-    >>> from sympy import symbols
-    >>> t, a, b, c = symbols("t a b c")
-    >>> [_hard_denominator(1 / q, t) for q in (t**3 + a * t + 1, a * t**2 + b * t + c)]
-    [True, True]
-    >>> [_hard_denominator(1 / q, t) for q in (t**3 + t + 1, t**2 + a, a * t**2 + b)]
-    [False, False, False]
-    """
-    denominator = cancel(g).as_numer_denom()[1]
-    if not denominator.has(t):
-        # factor_list fails on a constant (PZ 1.4.5.16)
-        return False
-    for f, _ in factor_list(denominator)[1]:
-        degree, parameters = Poly(f, t).degree(), len(f.free_symbols - {t})
-        if parameters and (degree >= 3 or (degree == 2 and parameters >= 3)):
-            return True
-    return False
 
 
 def _generic(e: Expr) -> Expr:
@@ -1258,7 +1275,7 @@ def _by_invariant_line(rhs: Expr, w0: Symbol, names: tuple[Symbol, Expr]) -> Eq 
     >>> x, w = symbols("x w")
     >>> y = Function("y")(x)
     >>> _by_invariant_line(1 / (x + w), w, (x, y))
-    Eq(-x*exp(-y(x)) - y(x)*exp(-y(x)) - exp(-y(x)), C1)
+    Eq((-x - y(x) - 1)*exp(-y(x)), C1)
     """
     independent, dependent = names
     M, N = fraction(cancel(rhs))
