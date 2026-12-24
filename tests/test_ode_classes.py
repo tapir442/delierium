@@ -43,6 +43,7 @@ from delierium.ode_classes import (
     gauss_solutions,
     integrating_factor,
     invariant_lines,
+    kernel_particular,
     linear_coefficients,
     linear_second_solution,
     linear_solution,
@@ -57,6 +58,7 @@ from .test_integration import constants, residual
 
 x, a, b, c, n, m, lam = symbols("x a b c n m lam")
 y = Function("y")(x)
+F = Function("f")(x)
 BY_NUMBER = {e.number: e for e in equations()}
 
 
@@ -527,3 +529,29 @@ def test_linear_basis_by_right_factors():
         b = solution.rhs.coeff(c)
         assert b != 0
         assert simplify(x * b.diff(x, 4) + 4 * b.diff(x, 3) + a * x * b) == 0
+
+
+@pytest.mark.parametrize(
+    "P, Q, w",
+    [
+        # handbook 2.1.9.8, 2.1.2.51, 2.1.6.40, 2.1.8.86: K = f(x), x**n, cos(x)**m, cos(k x)**n
+        (F, -(a * x + 1) * F / x - a * (a * x + 2) / x, a + 1 / x),
+        (a * x**n + 2 * b, a * b * x**n - a * x ** (n - 1) + b**2, 1 / x - b),
+        (
+            a * x ** (n - 1) + b * cos(x) ** m,
+            (b * (a * x**n - 1) * cos(x) ** m + a * n * x ** (n - 1)) / x,
+            (1 - a * x**n) / x,
+        ),
+        # f only in P: y = 1
+        (F, S.Zero, S.Zero),
+        # the coefficients of f have no common solution
+        (F, F + 1, None),
+        (S.One, F, None),
+    ],
+)
+def test_kernel_particular(P, Q, w):
+    found = kernel_particular(P, Q, x)
+    if w is None:
+        assert found is None
+    else:
+        assert simplify(found - w) == 0
