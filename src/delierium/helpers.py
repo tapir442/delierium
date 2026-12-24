@@ -420,16 +420,16 @@ def matching_hints(ode: Expr, func: Expr, hints: Iterable[str]) -> list[str]:
     alone: classify_ode tries every solver, the Bessel, hypergeometric and
     factorable ones too, and power series (half the time of Kamke 6.168 in
     the solver). Every hint must be one of SymPy's solver_map. A matcher that
-    does not end (undetermined coefficients on x**(3*n), PZ 3.1.2.76) does
-    not match.
+    does not end (undetermined coefficients with x**n, PZ 3.1.2.76) does not
+    match.
 
     >>> x = sp.symbols("x")
     >>> f = sp.Function("f")(x)
     >>> matching_hints(f.diff(x) - f, f, ["separable", "1st_linear", "Bernoulli"])
     ['separable', '1st_linear', 'Bernoulli']
     >>> n = sp.symbols("n")
-    >>> ode = f.diff(x, 2) + f - x ** (3 * n)
-    >>> matching_hints(ode, f, ["nth_linear_constant_coeff_undetermined_coefficients"])
+    >>> hint = "nth_linear_euler_eq_nonhomogeneous_undetermined_coefficients"
+    >>> matching_hints(x**2 * x**n * f.diff(x) + x + n * x, f, [hint])
     []
     """
     wanted = set(hints)
