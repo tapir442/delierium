@@ -86,7 +86,6 @@ from sympy import (
     integrate,
     log,
     ode_order,
-    residue,
     simplify,
     solve,
     sqrt,
@@ -849,23 +848,23 @@ def _attempts(g: Expr, t: Symbol) -> list[tuple[dict[str, bool], Expr]]:
         return []
     attempts: list[tuple[dict[str, bool], Expr]] = [({"manual": True}, g), ({"risch": True}, g)]
     # without an elementary integral (_direct_integral) integrate may not end for a
-    # symbolic power (PZ 3.1.2.144)
-    symbolic = r is not None and _symbolic_exponent(r, t)
+    # symbolic power (PZ 3.1.2.144, 3.1.2.151)
+    symbolic = r is not None and _symbolic_exponent(g, t)
     if symbolic or g.count_ops() > _SMALL or _root_of_symbolic_power(g, t):
         return attempts
     return [*attempts, ({}, g)]
 
 
-def _symbolic_exponent(r: Expr, t: Symbol) -> bool:
-    """Whether exp(int r dt), r rational, has a power t**m with m not a
-    number: the residue of r at 0.
+def _symbolic_exponent(g: Expr, t: Symbol) -> bool:
+    """Whether g has a power of a function of t with an exponent that is not
+    a number.
 
-    >>> from sympy import symbols
+    >>> from sympy import exp, symbols
     >>> t, a = symbols("t a")
-    >>> _symbolic_exponent(a / t + 2 * t, t), _symbolic_exponent(3 / t + a * t, t)
+    >>> _symbolic_exponent((a * t + 1) ** a * exp(t), t), _symbolic_exponent(t**3 * exp(a * t), t)
     (True, False)
     """
-    return bool(residue(r, t, 0).free_symbols)
+    return any(p.base.has(t) and p.exp.free_symbols for p in g.atoms(Pow))
 
 
 def _root_of_symbolic_power(g: Expr, t: Symbol) -> bool:
