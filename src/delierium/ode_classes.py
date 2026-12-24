@@ -114,6 +114,7 @@ from sympy import (
     ilcm,
     integrate,
     lambdify,
+    lcm,
     limit,
     linear_eq_to_matrix,
     log,
@@ -344,16 +345,28 @@ def riccati_solution(  # pylint: disable=too-many-arguments,too-many-positional-
 
 
 def _simplified(e: Expr) -> Expr:
-    """simplify, an unevaluated integral in e (quadrature) kept: evaluated it
-    may differ by a constant from the same integral elsewhere in the solution
-    (PZ 1.2.3.39).
+    """simplify, an unevaluated integral in e (quadrature) as an unknown
+    function: evaluated, split or rewritten it may differ by a constant from
+    the same integral elsewhere in the solution (PZ 1.2.3.39, 3.1.8.73).
 
     >>> from sympy import Integral, symbols
     >>> x, t = symbols("x t")
     >>> _simplified((x**2 + x) / x * Integral(t, (t, x)))
     (x + 1)*Integral(t, (t, x))
+    >>> _simplified(Integral(t, (t, x)) + Integral(t**2, (t, x)))
+    Integral(t, (t, x)) + Integral(t**2, (t, x))
     """
-    return simplify(e, doit=not e.has(Integral))
+    # functions of one name are equal: one name for each integral
+    inner = {
+        # pylint: disable-next=not-callable
+        integral: Function(f"_J{k}")(*sorted(integral.free_symbols, key=str))
+        for k, integral in enumerate(sorted(e.atoms(Integral), key=str))
+    }
+    if not inner:
+        return simplify(e)
+    # xreplace takes the outer one of nested integrals
+    kept = e.xreplace(inner)
+    return simplify(kept).xreplace({f: integral for integral, f in inner.items()})
 
 
 def _exp_integral(f: Expr, x: Symbol, quadrature: Callable[[Expr, Symbol], Expr]) -> Expr:
@@ -1681,10 +1694,53 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
         if R == 0:
             return Eq(y, Add(*(c * b for c, b in zip(constants, basis, strict=True))))
         known = [cancel(b.diff(x) / b) for b in basis]
+    if not known and (factors := kernel_factor(a, x)) is not None:
+        solution = _solution_by_kernel_factor(factors, R, x, y, constants, quadrature)
+        if solution is not None:
+            return solution
     solution = _reduced_solution(a, R, x, y, constants, quadrature, known)
     if solution is None:
         solution = _solution_by_right_factors(a, R, x, y, constants, quadrature)
     return solution
+
+
+def _solution_by_kernel_factor(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    factors: tuple[list[Expr], list[Expr]],
+    R: Expr,
+    x: Symbol,
+    y: Expr,
+    constants: Sequence[Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Eq | None:
+    """Q M y = R as Q u = R, then M y = u (factors Q, M by kernel_factor)."""
+    Q, M = factors
+    m = len(M) - 1
+    first = linear_solution(Q[:-1], R, x, y, constants[m:], quadrature)
+    if first is None:
+        return None
+    solution = linear_solution(M[:-1], first.rhs, x, y, constants[:m], quadrature)
+    if solution is None and m == 2:
+        solution = _by_variation(M[:-1], first.rhs, x, y, constants[:m], quadrature)
+    return solution
+
+
+def _by_variation(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    a: Sequence[Expr],
+    R: Expr,
+    x: Symbol,
+    y: Expr,
+    constants: Sequence[Symbol],
+    quadrature: Callable[[Expr, Symbol], Expr],
+) -> Eq | None:
+    """y'' + a1 y' + a0 y = R by the solutions y1, y2 for R = 0 (Bessel
+    functions, ...) and variation of the constants, the integrals not evaluated."""
+    homogeneous = linear_solution(a, S.Zero, x, y, constants, quadrature)
+    if homogeneous is None:
+        return None
+    y1, y2 = (homogeneous.rhs.subs({c: int(c == d) for c in constants}) for d in constants)
+    g = R / (y1 * y2.diff(x) - y1.diff(x) * y2)
+    particular = y2 * Integral(y1 * g, x) - y1 * Integral(y2 * g, x)
+    return Eq(y, homogeneous.rhs + particular)
 
 
 def _rational_operator(a: Sequence[Expr], x: Symbol) -> LinearOperator | None:
@@ -1894,6 +1950,86 @@ def kernel_particular(P: Expr, Q: Expr, x: Symbol) -> Expr | None:
             Pt, Qt, wt = (e.subs(x, t) for e in (P, Q, w))
             if _vanishes([wt.diff(t), wt**2, Pt * wt, Qt]):
                 return w
+    return None
+
+
+def _divided(a: Sequence[Expr], b: Sequence[Expr], x: Symbol) -> tuple[list[Expr], list[Expr]]:
+    """Quotient and remainder of the right division of sum a_k D^k by the monic
+    sum b_k D^k; coefficients that vanish numerically (_vanishes) are 0: cancel
+    does not see it for tanh(x)**n.
+
+    >>> from sympy import symbols
+    >>> x = symbols("x")
+    >>> _divided([S(2), S(-3), S.One], [S(-2), S.One], x)  # (D - 1)(D - 2)
+    ([-1, 1], [])
+    """
+    m = len(b) - 1
+    rest = list(a)
+    quotient = [S.Zero] * max(len(a) - m, 0)
+    t = Dummy("x", positive=True)
+    while len(rest) > m:
+        k, lead = len(rest) - 1 - m, rest[-1]
+        quotient[k] = lead
+        # D^k o (b_i D^i) = sum_j binomial(k, j) b_i^(j) D^(k - j + i)
+        for i, c in enumerate(b):
+            for j in range(k + 1):
+                rest[k - j + i] -= lead * binomial(k, j) * c.diff(x, j)
+        rest = _trimmed([simplify(c) for c in rest[:-1]], x, t)
+    return quotient, rest
+
+
+def _trimmed(a: Sequence[Expr], x: Symbol, t: Symbol) -> list[Expr]:
+    """a with the coefficients that vanish numerically as 0, without those at
+    the end."""
+    result = [S.Zero if c == 0 or _vanishes(Add.make_args(expand(c.subs(x, t)))) else c for c in a]
+    while result and result[-1] == 0:
+        result.pop()
+    return result
+
+
+def _kernel_operators(a: Sequence[Expr], x: Symbol) -> Iterator[list[list[Expr]]]:
+    """For each function K in the coefficients of sum a_k D^k the operators of
+    the powers of K (K as in _kernel_degrees), of low order first."""
+    split = [_by_kernel(c, x) for c in a]
+    for kernel in sorted(set().union(*split), key=str):
+        degrees = set().union(*(parts.get(kernel, {}) for parts in split))
+        operators = {d: [parts.get(kernel, {}).get(d, S.Zero) for parts in split] for d in degrees}
+        free = [c - Add(*(o[k] * kernel**d for d, o in operators.items())) for k, c in enumerate(a)]
+        t = Dummy("x", positive=True)
+        found = [_trimmed(o, x, t) for o in (*operators.values(), [expand(c) for c in free])]
+        yield sorted((o for o in found if o), key=lambda o: (len(o), str(o)))
+
+
+def kernel_factor(a: Sequence[Expr], x: Symbol) -> tuple[list[Expr], list[Expr]] | None:
+    """Q and M, monic, with D^n + sum a_k D^k = Q o M, 0 < order M < n: M is
+    the greatest common right divisor of the operators of the powers of a
+    function K in the coefficients (after the denominators are cleared); its
+    solutions are those free of K (handbook 3.1.9, 4.1.6). None if there are
+    none.
+
+    >>> from sympy import Function, symbols
+    >>> x, a = symbols("x a")
+    >>> f = Function("f")(x)
+    >>> kernel_factor([-(a**2) * f, -(a**2), f], x)  # exp(a x), exp(-a x)
+    ([f(x), 1], [-a**2, 0, 1])
+    """
+    fractions = [together(c).as_numer_denom() for c in a]
+    common = lcm([d for _, d in fractions])
+    cleared = [expand(c * cancel(common / d)) for c, d in fractions] + [expand(common)]
+    for operators in _kernel_operators(cleared, x):
+        M = operators[0]
+        for other in operators[1:]:
+            rest = other
+            while rest and len(M) > 1:
+                M = [simplify(c / M[-1]) for c in M]
+                M, rest = (rest, M) if len(rest) < len(M) else (M, rest)
+                M = [simplify(c / M[-1]) for c in M]
+                rest = _divided(rest, M, x)[1]
+        if 1 < len(M) <= len(a):
+            M = [simplify(c / M[-1]) for c in M]
+            Q, rest = _divided([*a, S.One], M, x)
+            if not rest:
+                return [simplify(c) for c in Q], M
     return None
 
 

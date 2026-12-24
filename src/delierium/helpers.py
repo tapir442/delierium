@@ -419,19 +419,32 @@ def matching_hints(ode: Expr, func: Expr, hints: Iterable[str]) -> list[str]:
     """[h for h in classify_ode(ode, func) if h in hints], each hint's matcher
     alone: classify_ode tries every solver, the Bessel, hypergeometric and
     factorable ones too, and power series (half the time of Kamke 6.168 in
-    the solver). Every hint must be one of SymPy's solver_map.
+    the solver). Every hint must be one of SymPy's solver_map. A matcher that
+    does not end (undetermined coefficients with x**n, PZ 3.1.2.76) does not
+    match.
 
     >>> x = sp.symbols("x")
     >>> f = sp.Function("f")(x)
     >>> matching_hints(f.diff(x) - f, f, ["separable", "1st_linear", "Bernoulli"])
     ['separable', '1st_linear', 'Bernoulli']
+    >>> n = sp.symbols("n")
+    >>> hint = "nth_linear_euler_eq_nonhomogeneous_undetermined_coefficients"
+    >>> matching_hints(x**2 * x**n * f.diff(x) + x + n * x, f, [hint])
+    []
     """
     wanted = set(hints)
     if isinstance(ode, sp.Equality):
         ode = ode.lhs - ode.rhs
     # as classify_ode: one problem for all solvers, without its power series part
     problem = SingleODEProblem(ode, func, func.args[0], prep=True)
-    return [h for h in allhints if h in wanted and solver_map[h](problem).matches()]
+
+    def matches(hint: str) -> bool:
+        try:
+            return solver_map[hint](problem).matches()
+        except RecursionError:
+            return False
+
+    return [h for h in allhints if h in wanted and matches(h)]
 
 
 class PriorityQueue:

@@ -18,11 +18,13 @@ from sympy import (
     sin,
     sinh,
     symbols,
+    tanh,
 )
 
 from delierium import integrate_ode
 from delierium.integration import _by_first_integral
 from delierium.ode_classes import (
+    _divided,
     _exponential_form,
     _in_mathieu,
     abel_exchanged_curve,
@@ -43,6 +45,7 @@ from delierium.ode_classes import (
     gauss_solutions,
     integrating_factor,
     invariant_lines,
+    kernel_factor,
     kernel_particular,
     linear_coefficients,
     linear_second_solution,
@@ -555,3 +558,49 @@ def test_kernel_particular(P, Q, w):
         assert found is None
     else:
         assert simplify(found - w) == 0
+
+
+@pytest.mark.parametrize(
+    "coefficients, order",
+    [
+        # handbook 3.1.9.35: (D + f)(D**2 + a x**n)
+        ([a * x ** (n - 1) * (x * F + n), a * x**n, F], 2),
+        # 3.1.4.70: K = x**n, M with tanh(x)
+        (
+            [
+                a * x**n * (2 * tanh(x) ** 2 - 1) + 2 * tanh(x),
+                -2 * a * x**n * tanh(x) - 3,
+                a * x**n,
+            ],
+            2,
+        ),
+        # 3.1.9.53: one solution free of f, a x**2 + b x + c
+        ([-2 * a * F, S.Zero, (a * x**2 + b * x + c) * F], 1),
+        # 4.1.6.20: (D**2 + f - a)(D**2 + a)
+        ([a * (F - a), S.Zero, F, S.Zero], 2),
+        # f D**3 + 1: no solution free of f
+        ([1 / F, S.Zero, S.Zero], None),
+        # no function in the coefficients
+        ([S.One, x, x**2], None),
+    ],
+)
+def test_kernel_factor(coefficients, order):
+    factors = kernel_factor(coefficients, x)
+    if order is None:
+        assert factors is None
+        return
+    Q, M = factors
+    assert len(M) - 1 == order
+    assert len(Q) - 1 == len(coefficients) - order
+    assert not any(e.has(F) for e in M)
+    assert _divided([*coefficients, S.One], M, x)[1] == []
+
+
+@pytest.mark.parametrize("number", ["3.1.9.35", "3.1.4.70", "3.1.8.73"])
+def test_integrate_ode_kernel_factor(number):
+    """Variation of the constants with Bessel functions; a second-order factor;
+    several integrals, each the same in all places of the solution."""
+    ode = BY_NUMBER[number].parsed()
+    (solution,) = integrate_ode(ode, y, x)
+    assert len(constants(solution)) == 3
+    assert residual(ode, solution, 3)
