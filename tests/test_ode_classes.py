@@ -712,9 +712,10 @@ def test_no_hypergeometric_solutions(coefficients):
         "3.1.6.76",
         # products of three
         "4.1.3.11",
-        # pFq: a symbolic power, a right-hand side, with an exponent
-        # below the start of its series (157), in 1/x
+        # pFq: a symbolic power, right-hand sides, in 1/x
         "3.1.2.7",
+        # the particular solution a series and a single power
+        "3.1.2.127",
         "3.1.2.126",
         "3.1.2.157",
         "3.1.2.17",
