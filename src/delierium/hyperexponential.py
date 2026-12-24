@@ -2,7 +2,7 @@
 (powers, exponentials of rational functions and their products), as they occur
 in the reduction of order of linear ODEs with rational coefficients (#276).
 
-* logarithmic_derivative: r = f'/f if it is rational
+* logarithmic_derivative: r = f'/f if f has such a form
 * hyperexponential_integral: int f dx = G f with G rational, where such a G
   exists: G' + r G = 1, the poles of G from the residues of r, its numerator
   from a linear system. By Liouville's theorem every elementary integral of an
@@ -22,6 +22,7 @@ from sympy import (
     apart,
     atan,
     cancel,
+    exp,
     factor,
     factor_list,
     linsolve,
@@ -31,8 +32,6 @@ from sympy import (
     symbols,
     together,
 )
-from sympy.functions.special.bessel import BesselBase
-from sympy.functions.special.hyper import TupleParametersBase
 from sympy.polys.polyerrors import BasePolynomialError
 
 __all__ = [
@@ -47,7 +46,10 @@ _MAX_DEGREE = 40
 
 
 def logarithmic_derivative(f: Expr, x: Symbol) -> Expr | None:
-    """f'/f if it is rational in x, else None.
+    """f'/f for a product f of rational functions, their powers with constant
+    exponents and exponentials with a rational derivative of the exponent;
+    None for others (also where f'/f is rational only after simplification:
+    that may not end for nested roots, PZ 1.6.2.8).
 
     >>> from sympy import exp, sin, symbols
     >>> x, a = symbols("x a")
@@ -55,14 +57,32 @@ def logarithmic_derivative(f: Expr, x: Symbol) -> Expr | None:
     (a + 2*x**2)/x
     >>> logarithmic_derivative(sin(x), x)
     """
-    if f == 0 or f.has(BesselBase, TupleParametersBase):
-        # Bessel and hypergeometric functions: cancel may not end (PZ 3.1.2.150)
+    terms = [_logarithmic_term(g, x) for g in Mul.make_args(f)]
+    if f == 0 or None in terms:
         return None
     try:
-        r = cancel(together(Add(*(g.diff(x) / g for g in Mul.make_args(f)))))
+        return cancel(together(Add(*terms)))
     except BasePolynomialError:
         return None
-    return r if r.is_rational_function(x) else None
+
+
+def _logarithmic_term(g: Expr, x: Symbol) -> Expr | None:
+    """logarithmic_derivative of one factor, not cancelled.
+
+    >>> from sympy import exp, sqrt, symbols
+    >>> x, a = symbols("x a")
+    >>> _logarithmic_term(sqrt(x**a), x), _logarithmic_term(exp(exp(x)), x)
+    (a/(2*x), None)
+    """
+    if g.is_rational_function(x):
+        return g.diff(x) / g
+    if isinstance(g, exp):
+        slope = g.args[0].diff(x)
+        return slope if slope.is_rational_function(x) else None
+    if g.is_Pow and not g.exp.has(x):
+        inner = [_logarithmic_term(h, x) for h in Mul.make_args(g.base)]
+        return None if None in inner else g.exp * Add(*inner)
+    return None
 
 
 def _degrees(denominator: Expr, x: Symbol) -> list[tuple[Expr, int, int]]:
