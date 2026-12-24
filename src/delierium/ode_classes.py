@@ -44,7 +44,9 @@ the Bäcklund transformation is not a point transformation.
 
 Linear equations y'' + P y' + Q y = R (handbook 0.2, 2.1): w = y'/y turns
 the homogeneous equation into the Riccati equation w' = -w**2 - P w - Q;
-its particular solution w0 gives y1 = exp(int w0 dx), reduction of order
+its particular solution w0 (first one free of a function K in the
+coefficients, w = -Q_j/P_j by the powers of K, handbook 2.1.9) gives
+y1 = exp(int w0 dx), reduction of order
 y2 = y1 int E/y1**2 dx with E = exp(-int P dx), and variation of
 parameters the particular solution for R. Without w0 (R = 0): the normal
 form u'' + I u = 0, y = exp(-int P/2 dx) u, I = Q - P**2/4 - P'/2, in
@@ -1828,6 +1830,73 @@ def _linear_second_order(  # pylint: disable=too-many-arguments,too-many-positio
     return solution
 
 
+def _kernel_degrees(term: Expr, x: Symbol) -> dict[Expr, Expr]:
+    """{kernel: degree} for the factors of a term that are not rational in
+    x: f(x), log(x), exp(l x) and powers with a symbolic exponent, x**(2 n - 1)
+    as x**n with the degree 2.
+
+    >>> from sympy import Function, symbols
+    >>> x, n, a = symbols("x n a")
+    >>> _kernel_degrees(a * log(x) ** 2 * x ** (2 * n - 1), x)
+    {log(x): 2, x**n: 2}
+    """
+    degrees: dict[Expr, Expr] = {}
+    for factor in Mul.make_args(term):
+        if factor.is_rational_function(x):
+            continue
+        base, exponent = factor.as_base_exp()
+        for part in Add.make_args(expand(exponent)):
+            degree, rest = part.as_coeff_Mul()
+            kernel = base**rest
+            if not kernel.is_rational_function(x):
+                degrees[kernel] = degrees.get(kernel, S.Zero) + degree
+    return dict(sorted(degrees.items(), key=lambda item: str(item[0])))
+
+
+def _by_kernel(e: Expr, x: Symbol) -> dict[Expr, dict[Expr, Expr]]:
+    """{kernel: {degree: coefficient}} of the terms of e that contain the kernel.
+
+    >>> from sympy import Function, symbols
+    >>> x, a = symbols("x a")
+    >>> f = Function("f")(x)
+    >>> _by_kernel((a * x + 1) * f + x, x)
+    {f(x): {1: a*x + 1}}
+    """
+    result: dict[Expr, dict[Expr, Expr]] = {}
+    for term in Add.make_args(expand(e)):
+        for kernel, degree in _kernel_degrees(term, x).items():
+            parts = result.setdefault(kernel, {})
+            parts[degree] = parts.get(degree, S.Zero) + term / kernel**degree
+    return result
+
+
+def kernel_particular(P: Expr, Q: Expr, x: Symbol) -> Expr | None:
+    """A solution w of w' + w**2 + P w + Q = 0 (w = y'/y for y'' + P y' + Q y =
+    0) free of a function K in P and Q (handbook 2.1.9: K = f(x) arbitrary;
+    2.1.5 to 2.1.8: K = log(x)**n, sin(x)**n, ...): the coefficients of each
+    power of K vanish on their own, w = -Q_j/P_j; None if there is none.
+
+    >>> from sympy import Function, symbols
+    >>> x, a, b = symbols("x a b")
+    >>> f = Function("f")(x)
+    >>> kernel_particular(f, -(a * x + 1) * f / x - a * (a * x + 2) / x, x)
+    a + 1/x
+    """
+    in_P, in_Q = _by_kernel(P, x), _by_kernel(Q, x)
+    t = Dummy("x", positive=True)
+    tried = set()
+    for kernel, parts in in_P.items():
+        for degree, p in parts.items():
+            w = simplify(-in_Q.get(kernel, {}).get(degree, S.Zero) / p)
+            if w in tried or w.has(S.NaN, S.ComplexInfinity):
+                continue
+            tried.add(w)
+            Pt, Qt, wt = (e.subs(x, t) for e in (P, Q, w))
+            if _vanishes([wt.diff(t), wt**2, Pt * wt, Qt]):
+                return w
+    return None
+
+
 def _second_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     coefficients: tuple[Expr, Expr, Expr],
     x: Symbol,
@@ -1835,9 +1904,10 @@ def _second_solution(  # pylint: disable=too-many-arguments,too-many-positional-
     constants: tuple[Symbol, Symbol],
     quadrature: Callable[[Expr, Symbol], Expr],
 ) -> Eq | None:
-    """y'' + P y' + Q y = R by linear_second_solution, for R = 0 also by
-    special_second_solution."""
-    solution = linear_second_solution(coefficients, x, y, constants, quadrature)
+    """y'' + P y' + Q y = R by linear_second_solution (w0 by kernel_particular,
+    fast, or its own search), for R = 0 also by special_second_solution."""
+    w = kernel_particular(*coefficients[:2], x)
+    solution = linear_second_solution(coefficients, x, y, constants, quadrature, w)
     if solution is None and coefficients[2] == 0:
         solution = special_second_solution(coefficients[:2], x, y, constants, quadrature)
     return solution

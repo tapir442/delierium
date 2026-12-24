@@ -85,12 +85,14 @@ from sympy import (
     fraction,
     integrate,
     log,
+    lowergamma,
     ode_order,
     simplify,
     solve,
     sqrt,
     symbols,
     together,
+    uppergamma,
 )
 from sympy.core.function import AppliedUndef
 from sympy.functions.elementary.trigonometric import InverseTrigonometricFunction
@@ -847,9 +849,11 @@ def _attempts(g: Expr, t: Symbol) -> list[tuple[dict[str, bool], Expr]]:
     if (g := simplify(g)).count_ops() > _LARGE:
         return []
     attempts: list[tuple[dict[str, bool], Expr]] = [({"manual": True}, g), ({"risch": True}, g)]
-    # without an elementary integral (_direct_integral) integrate may not end for a
-    # symbolic power (PZ 3.1.2.144, 3.1.2.151)
-    symbolic = r is not None and _symbolic_exponent(g, t)
+    # all methods together may not end for a symbolic power (PZ 3.1.2.144, 2.1.8.65)
+    # or an incomplete gamma function (2.1.8.57); manual finds the easy integrals
+    symbolic = (
+        _symbolic_exponent(g, t) or g.has(lowergamma, uppergamma) or _transcendental_exponent(g, t)
+    )
     if symbolic or g.count_ops() > _SMALL or _root_of_symbolic_power(g, t):
         return attempts
     return [*attempts, ({}, g)]
@@ -865,6 +869,19 @@ def _symbolic_exponent(g: Expr, t: Symbol) -> bool:
     (True, False)
     """
     return any(p.base.has(t) and p.exp.free_symbols for p in g.atoms(Pow))
+
+
+def _transcendental_exponent(g: Expr, t: Symbol) -> bool:
+    """Whether g has an exponential of a log or of an inverse trigonometric
+    function, exp(t log(t)) (PZ 2.1.5.15, 2.1.7.1).
+
+    >>> from sympy import asin, exp, log, sin, symbols
+    >>> t = symbols("t")
+    >>> [_transcendental_exponent(exp(e), t) for e in (t * log(t), asin(t), sin(t), t**2)]
+    [True, True, False, False]
+    """
+    inner = (e.exp.atoms(log, InverseTrigonometricFunction) for e in g.atoms(exp))
+    return any(f.has(t) for functions in inner for f in functions)
 
 
 def _root_of_symbolic_power(g: Expr, t: Symbol) -> bool:
