@@ -49,6 +49,7 @@ from delierium.ode_classes import (
     exponential_solution,
     function_variable_solutions,
     gauss_solutions,
+    hypergeometric_solutions,
     integrating_factor,
     invariant_lines,
     linear_coefficients,
@@ -58,6 +59,7 @@ from delierium.ode_classes import (
     riccati_coefficients,
     riccati_particular,
     riccati_solution,
+    symmetric_power,
 )
 
 from .polyanin_zaitsev import equations
@@ -675,3 +677,53 @@ def test_integrate_ode_arbitrary_function(number):
     (solution,) = integrate_ode(ode, y, x)
     assert len(constants(solution)) == 2
     assert residual(ode, solution, 2)
+
+
+def test_symmetric_power():
+    """u**2 for u'' + P u' + Q u = 0; not with another coefficient of y."""
+    P, Q = a / x, b * x**n
+    third = [4 * P * Q + 2 * Q.diff(x), 2 * P**2 + P.diff(x) + 4 * Q, 3 * P]
+    b0, b1 = symmetric_power(third, x)
+    assert simplify(b0 - Q) == 0 and simplify(b1 - P) == 0
+    assert symmetric_power([third[0] + 1, *third[1:]], x) is None
+
+
+@pytest.mark.parametrize(
+    "coefficients",
+    [
+        # exponents 0, 1, 2 and steps of 1: logarithms (y^(3) = y/x**2)
+        [-1 / x**2, S.Zero, S.Zero],
+        # three powers of x
+        [S.One, x, x**3],
+        # no powers of x
+        [exp(x), S.Zero, S.Zero],
+    ],
+)
+def test_no_hypergeometric_solutions(coefficients):
+    assert hypergeometric_solutions(coefficients, S.Zero, x) is None
+
+
+@pytest.mark.parametrize(
+    "number",
+    [
+        # symmetric squares: Airy, Mathieu, Legendre functions
+        "3.1.2.28",
+        "3.1.4.54",
+        "3.1.6.76",
+        # products of three
+        "4.1.3.11",
+        # pFq: a symbolic power, a right-hand side, with an exponent
+        # below the start of its series (157), in 1/x
+        "3.1.2.7",
+        "3.1.2.126",
+        "3.1.2.157",
+        "3.1.2.17",
+        "4.1.2.3",
+    ],
+)
+def test_integrate_ode_special_higher_order(number):
+    ode = BY_NUMBER[number].parsed()
+    order = ode_order(ode, y)
+    (solution,) = integrate_ode(ode, y, x)
+    assert len(constants(solution)) == order
+    assert residual(ode, solution, order)
