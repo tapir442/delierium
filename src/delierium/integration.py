@@ -82,6 +82,7 @@ from sympy import (
     cancel,
     dsolve,
     exp,
+    expand,
     fraction,
     integrate,
     log,
@@ -804,9 +805,10 @@ def _quadrature(f: Expr, t: Symbol, upper: Expr) -> Expr:
     for options, integrand in _attempts(g, local):
         try:
             F = _generic(integrate(integrand, local, **options))
-        except (NotImplementedError, TypeError, AttributeError):
+        except (NotImplementedError, TypeError, AttributeError, RecursionError):
             # TypeError: integrate compares None with 0 on some integrands (CRC 3, 8.2.2, L3;8 III);
-            # AttributeError: a lazy exception message of SymPy (PZ 3.1.2.152)
+            # AttributeError: a lazy exception message of SymPy (PZ 3.1.2.152);
+            # RecursionError: the manual method on tanh (PZ 3.1.4.61)
             continue
         # integrate's manual method may return nan, or a wrong antiderivative
         if F.has(Integral, S.NaN, S.ComplexInfinity):
@@ -848,11 +850,17 @@ def _attempts(g: Expr, t: Symbol) -> list[tuple[dict[str, bool], Expr]]:
         return []
     if (g := simplify(g)).count_ops() > _LARGE:
         return []
-    attempts: list[tuple[dict[str, bool], Expr]] = [({"manual": True}, g), ({"risch": True}, g)]
+    mixed = _mixed_exponent(g, t)
+    attempts: list[tuple[dict[str, bool], Expr]] = [({"risch": True}, g)]
+    if not mixed:
+        attempts.insert(0, ({"manual": True}, g))
     # all methods together may not end for a symbolic power (PZ 3.1.2.144, 2.1.8.65)
     # or an incomplete gamma function (2.1.8.57); manual finds the easy integrals
     symbolic = (
-        _symbolic_exponent(g, t) or g.has(lowergamma, uppergamma) or _transcendental_exponent(g, t)
+        mixed
+        or _symbolic_exponent(g, t)
+        or g.has(lowergamma, uppergamma)
+        or _transcendental_exponent(g, t)
     )
     if symbolic or g.count_ops() > _SMALL or _root_of_symbolic_power(g, t):
         return attempts
@@ -869,6 +877,25 @@ def _symbolic_exponent(g: Expr, t: Symbol) -> bool:
     (True, False)
     """
     return any(p.base.has(t) and p.exp.free_symbols for p in g.atoms(Pow))
+
+
+def _mixed_exponent(g: Expr, t: Symbol) -> bool:
+    """Whether g has an exponent with a product of t and a log or an inverse
+    trigonometric function, exp(t asin(t)) or t**(a t): integrate's manual
+    method may not end (PZ 2.1.5.15, 2.1.7.8).
+
+    >>> from sympy import asin, exp, log, symbols
+    >>> t, a = symbols("t a")
+    >>> [_mixed_exponent(e, t) for e in (exp(t * asin(t)), t ** (a * t), exp(a * asin(t)), t**a)]
+    [True, True, False, False]
+    """
+    if any(p.base.has(t) and p.exp.has(t) for p in g.atoms(Pow)):
+        return True
+    return any(
+        term.atoms(log, InverseTrigonometricFunction) and not term.as_independent(t)[1].is_Function
+        for e in g.atoms(exp)
+        for term in Add.make_args(expand(e.exp))
+    )
 
 
 def _transcendental_exponent(g: Expr, t: Symbol) -> bool:

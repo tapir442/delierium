@@ -74,6 +74,7 @@ import mpmath
 from mpmath.libmp import NoConvergence
 from sympy import (
     Add,
+    Derivative,
     Dummy,
     Eq,
     Expr,
@@ -184,6 +185,9 @@ def _bases(P: Expr, Q: Expr, R: Expr, x: Symbol) -> list[Expr]:
         _, b = term.as_independent(x, as_Add=False)
         if b.has(x):
             found.add(powdenest(sqrt(b), force=True))
+    # y = g(x), an undefined function (handbook 2.1.9.83)
+    functions = Add(P, Q, R).atoms(AppliedUndef)
+    found.update(g.diff(x) / g for g in functions if g.has(x))
     return sorted(found, key=lambda b: (b.count_ops(), str(b)))
 
 
@@ -255,7 +259,8 @@ def _constants(beta: Expr, gamma: Expr, t: Symbol) -> list[Expr]:
         k = Dummy("k")
         return solve(k**2 + beta.subs(t, 1) * k + gamma.subs(t, 1), k)
     root = -gamma.diff(t) / beta.diff(t)
-    if not _independent(root, t):
+    # numerically first: the closed form of a large root is slow (PZ 3.1.9.15)
+    if not _independent(root, t) or not _vanishes([root**2, beta * root, gamma]):
         return []
     value = _value(root, t)
     if value is None or not _vanishes([value**2, beta * value, gamma]):
@@ -976,13 +981,17 @@ def _power_terms(I: Expr, x: Symbol) -> dict[Expr, Expr] | None:
     >>> x, a, n = symbols("x a n")
     >>> _power_terms(a * x**n + 3 / x**2, x)
     {-2: 3, n: a}
+    >>> _power_terms(a * x ** (2 * n) / x**2 + x ** (n - 1), x)
+    {2*n - 2: a, n - 1: 1}
     """
     terms: dict[Expr, Expr] = {}
-    for term in Add.make_args(expand(powsimp(expand(I), force=True))):
-        c, e = term.as_coeff_exponent(x)
-        if c.has(x):
+    for term in Add.make_args(expand(powdenest(expand(I), force=True))):
+        # powsimp writes x**(2 n)/x**2 as a power of a product
+        powers = [f.as_base_exp() for f in Mul.make_args(term) if f.has(x)]
+        if any(base != x or e.has(x) for base, e in powers):
             return None
-        terms[e] = terms.get(e, S.Zero) + c
+        e = expand(Add(*(e for _, e in powers)))
+        terms[e] = terms.get(e, S.Zero) + term.as_independent(x, as_Add=False)[0]
     return {e: c for e, c in sorted(terms.items(), key=str) if simplify(c) != 0}
 
 
@@ -1694,10 +1703,13 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
         if R == 0:
             return Eq(y, Add(*(c * b for c, b in zip(constants, basis, strict=True))))
         known = [cancel(b.diff(x) / b) for b in basis]
-    if not known and (factors := kernel_factor(a, x)) is not None:
-        solution = _solution_by_kernel_factor(factors, R, x, y, constants, quadrature)
-        if solution is not None:
-            return solution
+    if not known:
+        for factorization in (kernel_factor, kernel_left_factor):
+            if (factors := factorization(a, x)) is None:
+                continue
+            solution = _solution_by_kernel_factor(factors, R, x, y, constants, quadrature)
+            if solution is not None:
+                return solution
     solution = _reduced_solution(a, R, x, y, constants, quadrature, known)
     if solution is None:
         solution = _solution_by_right_factors(a, R, x, y, constants, quadrature)
@@ -1718,10 +1730,7 @@ def _solution_by_kernel_factor(  # pylint: disable=too-many-arguments,too-many-p
     first = linear_solution(Q[:-1], R, x, y, constants[m:], quadrature)
     if first is None:
         return None
-    solution = linear_solution(M[:-1], first.rhs, x, y, constants[:m], quadrature)
-    if solution is None and m == 2:
-        solution = _by_variation(M[:-1], first.rhs, x, y, constants[:m], quadrature)
-    return solution
+    return linear_solution(M[:-1], first.rhs, x, y, constants[:m], quadrature)
 
 
 def _by_variation(  # pylint: disable=too-many-arguments,too-many-positional-arguments
@@ -1883,6 +1892,9 @@ def _linear_second_order(  # pylint: disable=too-many-arguments,too-many-positio
         solution = changed_variable_solution(coefficients, x, y, constants, quadrature)
     if solution is None and coefficients[2] == 0:
         solution = mathieu_solution(coefficients[:2], x, y, constants, quadrature)
+    if solution is None and coefficients[2] != 0:
+        P, Q, R = coefficients
+        solution = _by_variation([Q, P], R, x, y, constants, quadrature)
     return solution
 
 
@@ -1953,6 +1965,41 @@ def kernel_particular(P: Expr, Q: Expr, x: Symbol) -> Expr | None:
     return None
 
 
+def _normal(c: Expr, x: Symbol) -> Expr:
+    """cancel for a function rational in x and in functions like x**n, exp(l
+    x), f(x), simplify (slow with several parameters, PZ 3.1.2.118) for others.
+
+    >>> from sympy import Function, symbols
+    >>> x, n = symbols("x n")
+    >>> f = Function("f")(x)
+    >>> _normal((x ** (2 * n) - f**2) / (x**n + f), x)
+    x**n - f(x)
+    """
+    names: dict[Expr, Dummy] = {}
+
+    def powers(p: Expr) -> Expr:
+        # x**(2 n + 1) = X**2 x with X = x**n
+        result = S.One
+        base, exponent = p.as_base_exp()
+        for part in Add.make_args(expand(exponent)):
+            degree, rest = part.as_coeff_Mul()
+            kernel = base**rest
+            if not kernel.is_rational_function(x):
+                kernel = names.setdefault(kernel, Dummy(f"X{len(names)}"))
+            result *= kernel**degree
+        return result
+
+    symbolic = {
+        p: powers(p) for p in c.atoms(Pow, exp) if p.has(x) and not p.as_base_exp()[1].is_number
+    }
+    e = c.xreplace(symbolic)
+    unknown = e.atoms(AppliedUndef, Derivative)
+    e = e.xreplace({f: names.setdefault(f, Dummy(f"X{len(names)}")) for f in unknown})
+    if not e.is_rational_function(x, *names.values()):
+        return simplify(c)
+    return cancel(e).xreplace({name: kernel for kernel, name in names.items()})
+
+
 def _divided(a: Sequence[Expr], b: Sequence[Expr], x: Symbol) -> tuple[list[Expr], list[Expr]]:
     """Quotient and remainder of the right division of sum a_k D^k by the monic
     sum b_k D^k; coefficients that vanish numerically (_vanishes) are 0: cancel
@@ -1974,7 +2021,7 @@ def _divided(a: Sequence[Expr], b: Sequence[Expr], x: Symbol) -> tuple[list[Expr
         for i, c in enumerate(b):
             for j in range(k + 1):
                 rest[k - j + i] -= lead * binomial(k, j) * c.diff(x, j)
-        rest = _trimmed([simplify(c) for c in rest[:-1]], x, t)
+        rest = _trimmed([_normal(c, x) for c in rest[:-1]], x, t)
     return quotient, rest
 
 
@@ -2021,15 +2068,92 @@ def kernel_factor(a: Sequence[Expr], x: Symbol) -> tuple[list[Expr], list[Expr]]
         for other in operators[1:]:
             rest = other
             while rest and len(M) > 1:
-                M = [simplify(c / M[-1]) for c in M]
+                M = [_normal(c / M[-1], x) for c in M]
                 M, rest = (rest, M) if len(rest) < len(M) else (M, rest)
-                M = [simplify(c / M[-1]) for c in M]
+                M = [_normal(c / M[-1], x) for c in M]
                 rest = _divided(rest, M, x)[1]
         if 1 < len(M) <= len(a):
-            M = [simplify(c / M[-1]) for c in M]
+            M = [_normal(c / M[-1], x) for c in M]
             Q, rest = _divided([*a, S.One], M, x)
             if not rest:
-                return [simplify(c) for c in Q], M
+                return [_normal(c, x) for c in Q], M
+    return None
+
+
+def _adjoint(a: Sequence[Expr], x: Symbol) -> list[Expr]:
+    """The monic adjoint of the monic sum a_k D^k: (-1)^n sum (-1)^k D^k o a_k.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> f = Function("f")(x)
+    >>> _adjoint([f.diff(x), f, S.One], x)
+    [0, -f(x), 1]
+    """
+    n = len(a) - 1
+    result = [S.Zero] * (n + 1)
+    for k, c in enumerate(a):
+        for j in range(k + 1):
+            result[k - j] += (-1) ** (n - k) * binomial(k, j) * c.diff(x, j)
+    return [_normal(c, x) for c in result]
+
+
+def kernel_left_factor(a: Sequence[Expr], x: Symbol) -> tuple[list[Expr], list[Expr]] | None:
+    """Q and M as kernel_factor, Q (instead of M) free of a function K in the
+    coefficients: kernel_factor of the adjoint (handbook 2.1.9.64, 65).
+
+    >>> from sympy import Function, symbols
+    >>> x, a = symbols("x a")
+    >>> f = Function("f")(x)
+    >>> kernel_left_factor([f.diff(x) - a * f, f - a], x)  # (D - a)(D + f)
+    ([-a, 1], [f(x), 1])
+    """
+    factors = kernel_factor(_adjoint([*a, S.One], x)[:-1], x)
+    if factors is None:
+        return None
+    return _adjoint(factors[1], x), _adjoint(factors[0], x)
+
+
+def _function_variables(e: Expr, x: Symbol) -> Iterator[tuple[Expr, Expr | None, Expr]]:
+    """New variables t by the undefined functions g(x) in e, as (t, g or None,
+    t'): g, and int g dx, int dx/g, in which only constant coefficients are of use."""
+    for g in sorted((g for g in e.atoms(AppliedUndef) if g.has(x)), key=str):
+        yield g, g, g.diff(x)
+        for t1 in (g, 1 / g):
+            rho = Dummy("rho")
+            yield Integral(t1.subs(x, rho), (rho, x)), None, t1
+
+
+def function_variable_solutions(P: Expr, Q: Expr, x: Symbol) -> list[Expr] | None:
+    """u1, u2 with y = exp(-int P/2 dx) u for y'' + P y' + Q y = 0 by a new
+    variable t = g(x), int g dx or int dx/g, g a function in the coefficients
+    (handbook 2.1.9.76, 84 to 91): u = v/sqrt(t'), v'' + J v = 0 in t with J =
+    (I - S/2)/t'**2, S the Schwarzian of t, constant or solved by
+    normal_form_solutions; None if there is no such t.
+
+    >>> from sympy import Function, symbols
+    >>> x, a = symbols("x a")
+    >>> g = Function("g")(x)
+    >>> function_variable_solutions(g.diff(x) / g, a**2 / g**2, x)[0]
+    exp(I*a*Integral(1/g(_rho), (_rho, x)))/sqrt(1/g(x))
+    """
+    I = Q - P**2 / 4 - P.diff(x) / 2
+    T = Dummy("T")
+    for t, g, t1 in _function_variables(I, x):
+        ratio = t1.diff(x) / t1
+        J = _normal((I - ratio.diff(x) / 2 + ratio**2 / 4) / t1**2, x)
+        if g is not None:
+            J = J.subs(g, T)
+        if J.has(x):
+            continue
+        if J.has(T):
+            v = normal_form_solutions(J, T)
+        elif J == 0:
+            v = [S.One, T]
+        else:
+            k = powdenest(sqrt(-J), force=True)
+            v = [exp(k * T), exp(-k * T)]
+        if v is not None:
+            return [e.subs(T, t) / sqrt(t1) for e in v]
     return None
 
 
@@ -2042,7 +2166,15 @@ def _second_solution(  # pylint: disable=too-many-arguments,too-many-positional-
 ) -> Eq | None:
     """y'' + P y' + Q y = R by linear_second_solution (w0 by kernel_particular,
     fast, or its own search), for R = 0 also by special_second_solution."""
-    w = kernel_particular(*coefficients[:2], x)
+    P, Q, R = coefficients
+    w = kernel_particular(P, Q, x)
+    if w is None and (factors := kernel_left_factor([Q, P], x)) is not None:
+        solution = _solution_by_kernel_factor(factors, R, x, y, constants, quadrature)
+        if solution is not None:
+            return solution
+    if w is None and R == 0 and (u := function_variable_solutions(P, Q, x)) is not None:
+        E = _exp_integral(-P / 2, x, quadrature)
+        return Eq(y, constants[0] * E * u[0] + constants[1] * E * u[1])
     solution = linear_second_solution(coefficients, x, y, constants, quadrature, w)
     if solution is None and coefficients[2] == 0:
         solution = special_second_solution(coefficients[:2], x, y, constants, quadrature)
