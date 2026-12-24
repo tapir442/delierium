@@ -52,6 +52,7 @@ def test_logarithmic_derivative_not_rational():
         x**3 / (a * x**2 + b * x + c),
         1 / (x**2 * (a * x**2 + b * x + c)),
         1 / ((x - k) * (x**2 + b * x + c)),
+        (x + sqrt(k**2 + c)) / ((x - a) * (x - b)),
     ],
 )
 def test_rational_integral(f):

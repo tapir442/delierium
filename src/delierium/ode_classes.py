@@ -139,7 +139,7 @@ from sympy.functions.elementary.trigonometric import TrigonometricFunction
 from delierium import abel_table as table
 from delierium.abel_table import TABLE
 from delierium.helpers import numeric_value, numerically_zero
-from delierium.hyperexponential import hard_denominator, rational_integral
+from delierium.hyperexponential import parametric_denominator, rational_integral
 from delierium.linear_operators import LinearOperator
 
 
@@ -364,7 +364,7 @@ def _exp_integral(f: Expr, x: Symbol, quadrature: Callable[[Expr, Symbol], Expr]
     >>> _exp_integral(2 / x + 1, x, integrate)
     x**2*exp(x)
     """
-    if f.is_rational_function(x) and hard_denominator(f, x):
+    if f.is_rational_function(x) and parametric_denominator(f, x):
         F = rational_integral(f, x)
         if F is not None:
             return Mul(*(powdenest(exp(term)) for term in Add.make_args(F)))

@@ -17,6 +17,7 @@ from sympy import (
     Expr,
     Mul,
     Poly,
+    Pow,
     S,
     Symbol,
     apart,
@@ -38,6 +39,7 @@ __all__ = [
     "hard_denominator",
     "hyperexponential_integral",
     "logarithmic_derivative",
+    "parametric_denominator",
     "rational_integral",
 ]
 
@@ -212,6 +214,19 @@ def hard_denominator(g: Expr, t: Symbol) -> bool:
     return False
 
 
+def parametric_denominator(g: Expr, t: Symbol) -> bool:
+    """Whether the denominator of the rational function g of t has a factor
+    other than t with parameters.
+
+    >>> from sympy import symbols
+    >>> t, a = symbols("t a")
+    >>> [parametric_denominator(g, t) for g in (1 / (t - a), a / t, 1 / (a * t**2 + a))]
+    [True, False, False]
+    """
+    factors = _degrees(cancel(g).as_numer_denom()[1], t)
+    return any(f.free_symbols != {t} for f, _, _ in factors)
+
+
 def rational_integral(f: Expr, x: Symbol) -> Expr | None:
     """int f dx for f rational in x with a denominator of linear factors and
     simple quadratic ones; None for others.
@@ -223,13 +238,19 @@ def rational_integral(f: Expr, x: Symbol) -> Expr | None:
     >>> rational_integral(1 / (x**3 + a), x)
     """
     try:
-        factors = _degrees(cancel(f).as_numer_denom()[1], x)
+        numerator, denominator = cancel(f).as_numer_denom()
+        factors = _degrees(denominator, x)
         if any(degree > 2 or (degree == 2 and k > 1) for _, degree, k in factors):
             return None
-        parts = [_partial_fraction_integral(p, x) for p in Add.make_args(apart(cancel(f), x))]
+        # apart does not split with roots of parameters (PZ 2.1.2.233)
+        roots = {c: Dummy() for c in numerator.atoms(Pow) if not (c.exp.is_Integer or c.has(x))}
+        fractions = Add.make_args(apart(numerator.xreplace(roots) / denominator, x))
+        parts = [_partial_fraction_integral(p, x) for p in fractions]
     except (BasePolynomialError, NotImplementedError):
         return None
-    return None if None in parts else Add(*parts)
+    if None in parts:
+        return None
+    return Add(*parts).xreplace({d: c for c, d in roots.items()})
 
 
 def _partial_fraction_integral(p: Expr, x: Symbol) -> Expr | None:
@@ -244,7 +265,11 @@ def _partial_fraction_integral(p: Expr, x: Symbol) -> Expr | None:
     numerator, denominator = together(p).as_numer_denom()
     if not denominator.has(x):
         return Poly(numerator, x).integrate().as_expr() / denominator
-    ((q, degree, k),) = _degrees(denominator, x)
+    factors = _degrees(denominator, x)
+    if len(factors) != 1:
+        # apart does not split every denominator with parameters (PZ 2.8.3.5)
+        return None
+    ((q, degree, k),) = factors
     scale = cancel(denominator / q**k)
     if degree == 1:
         slope = q.diff(x)

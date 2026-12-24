@@ -78,6 +78,7 @@ from sympy import (
     S,
     Symbol,
     Tuple,
+    atan,
     cancel,
     dsolve,
     exp,
@@ -841,8 +842,8 @@ def _attempts(g: Expr, t: Symbol) -> list[tuple[dict[str, bool], Expr]]:
     if g.is_rational_function(t):
         return [] if hard_denominator(g, t) else [({}, g)]
     r = logarithmic_derivative(g, t)
-    if r is not None and (g.count_ops() > _LARGE or hard_denominator(r, t)):
-        # not elementary (_direct_integral)
+    if r is not None and (g.count_ops() > _LARGE or hard_denominator(r, t) or g.has(atan)):
+        # not elementary (_direct_integral); exp(atan(t)): risch may not end (PZ 2.1.2.170)
         return []
     if (g := simplify(g)).count_ops() > _LARGE:
         return []
