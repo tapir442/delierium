@@ -103,6 +103,7 @@ from sympy import (
     expand,
     expand_power_base,
     expand_trig,
+    factor_list,
     factor_terms,
     ff,
     flatten,
@@ -138,6 +139,7 @@ from sympy.functions.elementary.trigonometric import TrigonometricFunction
 from delierium import abel_table as table
 from delierium.abel_table import TABLE
 from delierium.helpers import numeric_value, numerically_zero
+from delierium.hyperexponential import hard_denominator, rational_integral
 from delierium.linear_operators import LinearOperator
 
 
@@ -349,6 +351,10 @@ def _exp_integral(f: Expr, x: Symbol, quadrature: Callable[[Expr, Symbol], Expr]
     >>> _exp_integral(2 / x + 1, x, integrate)
     x**2*exp(x)
     """
+    if f.is_rational_function(x) and hard_denominator(f, x):
+        F = rational_integral(f, x)
+        if F is not None:
+            return Mul(*(powdenest(exp(term)) for term in Add.make_args(F)))
     terms = Add.make_args(expand(simplify(f)))
     exponent = expand(Add(*(quadrature(term, x) for term in terms)))
     return Mul(*(powdenest(exp(term)) for term in Add.make_args(exponent)))
@@ -916,7 +922,12 @@ def linear_second_solution(  # pylint: disable=too-many-arguments,too-many-posit
         return None
     y1 = _exp_integral(w0, x, quadrature)
     E = _exp_integral(-P, x, quadrature)
-    y2 = y1 * quadrature(simplify(E / y1**2), x)
+    r = cancel(-P - 2 * w0)
+    if R == 0 and r.is_rational_function(x):
+        # E/y1**2 up to a constant factor, without simplify (PZ 2.1.2.205)
+        y2 = y1 * quadrature(_exp_integral(r, x, quadrature), x)
+    else:
+        y2 = y1 * quadrature(simplify(E / y1**2), x)
     c1, c2 = constants
     solution = c1 * y1 + c2 * y2
     if R != 0:
@@ -973,12 +984,18 @@ def _exponential_terms(I: Expr, x: Symbol) -> dict[Expr, Expr] | None:
 
 
 def _shifted(I: Expr, x: Symbol) -> tuple[Expr, Expr]:
-    """I in t = x + s and s: for I of degree 1 (a t) or 2 (a t**2 + c) in x;
-    else I and 0."""
+    """I in t = x + s and s: for I of degree 1 (a t) or 2 (a t**2 + c) in x,
+    or rational with the only pole t = 0; else I and 0.
+
+    >>> from sympy import symbols
+    >>> x, a, b = symbols("x a b")
+    >>> _shifted(x / (a * x + b), x)
+    (1/a - b/(a**2*x), b/a)
+    """
     try:
         polynomial = Poly(I, x)
     except PolynomialError:
-        return I, S.Zero
+        return _shifted_to_pole(I, x)
     coefficients = polynomial.all_coeffs()
     if polynomial.degree() == 1:
         s = coefficients[1] / coefficients[0]
@@ -987,6 +1004,17 @@ def _shifted(I: Expr, x: Symbol) -> tuple[Expr, Expr]:
     else:
         return I, S.Zero
     return expand(I.subs(x, x - s)), s
+
+
+def _shifted_to_pole(I: Expr, x: Symbol) -> tuple[Expr, Expr]:
+    """_shifted for a rational I with one pole x = -s, else I and 0."""
+    if not I.is_rational_function(x):
+        return I, S.Zero
+    factors = [q for q, _ in factor_list(fraction(cancel(I))[1])[1] if q.has(x)]
+    if len(factors) != 1 or (q := Poly(factors[0], x)).degree() != 1:
+        return I, S.Zero
+    s = cancel(q.eval(0) / q.LC())
+    return expand(cancel(I.subs(x, x - s))), s
 
 
 def _bessel(nu: Expr, z: Expr) -> list[Expr]:
