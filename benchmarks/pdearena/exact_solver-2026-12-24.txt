@@ -1,0 +1,74 @@
+vertical  frame  0.0  N 128  dt 1.5000  v 2.89e-04  s 4.94e-08
+vertical  frame  0.0  N 128  dt 0.7500  v 1.44e-04  s 5.67e-08
+vertical  frame  0.0  N 128  dt 0.3750  v 7.20e-05  s 5.16e-08
+vertical  frame  0.0  N 128  dt 0.1875  v 3.57e-05  s 6.26e-08
+vertical  frame  0.0  N 128  dt 0.0938  v 1.75e-05  s 6.83e-08
+vertical  frame  0.0  N 128  dt 0.0469  v 8.93e-06  s 7.19e-08
+vertical  frame  8.0  N 128  dt 1.5000  v 2.89e-04  s 5.21e-08  boost 1.34e-07
+vertical  frame  8.0  N 128  dt 0.7500  v 1.44e-04  s 6.08e-08  boost 1.53e-07
+vertical  frame  8.0  N 128  dt 0.3750  v 7.20e-05  s 6.24e-08  boost 2.34e-07
+vertical  frame  8.0  N 128  dt 0.1875  v 3.57e-05  s 7.70e-08  boost 2.56e-07
+vertical  frame  8.0  N 128  dt 0.0938  v 3.78e-02  s 3.78e-02  boost 3.78e-02
+vertical  frame  8.0  N 128  dt 0.0469  v 5.62e-02  s 5.62e-02  boost 5.62e-02
+vertical  frame  8.5  N 128  dt 1.5000  v 2.70e-03  s 2.41e-03  boost 2.41e-03
+vertical  frame  8.5  N 128  dt 0.7500  v 3.75e-03  s 3.61e-03  boost 3.61e-03
+vertical  frame  8.5  N 128  dt 0.3750  v 4.28e-03  s 4.21e-03  boost 4.21e-03
+vertical  frame  8.5  N 128  dt 0.1875  v 4.54e-03  s 4.51e-03  boost 4.51e-03
+vertical  frame  8.5  N 128  dt 0.0938  v 3.77e-02  s 3.77e-02  boost 3.77e-02
+vertical  frame  8.5  N 128  dt 0.0469  v 5.84e-02  s 5.84e-02  boost 5.84e-02
+oblique   frame  0.0  N 128  dt 1.5000  v 1.00e-02  s 7.63e-03
+oblique   frame  0.0  N 128  dt 0.7500  v 1.36e-02  s 1.20e-02
+oblique   frame  0.0  N 128  dt 0.3750  v 1.59e-02  s 1.46e-02
+oblique   frame  0.0  N 128  dt 0.1875  v 1.71e-02  s 1.60e-02
+oblique   frame  0.0  N 128  dt 0.0938  v 1.77e-02  s 1.67e-02
+oblique   frame  0.0  N 128  dt 0.0469  v 1.80e-02  s 1.71e-02
+oblique   frame  8.0  N 128  dt 1.5000  v 9.70e-03  s 7.35e-03  boost 1.15e-03
+oblique   frame  8.0  N 128  dt 0.7500  v 1.35e-02  s 1.18e-02  boost 1.11e-03
+oblique   frame  8.0  N 128  dt 0.3750  v 1.58e-02  s 1.46e-02  boost 7.47e-04
+oblique   frame  8.0  N 128  dt 0.1875  v 1.71e-02  s 1.60e-02  boost 4.26e-04
+oblique   frame  8.0  N 128  dt 0.0938  v 4.90e-02  s 4.80e-02  boost 3.16e-02
+oblique   frame  8.0  N 128  dt 0.0469  v 6.74e-02  s 6.64e-02  boost 4.96e-02
+oblique   frame  8.5  N 128  dt 1.5000  v 9.97e-03  s 7.61e-03  boost 1.04e-03
+oblique   frame  8.5  N 128  dt 0.7500  v 1.35e-02  s 1.19e-02  boost 1.79e-03
+oblique   frame  8.5  N 128  dt 0.3750  v 1.66e-02  s 1.52e-02  boost 3.09e-03
+oblique   frame  8.5  N 128  dt 0.1875  v 1.82e-02  s 1.70e-02  boost 3.84e-03
+oblique   frame  8.5  N 128  dt 0.0938  v 4.89e-02  s 4.79e-02  boost 3.14e-02
+oblique   frame  8.5  N 128  dt 0.0469  v 6.95e-02  s 6.86e-02  boost 5.18e-02
+green     frame  0.0  N  64  dt 1.5000  v 3.99e-01
+green     frame  0.0  N  64  dt 0.7500  v 2.87e-01
+green     frame  0.0  N  64  dt 0.3750  v 2.74e-01
+green     frame  0.0  N  64  dt 0.1875  v 2.81e-01
+green     frame  0.0  N  64  dt 0.0938  v 2.84e-01
+green     frame  0.0  N  64  dt 0.0469  v 2.86e-01
+green     frame  0.0  N 128  dt 1.5000  v 3.85e-01
+green     frame  0.0  N 128  dt 0.7500  v 2.55e-01
+green     frame  0.0  N 128  dt 0.3750  v 1.72e-01
+green     frame  0.0  N 128  dt 0.1875  v 1.57e-01
+green     frame  0.0  N 128  dt 0.0938  v 1.63e-01
+green     frame  0.0  N 128  dt 0.0469  v 1.66e-01
+green     frame  0.0  N 256  dt 0.3750  v 1.51e-01
+green     frame  0.0  N 256  dt 0.1875  v 9.59e-02
+green     frame  0.0  N 256  dt 0.0938  v 8.50e-02
+green     frame  0.0  N 256  dt 0.0469  v 8.88e-02
+green     frame  8.0  N  64  dt 1.5000  v 9.88e-01  boost 7.19e-01
+green     frame  8.0  N  64  dt 0.7500  v 7.02e-01  boost 5.42e-01
+green     frame  8.0  N  64  dt 0.3750  v 4.61e-01  boost 3.16e-01
+green     frame  8.0  N  64  dt 0.1875  v 4.14e-01  boost 1.87e-01
+green     frame  8.0  N  64  dt 0.0938  v 4.96e-01  boost 2.47e-01
+green     frame  8.0  N  64  dt 0.0469  v 5.34e-01  boost 2.79e-01
+green     frame  8.0  N 128  dt 1.5000  v 1.01e+00  boost 7.52e-01
+green     frame  8.0  N 128  dt 0.7500  v 7.25e-01  boost 5.93e-01
+green     frame  8.0  N 128  dt 0.3750  v 4.52e-01  boost 3.82e-01
+green     frame  8.0  N 128  dt 0.1875  v 2.78e-01  boost 2.11e-01
+green     frame  8.0  N 128  dt 0.0938  v 2.41e-01  boost 1.18e-01
+green     frame  8.0  N 128  dt 0.0469  v 3.00e-01  boost 1.62e-01
+green     frame  8.0  N 256  dt 0.3750  v 4.58e-01  boost 4.02e-01
+green     frame  8.0  N 256  dt 0.1875  v 2.61e-01  boost 2.32e-01
+green     frame  8.0  N 256  dt 0.0938  v 1.54e-01  boost 1.23e-01
+green     frame  8.0  N 256  dt 0.0469  v 1.31e-01  boost 6.74e-02
+green     frame  8.5  N 128  dt 1.5000  v 1.05e+00  boost 7.83e-01
+green     frame  8.5  N 128  dt 0.7500  v 7.61e-01  boost 6.26e-01
+green     frame  8.5  N 128  dt 0.3750  v 4.76e-01  boost 4.06e-01
+green     frame  8.5  N 128  dt 0.1875  v 2.91e-01  boost 2.24e-01
+green     frame  8.5  N 128  dt 0.0938  v 2.40e-01  boost 1.16e-01
+green     frame  8.5  N 128  dt 0.0469  v 3.05e-01  boost 1.64e-01

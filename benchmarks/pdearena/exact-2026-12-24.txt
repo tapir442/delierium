@@ -1,0 +1,8 @@
+reduced by l d/dx - k d/dy, similarity variables [k*x/l + y, t]
+  0 = -b*k*l*Derivative(F3(zeta1, zeta2), zeta1) - k**2*nu*Derivative(F2(zeta1, zeta2), (zeta1, 2)) - l**2*nu*Derivative(F2(zeta1, zeta2), (zeta1, 2)) + l**2*Derivative(F2(zeta1, zeta2), zeta2)
+  0 = k**2*Derivative(F1(zeta1, zeta2), (zeta1, 2)) + l**2*F2(zeta1, zeta2) + l**2*Derivative(F1(zeta1, zeta2), (zeta1, 2))
+  0 = Derivative(F3(zeta1, zeta2), zeta2)
+stratified shear: ps = -S*b*k*(1 - exp(-nu*t*(k**2 + l**2)))*sin(k*x + l*y)/(nu*(k**2 + l**2)**2), s = S*cos(k*x + l*y); residuals [0, 0, 0]
+stratified shear, boosted: ps = -S*b*k*(1 - exp(-nu*t*(k**2 + l**2)))*sin(k*(-U*t + x) + l*y)/(nu*(k**2 + l**2)**2) + U*y, s = S*cos(k*(-U*t + x) + l*y); residuals [0, 0, 0]
+Taylor-Green: ps = A*exp(-2*k**2*nu*t)*sin(k*x)*sin(k*y), s = 0; residuals [0, 0, 0]
+Taylor-Green, boosted: ps = A*exp(-2*k**2*nu*t)*sin(k*y)*sin(k*(-U*t + x)) + U*y, s = 0; residuals [0, 0, 0]
