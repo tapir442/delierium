@@ -6,13 +6,18 @@ K is one of the adjoint (kernel_left_factor); for order 2 a solution w = y'/y
 free of K is read off (kernel_particular). Used by ode_classes."""
 
 import random
+from cmath import isfinite
 from collections.abc import Iterator, Sequence
 
+from mpmath import matrix, polyroots, polyval, workdps
+from mpmath.libmp import NoConvergence
 from sympy import (
     Add,
+    Basic,
     Derivative,
     Dummy,
     Expr,
+    Integer,
     Mul,
     Pow,
     Rational,
@@ -309,3 +314,57 @@ def kernel_left_factor(a: Sequence[Expr], x: Symbol) -> tuple[list[Expr], list[E
     if factors is None:
         return None
     return _adjoint(factors[1], x), _adjoint(factors[0], x)
+
+
+def _may_have_common_root(e: Expr, k: Symbol, n: int, t: Symbol) -> bool:
+    """False if e(k, t), a polynomial of degree n in k, has no root k common to
+    all t: at random parameters none of the roots at one t is one at another
+    t. Before _common_roots, which is slow with several parameters or an
+    arbitrary function (PZ 3.1.5.11); True where e has no numeric value.
+
+    >>> from sympy import symbols
+    >>> k, t, a = symbols("k t a")
+    >>> _may_have_common_root((k - a) * (k + t), k, 2, t)
+    True
+    >>> _may_have_common_root((k - a * t) * (k + t), k, 2, t)
+    False
+    """
+    rng = random.Random(4)
+
+    def number() -> Rational:
+        return Rational(rng.randint(51, 149), 100)
+
+    functions = {
+        f: number() + number() * exp(number() * Add(*f.args))
+        for f in sorted(e.atoms(AppliedUndef), key=str)
+    }
+    if functions:
+        e = e.subs(functions).doit()
+    point: dict[Basic, Expr] = {v: number() for v in sorted(e.free_symbols - {k, t}, key=str)}
+    nodes = [Integer((-1) ** j * ((j + 1) // 2)) for j in range(n + 1)]
+    with workdps(30):
+        inverse = matrix([[int(c) ** (n - j) for j in range(n + 1)] for c in nodes]) ** -1
+        polynomials = []
+        for _ in range(3):
+            point[t] = number()
+            values = [numeric_value(e, {**point, k: c}) for c in nodes]
+            if any(v is None or not isfinite(v) for v in values):
+                return True
+            polynomials.append(list(inverse * matrix(values)))
+        first = polynomials[0]
+        size = max(abs(c) for c in first)
+        while first and abs(first[0]) <= 1e-9 * size:
+            first = first[1:]
+        if size == 0:
+            return True
+        try:
+            candidates = polyroots(first, maxsteps=100, extraprec=60) if len(first) > 1 else []
+        except NoConvergence:
+            return True
+        return any(
+            all(
+                abs(polyval(p, c)) <= 1e-4 * polyval([abs(q) for q in p], abs(c))
+                for p in polynomials[1:]
+            )
+            for c in candidates
+        )

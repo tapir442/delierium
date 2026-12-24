@@ -60,7 +60,7 @@ from cmath import isfinite
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from itertools import count, pairwise
-from typing import Any
+from typing import Any, Literal, overload
 
 from sympy import (
     Add,
@@ -139,10 +139,12 @@ from delierium.ode_classes import (
     riccati_coefficients,
     riccati_solution,
 )
+from delierium.partial_solutions import PartialSolution, partial_solution
 
 __all__ = [
     "OrderReduction",
     "ParametricSolution",
+    "PartialSolution",
     "back_transform",
     "integrate_ode",
     "lie_solve",
@@ -1169,6 +1171,7 @@ def _fresh(expression: Expr, names: Sequence[str]) -> list[str]:
     return result
 
 
+@overload
 def integrate_ode(
     ode: Expr | Eq,
     dependent: Expr,
@@ -1176,7 +1179,31 @@ def integrate_ode(
     generators: Sequence[Generator] | None = None,
     *,
     timeout: float | None = None,
-) -> list[Solution]:
+    partial: Literal[False] = False,
+) -> list[Solution]: ...
+
+
+@overload
+def integrate_ode(
+    ode: Expr | Eq,
+    dependent: Expr,
+    independent: Symbol,
+    generators: Sequence[Generator] | None = None,
+    *,
+    timeout: float | None = None,
+    partial: bool,
+) -> list[Solution] | list[PartialSolution]: ...
+
+
+def integrate_ode(
+    ode: Expr | Eq,
+    dependent: Expr,
+    independent: Symbol,
+    generators: Sequence[Generator] | None = None,
+    *,
+    timeout: float | None = None,
+    partial: bool = False,
+) -> list[Solution] | list[PartialSolution]:
     """The general solution of a scalar ODE (= 0, or an Eq) by its point
     symmetries, as equations between the independent variable and the
     dependent function with constants C1, C2, ... (implicit where solving for
@@ -1203,7 +1230,31 @@ def integrate_ode(
 
     >>> integrate_ode(y.diff(x) - y / x - x * exp(y / x), y, x)
     [Eq(y(x), x*log(-1/(-C1 + x)))]
+
+    partial=True (#276), for a linear ODE whose general solution is not found
+    or takes too long: a PartialSolution with the solutions known and the
+    equation of order two or more that remains, without the search for the
+    general solution; that search as usual if no solution is known or only an
+    equation of first order would remain. Not with generators (ValueError).
+
+    >>> f = Function("f")(x)
+    >>> (found,) = integrate_ode(y.diff(x, 3) + f * (x * y.diff(x) - y), y, x, partial=True)
+    >>> found.solutions
+    (x,)
     """
+    if partial and (known := _partial(ode, dependent, independent, generators)):
+        return known
+    return _general_solution(ode, dependent, independent, generators, timeout)
+
+
+def _general_solution(
+    ode: Expr | Eq,
+    dependent: Expr,
+    independent: Symbol,
+    generators: Sequence[Generator] | None = None,
+    timeout: float | None = None,
+) -> list[Solution]:
+    """integrate_ode without partial results."""
     if generators is None and (
         first_order := _first_order_by_translation(ode, dependent, independent)
         or _first_order_by_class(ode, dependent, independent)
@@ -1408,6 +1459,47 @@ def _abel_by_table(
     return None
 
 
+def _linear_form(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol
+) -> tuple[list[Expr], Expr] | None:
+    """[a_0 ... a_(n-1)] and R of y^(n) + sum a_k y^(k) = R, n >= 2; None for
+    another ODE.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _linear_form(x * y.diff(x, 2) + y - x, y, x)
+    ([1/x, 0], 1)
+    """
+    try:
+        _, w, branches = _solved(ode, dependent, independent)
+    except (NotImplementedError, ValueError):
+        return None
+    if len(w) < 3 or len(branches) != 1:
+        return None
+    found = linear_coefficients(branches[0], w[:-1])
+    return None if found is None else (list(found[0]), found[1])
+
+
+def _partial(
+    ode: Expr | Eq,
+    dependent: Expr,
+    independent: Symbol,
+    generators: Sequence[Generator] | None = None,
+) -> list[PartialSolution]:
+    """The PartialSolution of a linear ODE where an equation of order two or
+    more remains, else []."""
+    if generators is not None:
+        raise ValueError("partial=True does not use generators")
+    form = _linear_form(ode, dependent, independent)
+    if form is None:
+        return []
+    found = partial_solution(*form, independent, dependent, lambda f, t: _quadrature(f, t, t))
+    if found is None or len(form[0]) - len(found.solutions) < 2:
+        return []
+    return [found]
+
+
 def _linear(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
     """A linear ODE of order >= 2 by exponential solutions and reduction of
     order (ode_classes.linear_solution; order 2: a particular solution of its
@@ -1419,13 +1511,7 @@ def _linear(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Soluti
     >>> _linear(x**2 * y.diff(x, 2) - 2 * x * y.diff(x) + 2 * y, y, x)
     [Eq(y(x), C1*x + C2*x**2)]
     """
-    try:
-        _, w, branches = _solved(ode, dependent, independent)
-    except (NotImplementedError, ValueError):
-        return []
-    if len(w) < 3 or len(branches) != 1:
-        return []
-    found = linear_coefficients(branches[0], w[:-1])
+    found = _linear_form(ode, dependent, independent)
     if found is None:
         return []
     a, R = found
@@ -1562,7 +1648,7 @@ def _by_first_integral(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> 
     K = Symbol(_fresh(equation, ["K"])[0])
     reduced = F.subs({ys[k]: dependent.diff(independent, k) for k in range(n)}) - K
     try:
-        solutions = integrate_ode(reduced, dependent, independent)
+        solutions = _general_solution(reduced, dependent, independent)
     except NotImplementedError:
         return []
     known = equation.free_symbols
@@ -1613,7 +1699,7 @@ def _second_order_by_emden_fowler(
         A * independent**n * dependent**m * dependent.diff(independent) ** l
     )
     try:
-        solutions = integrate_ode(image, dependent, independent)
+        solutions = _general_solution(image, dependent, independent)
     except NotImplementedError:
         return []
     result: list[Solution] = []

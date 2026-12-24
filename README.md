@@ -517,6 +517,16 @@ What it does:
       >>> print(integrate_ode(diff(y, x, 2) - f(diff(y, x)), y, x, [(1, 0), (0, 1)]))
       [ParametricSolution(parameter=p, x=C1 + Integral(1/f(_rho), (_rho, p)), y=C2 + Integral(_rho/f(_rho), (_rho, p)))]
 
+* `partial=True`, for a linear ODE whose general solution is not found or takes too long: a
+  `PartialSolution` with the solutions known, the equation of lower order that remains, and
+  its unknown u in terms of y. No general solution is searched for; `integrate_ode` may
+  solve the remaining equation. With f arbitrary:
+
+      >>> f = Function("f")(x)
+      >>> (found,) = integrate_ode(diff(y, x, 3) + f * (x * diff(y, x) - y), y, x, partial=True)
+      >>> print(found.solutions, found.substitution)
+      (x,) Eq(u(x), Derivative(y(x), x) - y(x)/x)
+
 * `lie_solve(ode, y)` integrates second and third order ODEs by the canonical form of their
   symmetry class (Schwarz ch. 7); `integrate_ode` uses it for algebras that are not
   solvable (sl(2), sl(3)) and when the generators fail.
@@ -714,8 +724,8 @@ The public interface is what `delierium` exports; `help(delierium)` lists it:
   `canonical_form`, `CanonicalForm`
 * point transformations of an ODE: `transform_ode`, `back_transform`
 * linear differential operators: `LinearOperator`
-* integration of ODEs: `integrate_ode`, `lie_solve`, `ParametricSolution`, `reduce_order`,
-  `OrderReduction`
+* integration of ODEs: `integrate_ode`, `lie_solve`, `ParametricSolution`, `PartialSolution`,
+  `reduce_order`, `OrderReduction`
 * optimal systems (experimental): `optimal_system`, `OptimalSystem`, `adjoint_matrix`,
   `adjoint_invariants`
 * group classification: `group_classification`, `classify`; `thomas_decomposition`

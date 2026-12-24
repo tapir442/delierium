@@ -154,6 +154,7 @@ from delierium.abel_table import TABLE
 from delierium.helpers import numerically_zero
 from delierium.hyperexponential import parametric_denominator, rational_integral
 from delierium.kernel_factors import (
+    _may_have_common_root,
     _normal,
     _vanishes,
     kernel_factor,
@@ -1502,6 +1503,8 @@ def exponential_solutions(a: Sequence[Expr], x: Symbol) -> Iterator[Expr]:
     for b in _linear_bases(coefficients, t):
         B = _logarithmic_derivatives(k * b, n, t)
         residual = B[n] + Add(*(c * B[j] for j, c in enumerate(coefficients)))
+        if not _may_have_common_root(residual, k, n, t):
+            continue
         for root in _common_roots(residual, k, t):
             if (root != 0 or b == 1) and _vanishes([residual.subs(k, root)]):
                 yield simplify(root * b.subs(t, x))
