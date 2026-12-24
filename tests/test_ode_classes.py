@@ -23,8 +23,13 @@ from sympy import (
 
 from delierium import integrate_ode
 from delierium.integration import _by_first_integral
-from delierium.ode_classes import (
+from delierium.kernel_factors import (
     _divided,
+    kernel_factor,
+    kernel_left_factor,
+    kernel_particular,
+)
+from delierium.ode_classes import (
     _exponential_form,
     _in_mathieu,
     abel_exchanged_curve,
@@ -46,9 +51,6 @@ from delierium.ode_classes import (
     gauss_solutions,
     integrating_factor,
     invariant_lines,
-    kernel_factor,
-    kernel_left_factor,
-    kernel_particular,
     linear_coefficients,
     linear_second_solution,
     linear_solution,
@@ -651,6 +653,21 @@ def test_function_variable_solutions_none():
         "2.1.9.88",
         # Whittaker functions, x**(2 n) and x**(n - 1) together
         "2.1.9.59",
+        # t = log(x), atan(x), exp(lam x), x**n, 1/x (Mathieu)
+        "2.1.5.7",
+        "2.1.7.62",
+        "2.1.3.6",
+        "2.1.2.122",
+        "2.1.6.18",
+        # t = (a exp(lam x) + b)/(c exp(lam x) + d)
+        "2.1.3.47",
+        # t = coth(lam x), tanh(3 a x), sin(x)**2
+        "2.1.4.44",
+        "2.1.4.23",
+        "2.1.6.122",
+        # y = the leading coefficient; w = a x log(x)
+        "2.1.3.78",
+        "2.1.5.1",
     ],
 )
 def test_integrate_ode_arbitrary_function(number):
