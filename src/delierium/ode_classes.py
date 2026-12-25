@@ -157,6 +157,7 @@ from delierium.kernel_factors import (
     _may_have_common_root,
     _normal,
     _vanishes,
+    circular_solutions,
     kernel_factor,
     kernel_left_factor,
     kernel_particular,
@@ -1927,7 +1928,8 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
     C1 ... Cn. known: w = y'/y of solutions y found before (of order 2 the
     particular solution of the Riccati equation). Where the reduced equation
     is not solved, a second exponential solution y2 gives one of it,
-    (y2/y1)' (PZ 3.1, #218).
+    (y2/y1)' (PZ 3.1, #218). circular_solutions first if n - 1 of them are
+    known, else after the other solutions.
 
     >>> from sympy import Function, integrate, symbols
     >>> x = symbols("x")
@@ -1946,11 +1948,16 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
         if R == 0:
             return Eq(y, Add(*(c * b for c, b in zip(constants, basis, strict=True))))
         known = [cancel(b.diff(x) / b) for b in basis]
+    circular = [] if known else [_normal(f.diff(x) / f, x) for f in circular_solutions(a, x)]
+    if len(circular) >= n - 1:
+        known = circular
     if not known:
         solution = _special_higher_order(a, R, x, y, constants, quadrature)
         if solution is not None:
             return solution
     solution = _reduced_solution(a, R, x, y, constants, quadrature, known)
+    if solution is None and circular and not known:
+        solution = _reduced_solution(a, R, x, y, constants, quadrature, circular)
     if solution is None:
         solution = _solution_by_right_factors(a, R, x, y, constants, quadrature)
     return solution

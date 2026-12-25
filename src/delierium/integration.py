@@ -96,7 +96,11 @@ from sympy import (
     uppergamma,
 )
 from sympy.core.function import AppliedUndef
-from sympy.functions.elementary.trigonometric import InverseTrigonometricFunction
+from sympy.functions.elementary.hyperbolic import HyperbolicFunction
+from sympy.functions.elementary.trigonometric import (
+    InverseTrigonometricFunction,
+    TrigonometricFunction,
+)
 from sympy.functions.special.bessel import BesselBase
 from sympy.functions.special.hyper import TupleParametersBase
 from sympy.polys.polyerrors import BasePolynomialError
@@ -850,7 +854,7 @@ def _attempts(g: Expr, t: Symbol) -> list[tuple[dict[str, bool], Expr]]:
     if r is not None and (g.count_ops() > _LARGE or hard_denominator(r, t) or g.has(atan)):
         # not elementary (_direct_integral); exp(atan(t)): risch may not end (PZ 2.1.2.170)
         return []
-    if (g := simplify(g)).count_ops() > _LARGE:
+    if (g := simplify(g)).count_ops() > _LARGE or _circular_root_with_exp(g, t):
         return []
     mixed = _mixed_exponent(g, t)
     attempts: list[tuple[dict[str, bool], Expr]] = [({"risch": True}, g)]
@@ -911,6 +915,23 @@ def _transcendental_exponent(g: Expr, t: Symbol) -> bool:
     """
     inner = (e.exp.atoms(log, InverseTrigonometricFunction) for e in g.atoms(exp))
     return any(f.has(t) for functions in inner for f in functions)
+
+
+def _circular_root_with_exp(g: Expr, t: Symbol) -> bool:
+    """Whether g has a root of a trigonometric or hyperbolic function and an
+    exponential, exp(-a t) (tanh(l t) - 1)**(3/2): integrate may not end
+    (PZ 3.1.4.98, 3.1.6.127).
+
+    >>> from sympy import exp, sqrt, symbols, tan
+    >>> t, a = symbols("t a")
+    >>> [_circular_root_with_exp(e * exp(a * t), t) for e in (sqrt(tan(t)), tan(t), sqrt(t))]
+    [True, False, False]
+    """
+    return any(e.exp.has(t) for e in g.atoms(exp)) and any(
+        not p.exp.is_integer
+        and any(f.has(t) for f in p.base.atoms(TrigonometricFunction, HyperbolicFunction))
+        for p in g.atoms(Pow)
+    )
 
 
 def _root_of_symbolic_power(g: Expr, t: Symbol) -> bool:

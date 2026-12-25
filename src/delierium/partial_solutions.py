@@ -37,7 +37,13 @@ from sympy.functions.elementary.hyperbolic import HyperbolicFunction
 from sympy.functions.elementary.trigonometric import TrigonometricFunction
 from sympy.polys.polyerrors import BasePolynomialError
 
-from delierium.kernel_factors import _divided, _normal, _vanishes, kernel_factor
+from delierium.kernel_factors import (
+    _divided,
+    _normal,
+    _vanishes,
+    circular_solutions,
+    kernel_factor,
+)
 from delierium.ode_classes import (
     _exp_integral,
     _rational_operator,
@@ -88,11 +94,15 @@ def _factor_solutions(M: Sequence[Expr], x: Symbol, quadrature: Quadrature) -> I
 
 def _known_solutions(a: Sequence[Expr], x: Symbol, quadrature: Quadrature) -> Iterator[Expr]:
     """Solutions of y^(n) + sum a_k y^(k) = 0: all for constant coefficients
-    and Euler's equation (characteristic_basis), those free of a function in the
+    and Euler's equation (characteristic_basis), sinh, cosh, sin, cos
+    (circular_solutions), those free of a function in the
     coefficients (kernel_factor), a polynomial, else exponential ones, else
     those of the first-order right factors."""
     if (basis := characteristic_basis(a, x)) is not None:
         yield from basis
+        return
+    if circular := circular_solutions(a, x):
+        yield from circular
         return
     found = False
     if (factors := kernel_factor(a, x)) is not None:

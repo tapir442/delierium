@@ -37,6 +37,9 @@ def composed(found, trial):
         ("4.1.6.13", 1),
         # f(x) = sin(lam x)**n
         ("4.1.5.7", 2),
+        # sinh(x), with coth(x)
+        ("3.1.8.56", 1),
+        ("3.1.4.94", 1),
     ],
 )
 def test_partial_solution(number, solutions):
@@ -152,8 +155,17 @@ def test_integrating_factor(number):
     assert abs(ratio(cos(x) + x**4) / first - 1) < 1e-15
 
 
-def test_two_integrating_factors():
-    """z = 1 and x (3.1.9.105): the first-order equation that remains is solved."""
-    ode = BY_NUMBER["3.1.9.105"].parsed()
+@pytest.mark.parametrize(
+    "number",
+    [
+        # integrating factors 1 and x: the first-order equation that remains is solved
+        "3.1.9.105",
+        # solutions g and x g: sinh(lam x), sin(lam x); integrate does not end on the third
+        "3.1.4.98",
+        "3.1.6.127",
+    ],
+)
+def test_general_solution_from_two(number):
+    ode = BY_NUMBER[number].parsed()
     (found,) = integrate_ode(ode, y, x)
     assert found.rhs.free_symbols - ode.free_symbols == set(symbols("C1:4"))
