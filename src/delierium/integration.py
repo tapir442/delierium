@@ -139,7 +139,7 @@ from delierium.ode_classes import (
     riccati_coefficients,
     riccati_solution,
 )
-from delierium.partial_solutions import PartialSolution, partial_solution
+from delierium.partial_solutions import PartialSolution, integrated, partial_solution
 
 __all__ = [
     "OrderReduction",
@@ -1234,8 +1234,9 @@ def integrate_ode(
     partial=True (#276), for a linear ODE whose general solution is not found
     or takes too long: a PartialSolution with the solutions known and the
     equation of order two or more that remains, without the search for the
-    general solution; that search as usual if no solution is known or only an
-    equation of first order would remain. Not with generators (ValueError).
+    general solution, or without known solutions the equation integrated once
+    by an integrating factor; that search as usual if neither is found or only
+    an equation of first order would remain. Not with generators (ValueError).
 
     >>> f = Function("f")(x)
     >>> (found,) = integrate_ode(y.diff(x, 3) + f * (x * y.diff(x) - y), y, x, partial=True)
@@ -1488,14 +1489,23 @@ def _partial(
     generators: Sequence[Generator] | None = None,
 ) -> list[PartialSolution]:
     """The PartialSolution of a linear ODE where an equation of order two or
-    more remains, else []."""
+    more remains, by known solutions, else by integrating factors, else []."""
     if generators is not None:
         raise ValueError("partial=True does not use generators")
     form = _linear_form(ode, dependent, independent)
     if form is None:
         return []
     found = partial_solution(*form, independent, dependent, lambda f, t: _quadrature(f, t, t))
-    if found is None or len(form[0]) - len(found.solutions) < 2:
+    if found is None:
+        n = len(form[0])
+        constants = symbols(_fresh(_equation(ode), [f"C{k}" for k in range(1, n + 1)]))
+        lower = integrated(*form, independent, constants[::-1], lambda f, t: _quadrature(f, t, t))
+        if lower is None or len(lower[0]) < 2:
+            return []
+        b, u = lower
+        left = Add(*(e * dependent.diff(independent, k) for k, e in enumerate([*b, S.One])))
+        return [PartialSolution((), Eq(left, u), None)]
+    if len(form[0]) - len(found.solutions) < 2:
         return []
     return [found]
 
@@ -1521,6 +1531,16 @@ def _linear(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Soluti
         solution = linear_solution(
             a, R, independent, dependent, constants, lambda f, t: _quadrature(f, t, t)
         )
+        if solution is None:
+            lower = integrated(a, R, independent, constants, lambda f, t: _quadrature(f, t, t))
+            if lower is not None and len(lower[0]) == 1:
+                solution = linear_solution(
+                    *lower,
+                    independent,
+                    dependent,
+                    constants[:1],
+                    lambda f, t: _quadrature(f, t, t),
+                )
     # simplify's polynomial division may fail on large algebraic numbers (PZ 4.1.2.2)
     except BasePolynomialError:
         return []
