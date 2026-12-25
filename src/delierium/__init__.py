@@ -102,6 +102,7 @@ from .infinitesimals import (
 from .integration import (
     OrderReduction,
     ParametricSolution,
+    PartialSolution,
     back_transform,
     integrate_ode,
     lie_solve,
@@ -153,6 +154,7 @@ __all__ = [
     "OptimalSystem",
     "OrderReduction",
     "ParametricSolution",
+    "PartialSolution",
     "Progress",
     "SimilarityReduction",
     "SimpleSystem",
