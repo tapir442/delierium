@@ -19,6 +19,17 @@ def complete_and_verified(equation, dependent, independent):
     return s.complete(generators) and all(s.verify(generators)), generators
 
 
+def test_ansatz_keeps_assumptions():
+    """SymEngine has no assumptions: positive symbols must come back as they are."""
+    x, a = symbols("x a", positive=True)
+    y = symbols("y")
+    X, Y = Function("X")(x, y), Function("Y")(x, y)
+    system = [diff(X, x) - a * X, diff(X, y), diff(Y, y)]
+    found = ansatz_generators(system, [X, Y], [x, y], 1, [exp(a * x)])
+    assert (exp(a * x), 0) in found
+    assert set().union(*(c.free_symbols for g in found for c in g)) <= {x, y, a}
+
+
 def test_sl3_needs_log():
     """y'' = y'**2/y, linearized by w = log y: sl(3), with y log(y)**2."""
     x = symbols("x")

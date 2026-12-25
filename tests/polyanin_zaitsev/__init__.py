@@ -9,8 +9,8 @@ One file per chapter (ch1.txt ... ch5.txt), one equation per line:
 The equation is a SymPy string in x and y = y(x): y1 ... y7 are the
 derivatives, Dy(k) is the derivative of a symbolic order k (chapter 5),
 f, g, h, F, G are arbitrary functions, Greek parameters are written al, be, ga,
-de, lam, mu, nu, sg. The page is the printed page of the book (empty for entries
-generated from a table of the book). Lines starting with # are equations
+de, lam, mu, nu, sg. The page is that of the PDF edition (the printed one is about 22 less;
+empty for entries generated from a table of the book). Lines starting with # are equations
 without a SymPy form (Jacobi and Weierstrass functions, operators). Errata of
 the book are listed in errata.txt.
 """
@@ -40,7 +40,7 @@ _LOCALS = {
 @dataclass(frozen=True)
 class Equation:
     """An equation of the handbook: number (section and number, e.g.
-    2.1.2.142), printed page (None for generated entries) and the equation
+    2.1.2.142), page of the PDF (None for generated entries) and the equation
     as written in the chapter file."""
 
     number: str

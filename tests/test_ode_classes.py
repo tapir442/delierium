@@ -85,6 +85,13 @@ BY_NUMBER = {e.number: e for e in equations()}
         ),
         # Bernoulli: R = 0
         (x, S.One, S.Zero, S.Zero),
+        # y'/y of 2.1.2.17: -Q/P - z, z = b x**n
+        (
+            -S.One,
+            -a,
+            b * (b * x ** (2 * n) + a * x**n - n * x ** (n - 1)),
+            -a - b * x**n,
+        ),
     ],
 )
 def test_riccati_particular(P, Q, R, particular):

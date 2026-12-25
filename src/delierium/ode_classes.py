@@ -299,6 +299,31 @@ def riccati_particular(P: Expr, Q: Expr, R: Expr, x: Symbol) -> Expr | None:
     >>> x, a, n = symbols("x a n")
     >>> riccati_particular(S.One, S.Zero, a * n * x ** (n - 1) - a**2 * x ** (2 * n), x)
     a*x**n
+
+    Else y0 = -Q/P - z, z = k b a solution of z' = -P z**2 - Q z - R - (Q/P)'
+    (handbook 2.1.2.17).
+
+    >>> riccati_particular(S.One, a, -a * x**n - x ** (2 * n) - n * x ** (n - 1), x)
+    -a - x**n
+    """
+    y0 = _riccati_monomial(P, Q, R, x)
+    if y0 is not None or Q == 0:
+        return y0
+    shift = _normal(cancel(Q / P), x)
+    z = _riccati_monomial(-P, -Q, _normal(-R - shift.diff(x), x), x)
+    if z is None:
+        return None
+    y0 = -shift - z
+    return y0 if _vanishes([y0.diff(x), -P * y0**2, -Q * y0, -R]) else None
+
+
+def _riccati_monomial(P: Expr, Q: Expr, R: Expr, x: Symbol) -> Expr | None:
+    """The solution y0 = k b of riccati_particular, or None.
+
+    >>> from sympy import symbols
+    >>> x = symbols("x")
+    >>> _riccati_monomial(S.One, S.Zero, -2 / x**2, x)
+    -2/x
     """
     if R == 0:
         return S.Zero
