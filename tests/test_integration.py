@@ -14,11 +14,14 @@ from sympy import (
     Function,
     Integral,
     Lambda,
+    Pow,
     Rational,
     Symbol,
     checkodesol,
     exp,
     expand,
+    expand_power_base,
+    factor,
     lambdify,
     log,
     mathieuc,
@@ -26,6 +29,7 @@ from sympy import (
     mathieus,
     mathieusprime,
     nsolve,
+    powdenest,
     powsimp,
     simplify,
     solve,
@@ -127,6 +131,15 @@ def _antiderivatives(expressions, t=x):
     return [replaced(_with_limits(e)) for e in expressions], rules
 
 
+def _argument(v):
+    """An argument of an arbitrary function in one form, for positive values:
+    sqrt(1 - y**2/(x**2 + y**2)) is x/sqrt(x**2 + y**2) (PZ 1.7.1.24)."""
+    roots = [p for p in v.atoms(Pow) if p.base.is_Add and p.exp.is_Rational and p.exp.q > 1]
+    v = v.xreplace({p: expand_power_base(factor(p.base) ** p.exp, force=True) for p in roots})
+    v = powdenest(v, force=True)
+    return expand(v, force=True)
+
+
 def _as_symbols(expressions, rules):
     """The expressions with the functions J_k(x) of the rules and the
     arbitrary functions f(x), f'(x), ... as free symbols: independent values at
@@ -142,7 +155,7 @@ def _as_symbols(expressions, rules):
     expressions = [
         e.replace(
             lambda a: isinstance(a, AppliedUndef),
-            lambda a: a.func(*(expand(v, force=True) for v in a.args)),
+            lambda a: a.func(*(_argument(v) for v in a.args)),
         )
         for e in expressions
     ]
