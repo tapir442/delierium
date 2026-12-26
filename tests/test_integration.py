@@ -134,6 +134,7 @@ def _antiderivatives(expressions, t=x):
 def _argument(v):
     """An argument of an arbitrary function in one form, for positive values:
     sqrt(1 - y**2/(x**2 + y**2)) is x/sqrt(x**2 + y**2) (PZ 1.7.1.24)."""
+    v = powdenest(v, force=True)
     roots = [p for p in v.atoms(Pow) if p.base.is_Add and p.exp.is_Rational and p.exp.q > 1]
     v = v.xreplace({p: expand_power_base(factor(p.base) ** p.exp, force=True) for p in roots})
     v = powdenest(v, force=True)
