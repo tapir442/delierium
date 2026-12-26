@@ -106,6 +106,8 @@ with them.
 ordinary differential equations* sorts ODEs into classes (Riccati, Abel, Emden-Fowler,
 linear, ...) and gives each class its own transformation into something solvable.
 `integrate_ode` recognizes these classes first and tries the symmetries only after them.
+Equations with arbitrary functions of x and y, like y' = f(x + y), are solved by taking
+the argument of the function as the new variable.
 
 Neither replaces the other. Four equations from the handbook, solved both ways:
 

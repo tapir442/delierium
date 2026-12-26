@@ -106,6 +106,7 @@ from sympy.functions.special.hyper import TupleParametersBase
 from sympy.polys.polyerrors import BasePolynomialError
 
 from delierium.canonical_forms import canonical_form
+from delierium.function_arguments import argument_solution
 from delierium.helpers import (
     NUMERIC_TOLERANCE,
     matching_hints,
@@ -1348,10 +1349,11 @@ def _first_order_by_class(
 ) -> list[Solution]:
     """A first-order ODE of a class solved by a transformation (#218,
     ode_classes): a Riccati equation by a particular solution, an Abel
-    equation with a constant (or, second kind, linear) invariant, else by an
-    integrating factor (exact_solution), else (exchange) the same for x as a
-    function of y or of an invariant line (_by_invariant_line). [] if it is of
-    higher order, of no such class, or the transformation fails.
+    equation with a constant (or, second kind, linear) invariant, one with
+    arbitrary functions by an argument of these (argument_solution), else by
+    an integrating factor (exact_solution), else (exchange) the same for x as
+    a function of y or of an invariant line (_by_invariant_line). [] if it is
+    of higher order, of no such class, or the transformation fails.
 
     >>> from sympy import Function, symbols
     >>> x = symbols("x")
@@ -1375,6 +1377,10 @@ def _first_order_by_class(
     solution = _riccati_or_abel(ode, rhs, w[0], names, quadrature)
     if solution is not None:
         return [solution]
+    if (found := argument_solution(rhs, independent, w[0], constant, quadrature)) is not None:
+        relation = found.xreplace({w[0]: dependent})
+        inside = any(z.limits[0][-1].has(dependent) for z in relation.atoms(Integral))
+        return [relation if inside else _explicit(relation, dependent)]
     exact = exact_solution(rhs, independent, w[0], dependent, constant, quadrature)
     if exact is not None:
         return [exact]
