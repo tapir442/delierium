@@ -106,6 +106,7 @@ from sympy.functions.special.hyper import TupleParametersBase
 from sympy.polys.polyerrors import BasePolynomialError
 
 from delierium.canonical_forms import canonical_form
+from delierium.contact_curves import contact_solution
 from delierium.function_arguments import argument_solution
 from delierium.helpers import (
     NUMERIC_TOLERANCE,
@@ -1279,7 +1280,8 @@ def _general_solution(
 ) -> list[Solution]:
     """integrate_ode without partial results."""
     if generators is None and (
-        first_order := _first_order_by_translation(ode, dependent, independent)
+        first_order := _first_order_not_solved(ode, dependent, independent)
+        or _first_order_by_translation(ode, dependent, independent)
         or _first_order_by_class(ode, dependent, independent)
         or _first_order_by_inherited(ode, dependent, independent)
     ):
@@ -1311,6 +1313,33 @@ def _general_solution(
         if symmetries is None or not (solved := _lie_solved(ode, dependent, symmetries)):
             raise
         return solved
+
+
+def _first_order_not_solved(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """A first-order ODE with y' in an arbitrary function (contact_solution):
+    the relation or curve, [] if it is another ODE or not solved.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y, f = Function("y")(x), Function("f")
+    >>> _first_order_not_solved(x * y.diff(x) + f(y.diff(x)) - y, y, x)
+    [Eq(y(x), C1*x + f(C1))]
+    """
+    expression = _equation(ode)
+    if ode_order(expression, dependent) != 1:
+        return []
+    w, jets = _jets(expression, dependent, independent)
+    (constant,) = symbols(_fresh(expression, ["C1"]))
+    found = contact_solution(
+        jets, (independent, w[0], w[1]), constant, lambda f, t: _quadrature(f, t, t)
+    )
+    if found is None:
+        return []
+    parameter, X, Y = found
+    if parameter is None:
+        return [Eq(X.subs(w[0], dependent), Y.subs(w[0], dependent))]
+    (p,) = symbols(_fresh(X + Y, ["p"]))
+    return [ParametricSolution(p, X.subs(parameter, p), Y.subs(parameter, p))]
 
 
 def _first_order_by_translation(

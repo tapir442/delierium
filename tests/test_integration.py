@@ -11,12 +11,14 @@ from sympy import (
     Derivative,
     Dummy,
     Eq,
+    Float,
     Function,
     Integral,
     Lambda,
     Pow,
     Rational,
     Symbol,
+    atan,
     checkodesol,
     exp,
     expand,
@@ -221,9 +223,77 @@ def residual(ode, relation, order, points=3):
     antiderivative Integral(f, (r, x)) is a function J(x) with J' = f in the
     derivatives, then a free symbol like the constant (#218). A
     ParametricSolution by derivatives in its parameter."""
+    arguments = [a for f in ode.atoms(AppliedUndef) if f != y for a in f.args]
+    concrete = any(a.has(Derivative(y, x)) for a in arguments) or (
+        # f(x**2 + y**2) on x = r cos(phi), y = r sin(phi)
+        order == 1 and bool(arguments) and isinstance(relation, ParametricSolution)
+    )
+    if concrete:
+        ode, relation = _with_functions(ode, relation)
     if isinstance(relation, ParametricSolution):
         return _parametric_residual(ode, relation, order, points)
+    if concrete:
+        return _concrete_residual(ode, relation, points)
     return _relation_residual(ode, relation, order, points)
+
+
+def _with_functions(ode, relation):
+    """The ODE and the solution with p + q1 atan(r1 u1) - ... for each arbitrary
+    function f(u1, ...), p, q, r random (small,
+    sqrt(1 - f**2) is real in PZ 1.8.1.6, and bounded: exp(exp(z)) in nsolve
+    takes all memory): f(y') with y' = dy/dp by the
+    parameter is not recognized as f(p) (PZ 1.8.1.11)."""
+    rng = random.Random(2)
+    numbers = {}
+
+    def value(f):
+        if (f.func, len(f.args)) not in numbers:
+            numbers[f.func, len(f.args)] = [
+                Rational(rng.randint(20, 90), 300) for _ in range(2 * len(f.args) + 1)
+            ]
+        c = numbers[f.func, len(f.args)]
+        terms = zip(c[1::2], c[2::2], f.args, strict=True)
+        # both signs: F(C1, u) = 0 has a solution
+        return c[0] + sum((-1) ** k * q * atan(r * u) for k, (q, r, u) in enumerate(terms))
+
+    def arbitrary(e):
+        return isinstance(e, AppliedUndef) and e != y
+
+    def concrete(e):
+        found = [d for d in e.atoms(Derivative) if arbitrary(d.expr)]
+        e = e.xreplace({d: d.replace(arbitrary, value).doit() for d in found})
+        return e.replace(arbitrary, value)
+
+    ode = concrete(ode)
+    if isinstance(relation, ParametricSolution):
+        curve = (concrete(relation.x), concrete(relation.y))
+        return ode, ParametricSolution(relation.parameter, *curve)
+    return ode, Eq(concrete(relation.lhs - relation.rhs), 0, evaluate=False)
+
+
+def _concrete_residual(ode, relation, points):
+    """residual of a first-order ODE for a relation without arbitrary
+    functions: y (or x) solved for numerically, at enough points (the roots
+    hold on one branch, a wrong relation vanishes nowhere)."""
+    Y = Dummy("Y")
+    F = relation.lhs.subs(y, Y)
+    e = ode.subs(Derivative(y, x), -F.diff(x) / F.diff(Y)).subs(y, Y)
+    variables = sorted(e.free_symbols | F.free_symbols, key=str)
+    rng = random.Random(0)
+    checked = 0
+    for k in range(60):
+        unknown = (Y, x)[k % 2]
+        # floats: roots of fractions like (82/37)**(37/25) are slow (PZ 1.8.1.71)
+        point = {v: Float(rng.randint(11, 97), 30) / 37 for v in variables if v != unknown}
+        try:
+            root = nsolve(F.xreplace(point), unknown, rng.choice([0.5, 1, 2]), prec=30)
+            value = complex(e.xreplace({**point, unknown: root}).evalf(30))
+        except (ValueError, ZeroDivisionError, TypeError, OverflowError):
+            continue
+        checked += abs(value) < 1e-8
+        if checked == points:
+            return True
+    return False
 
 
 def _implicit_derivatives(F, Y, rules, order):
