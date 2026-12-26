@@ -18,7 +18,7 @@ Singular solutions are not returned.
 """
 
 from collections.abc import Callable, Iterator, Sequence
-from itertools import combinations
+from itertools import combinations, pairwise
 from typing import NamedTuple
 
 from sympy import (
@@ -60,7 +60,7 @@ def _total(e: Expr, x: Symbol, w: Sequence[Symbol]) -> Expr:
     >>> _total(x * p - y, x, (y, p, q))
     q*x
     """
-    return e.diff(x) + sum(b * e.diff(a) for a, b in zip(w, w[1:], strict=False))
+    return e.diff(x) + sum(b * e.diff(a) for a, b in pairwise(w))
 
 
 def _arguments(equation: Expr, w: Sequence[Symbol]) -> list[Expr]:
@@ -215,11 +215,11 @@ def _families(
 ) -> Iterator[Family]:
     """The curves on which the arguments are constant, by the ways in the
     module docstring; third is the third derivative on them."""
-    y = Function("y")(x)
+    y = Function("y")(x)  # pylint: disable=not-callable
     derivatives = {v: y.diff(x, k) if k else y for k, v in enumerate(w)}
     K, L = symbols("K L", cls=Dummy)
     arguments = _arguments(equation, w)
-    odes = [(y.diff(x, 3) - third.subs(derivatives), ())]
+    odes: list[tuple[Expr, tuple[Symbol, ...]]] = [(y.diff(x, 3) - third.subs(derivatives), ())]
     odes += [(u.subs(derivatives) - K, (K,)) for u in arguments]
     for u, v in combinations(arguments, 2):
         second = solve(u - K, w[2])
@@ -228,6 +228,9 @@ def _families(
     for ode, known in odes:
         for solution in integrate(ode, y):
             curve = (solution.lhs - solution.rhs).subs(y, w[0])
+            if curve.has(I) and curve.diff(w[0]).has(w[0]):
+                # circles in x + I y: simplify may not end on them
+                continue
             constants = known + tuple(
                 sorted(curve.free_symbols - {x, w[0], *known} - equation.free_symbols, key=str)
             )

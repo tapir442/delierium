@@ -109,7 +109,8 @@ linear, ...) and gives each class its own transformation into something solvable
 Equations with arbitrary functions of x and y, like y' = f(x + y), are solved by taking
 the argument of the function as the new variable.
 Equations with arbitrary functions of y' too, like Clairaut's y = x y' + f(y'), are
-solved with such arguments as coordinates, often as a curve x(p), y(p).
+solved with such arguments as coordinates, often as a curve x(p), y(p). For equations of
+second order these are two steps, each with a constant.
 
 Neither replaces the other. Four equations from the handbook, solved both ways:
 
@@ -534,6 +535,19 @@ What it does:
       f(p)*g(q) | p*f(p)*g(q) - q
       >>> print(curve.relation)
       Eq(-Integral(f(_rho), (_rho, p)) + Integral(1/g(_rho), (_rho, q)), C1)
+
+* A second-order ODE with arbitrary functions: where all arguments of F are constant on the
+  solutions, a relation with F between x, y and the two constants (here all functions y with
+  y''' = 0), else two quadratures with an argument as the new variable. Again one branch
+  of the roots, without singular solutions:
+
+      >>> F = Function("F")
+      >>> first, second = diff(y, x), diff(y, x, 2)
+      >>> ode = F(second, x * second - first, 2 * y * second - first**2)
+      >>> print(integrate_ode(ode, y, x))
+      [Eq(F(C1, C2, 2*C1*y(x) - (C1*x - C2)**2), 0)]
+      >>> print(integrate_ode(second - f(y) * first**2 - g(x) * first, y, x)[0].rhs)
+      C2
 
 * `partial=True`, for a linear ODE whose general solution is not found or takes too long: a
   `PartialSolution` with the solutions known, the equation of lower order that remains, and

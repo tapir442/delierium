@@ -188,12 +188,12 @@ def _regular(e: Expr) -> bool:
     return e != 0 and not e.has(S.NaN, S.ComplexInfinity, S.Infinity, S.NegativeInfinity)
 
 
-def _functions_one(e: Expr) -> Expr:
-    """e with 1 for every value f(c) of an arbitrary function at a number: a
+def _functions_one(e: Expr, value: Expr = S.One) -> Expr:
+    """e with 1 (value) for every value f(c) of an arbitrary function at a number: a
     factor of K in one variable does not depend on them."""
     return e.replace(
         lambda z: isinstance(z, AppliedUndef) and all(a.is_number for a in z.args),
-        lambda z: S.One,
+        lambda z: value,
     )
 
 
@@ -240,16 +240,17 @@ def _separated(K: Expr, s: Symbol, u: Symbol) -> tuple[Expr, Expr] | None:
     angles = _ANGLES if K.has(TrigonometricFunction) else ()
     # asin(u/sin(s)) is real for a small u
     of_u = _VALUES[1:] if angles else _VALUES
-    for s1, u1 in itertools.product((*angles, *_VALUES), of_u):
-        corner = _functions_one(K.subs({s: s1, u: u1}))
+    # f - 1 is a factor in PZ 2.9.3.39: also with f = 2
+    for f1, s1, u1 in itertools.product((S.One, S(2)), (*angles, *_VALUES), of_u):
+        corner = _functions_one(K.subs({s: s1, u: u1}), f1)
         if not _regular(corner):
             continue
         # the constant factor of A goes to B, where it cancels
-        A = _tidy(_functions_one(K.subs(u, u1))).as_independent(s, as_Add=False)[1]
-        at_s1 = _functions_one(A.subs(s, s1))
+        A = _tidy(_functions_one(K.subs(u, u1), f1)).as_independent(s, as_Add=False)[1]
+        at_s1 = _functions_one(A.subs(s, s1), f1)
         if not (_regular(A) and _regular(at_s1)):
             continue
-        B = _tidy(_functions_one(K.subs(s, s1)) / at_s1)
+        B = _tidy(_functions_one(K.subs(s, s1), f1) / at_s1)
         return (A, B) if _regular(B) and _vanishes([K, -A * B]) else None
     return None
 

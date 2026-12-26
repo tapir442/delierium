@@ -26,6 +26,7 @@ from collections.abc import Callable, Iterator, Sequence
 from typing import NamedTuple
 
 from sympy import (
+    Abs,
     Add,
     Derivative,
     Dummy,
@@ -43,6 +44,7 @@ from sympy import (
     cosh,
     exp,
     expand,
+    expand_power_exp,
     fraction,
     powsimp,
     sin,
@@ -277,10 +279,15 @@ def _contact(surface: tuple[Expr, Expr, Expr], v: Symbol) -> Expr:
 
 
 def _along(
-    K: Expr, names: tuple[Symbol, Symbol], constant: Symbol, quadrature: Callable
+    K: Expr,
+    names: tuple[Symbol, Symbol],
+    constant: Symbol,
+    quadrature: Callable,
+    relation: bool = False,
 ) -> Expr | Eq | None:
     """s(t) with ds/dt = K, or the relation int ds/A - int B dt = C1 where
-    this is not solved for s; None if K has neither form.
+    this is not solved for s because of an integral or an arbitrary function
+    (relation: in every case); None if K has neither form.
 
     >>> from sympy import symbols
     >>> s, t, C1 = symbols("s t C1", positive=True)
@@ -293,7 +300,15 @@ def _along(
     s, t = names
     if (separated := _separated(K, s, t)) is not None:
         A, B = separated
-        left, right = quadrature(1 / A, s), quadrature(B, t) + constant
+        # exp(1 - F(s)): the number goes to B
+        number, A = expand_power_exp(A).as_independent(s, as_Add=False)
+        A, B = powsimp(A), powsimp(expand_power_exp(B) * number)
+        left = quadrature(1 / A, s)
+        factor = left.as_independent(s, as_Add=False)[0]
+        if factor.free_symbols and not left.has(Integral):
+            # (2 - n) (C1 + ...) in a root with exponent 1/(2 - n) is not split
+            left, B = left / factor, B / factor
+        right = quadrature(B, t) + constant
         if left.has(Integral, AppliedUndef):
             return Eq(left - quadrature(B, t), constant)
     elif (linear := _linear_in(K, s)) is not None:
@@ -304,7 +319,11 @@ def _along(
     else:
         return None
     value = Dummy("v", positive=True)
-    root = _inverse(left, s, value)
+    if (root := _inverse(left, s, value)) is None:
+        # left < 0 for all s > 0, as for int ds/s**2
+        root, right = _inverse(-left, s, value), -right
+    if relation and separated is not None and (root is None or root.has(Abs)):
+        return Eq(left - quadrature(B, t), constant)
     return None if root is None else _powers(root.subs(value, right))
 
 

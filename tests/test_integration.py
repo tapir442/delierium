@@ -387,6 +387,9 @@ def _relation_residual(ode, relation, order, points):
             continue
         if value != value or abs(value) == float("inf"):
             continue
+        if abs(value.imag) > 1e-8:
+            # a power of a negative number: another branch of the root (PZ 2.9.4.2)
+            continue
         assert abs(value) < 1e-8, (relation, point, value)
         checked += 1
         if checked == points:
