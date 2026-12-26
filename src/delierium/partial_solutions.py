@@ -4,7 +4,10 @@ them, L = Q o M, and L y = R is the pair
 
     Q u = R (order n - m),   M y = u.
 
-PartialSolution holds the y_i and both equations.
+PartialSolution holds the y_i and both equations. If no y_i is known, but
+solutions z of the adjoint equation are (integrating factors: z L y is the
+derivative of an expression linear in y), each of them lowers the order by one:
+M y = u with constants in u, L = Q o M with Q solved (integrated).
 """
 
 from __future__ import annotations
@@ -12,10 +15,35 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 
-from sympy import Add, Dummy, Eq, Expr, Function, S, Symbol, cancel, symbols
+from sympy import (
+    Add,
+    Dummy,
+    Eq,
+    Expr,
+    Function,
+    S,
+    Symbol,
+    binomial,
+    cancel,
+    exp,
+    expand,
+    lcm,
+    log,
+    symbols,
+    together,
+)
+from sympy.core.function import AppliedUndef
+from sympy.functions.elementary.hyperbolic import HyperbolicFunction
+from sympy.functions.elementary.trigonometric import TrigonometricFunction
 from sympy.polys.polyerrors import BasePolynomialError
 
-from delierium.kernel_factors import _divided, _normal, _vanishes, kernel_factor
+from delierium.kernel_factors import (
+    _divided,
+    _normal,
+    _vanishes,
+    circular_solutions,
+    kernel_factor,
+)
 from delierium.ode_classes import (
     _exp_integral,
     _rational_operator,
@@ -34,11 +62,13 @@ class PartialSolution:
     """What is known of a linear ODE L y = R whose general solution is not
     found: linearly independent solutions of L y = 0, the equation that
     remains, of lower order in a new function u, and u in terms of y. Each
-    solution of the equation gives solutions y of the substitution."""
+    solution of the equation gives solutions y of the substitution. Without
+    known solutions (integrating factors only) the equation is one in y with
+    constants C1, ... on the right side, and the substitution None."""
 
     solutions: tuple[Expr, ...]
     equation: Eq
-    substitution: Eq
+    substitution: Eq | None
 
 
 def _applied(a: Sequence[Expr], f: Expr, x: Symbol) -> Expr:
@@ -64,11 +94,15 @@ def _factor_solutions(M: Sequence[Expr], x: Symbol, quadrature: Quadrature) -> I
 
 def _known_solutions(a: Sequence[Expr], x: Symbol, quadrature: Quadrature) -> Iterator[Expr]:
     """Solutions of y^(n) + sum a_k y^(k) = 0: all for constant coefficients
-    and Euler's equation (characteristic_basis), those free of a function in the
+    and Euler's equation (characteristic_basis), sinh, cosh, sin, cos
+    (circular_solutions), those free of a function in the
     coefficients (kernel_factor), a polynomial, else exponential ones, else
     those of the first-order right factors."""
     if (basis := characteristic_basis(a, x)) is not None:
         yield from basis
+        return
+    if circular := circular_solutions(a, x):
+        yield from circular
         return
     found = False
     if (factors := kernel_factor(a, x)) is not None:
@@ -136,3 +170,100 @@ def partial_solution(
     u = Function(name)(x)  # pylint: disable=not-callable
     equation = Eq(_applied([_normal(c, x) for c in Q], u, x), R)
     return PartialSolution(tuple(solutions), equation, Eq(u, _applied(M, y, x)))
+
+
+def _cleared(a: Sequence[Expr]) -> list[Expr]:
+    """p (D^n + sum a_k D^k) without denominators, p their least common
+    multiple: the adjoint is much smaller than that of the monic operator."""
+    fractions = [together(c).as_numer_denom() for c in a]
+    p = lcm([d for _, d in fractions])
+    return [expand(c * cancel(p / d)) for c, d in fractions] + [expand(p)]
+
+
+def _integrating_factors(c: Sequence[Expr], x: Symbol, quadrature: Quadrature) -> Iterator[Expr]:
+    """Solutions z of the adjoint sum (-1)^k (c_k z)^(k) = 0. 1 and x are tested
+    numerically; others are searched only for coefficients without exp, log,
+    sin, sinh, ... of x, where simplification may not end (PZ 3.1.8.96), by
+    kernel_factor and, with an arbitrary function, exponential solutions.
+
+    >>> from sympy import integrate
+    >>> x = symbols("x")
+    >>> f = Function("f")(x)
+    >>> list(_integrating_factors([f.diff(x), f, S.Zero, S.One], x, integrate))
+    [1]
+    """
+    n = len(c) - 1
+    adjoint = [
+        Add(*((-1) ** k * binomial(k, j) * c[k].diff(x, k - j) for k in range(j, n + 1)))
+        for j in range(n + 1)
+    ]
+    simple = [z for z in (S.One, x) if _solves(adjoint, z, x)]
+    if simple:
+        yield from simple
+        return
+    slow = (exp, log, TrigonometricFunction, HyperbolicFunction)
+    if any(g.has(x) for e in c for g in e.atoms(*slow)):
+        return
+    b = [_normal(e / adjoint[-1], x) for e in adjoint[:-1]]
+    found = False
+    if (factors := kernel_factor(b, x)) is not None:
+        for z in _factor_solutions(factors[1][:-1], x, quadrature):
+            found = True
+            yield z
+    if not found and any(e.has(AppliedUndef) for e in c):
+        for w in dict.fromkeys(exponential_solutions(b, x)):
+            yield _exp_integral(w, x, quadrature)
+
+
+def integrated(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    a: Sequence[Expr],
+    R: Expr,
+    x: Symbol,
+    constants: Sequence[Symbol],
+    quadrature: Quadrature,
+) -> tuple[list[Expr], Expr] | None:
+    """The coefficients b_k and u of y^(n-m) + sum b_k y^(k) = u, to which
+    y^(n) + sum a_k y^(k) = R is integrated by m < n integrating factors, the
+    last m constants in u; None if none is found. For each z
+
+        sum_(j < k) (-1)^j (c_k z)^(j) y^(k-1-j) = C + int z p R dx,
+
+    c_k the coefficients times p (_cleared); the higher derivatives are
+    eliminated from these m equations.
+
+    >>> from sympy import integrate
+    >>> x, C1 = symbols("x C1")
+    >>> f = Function("f")(x)
+    >>> integrated([f.diff(x), f, S.Zero], x, x, [C1], integrate)  # handbook 3.1.9.25
+    ([f(x), 0], C1 + x**2/2)
+    """
+    n = len(a)
+    rows: list[tuple[list[Expr], Expr]] = []
+    try:
+        c = _cleared(a)
+        for z in _integrating_factors(c, x, quadrature):
+            if len(rows) == n - 1:
+                break
+            # divided by z: (c_k z)^(j) / z by w = z'/z, free of the integrals in z
+            w = _normal(z.diff(x) / z, x)
+            row = [S.Zero] * n
+            for k in range(1, n + 1):
+                term = c[k]
+                for j in range(k):
+                    row[k - 1 - j] += (-1) ** j * term
+                    term = term.diff(x) + w * term
+            u = (constants[-1 - len(rows)] + quadrature(_normal(z * c[-1] * R, x), x)) / z
+            for b, v in rows:
+                # b has the leading coefficient 1 and one derivative less than the row before
+                lead = row.pop()
+                row = [e - lead * d for e, d in zip(row, b, strict=True)]
+                u -= lead * v
+            lead = _normal(row[-1], x)
+            if lead == 0 or _solves([lead], S.One, x):
+                continue
+            rows.append(([_normal(e / lead, x) for e in row[:-1]], u / lead))
+    except BasePolynomialError:
+        return None
+    if not rows:
+        return None
+    return rows[-1]

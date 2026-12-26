@@ -519,8 +519,9 @@ What it does:
 
 * `partial=True`, for a linear ODE whose general solution is not found or takes too long: a
   `PartialSolution` with the solutions known, the equation of lower order that remains, and
-  its unknown u in terms of y. No general solution is searched for; `integrate_ode` may
-  solve the remaining equation. With f arbitrary:
+  its unknown u in terms of y. If no solution is known but an integrating factor is: the
+  equation integrated once, in y, with C1 on the right side. No general solution is
+  searched for; `integrate_ode` may solve the remaining equation. With f arbitrary:
 
       >>> f = Function("f")(x)
       >>> (found,) = integrate_ode(diff(y, x, 3) + f * (x * diff(y, x) - y), y, x, partial=True)

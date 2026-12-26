@@ -1,7 +1,6 @@
 2.1.4.12 printed cos^n (likely cosh^n)
 2.1.4.34 printed tan^n (likely tanh^n)
 5.1.5.20: particular solution printed a sin x + sum, should be a cos x + sum (equation is with cos)
-2.1.2.17: the signs of a x^n and n x^(n-1) differ in ch2.txt; with equal signs (both + or both -) y = exp(-+ b x^(n+1)/(n+1)) is a solution (book or transcription, not checked)
-2.1.4.56 likely -lam (lam + a cosh(lam x)) y: then y = sinh(lam x) is a solution (book or transcription, not checked)
-2.1.4.57 likely -lam (lam + a sinh(lam x)) y: then y = cosh(lam x) is a solution (book or transcription, not checked)
-2.1.9.89 likely - f'/f y': then f cancels in the normal form and y is in Bessel functions of g (book or transcription, not checked)
+2.1.4.56 printed -lam (lam + cosh(lam x)) y, should be -lam (lam + a cosh(lam x)) y: the book's y0 = sinh(lam x) solves the printed equation only for a = 1
+2.1.4.57 printed -lam (lam + sinh(lam x)) y, should be -lam (lam + a sinh(lam x)) y: the book's y0 = cosh(lam x) solves the printed equation only for a = 1
+2.1.9.89 printed + f'/f y', should be - f'/f y': the book's solution sqrt(f g/g') [C1 J_a(g) + C2 Y_a(g)] solves only that

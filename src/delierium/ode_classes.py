@@ -142,6 +142,7 @@ from sympy import (
     tanh,
     together,
 )
+from sympy import factor as factorized
 from sympy.core.function import AppliedUndef
 from sympy.functions.elementary.hyperbolic import HyperbolicFunction
 from sympy.functions.elementary.trigonometric import (
@@ -157,6 +158,7 @@ from delierium.kernel_factors import (
     _may_have_common_root,
     _normal,
     _vanishes,
+    circular_solutions,
     kernel_factor,
     kernel_left_factor,
     kernel_particular,
@@ -299,6 +301,32 @@ def riccati_particular(P: Expr, Q: Expr, R: Expr, x: Symbol) -> Expr | None:
     >>> x, a, n = symbols("x a n")
     >>> riccati_particular(S.One, S.Zero, a * n * x ** (n - 1) - a**2 * x ** (2 * n), x)
     a*x**n
+
+    Else y0 = -Q/P - z, z = k b a solution of z' = -P z**2 - Q z - R - (Q/P)'
+    (handbook 2.1.2.17).
+
+    >>> riccati_particular(S.One, a, -a * x**n - x ** (2 * n) - n * x ** (n - 1), x)
+    -a - x**n
+    """
+    y0 = _riccati_monomial(P, Q, R, x)
+    if y0 is not None or Q == 0:
+        return y0
+    shift = _normal(cancel(Q / P), x)
+    # factor: b = 1/(k + exp(x)), not the root of an expanded square (2.1.3.42)
+    z = _riccati_monomial(-P, -Q, factorized(_normal(-R - shift.diff(x), x)), x)
+    if z is None:
+        return None
+    y0 = -shift - z
+    return y0 if _vanishes([y0.diff(x), -P * y0**2, -Q * y0, -R]) else None
+
+
+def _riccati_monomial(P: Expr, Q: Expr, R: Expr, x: Symbol) -> Expr | None:
+    """The solution y0 = k b of riccati_particular, or None.
+
+    >>> from sympy import symbols
+    >>> x = symbols("x")
+    >>> _riccati_monomial(S.One, S.Zero, -2 / x**2, x)
+    -2/x
     """
     if R == 0:
         return S.Zero
@@ -1902,7 +1930,8 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
     C1 ... Cn. known: w = y'/y of solutions y found before (of order 2 the
     particular solution of the Riccati equation). Where the reduced equation
     is not solved, a second exponential solution y2 gives one of it,
-    (y2/y1)' (PZ 3.1, #218).
+    (y2/y1)' (PZ 3.1, #218). circular_solutions first if n - 1 of them are
+    known, else after the other solutions.
 
     >>> from sympy import Function, integrate, symbols
     >>> x = symbols("x")
@@ -1921,11 +1950,16 @@ def linear_solution(  # pylint: disable=too-many-arguments,too-many-positional-a
         if R == 0:
             return Eq(y, Add(*(c * b for c, b in zip(constants, basis, strict=True))))
         known = [cancel(b.diff(x) / b) for b in basis]
+    circular = [] if known else [_normal(f.diff(x) / f, x) for f in circular_solutions(a, x)]
+    if len(circular) >= n - 1:
+        known = circular
     if not known:
         solution = _special_higher_order(a, R, x, y, constants, quadrature)
         if solution is not None:
             return solution
     solution = _reduced_solution(a, R, x, y, constants, quadrature, known)
+    if solution is None and circular and not known:
+        solution = _reduced_solution(a, R, x, y, constants, quadrature, circular)
     if solution is None:
         solution = _solution_by_right_factors(a, R, x, y, constants, quadrature)
     return solution

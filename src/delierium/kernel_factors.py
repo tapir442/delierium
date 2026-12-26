@@ -3,7 +3,8 @@
 split by the powers of K. Solutions free of K are those of the greatest common
 right divisor M of the parts, L = Q M (kernel_factor); a left factor Q free of
 K is one of the adjoint (kernel_left_factor); for order 2 a solution w = y'/y
-free of K is read off (kernel_particular). Used by ode_classes."""
+free of K is read off (kernel_particular). circular_solutions: sinh, cosh, sin,
+cos for coefficients with such functions. Used by ode_classes."""
 
 import random
 from cmath import isfinite
@@ -25,6 +26,8 @@ from sympy import (
     Symbol,
     binomial,
     cancel,
+    cos,
+    cosh,
     cot,
     coth,
     exp,
@@ -32,13 +35,17 @@ from sympy import (
     lcm,
     log,
     simplify,
+    sin,
+    sinh,
     tan,
     tanh,
     together,
 )
 from sympy.core.function import AppliedUndef
+from sympy.functions.elementary.hyperbolic import HyperbolicFunction
 from sympy.functions.elementary.trigonometric import (
     InverseTrigonometricFunction,
+    TrigonometricFunction,
 )
 
 from delierium.helpers import numeric_value, numerically_zero
@@ -235,6 +242,39 @@ def kernel_particular(P: Expr, Q: Expr, x: Symbol) -> Expr | None:
             if _vanishes([wt.diff(t), wt**2, Pt * wt, Qt]):
                 return w
     return None
+
+
+def circular_solutions(a: Sequence[Expr], x: Symbol) -> list[Expr]:
+    """The solutions of y^(n) + sum a_k y^(k) = 0 among g and x g, g = sinh u,
+    cosh u (sin u, cos u) for the arguments u of the hyperbolic (trigonometric)
+    functions of x in the a_k, tested numerically: handbook 3.1.4.93-98,
+    coth(l x) as the logarithmic derivative.
+
+    >>> from sympy import symbols
+    >>> x, a = symbols("x a")
+    >>> circular_solutions([2 * a**3 * coth(a * x), -3 * a**2, S.Zero], x)
+    [sinh(a*x), x*sinh(a*x)]
+    """
+    t = Dummy("x", positive=True)
+    pairs = {
+        (HyperbolicFunction, sinh, cosh): set[Expr](),
+        (TrigonometricFunction, sin, cos): set[Expr](),
+    }
+    for (kind, *_), arguments in pairs.items():
+        for c in a:
+            arguments |= {g.args[0] for g in c.atoms(kind) if g.has(x)}
+    candidates = (
+        m * g(u)
+        for (_, *functions), arguments in pairs.items()
+        for u in sorted(arguments, key=str)
+        for g in functions
+        for m in (S.One, x)
+    )
+    return [
+        f
+        for f in candidates
+        if _vanishes([(c * f.diff(x, k)).subs(x, t) for k, c in enumerate([*a, S.One])])
+    ]
 
 
 def _kernel_operators(a: Sequence[Expr], x: Symbol) -> Iterator[list[list[Expr]]]:
