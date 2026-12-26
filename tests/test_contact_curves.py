@@ -1,10 +1,12 @@
 """First-order ODEs with arbitrary functions of y' (#276): coordinates on the
 surface E(x, y, y') = 0."""
 
+from dataclasses import replace
+
 import pytest
 from sympy import Derivative, Eq, Function, Integral, exp, log, symbols
 
-from delierium import ParametricSolution, integrate_ode
+from delierium import ParametricSolution, back_transform, integrate_ode
 from tests.polyanin_zaitsev import equations, x, y
 from tests.test_integration import constants, residual
 
@@ -60,10 +62,23 @@ def test_the_parameter_does_not_hide_a_symbol():
     assert solution.y == f(solution.parameter) + p
 
 
-def test_two_arbitrary_functions_of_both_coordinates_stay_unsolved():
-    # ds/dt = 1/(f(s) g(t)): int f ds is not solved for s
-    with pytest.raises(NotImplementedError):
-        integrate_ode(BY_NUMBER["1.8.1.21"].parsed(), y, x)
+@pytest.mark.parametrize("number", ["1.8.1.21", "1.8.1.57", "1.8.1.62", "1.8.1.66", "1.8.1.73"])
+def test_two_parameters_with_a_relation(number):
+    # ds/dt = A(s) B(t) with arbitrary functions in A: int ds/A is not solved for s
+    ode = BY_NUMBER[number].parsed()
+    (solution,) = integrate_ode(ode, y, x)
+    assert constants(solution.relation) == {C1}
+    assert residual(ode, solution, 1)
+    wrong = Eq(solution.relation.lhs + solution.parameter, C1)
+    assert not residual(ode, replace(solution, relation=wrong), 1)
+
+
+def test_a_relation_is_kept_by_back_transform():
+    v = Function("v")(symbols("u"))
+    q = symbols("q")
+    curve = ParametricSolution(p, p, q, q, Eq(p - q, C1))
+    (back,) = back_transform(curve, (y, x), y, v)
+    assert back == ParametricSolution(p, q, p, q, Eq(p - q, C1))
 
 
 @pytest.mark.parametrize(

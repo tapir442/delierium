@@ -182,11 +182,22 @@ def _as_symbols(expressions, rules):
 def _parametric_residual(ode, curve, order, points):
     """residual for a ParametricSolution: y', y'', ... as quotients of
     derivatives by the parameter p; antiderivatives in p as in residual."""
-    p = curve.parameter
-    (X, Y), rules = _antiderivatives([curve.x, curve.y], p)
+    p, q = curve.parameter, curve.second
+    if curve.relation is None:
+        (X, Y), rules = _antiderivatives([curve.x, curve.y], p)
 
-    def dp(e):
-        return e.diff(p).subs(rules)
+        def dp(e):
+            return e.diff(p).subs(rules)
+
+    else:
+        # both parameters are free, the relation gives the constant and dq/dp
+        relation = curve.relation.lhs - curve.relation.rhs
+        (X, Y, R), rules = _antiderivatives([curve.x, curve.y, relation], (p, q))
+        slope = -R.diff(p).subs(rules) / R.diff(q).subs(rules)
+        assert constants(curve.relation) and not constants(Eq(slope, 0))
+
+        def dp(e):
+            return e.diff(p).subs(rules) + e.diff(q).subs(rules) * slope
 
     derivatives = [Y]
     for _ in range(order):
@@ -267,7 +278,10 @@ def _with_functions(ode, relation):
     ode = concrete(ode)
     if isinstance(relation, ParametricSolution):
         curve = (concrete(relation.x), concrete(relation.y))
-        return ode, ParametricSolution(relation.parameter, *curve)
+        connection = relation.relation
+        if connection is not None:
+            connection = Eq(concrete(connection.lhs - connection.rhs), 0, evaluate=False)
+        return ode, ParametricSolution(relation.parameter, *curve, relation.second, connection)
     return ode, Eq(concrete(relation.lhs - relation.rhs), 0, evaluate=False)
 
 
@@ -372,8 +386,6 @@ def _relation_residual(ode, relation, order, points):
 
 
 def constants(relation):
-    if isinstance(relation, ParametricSolution):
-        relation = Eq(relation.x, relation.y)
     return {s for s in relation.free_symbols if s.name[0] == "C" and s.name[1:].isdigit()}
 
 

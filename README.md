@@ -521,6 +521,20 @@ What it does:
       >>> print(integrate_ode(diff(y, x, 2) - f(diff(y, x)), y, x, [(1, 0), (0, 1)]))
       [ParametricSolution(parameter=p, x=C1 + Integral(1/f(_rho), (_rho, p)), y=C2 + Integral(_rho/f(_rho), (_rho, p)))]
 
+* A first-order ODE with y' in an arbitrary function: Clairaut's equation, and one where the
+  solution is a curve x(p, q), y(p, q) with a `relation` between the parameters p and q
+  (`second`), which holds C1. Where a root is taken, one branch is returned; singular
+  solutions, like the envelope of Clairaut's lines, are not:
+
+      >>> g = Function("g")
+      >>> print(integrate_ode(y - x * diff(y, x) - f(diff(y, x)), y, x))
+      [Eq(y(x), C1*x + f(C1))]
+      >>> (curve,) = integrate_ode(x - f(diff(y, x)) * g(x * diff(y, x) - y), y, x)
+      >>> print(curve.x, "|", curve.y)
+      f(p)*g(q) | p*f(p)*g(q) - q
+      >>> print(curve.relation)
+      Eq(-Integral(f(_rho), (_rho, p)) + Integral(1/g(_rho), (_rho, q)), C1)
+
 * `partial=True`, for a linear ODE whose general solution is not found or takes too long: a
   `PartialSolution` with the solutions known, the equation of lower order that remains, and
   its unknown u in terms of y. If no solution is known but an integrating factor is: the

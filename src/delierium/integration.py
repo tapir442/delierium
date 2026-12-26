@@ -58,7 +58,7 @@ import random
 import re
 from cmath import isfinite
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import count, pairwise
 from typing import Any, Literal, overload
 
@@ -160,17 +160,49 @@ __all__ = [
 type Generator = VectorField | Sequence[Any]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class ParametricSolution:
     """A family of solution curves x = x(p), y = y(p) with the parameter p
     (#43): where a first integral is not solved for the derivative, the
     derivative is the parameter (Kamke, y'' = f(y'): x = C1 + int dp/f(p),
     y = C2 + int p dp/f(p)). x and y are expressions for the independent
-    and the dependent variable."""
+    and the dependent variable.
+
+    With a relation (#276) x and y depend on two parameters, p and second,
+    and the relation, which holds the constant, connects these: the curve
+    where int ds/g(s) - int f(p) dp = C1 is not solved for s.
+
+    >>> from sympy import symbols
+    >>> p, q, c = symbols("p q C1")
+    >>> ParametricSolution(p, p, p**2)
+    ParametricSolution(parameter=p, x=p, y=p**2)
+    >>> ParametricSolution(p, p + q, p * q, q, Eq(p - q, c))
+    ParametricSolution(parameter=p, x=p + q, y=p*q, second=q, relation=Eq(p - q, C1))
+    """
 
     parameter: Symbol
     x: Expr
     y: Expr
+    second: Symbol | None = None
+    relation: Eq | None = None
+
+    def __repr__(self) -> str:
+        shown = f"parameter={self.parameter!r}, x={self.x!r}, y={self.y!r}"
+        if self.relation is not None:
+            shown += f", second={self.second!r}, relation={self.relation!r}"
+        return f"ParametricSolution({shown})"
+
+    @property
+    def free_symbols(self) -> set[Basic]:
+        """The symbols of x, y and the relation, the parameters among them.
+
+        >>> from sympy import symbols
+        >>> p, c = symbols("p C1")
+        >>> sorted(ParametricSolution(p, p, c * p).free_symbols, key=str)
+        [C1, p]
+        """
+        found = S(self.x).free_symbols | S(self.y).free_symbols
+        return found if self.relation is None else found | self.relation.free_symbols
 
 
 type Solution = Eq | ParametricSolution
@@ -724,7 +756,7 @@ class _Integration:
         for s in solutions:
             if isinstance(s, ParametricSolution):
                 x, y = S(s.x).xreplace(new), S(s.y).xreplace(new)
-                result.append(ParametricSolution(s.parameter, x, y))
+                result.append(replace(s, x=x, y=y))
             else:
                 result.append(Eq(s.lhs.subs(f, w[0]), s.rhs.subs(f, w[0])).xreplace(new))
         return result
@@ -1249,7 +1281,13 @@ def integrate_ode(
     [Eq(y(x), C2*exp(C1*x))]
 
     A first-order ODE without given generators is tried first with the
-    symmetries inherited from its derivative (#158):
+    symmetries inherited from its derivative (#158), one with y' in an
+    arbitrary function by contact_curves (#276; one branch of the roots, no
+    singular solutions):
+
+    >>> f = Function("f")
+    >>> integrate_ode(y - x * y.diff(x) - f(y.diff(x)), y, x)
+    [Eq(y(x), C1*x + f(C1))]
 
     >>> integrate_ode(y.diff(x) - y / x - x * exp(y / x), y, x)
     [Eq(y(x), x*log(-1/(-C1 + x)))]
@@ -1324,6 +1362,14 @@ def _first_order_not_solved(ode: Expr | Eq, dependent: Expr, independent: Symbol
     >>> y, f = Function("y")(x), Function("f")
     >>> _first_order_not_solved(x * y.diff(x) + f(y.diff(x)) - y, y, x)
     [Eq(y(x), C1*x + f(C1))]
+
+    With a relation between two parameters where a quadrature is not inverted:
+
+    >>> g = Function("g")
+    >>> ode = x - f(y.diff(x)) * g(x * y.diff(x) - y)
+    >>> (curve,) = _first_order_not_solved(ode, y, x)
+    >>> curve.x, curve.relation.lhs
+    (f(p)*g(q), -Integral(f(_rho), (_rho, p)) + Integral(1/g(_rho), (_rho, q)))
     """
     expression = _equation(ode)
     if ode_order(expression, dependent) != 1:
@@ -1335,11 +1381,14 @@ def _first_order_not_solved(ode: Expr | Eq, dependent: Expr, independent: Symbol
     )
     if found is None:
         return []
-    parameter, X, Y = found
-    if parameter is None:
-        return [Eq(X.subs(w[0], dependent), Y.subs(w[0], dependent))]
-    (p,) = symbols(_fresh(X + Y, ["p"]))
-    return [ParametricSolution(p, X.subs(parameter, p), Y.subs(parameter, p))]
+    if found.parameter is None:
+        return [Eq(found.x.subs(w[0], dependent), found.y.subs(w[0], dependent))]
+    p, q = symbols(_fresh(Tuple(found.x, found.y), ["p", "q"]))
+    X, Y = (e.subs(found.parameter, p) for e in (found.x, found.y))
+    if found.relation is None:
+        return [ParametricSolution(p, X, Y)]
+    relation = found.relation.subs({found.parameter: p, found.second: q})
+    return [ParametricSolution(p, X.subs(found.second, q), Y.subs(found.second, q), q, relation)]
 
 
 def _first_order_by_translation(
@@ -1615,6 +1664,8 @@ def _curve(solution: Solution, y: Expr, x: Symbol) -> tuple[Symbol, Expr, Expr] 
     True
     """
     if isinstance(solution, ParametricSolution):
+        if solution.relation is not None:
+            return None
         return solution.parameter, solution.x, solution.y
     p = Dummy("p")
     lhs, rhs = solution.lhs, solution.rhs
@@ -1738,7 +1789,7 @@ def _by_first_integral(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> 
         return e.xreplace({**shift, K: Symbol("C1")})
 
     return [
-        ParametricSolution(s.parameter, renamed(s.x), renamed(s.y))
+        replace(s, x=renamed(s.x), y=renamed(s.y))
         if isinstance(s, ParametricSolution)
         else Eq(renamed(s.lhs), renamed(s.rhs))
         for s in solutions
@@ -1986,12 +2037,7 @@ def _constants(relations: Sequence[Solution]) -> set[Symbol]:
     >>> sorted(_constants([Eq(u, C1 + C2 * u)]), key=str)
     [C1, C2]
     """
-    symbols_ = set().union(
-        *(
-            (r.x + r.y).free_symbols if isinstance(r, ParametricSolution) else r.free_symbols
-            for r in relations
-        )
-    )
+    symbols_ = set().union(*(r.free_symbols for r in relations))
     return {s for s in symbols_ if re.fullmatch(r"C\d+", s.name) is not None}
 
 
@@ -2113,7 +2159,7 @@ def _through(
         raise NotImplementedError(message) from e
     values = {a: curve.x, b: curve.y}
     curves = [
-        ParametricSolution(curve.parameter, z[x].xreplace(values), z[y].xreplace(values))
+        replace(curve, x=z[x].xreplace(values), y=z[y].xreplace(values))
         for z in solutions
         if x in z and y in z
     ]

@@ -13,7 +13,8 @@ where dy = p dx, thus
   (Clairaut's equation, t = p).
 * else ds/dt = K(s, t), solved where it is separable or linear in a function
   of s (function_arguments), a curve with the parameter t (Lagrange's
-  equation, t = p).
+  equation, t = p), or with both parameters and int ds/A(s) - int B(t) dt = C1
+  where that is not solved for s.
 
 t is an argument of an arbitrary function, s another one or x, y, p. For
 y'**2 + y**2 and y'**2 - y**2 two first integrals of y'' + y = 0 and y'' - y = 0
@@ -22,11 +23,13 @@ Where a root is taken, one branch is returned.
 """
 
 from collections.abc import Callable, Iterator, Sequence
+from typing import NamedTuple
 
 from sympy import (
     Add,
     Derivative,
     Dummy,
+    Eq,
     Expr,
     Integral,
     Mul,
@@ -54,8 +57,25 @@ from delierium.kernel_factors import _vanishes
 
 type Jet = tuple[Symbol, Symbol, Symbol]
 type Pair = tuple[Expr, Expr]
-# (t, X, Y) with the parameter t, or (None, L, R): the relation L = R
-type Curve = tuple[Symbol | None, Expr, Expr]
+
+
+class Curve(NamedTuple):
+    """x and y with the parameter, for two parameters with the relation
+    between these; without a parameter the relation x = y (left and right
+    side in x and w).
+
+    >>> from sympy import symbols
+    >>> t = symbols("t")
+    >>> Curve(t, t, t**2).relation is None
+    True
+    """
+
+    parameter: Symbol | None
+    x: Expr
+    y: Expr
+    second: Symbol | None = None
+    relation: Eq | None = None
+
 
 _SINGULAR = (S.NaN, S.ComplexInfinity, S.Infinity, S.NegativeInfinity)
 # unknowns tried in one step of _eliminated
@@ -180,7 +200,14 @@ def _eliminated(equations: Sequence[Expr], unknowns: Sequence[Symbol]) -> dict[S
 
 
 def _marked(E: Expr, new: Pair, names: tuple[Symbol, Symbol]) -> Expr:
-    """E with the names of the coordinates as arguments of its functions."""
+    """E with the names of the coordinates as arguments of its functions.
+
+    >>> from sympy import Function, symbols
+    >>> x, w, p, s, t = symbols("x w p s t")
+    >>> f = Function("f")
+    >>> _marked(f(x * p) - w * f(p), (p, x * p), (s, t))
+    -w*f(s) + f(t)
+    """
     name = dict(zip(new, names, strict=True))
     return E.xreplace({f: f.func(*(name.get(a, a) for a in f.args)) for f in E.atoms(AppliedUndef)})
 
@@ -219,7 +246,13 @@ def _surface(
 
 
 def _short(e: Expr) -> Expr:
-    """e with common factors cancelled, or e itself where that is longer."""
+    """e with common factors cancelled, or e itself where that is longer.
+
+    >>> from sympy import symbols
+    >>> s, t = symbols("s t", positive=True)
+    >>> _short((s**2 - t**2) / (s - t)), _short((s**5 - 1) / (s - 1))
+    (s + t, (s**5 - 1)/(s - 1))
+    """
     e = _plain(_powers(e))
     if e.count_ops() > _SIMPLIFY_OPS:
         return e
@@ -231,7 +264,13 @@ def _short(e: Expr) -> Expr:
 
 
 def _contact(surface: tuple[Expr, Expr, Expr], v: Symbol) -> Expr:
-    """Y_v - P X_v, 0 where it vanishes numerically."""
+    """Y_v - P X_v, 0 where it vanishes numerically.
+
+    >>> from sympy import symbols
+    >>> s, t = symbols("s t", positive=True)
+    >>> _contact((s, s * t, t), s), _contact((s, s * t, t), t)
+    (0, s)
+    """
     X, Y, P = surface
     terms = [Y.diff(v), -P * X.diff(v)]
     return S.Zero if _vanishes(terms) else terms[0] + terms[1]
@@ -239,21 +278,24 @@ def _contact(surface: tuple[Expr, Expr, Expr], v: Symbol) -> Expr:
 
 def _along(
     K: Expr, names: tuple[Symbol, Symbol], constant: Symbol, quadrature: Callable
-) -> Expr | None:
-    """s(t) with ds/dt = K; None if K has neither form or int ds/A = int B dt
-    + C1 is not solved for s.
+) -> Expr | Eq | None:
+    """s(t) with ds/dt = K, or the relation int ds/A - int B dt = C1 where
+    this is not solved for s; None if K has neither form.
 
     >>> from sympy import symbols
     >>> s, t, C1 = symbols("s t C1", positive=True)
     >>> _along(s / t, (s, t), C1, lambda e, v: e.integrate(v))
     t*exp(C1)
+    >>> from sympy import Function, Integral
+    >>> _along(Function("g")(s), (s, t), C1, Integral)
+    Eq(-Integral(1, t) + Integral(1/g(s), s), C1)
     """
     s, t = names
     if (separated := _separated(K, s, t)) is not None:
         A, B = separated
         left, right = quadrature(1 / A, s), quadrature(B, t) + constant
         if left.has(Integral, AppliedUndef):
-            return None
+            return Eq(left - quadrature(B, t), constant)
     elif (linear := _linear_in(K, s)) is not None:
         left, a, b = linear
         a, b = _short(a), _short(b)
@@ -474,30 +516,50 @@ def _polar(
             legs = (height, sqrt(r**2 - height**2))
             tangent = legs[0] / legs[1] if sine else -legs[1] / legs[0]
             angle = constant + quadrature(tangent / r, r)
-            return r, r * cos(angle), r * sin(angle)
+            return Curve(r, r * cos(angle), r * sin(angle))
         cotangent = sqrt(1 - ratio**2) / ratio
         radius = constant * exp(quadrature(cotangent if sine else -1 / cotangent, a))
-        return a, radius * cos(a), radius * sin(a)
+        return Curve(a, radius * cos(a), radius * sin(a))
     return None
 
 
 def _by_frame(
     E: Expr, jet: Jet, constant: Symbol, quadrature: Callable[[Expr, Symbol], Expr]
 ) -> Curve | None:
-    """contact_solution by _framed."""
+    """contact_solution by _framed.
+
+    >>> from sympy import Function, Integral, cosh, symbols
+    >>> x, w, p, C1 = symbols("x w p C1", positive=True)
+    >>> f, g = symbols("f g", cls=Function)
+    >>> A = p * cosh(x) - w * sinh(x)
+    >>> _by_frame(p - f(p**2 - w**2) * g(A) * cosh(x), (x, w, p), C1, Integral).relation
+    Eq(-Integral(1/(2*f(_t)), _t) + Integral(g(_s), _s), C1)
+    """
     names = (Dummy("s", positive=True), Dummy("t", positive=True))
     s, t = names
     for X, Y, K in _framed(E, jet, names):
-        if (of_t := _along(K, names, constant, quadrature)) is not None:
-            return t, X.subs(s, of_t), Y.subs(s, of_t)
+        of_t = _along(K, names, constant, quadrature)
+        if isinstance(of_t, Eq):
+            return Curve(t, X, Y, s, of_t)
+        if of_t is not None:
+            return Curve(t, X.subs(s, of_t), Y.subs(s, of_t))
     return None
 
 
 def _by_coordinates(
     E: Expr, jet: Jet, constant: Symbol, quadrature: Callable[[Expr, Symbol], Expr]
 ) -> Curve | None:
-    """contact_solution by the coordinates _pairs, see the module."""
+    """contact_solution by the coordinates _pairs, see the module.
+
+    >>> from sympy import Function, Integral, symbols
+    >>> x, w, p, C1 = symbols("x w p C1", positive=True)
+    >>> f, g = symbols("f g", cls=Function)
+    >>> curve = _by_coordinates(x - f(p) * g(x * p - w), (x, w, p), C1, Integral)
+    >>> curve.x, curve.relation
+    (f(_t)*g(_s), Eq(-Integral(f(_t), _t) + Integral(1/g(_s), _s), C1))
+    """
     names = (Dummy("s", positive=True), Dummy("t", positive=True))
+    with_relation = None
     for new in _pairs(_arguments(E, jet), jet, _bases(E, jet)):
         marked = _marked(E, new, names)
         if marked.has(*jet):
@@ -510,12 +572,14 @@ def _by_coordinates(
         elif _in_involution(new, *jet):
             relation = _constant_pair(marked, new, names, jet[2])
             values = dict.fromkeys(names, constant)
-            curve = None if relation is None else (None, relation.subs(values), S.Zero)
+            curve = None if relation is None else Curve(None, relation.subs(values), S.Zero)
         else:
             continue
-        if curve is not None:
+        if curve is not None and curve.relation is None:
             return curve
-    return None
+        # one parameter may do with other coordinates
+        with_relation = with_relation or curve
+    return with_relation
 
 
 def _on_surface(
@@ -525,7 +589,14 @@ def _on_surface(
     constant: Symbol,
     quadrature: Callable[[Expr, Symbol], Expr],
 ) -> Curve | None:
-    """The curve on X, Y, P(s, t) with dY = P dX, names = (s(x, y, p), s, t)."""
+    """The curve on X, Y, P(s, t) with dY = P dX, names = (s(x, y, p), s, t).
+
+    >>> from sympy import Function, Integral, symbols
+    >>> x, w, p, s, t, C1 = symbols("x w p s t C1", positive=True)
+    >>> f = Function("f")
+    >>> _on_surface((s, s * t + f(t), t), (x, s, t), (x, w, p), C1, Integral)[:3]
+    (None, w, C1*x + f(C1))
+    """
     X, Y, _ = surface
     first, s, t = names
     along_s, along_t = _contact(surface, s), _contact(surface, t)
@@ -533,15 +604,19 @@ def _on_surface(
         # t = C1; the relation where s is x or y
         X, Y = X.subs(t, constant), Y.subs(t, constant)
         if first == jet[0]:
-            return None, jet[1], Y.subs(s, jet[0])
+            return Curve(None, jet[1], Y.subs(s, jet[0]))
         if first == jet[1]:
-            return None, jet[0], X.subs(s, jet[1])
-        return s, X, Y
+            return Curve(None, jet[0], X.subs(s, jet[1]))
+        return Curve(s, X, Y)
     if along_t == 0:
-        of_t: Expr | None = constant
+        of_t: Expr | Eq | None = constant
     else:
         of_t = _along(_short(-along_t / along_s), (s, t), constant, quadrature)
-    return None if of_t is None else (t, _powers(X.subs(s, of_t)), _powers(Y.subs(s, of_t)))
+    if of_t is None:
+        return None
+    if isinstance(of_t, Eq):
+        return Curve(t, X, Y, s, of_t)
+    return Curve(t, _powers(X.subs(s, of_t)), _powers(Y.subs(s, of_t)))
 
 
 def contact_solution(
@@ -550,8 +625,8 @@ def contact_solution(
     constant: Symbol,
     quadrature: Callable[[Expr, Symbol], Expr],
 ) -> Curve | None:
-    """The general solution of E(x, w, p) = 0, p = w': the curve (t, X, Y) or
-    (None, L, R) for the relation L = R in x and w; None if no pair of
+    """The general solution of E(x, w, p) = 0, p = w': a curve or
+    a relation in x and w; None if no pair of
     coordinates gives one, or no arbitrary function holds p.
 
     >>> from sympy import Function, Integral, symbols
@@ -560,9 +635,9 @@ def contact_solution(
     >>> def integral(e, t):
     ...     return Integral(e, t).doit()
     >>> contact_solution(w - x * p - f(p), (x, w, p), C1, integral)
-    (None, w, C1*x + f(C1))
-    >>> contact_solution(f(p) - w, (x, w, p), C1, integral)
-    (_t, C1 + Integral(Derivative(f(_t), _t)/_t, _t), f(_t))
+    Curve(parameter=None, x=w, y=C1*x + f(C1), second=None, relation=None)
+    >>> contact_solution(f(p) - w, (x, w, p), C1, integral)[1:3]
+    (C1 + Integral(Derivative(f(_t), _t)/_t, _t), f(_t))
     """
     positive = {v: Dummy(v.name, positive=True) for v in {*jet, constant} | E.free_symbols}
     back = {q: v for v, q in positive.items()}
@@ -574,4 +649,7 @@ def contact_solution(
         curve = _by_frame(E, plain, C, quadrature)
     if curve is None:
         curve = _by_coordinates(E, plain, C, quadrature)
-    return None if curve is None else (curve[0], curve[1].xreplace(back), curve[2].xreplace(back))
+    if curve is None:
+        return None
+    relation = None if curve.relation is None else curve.relation.xreplace(back)
+    return curve._replace(x=curve.x.xreplace(back), y=curve.y.xreplace(back), relation=relation)
