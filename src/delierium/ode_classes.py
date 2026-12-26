@@ -142,6 +142,7 @@ from sympy import (
     tanh,
     together,
 )
+from sympy import factor as factorized
 from sympy.core.function import AppliedUndef
 from sympy.functions.elementary.hyperbolic import HyperbolicFunction
 from sympy.functions.elementary.trigonometric import (
@@ -311,7 +312,8 @@ def riccati_particular(P: Expr, Q: Expr, R: Expr, x: Symbol) -> Expr | None:
     if y0 is not None or Q == 0:
         return y0
     shift = _normal(cancel(Q / P), x)
-    z = _riccati_monomial(-P, -Q, _normal(-R - shift.diff(x), x), x)
+    # factor: b = 1/(k + exp(x)), not the root of an expanded square (2.1.3.42)
+    z = _riccati_monomial(-P, -Q, factorized(_normal(-R - shift.diff(x), x)), x)
     if z is None:
         return None
     y0 = -shift - z

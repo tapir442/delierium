@@ -8,6 +8,7 @@ import pytest
 from sympy import (
     Function,
     Integral,
+    Pow,
     Rational,
     S,
     cos,
@@ -92,11 +93,14 @@ BY_NUMBER = {e.number: e for e in equations()}
             b * (b * x ** (2 * n) + a * x**n - n * x ** (n - 1)),
             -a - b * x**n,
         ),
+        # 2.1.3.42 (a = b = 0): without roots of (n + exp(x))**2, integrate hangs on them
+        (-S.One, -c / (n + exp(x)), exp(x) / (n + exp(x)), (exp(x) - c) / (n + exp(x))),
     ],
 )
 def test_riccati_particular(P, Q, R, particular):
     y0 = riccati_particular(P, Q, R, x)
     assert y0 is not None
+    assert not any(p.exp in (S.Half, -S.Half) for p in y0.atoms(Pow))
     assert (y0.diff(x) - P * y0**2 - Q * y0 - R).simplify() == 0
     assert (y0 - particular).simplify() == 0
 
