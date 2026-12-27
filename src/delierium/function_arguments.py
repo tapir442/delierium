@@ -245,6 +245,9 @@ def _separated(K: Expr, s: Symbol, u: Symbol) -> tuple[Expr, Expr] | None:
         corner = _functions_one(K.subs({s: s1, u: u1}), f1)
         if not _regular(corner):
             continue
+        # K(s, u) K(s1, u1) = K(s, u1) K(s1, u) first: _tidy may not end (PZ 2.2.3.3)
+        if not _vanishes([K * K.subs({s: s1, u: u1}), -K.subs(u, u1) * K.subs(s, s1)]):
+            return None
         # the constant factor of A goes to B, where it cancels
         A = _tidy(_functions_one(K.subs(u, u1), f1)).as_independent(s, as_Add=False)[1]
         at_s1 = _functions_one(A.subs(s, s1), f1)

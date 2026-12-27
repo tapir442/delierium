@@ -538,8 +538,8 @@ What it does:
 
 * A second-order ODE with arbitrary functions: where all arguments of F are constant on the
   solutions, a relation with F between x, y and the two constants (here all functions y with
-  y''' = 0), else two quadratures with an argument as the new variable. Again one branch
-  of the roots, without singular solutions:
+  y''' = 0), else two quadratures with an argument as the new variable. Both branches where
+  y' is a square root, one of other roots, without singular solutions:
 
       >>> F = Function("F")
       >>> first, second = diff(y, x), diff(y, x, 2)
@@ -548,6 +548,16 @@ What it does:
       [Eq(F(C1, C2, 2*C1*y(x) - (C1*x - C2)**2), 0)]
       >>> print(integrate_ode(second - f(y) * first**2 - g(x) * first, y, x)[0].rhs)
       C2
+
+  The same methods solve ODEs with known functions like sinh(y)**n as special cases,
+  without the search for symmetries; the solution may contain integrals:
+
+      >>> from sympy import log
+      >>> n = Symbol("n")
+      >>> for solution in integrate_ode(second - log(y) ** n, y, x):
+      ...     print(solution)
+      Eq(x, C2 + Integral(1/sqrt(2*C1 + 2*Integral(log(_rho)**n, (_rho, _rho))), (_rho, y(x))))
+      Eq(x, C2 + Integral(-1/sqrt(2*C1 + 2*Integral(log(_rho)**n, (_rho, _rho))), (_rho, y(x))))
 
 * `partial=True`, for a linear ODE whose general solution is not found or takes too long: a
   `PartialSolution` with the solutions known, the equation of lower order that remains, and
