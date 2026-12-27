@@ -106,6 +106,7 @@ from sympy.functions.special.hyper import TupleParametersBase
 from sympy.polys.polyerrors import BasePolynomialError
 
 from delierium.canonical_forms import canonical_form
+from delierium.constant_arguments import constant_solution
 from delierium.contact_curves import contact_solution
 from delierium.function_arguments import argument_solution
 from delierium.helpers import (
@@ -146,6 +147,7 @@ from delierium.ode_classes import (
     riccati_solution,
 )
 from delierium.partial_solutions import PartialSolution, integrated, partial_solution
+from delierium.reduced_curves import reduced_solution
 
 __all__ = [
     "OrderReduction",
@@ -1325,11 +1327,13 @@ def _general_solution(
     ):
         return first_order
     if generators is None and (
-        transformed := _linear(ode, dependent, independent)
+        transformed := _constant_arguments(ode, dependent, independent)
+        or _linear(ode, dependent, independent)
         or _second_order_by_emden_fowler(ode, dependent, independent)
         or _by_square(ode, dependent, independent)
         or _by_exchange(ode, dependent, independent)
         or _by_first_integral(ode, dependent, independent)
+        or _by_reduced_curves(ode, dependent, independent)
     ):
         return transformed
     symmetries = None
@@ -1389,6 +1393,69 @@ def _first_order_not_solved(ode: Expr | Eq, dependent: Expr, independent: Symbol
         return [ParametricSolution(p, X, Y)]
     relation = found.relation.subs({found.parameter: p, found.second: q})
     return [ParametricSolution(p, X.subs(found.second, q), Y.subs(found.second, q), q, relation)]
+
+
+def _constant_arguments(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """A second-order ODE with arbitrary functions of arguments that are
+    constant on the solutions (constant_solution, PZ 2.9.6): explicit where
+    possible; [] if it is another ODE or not solved.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y, f, F = Function("y")(x), Function("f"), Function("F")
+    >>> first, second = y.diff(x), y.diff(x, 2)
+    >>> _constant_arguments(f(second) + x * second - first, y, x)
+    [Eq(y(x), C1 + C2*x**2 + x*f(2*C2))]
+    >>> _constant_arguments(F(x * second, x**2 * second - x * first + y), y, x)
+    [Eq(F(C2, -C1*x - C2*x*log(x) + y(x)), 0)]
+    """
+    equation = _equation(ode)
+    if ode_order(equation, dependent) != 2 or not equation.has(AppliedUndef):
+        return []
+    w, jets = _jets(equation, dependent, independent)
+
+    def solutions_of(other: Expr, y: Expr) -> list[Eq]:
+        try:
+            solutions = _general_solution(other, y, independent)
+        except NotImplementedError:
+            return []
+        return [s for s in solutions if isinstance(s, Eq)]
+
+    constants = symbols(_fresh(equation, ["C1", "C2"]))
+    found = constant_solution(jets, independent, w, constants, solutions_of)
+    if found is None:
+        return []
+    slope = found.diff(w[0])
+    if found.has(w[0]) and not slope.has(w[0]):
+        return [Eq(dependent, expand(w[0] - found / slope))]
+    return [Eq(found.subs(w[0], dependent), 0)]
+
+
+def _by_reduced_curves(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """A second-order ODE with arbitrary functions by coordinates s(x, y),
+    z(x, y, y') with dz/ds = K(s, z) (reduced_solution, PZ 2.9): a relation
+    or a curve; [] if it is another ODE or not solved.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y, f = Function("y")(x), Function("f")
+    >>> _by_reduced_curves(y.diff(x, 2) - f(x * y.diff(x) - y) / x, y, x)[0].y.func
+    <class 'sympy.core.mul.Mul'>
+    """
+    equation = _equation(ode)
+    if ode_order(equation, dependent) != 2 or not equation.atoms(AppliedUndef) - {dependent}:
+        return []
+    w, jets = _jets(equation, dependent, independent)
+    first, last = symbols(_fresh(equation, ["C1", "C2"]))
+    found = reduced_solution(
+        jets, (independent, w[0], w[1], w[2]), (first, last), lambda f, t: _quadrature(f, t, t)
+    )
+    if found is None:
+        return []
+    if found.parameter is None:
+        return [Eq(found.x.subs(w[0], dependent), found.y.subs(w[0], dependent))]
+    p = Symbol(_fresh(Tuple(found.x, found.y), ["p"])[0])
+    return [ParametricSolution(p, *(e.subs(found.parameter, p) for e in (found.x, found.y)))]
 
 
 def _first_order_by_translation(
