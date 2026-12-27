@@ -12,7 +12,9 @@ f, g, h, F, G are arbitrary functions, Greek parameters are written al, be, ga,
 de, lam, mu, nu, sg. The page is that of the PDF edition (the printed one is about 22 less;
 empty for entries generated from a table of the book). Lines starting with # are equations
 without a SymPy form (Jacobi and Weierstrass functions, operators). Errata of
-the book are listed in errata.txt.
+the book are listed in errata.txt; verified.txt: the equations that
+integrate_ode solves, partial.txt: those of section 2.9 reduced to an equation
+of first order (partial=True).
 """
 
 from dataclasses import dataclass
