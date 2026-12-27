@@ -12,7 +12,7 @@ third variable. Both steps are separable or linear equations (contact_curves):
 With t = s this is a relation between x and y, with t = z a curve
 x(t), y(t). s and z are arguments of the arbitrary functions, bases of
 powers, or y' with a factor that removes a term of the ODE. Where a root is
-taken, one branch is returned.
+taken for y', both branches are returned, one for other roots.
 """
 
 from collections.abc import Callable, Iterator, Sequence
@@ -20,7 +20,6 @@ from typing import Any
 
 from sympy import (
     Add,
-    Derivative,
     Dummy,
     Eq,
     Expr,
@@ -35,7 +34,9 @@ from sympy import (
     cot,
     coth,
     exp,
+    exp_polar,
     expand,
+    hyper,
     log,
     pi,
     simplify,
@@ -69,6 +70,7 @@ _EXPAND_OPS = 60
 type Jet = tuple[Symbol, Symbol, Symbol, Symbol]
 type Pair = tuple[Expr, Expr]
 type Quadrature = Callable[[Expr, Symbol], Expr]
+type First = tuple[Symbol, Expr, Expr, Expr]
 
 
 def _total(e: Expr, jet: Jet, second: Expr) -> Expr:
@@ -299,6 +301,17 @@ def _in_pair(e: Expr, pair: Pair, names: tuple[Symbol, Symbol], jet: Jet) -> Exp
     return None
 
 
+def _without_polar(e: Expr) -> Expr:
+    """exp_polar(I*pi) = -1 in the argument of a hypergeometric function.
+
+    >>> from sympy import I, symbols
+    >>> z = symbols("z", positive=True)
+    >>> _without_polar(hyper((1, 2), (3,), z * exp_polar(I * pi)))
+    hyper((1, 2), (3,), -z)
+    """
+    return e.replace(hyper, lambda a, b, z: hyper(a, b, z.replace(exp_polar, exp)))
+
+
 def _linear_rate(K: Expr, v: Symbol) -> Pair | None:
     """a, b with K = a v + b, None if K is not linear in v.
 
@@ -353,7 +366,7 @@ def _integrated(
 
     def integral(e: Expr, u: Symbol) -> Expr:
         found = _elementary(e, u)
-        return quadrature(shown(e), u) if found is None else found
+        return _without_polar(quadrature(shown(e), u)) if found is None else found
 
     K = K.replace(simple, hide)
     if (linear := _linear_rate(K, v)) is not None:
@@ -370,43 +383,69 @@ def _integrated(
 
 def _first(
     K: Expr, names: tuple[Symbol, Symbol], constant: Symbol, quadrature: Quadrature
-) -> Iterator[tuple[Symbol, Expr, Expr, Expr]]:
-    """(t, S(t), Z(t), dS/dt) from dz/ds = K, t = s or t = z.
+) -> Iterator[list[First]]:
+    """(t, S(t), Z(t), dS/dt) from dz/ds = K, t = s or t = z; also with the
+    other sign of the root for z' = f(s)/z and the like (_odd).
 
     >>> from sympy import Function, Integral, symbols
     >>> s, z, C1 = symbols("s z C1", positive=True)
     >>> f = Function("f")
     >>> list(_first(f(z), (s, z), C1, lambda e, v: Integral(e, v)))
-    [(z, C1 + Integral(1/f(z), z), z, 1/f(z))]
+    [[(z, C1 + Integral(1/f(z), z), z, 1/f(z))]]
+    >>> [
+    ...     [first[2] for first in found]
+    ...     for found in _first(s / z, (s, z), C1, lambda e, v: e.integrate(v))
+    ... ]
+    [[sqrt(2*C1 + s**2), -sqrt(2*C1 + s**2)]]
     """
     s, z = names
     if K == 0:
-        yield s, s, constant, S.One
+        yield [(s, s, constant, S.One)]
         return
     along = _integrated(K, (z, s), constant, quadrature)
     if along is not None and not isinstance(along, Eq):
-        yield s, s, along, S.One
+        yield [(s, s, value, S.One) for value in ((along, -along) if _odd(K, z) else (along,))]
         return
     along = _integrated(1 / K, (s, z), constant, quadrature)
     if along is not None and not isinstance(along, Eq):
-        yield z, along, z, (1 / K).subs(s, along)
+        values = (along, -along) if _odd(1 / K, s) else (along,)
+        yield [(z, value, z, (1 / K).subs(s, value)) for value in values]
+
+
+def _odd(K: Expr, v: Symbol) -> bool:
+    """dv/dt = K has the solution -v for each solution v, and K is not linear
+    in v (there the constant covers both signs).
+
+    >>> from sympy import symbols
+    >>> v, t = symbols("v t", positive=True)
+    >>> [_odd(K, v) for K in (t / v, t * v, t + v**3)]
+    [True, False, False]
+    """
+    mirrored = K.subs(v, -v)
+    if not K.has(v) or mirrored.has(S.NaN, S.ComplexInfinity):
+        return False
+    return _vanishes([K, mirrored]) and not _vanishes([K.diff(v) * v, -K])
 
 
 def _second(
-    first: tuple[Symbol, Expr, Expr, Expr],
+    first: First,
     pair: Pair,
     jet: Jet,
     second: Expr | None,
     constant: Symbol,
     quadrature: Quadrature,
-) -> Curve | None:
-    """The solution from S(t), Z(t): x or y as a function of t.
+) -> list[Curve]:
+    """The solutions from S(t), Z(t): x or y as a function of t; two where z
+    is quadratic in y'.
 
     >>> from sympy import symbols
     >>> x, y, p, q, s, C1, C2 = symbols("x y p q s C1 C2", positive=True)
     >>> integral = lambda e, v: e.integrate(v)
     >>> _second((s, s, C1 * s, S.One), (x, p), (x, y, p, q), p / x, C2, integral)
-    Curve(parameter=None, x=y, y=C1*x**2/2 + C2, second=None, relation=None)
+    [Curve(parameter=None, x=y, y=C1*x**2/2 + C2, second=None, relation=None)]
+    >>> found = _second((s, s, C1, S.One), (y, p**2), (x, y, p, q), S.Zero, C2, integral)
+    >>> [curve.y for curve in found]
+    [C2 + y/sqrt(C1), C2 - y/sqrt(C1)]
     """
     x, y, p, _ = jet
     t, at_s, at_z, rate = first
@@ -418,27 +457,75 @@ def _second(
         values = _eliminated([pair[0] - at_s, pair[1] - at_z], (other, p))
         if values is None:
             continue
-        M = _powers((rate * speed / slope).subs(values, simultaneous=True))
-        if M.has(v, other, p):
-            M = _cancelled(M)
-        if M.has(other, p, S.NaN, S.ComplexInfinity):
-            continue
-        along = _integrated(M, (v, t), constant, quadrature)
-        if along is None:
-            continue
-        if t == at_s and not pair[0].has(p):
-            if isinstance(along, Eq):
-                return Curve(None, along.lhs.subs(t, pair[0]), along.rhs)
-            return Curve(None, v, along.subs(t, pair[0]))
-        if not isinstance(along, Eq):
-            rest = values[other].subs(v, along)
-            return Curve(t, along, rest) if v == x else Curve(t, rest, along)
-    return None
+        found = []
+        for root in _slopes(values[p], pair[1] - at_z, {other: values[other]}, p):
+            M = _powers((rate * speed / slope).subs({**values, p: root}, simultaneous=True))
+            along = _rate_integrated(M, (v, t), (other, p), constant, quadrature)
+            if along is None:
+                continue
+            if t == at_s and not pair[0].has(p):
+                found.append(_relation(along, v, t, pair[0]))
+            elif not isinstance(along, Eq):
+                rest = values[other].subs(v, along)
+                found.append(Curve(t, along, rest) if v == x else Curve(t, rest, along))
+        if found:
+            return found
+    return []
+
+
+def _rate_integrated(
+    M: Expr,
+    names: tuple[Symbol, Symbol],
+    others: tuple[Symbol, Symbol],
+    constant: Symbol,
+    quadrature: Quadrature,
+) -> Expr | Eq | None:
+    """_integrated for dv/dt = M, None if M depends on the other variables.
+
+    >>> from sympy import symbols
+    >>> v, t, y, p, C1 = symbols("v t y p C1", positive=True)
+    >>> _rate_integrated(y * t / y, (v, t), (y, p), C1, lambda e, u: e.integrate(u))
+    C1 + t**2/2
+    """
+    if M.has(names[0], *others):
+        M = _cancelled(M)
+    if M.has(*others, S.NaN, S.ComplexInfinity):
+        return None
+    return _integrated(M, names, constant, quadrature)
+
+
+def _relation(along: Expr | Eq, v: Symbol, t: Symbol, s: Expr) -> Curve:
+    """v = along(t) or the relation along(v, t) with t = s(x, y).
+
+    >>> from sympy import symbols
+    >>> x, y, t = symbols("x y t")
+    >>> _relation(t**2, x, t, y)
+    Curve(parameter=None, x=x, y=y**2, second=None, relation=None)
+    """
+    if isinstance(along, Eq):
+        return Curve(None, along.lhs.subs(t, s), along.rhs)
+    return Curve(None, v, along.subs(t, s))
+
+
+def _slopes(root: Expr, e: Expr, values: dict[Symbol, Expr], p: Symbol) -> list[Expr]:
+    """root, a solution y' of e = 0, and the other one where e with the
+    values is quadratic in y' = p.
+
+    >>> from sympy import sqrt, symbols
+    >>> x, p, z = symbols("x p z", positive=True)
+    >>> _slopes(sqrt(z) + x, (p - x) ** 2 - z, {}, p), _slopes(z, p - z, {}, p)
+    ([x + sqrt(z), x - sqrt(z)], [z])
+    """
+    e = e.subs(values)
+    leading = _cancelled(e.diff(p, 2))
+    if leading == 0 or leading.has(p):
+        return [root]
+    return [root, _powers(expand(-2 * e.diff(p).subs(p, 0) / leading - root))]
 
 
 def _explicit(
     equation: Expr, second: Expr, jet: Jet, constant: Symbol, quadrature: Quadrature
-) -> Iterator[tuple[Pair, tuple[Symbol, Expr, Expr, Expr]]]:
+) -> Iterator[tuple[Pair, list[First]]]:
     """(s, z) and (t, S(t), Z(t), dS/dt) for y'' = second.
 
     >>> from sympy import Function, symbols
@@ -482,14 +569,14 @@ def _of_function(equation: Expr, jet: Jet) -> list[Pair]:
 
 def _implicit(
     equation: Expr, jet: Jet, constant: Symbol, quadrature: Quadrature
-) -> Iterator[tuple[Pair, tuple[Symbol, Expr, Expr, Expr]]]:
+) -> Iterator[tuple[Pair, list[First]]]:
     """(s, z) and (t, S(t), Z(t), dS/dt) for an ODE that is not solved for y'':
     a first-order ODE E(s, z, dz/ds) = 0 (contact_solution).
 
     >>> from sympy import Function, symbols
     >>> x, y, p, q, C1 = symbols("x y p q C1", positive=True)
     >>> f = Function("f")
-    >>> pair, first = next(_implicit(x - f(q), (x, y, p, q), C1, lambda e, v: e.integrate(v)))
+    >>> pair, (first,) = next(_implicit(x - f(q), (x, y, p, q), C1, lambda e, v: e.integrate(v)))
     >>> pair, first[1].func
     ((x, p), f)
     """
@@ -515,14 +602,14 @@ def _implicit(
             curve = contact_solution(reduced, (*names, rate), constant, quadrature)
             if curve is not None and curve.parameter is not None and curve.relation is None:
                 speed = curve.x.diff(curve.parameter).doit()
-                yield (s, z), (curve.parameter, curve.x, curve.y, speed)
+                yield (s, z), [(curve.parameter, curve.x, curve.y, speed)]
 
 
 def reduced_solution(
     equation: Expr, jet: Jet, constants: tuple[Symbol, Symbol], quadrature: Quadrature
-) -> Curve | None:
+) -> list[Curve]:
     """The general solution of equation(x, y, y', y'') = 0 by coordinates s, z
-    with dz/ds = K(s, z), None if none are found. Curve.parameter is None for
+    with dz/ds = K(s, z), [] if none are found. Curve.parameter is None for
     the relation Curve.x = Curve.y.
 
     >>> from sympy import Function, Integral, symbols
@@ -531,15 +618,15 @@ def reduced_solution(
     >>> def integral(e, v):
     ...     r = Symbol("r")
     ...     return Integral(e.subs(v, r), (r, v))
-    >>> found = reduced_solution(q - f(y) * p**2, (x, y, p, q), (C1, C2), integral)
+    >>> (found,) = reduced_solution(q - f(y) * p**2, (x, y, p, q), (C1, C2), integral)
     >>> found.parameter, found.x
     (None, x)
     """
     positive = tuple(Dummy(v.name, positive=True) for v in jet)
     back = dict(zip(positive, jet, strict=True))
     equation = equation.subs(dict(zip(jet, positive, strict=True))).doit()
-    if not equation.has(positive[3]) or not equation.atoms(AppliedUndef, Derivative):
-        return None
+    if not equation.has(positive[3]):
+        return []
     second = _root(equation, positive[3])
     first, last = (Dummy(c.name, positive=True) for c in constants)
     back |= {first: constants[0], last: constants[1]}
@@ -548,12 +635,14 @@ def reduced_solution(
     else:
         steps = _explicit(equation, second, positive, first, quadrature)
     for pair, along in steps:
-        found = _second(along, pair, positive, second, last, quadrature)
-        if found is None:
+        found = [
+            curve
+            for one in along
+            for curve in _second(one, pair, positive, second, last, quadrature)
+        ]
+        if not found:
             continue
-        if found.parameter is None:
-            return Curve(None, found.x.subs(back), found.y.subs(back))
-        parameter = Dummy("t")
-        back |= {found.parameter: parameter}
-        return Curve(parameter, found.x.subs(back), found.y.subs(back))
-    return None
+        parameter = None if found[0].parameter is None else Dummy("t")
+        back |= {} if parameter is None else {found[0].parameter: parameter}
+        return [Curve(parameter, c.x.subs(back), c.y.subs(back)) for c in found]
+    return []

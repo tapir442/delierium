@@ -125,6 +125,7 @@ from delierium.hyperexponential import (
 )
 from delierium.invariants import FAST_HINTS, canonical_coordinates
 from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField
+from delierium.named_functions import Known, with_arbitrary, with_known
 from delierium.ode_classes import (
     abel_first_coefficients,
     abel_first_particular,
@@ -1339,9 +1340,47 @@ def _general_solution(
         or _first_order_by_inherited(ode, dependent, independent)
     ):
         return first_order
-    if generators is None and (transformed := _transformed(ode, dependent, independent)):
+    if generators is not None:
+        return _by_symmetries(ode, dependent, independent, generators, timeout)
+    if transformed := _transformed(ode, dependent, independent):
         return transformed
-    return _by_symmetries(ode, dependent, independent, generators, timeout)
+    if not _rational_powers(ode, dependent, independent):
+        # the symmetries of such an ODE often take minutes
+        return _by_named_functions(ode, dependent, independent) or _by_symmetries(
+            ode, dependent, independent, None, timeout
+        )
+    try:
+        solutions = _by_symmetries(ode, dependent, independent, None, timeout)
+    except NotImplementedError:
+        if named := _by_named_functions(ode, dependent, independent):
+            return named
+        raise
+    return solutions or _by_named_functions(ode, dependent, independent)
+
+
+def _rational_powers(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> bool:
+    """The ODE consists of powers with rational exponents, those of the
+    derivatives integers: no functions like sinh y, no y**n.
+
+    >>> from sympy import Function, exp, sqrt, symbols
+    >>> x, n = symbols("x n")
+    >>> y = Function("y")(x)
+    >>> [
+    ...     _rational_powers(y.diff(x, 2) - e, y, x)
+    ...     for e in (x * sqrt(y), y**n, exp(y), sqrt(y.diff(x)))
+    ... ]
+    [True, False, False, False]
+    """
+    equation = _equation(ode)
+    w, jets = _jets(equation, dependent, independent)
+    names = {independent, *w}
+    return not any(
+        f.exp.free_symbols or (f.base in w[1:] and not f.exp.is_integer)
+        if isinstance(f, Pow)
+        else f.free_symbols & names
+        for f in jets.atoms(Pow, Function)
+        if f.free_symbols & names
+    )
 
 
 def _transformed(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
@@ -1480,10 +1519,69 @@ def _constant_arguments(ode: Expr | Eq, dependent: Expr, independent: Symbol) ->
     return [Eq(found.subs(w[0], dependent), 0)]
 
 
-def _by_reduced_curves(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+def _by_named_functions(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """A second-order ODE without arbitrary functions as a special case of one
+    with them (named_functions, PZ 2.2-2.8), or by _by_reduced_curves itself;
+    [] if it is another ODE or not solved.
+
+    >>> from sympy import Function, log, symbols
+    >>> x, n = symbols("x n")
+    >>> y = Function("y")(x)
+    >>> _by_named_functions(y.diff(x, 2) - log(y) ** n * y.diff(x) ** 2, y, x)
+    [Eq(x, C1 + C2*Integral(exp(Integral(-log(_rho)**n, (_rho, _rho))), (_rho, y(x))))]
+    """
+    equation = _equation(ode)
+    if ode_order(equation, dependent) != 2 or equation.atoms(AppliedUndef) - {dependent}:
+        return []
+    try:
+        _, w, branches = _solved(ode, dependent, independent)
+    except (NotImplementedError, ValueError):
+        return []
+    if len(branches) != 1:
+        return []
+    names = tuple(Dummy(v.name, positive=True) for v in (independent, w[0], w[1]))
+    first = dependent.diff(independent)
+    second = branches[0].subs(dict(zip((independent, w[0], w[1]), names, strict=True)))
+    back = dict(zip(names, (independent, dependent, first), strict=True))
+    # not the name of the dependent function
+    name = "_g" if str(dependent.func).startswith("_f") else "_f"
+    for powers in (False, True):
+        general, known = with_arbitrary(second, names, powers, name)
+        if not known:
+            continue
+        other = dependent.diff(independent, 2) - general.subs(back)
+        if solutions := _transformed(other, dependent, independent):
+            return [_with_known(s, known) for s in solutions]
+    return _by_reduced_curves(ode, dependent, independent, arbitrary=False)
+
+
+def _with_known(solution: Solution, known: Known) -> Solution:
+    """The solution with the known values of the arbitrary functions.
+
+    >>> from sympy import Function, sinh, symbols
+    >>> x = symbols("x")
+    >>> y, f = Function("y")(x), Function("f")
+    >>> _with_known(Eq(y, f(x)), {f: (x, sinh(x))})
+    Eq(y(x), sinh(x))
+    """
+    if isinstance(solution, ParametricSolution):
+        relation = solution.relation
+        return replace(
+            solution,
+            x=with_known(solution.x, known),
+            y=with_known(solution.y, known),
+            relation=None if relation is None else _with_known(relation, known),
+        )
+    return Eq(with_known(solution.lhs, known), with_known(solution.rhs, known))
+
+
+def _by_reduced_curves(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol, arbitrary: bool = True
+) -> list[Solution]:
     """A second-order ODE with arbitrary functions by coordinates s(x, y),
     z(x, y, y') with dz/ds = K(s, z) (reduced_solution, PZ 2.9): a relation
-    or a curve; [] if it is another ODE or not solved.
+    or a curve; [] if it is another ODE or not solved. arbitrary=False: also
+    without arbitrary functions.
 
     >>> from sympy import Function, symbols
     >>> x = symbols("x")
@@ -1492,19 +1590,23 @@ def _by_reduced_curves(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> 
     <class 'sympy.core.mul.Mul'>
     """
     equation = _equation(ode)
-    if ode_order(equation, dependent) != 2 or not equation.atoms(AppliedUndef) - {dependent}:
+    if ode_order(equation, dependent) != 2:
+        return []
+    if arbitrary and not equation.atoms(AppliedUndef) - {dependent}:
         return []
     w, jets = _jets(equation, dependent, independent)
     first, last = symbols(_fresh(equation, ["C1", "C2"]))
     found = reduced_solution(
         jets, (independent, w[0], w[1], w[2]), (first, last), lambda f, t: _quadrature(f, t, t)
     )
-    if found is None:
-        return []
-    if found.parameter is None:
-        return [Eq(found.x.subs(w[0], dependent), found.y.subs(w[0], dependent))]
-    p = Symbol(_fresh(Tuple(found.x, found.y), ["p"])[0])
-    return [ParametricSolution(p, *(e.subs(found.parameter, p) for e in (found.x, found.y)))]
+    solutions: list[Solution] = []
+    for c in found:
+        if c.parameter is None:
+            solutions.append(Eq(c.x.subs(w[0], dependent), c.y.subs(w[0], dependent)))
+        else:
+            p = Symbol(_fresh(Tuple(c.x, c.y), ["p"])[0])
+            solutions.append(ParametricSolution(p, *(e.subs(c.parameter, p) for e in (c.x, c.y))))
+    return solutions
 
 
 def _first_order_by_translation(

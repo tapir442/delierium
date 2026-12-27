@@ -65,9 +65,12 @@ def test_constant_arguments(number):
 )
 def test_reduced_curves(number):
     ode = BY_NUMBER[number].parsed()
-    (solution,) = integrate_ode(ode, y, x)
-    assert constants(solution) == {C1, C2}
-    assert residual(ode, solution, 2)
+    solutions = integrate_ode(ode, y, x)
+    # two where y' is a square root
+    assert len(solutions) in (1, 2)
+    for solution in solutions:
+        assert constants(solution) == {C1, C2}
+        assert residual(ode, solution, 2)
 
 
 def test_clairaut_of_order_two():
