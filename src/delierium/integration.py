@@ -57,7 +57,7 @@ tried.
 import random
 import re
 from cmath import isfinite
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 from itertools import count, pairwise
 from typing import Any, Literal, overload
@@ -80,9 +80,11 @@ from sympy import (
     Tuple,
     atan,
     cancel,
+    degree,
     dsolve,
     exp,
     expand,
+    factor,
     fraction,
     integrate,
     log,
@@ -147,6 +149,7 @@ from delierium.ode_classes import (
     riccati_coefficients,
     riccati_solution,
 )
+from delierium.order_reductions import Reduction, reductions, solution_back
 from delierium.partial_solutions import PartialSolution, integrated, partial_solution
 from delierium.reduced_curves import reduced_solution
 from delierium.remaining_equations import reduced_once
@@ -1187,7 +1190,12 @@ def _solved(
     w, jets = _jets(expression, dependent, independent)
     if len(w) < 2:
         raise ValueError("not a differential equation")
-    branches = _solve(jets, w[-1])
+    slope = jets.diff(w[-1])
+    if any(not p.exp.is_integer for p in jets.atoms(Pow)) and slope != 0 and not slope.has(w[-1]):
+        # solve may not end on (w0*w1)**(3/2) or w1**n in the coefficients (PZ 3.2.4.5, 10)
+        branches = [factor(-jets.subs(w[-1], 0) / slope)]
+    else:
+        branches = _solve(jets, w[-1])
     if not branches:
         raise NotImplementedError(f"{ode} not solved for its highest derivative")
     return expression, w, branches
@@ -1303,7 +1311,9 @@ def integrate_ode(
     by an integrating factor; that search as usual if neither is found or only
     an equation of first order would remain. Not with generators (ValueError).
     For a second-order ODE with arbitrary functions that is not linear and
-    not solved: the first-order equation that remains (_remaining).
+    not solved: the first-order equation that remains (_remaining). For a
+    nonlinear ODE of order three or more that is not solved without symmetries:
+    the equation of one order less that remains (_lowered), if one is found.
 
     >>> f = Function("f")(x)
     >>> (found,) = integrate_ode(y.diff(x, 3) + f * (x * y.diff(x) - y), y, x, partial=True)
@@ -1321,6 +1331,12 @@ def integrate_ode(
             _transformed(ode, dependent, independent)
             or _remaining(ode, dependent, independent)
             or _by_symmetries(ode, dependent, independent, None, timeout)
+        )
+    if partial and (lowered := _lowered(ode, dependent, independent)):
+        return (
+            _transformed(ode, dependent, independent)
+            or _by_lower_order(ode, dependent, independent)
+            or lowered
         )
     return _general_solution(ode, dependent, independent, generators, timeout)
 
@@ -1342,8 +1358,10 @@ def _general_solution(
         return first_order
     if generators is not None:
         return _by_symmetries(ode, dependent, independent, generators, timeout)
-    if transformed := _transformed(ode, dependent, independent):
-        return transformed
+    if solved := _transformed(ode, dependent, independent) or _by_lower_order(
+        ode, dependent, independent
+    ):
+        return solved
     if not _rational_powers(ode, dependent, independent):
         # the symmetries of such an ODE often take minutes
         return _by_named_functions(ode, dependent, independent) or _by_symmetries(
@@ -1356,6 +1374,151 @@ def _general_solution(
             return named
         raise
     return solutions or _by_named_functions(ode, dependent, independent)
+
+
+def _reductions(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol
+) -> tuple[Iterator[Reduction], dict[Expr, Expr]]:
+    """The reductions of an ODE of order >= 3 by one order (order_reductions)
+    and the way back from their positive symbols.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> found, back = _reductions(y.diff(x, 3) - y.diff(x) ** 3, y, x)
+    >>> [r.unknown.subs(back) for r in found][0]
+    Derivative(y(x), x)
+    """
+    equation = _equation(ode)
+    w, jets = _jets(equation, dependent, independent)
+    names = {v: Dummy(v.name, positive=True) for v in (independent, *w)}
+    values = (dependent, *(dependent.diff(independent, k) for k in range(1, len(w))))
+    back = {names[independent]: independent}
+    back |= {names[v]: value for v, value in zip(w, values, strict=True)}
+    e = jets.subs(names, simultaneous=True).doit()
+    return reductions(e, names[independent], [names[v] for v in w]), back
+
+
+def _by_lower_order(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """An ODE of order >= 3 that is not linear, reduced by one order
+    (order_reductions), where the reduced ODE is solved without a search for
+    symmetries, and one quadrature (PZ 3.2-3.5); [] otherwise.
+
+    >>> from sympy import Function, symbols
+    >>> x, n = symbols("x n")
+    >>> y = Function("y")(x)
+    >>> _by_lower_order(y.diff(x, 3) - y.diff(x, 2) ** 2 / y.diff(x), y, x)
+    [ParametricSolution(parameter=p, x=C1 + C2*log(p), y=C2*p + C3)]
+    """
+    equation = _equation(ode)
+    n = ode_order(equation, dependent)
+    if n < 3 or _linear_form(ode, dependent, independent) is not None:
+        return []
+    found, back = _reductions(ode, dependent, independent)
+    x = next(v for v, value in back.items() if value == independent)
+    constant = Symbol(_fresh(equation, [f"C{n}"])[0])
+    for reduction in found:
+        new, v = reduction.new, reduction.new.args[0]
+        try:
+            solutions = (
+                _transformed(reduction.equation, new, v)
+                or _by_named_functions(reduction.equation, new, v)
+                or _by_lower_order(reduction.equation, new, v)
+            )
+        except (NotImplementedError, BasePolynomialError):
+            continue
+        curves = [c for s in solutions for c in _curves(s, new, v)]
+        if not curves:
+            continue
+        result: list[Solution] = []
+        for curve in curves:
+            p, at_x, at_y = solution_back(reduction, curve, x, constant, _last_quadrature)
+            if at_x == p:
+                result.append(Eq(dependent, at_y.subs(p, independent)))
+            elif at_y == p:
+                result.append(Eq(independent, at_x.subs(p, dependent)))
+            else:
+                name = Symbol(_fresh(Tuple(equation, at_x, at_y), ["p"])[0])
+                result.append(ParametricSolution(name, at_x.subs(p, name), at_y.subs(p, name)))
+        return result
+    return []
+
+
+def _last_quadrature(f: Expr, t: Symbol) -> Expr:
+    """_quadrature, but an unevaluated integral for a root of anything but a
+    polynomial of degree <= 2: elementary only by chance, and integrate may
+    not end (PZ 3.3.1.2).
+
+    >>> from sympy import symbols
+    >>> t, n = symbols("t n", positive=True)
+    >>> _last_quadrature(1 / sqrt(t), t), _last_quadrature(1 / sqrt(t**n + 1), t).func
+    (2*sqrt(t), <class 'sympy.integrals.integrals.Integral'>)
+    """
+    roots = [p.base for p in f.atoms(Pow) if p.has(t) and not p.exp.is_integer]
+    if all(b.is_polynomial(t) and degree(b, t) <= 2 for b in roots):
+        return _quadrature(f, t, t)
+    rho = Dummy("rho")
+    return Integral(f.subs(t, rho), (rho, t))
+
+
+def _curves(solution: Solution, y: Expr, x: Symbol) -> list[tuple[Symbol, Expr, Expr]]:
+    """_curve, with both roots of a solution y**2 = R(x); the parameter is
+    positive.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> [Y.subs(p, x) for p, _, Y in _curves(Eq(y**2, x + 1), y, x)]
+    [sqrt(x + 1), -sqrt(x + 1)]
+    """
+    if isinstance(solution, Eq) and solution.lhs == y**2 and not solution.rhs.has(y):
+        solutions: list[Solution] = [Eq(y, sign * sqrt(solution.rhs)) for sign in (1, -1)]
+    else:
+        solutions = [solution]
+    found = []
+    for s in solutions:
+        if (curve := _curve(s, y, x)) is not None:
+            p = Dummy("p", positive=True)
+            found.append((p, curve[1].subs(curve[0], p), curve[2].subs(curve[0], p)))
+    return found
+
+
+def _lowered(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[PartialSolution]:
+    """The equation of one order less that remains of an ODE of order >= 3
+    that is not linear (order_reductions), [] if none is found.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y, f = Function("y")(x), Function("f")
+    >>> (found,) = _lowered(y.diff(x, 3) - f(x * y.diff(x) - y), y, x)
+    >>> print(found.equation, found.substitution, sep="\\n")
+    Eq(-f(u(x)) + Derivative(u(x), (x, 2))/x - Derivative(u(x), x)/x**2, 0)
+    Eq(u(x), x*Derivative(y(x), x) - y(x))
+    >>> (found,) = _lowered(y.diff(x, 3) - f(y), y, x)
+    >>> print(found.variable, found.substitution)
+    Eq(s, y(x)) Eq(u(s), Derivative(y(x), x))
+    """
+    equation = _equation(ode)
+    if ode_order(equation, dependent) < 3 or _linear_form(ode, dependent, independent) is not None:
+        return []
+    found, back = _reductions(ode, dependent, independent)
+    reduction = next(found, None)
+    if reduction is None:
+        return []
+    names = _fresh(equation, ["s", "u"])
+    same = reduction.kind == "linear"
+    s = independent if same else Symbol(names[0])
+    v = reduction.new.args[0]
+    new = Function(names[1])(s)  # pylint: disable=not-callable
+    lower = reduction.equation.subs(reduction.new, new.func(v)).doit().subs(v, s)
+    return [
+        PartialSolution(
+            (),
+            Eq(lower, 0),
+            Eq(new, reduction.unknown.subs(back)),
+            None if same else Eq(s, reduction.variable.subs(back)),
+        )
+    ]
 
 
 def _rational_powers(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> bool:

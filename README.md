@@ -585,6 +585,15 @@ What it does:
       >>> print(found.equation)
       Eq(f(x)*y(x) + y(x)**2/2 + Derivative(y(x), x), C1)
 
+  And for a nonlinear ODE of order three or more: the equation of one order less, for example
+  in u = y' as a function of s = y where x does not occur, or in u = x y' - y:
+
+      >>> (found,) = integrate_ode(diff(y, x, 3) - f(y), y, x, partial=True)
+      >>> print(found.equation, found.substitution, found.variable, sep="\n")
+      Eq(-f(s) + u(s)**2*Derivative(u(s), (s, 2)) + u(s)*Derivative(u(s), s)**2, 0)
+      Eq(u(s), Derivative(y(x), x))
+      Eq(s, y(x))
+
 * `lie_solve(ode, y)` integrates second and third order ODEs by the canonical form of their
   symmetry class (Schwarz ch. 7); `integrate_ode` uses it for algebras that are not
   solvable (sl(2), sl(3)) and when the generators fail.
