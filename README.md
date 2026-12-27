@@ -560,6 +560,21 @@ What it does:
       >>> print(found.solutions, found.substitution)
       (x,) Eq(u(x), Derivative(y(x), x) - y(x)/x)
 
+  Also for a second-order ODE with arbitrary functions that is not linear: if no general
+  solution is found, the equation of first order that remains, in u(x) or in u(s) with s in
+  `variable`, or in y with C1 for an exact ODE. x, y and y' are taken as positive where a
+  root is taken:
+
+      >>> f, g = Function("f"), Function("g")
+      >>> (found,) = integrate_ode(second - f(y / x) / x, y, x, partial=True)
+      >>> print(found.equation, found.variable, found.substitution, sep="\n")
+      Eq(Derivative(u(s), s), f(s)/(-s + u(s)))
+      Eq(s, y(x)/x)
+      Eq(u(s), Derivative(y(x), x))
+      >>> (found,) = integrate_ode(second + f(x) * first + diff(f(x), x) * y + y * first, y, x, partial=True)
+      >>> print(found.equation)
+      Eq(f(x)*y(x) + y(x)**2/2 + Derivative(y(x), x), C1)
+
 * `lie_solve(ode, y)` integrates second and third order ODEs by the canonical form of their
   symmetry class (Schwarz ch. 7); `integrate_ode` uses it for algebras that are not
   solvable (sl(2), sl(3)) and when the generators fail.

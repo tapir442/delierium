@@ -148,6 +148,7 @@ from delierium.ode_classes import (
 )
 from delierium.partial_solutions import PartialSolution, integrated, partial_solution
 from delierium.reduced_curves import reduced_solution
+from delierium.remaining_equations import reduced_once
 
 __all__ = [
     "OrderReduction",
@@ -1300,14 +1301,26 @@ def integrate_ode(
     general solution, or without known solutions the equation integrated once
     by an integrating factor; that search as usual if neither is found or only
     an equation of first order would remain. Not with generators (ValueError).
+    For a second-order ODE with arbitrary functions that is not linear and
+    not solved: the first-order equation that remains (_remaining).
 
     >>> f = Function("f")(x)
     >>> (found,) = integrate_ode(y.diff(x, 3) + f * (x * y.diff(x) - y), y, x, partial=True)
     >>> found.solutions
     (x,)
+    >>> f, g = Function("f"), Function("g")
+    >>> (found,) = integrate_ode(y.diff(x, 2) - f(y) * g(y.diff(x)), y, x, partial=True)
+    >>> print(found.equation, found.variable)
+    Eq(Derivative(u(s), s), f(s)*g(u(s))/u(s)) Eq(s, y(x))
     """
     if partial and (known := _partial(ode, dependent, independent, generators)):
         return known
+    if partial and _with_arbitrary_functions(ode, dependent, independent):
+        return (
+            _transformed(ode, dependent, independent)
+            or _remaining(ode, dependent, independent)
+            or _by_symmetries(ode, dependent, independent, None, timeout)
+        )
     return _general_solution(ode, dependent, independent, generators, timeout)
 
 
@@ -1326,21 +1339,57 @@ def _general_solution(
         or _first_order_by_inherited(ode, dependent, independent)
     ):
         return first_order
-    if generators is None and (
-        transformed := _constant_arguments(ode, dependent, independent)
+    if generators is None and (transformed := _transformed(ode, dependent, independent)):
+        return transformed
+    return _by_symmetries(ode, dependent, independent, generators, timeout)
+
+
+def _transformed(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """An ODE of order >= 2 by the methods that need no symmetries, [] if none
+    of them solves it.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _transformed(y.diff(x, 2) - y.diff(x), y, x)
+    [Eq(y(x), C1 + C2*exp(x))]
+    """
+    return (
+        _constant_arguments(ode, dependent, independent)
         or _linear(ode, dependent, independent)
         or _second_order_by_emden_fowler(ode, dependent, independent)
         or _by_square(ode, dependent, independent)
         or _by_exchange(ode, dependent, independent)
         or _by_first_integral(ode, dependent, independent)
         or _by_reduced_curves(ode, dependent, independent)
-    ):
-        return transformed
+    )
+
+
+def _by_symmetries(
+    ode: Expr | Eq,
+    dependent: Expr,
+    independent: Symbol,
+    generators: Sequence[Generator] | None,
+    timeout: float | None,
+) -> list[Solution]:
+    """The general solution by the generators, by default those of
+    lie_symmetries (integrate_ode).
+
+    >>> from sympy import Function, symbols
+    >>> x, y_ = symbols("x y")
+    >>> y = Function("y")(x)
+    >>> _by_symmetries(y.diff(x, 2) - y.diff(x) ** 2 / y, y, x, [(1, 0), (0, y_)], None)
+    [Eq(y(x), C2*exp(C1*x))]
+    """
     symmetries = None
     if ode_order(_equation(ode), dependent) in (2, 3):
         from delierium.symmetries import LieSymmetries  # pylint: disable=import-outside-toplevel
 
-        symmetries = LieSymmetries(_equation(ode), dependent, independent, timeout=timeout)
+        try:
+            symmetries = LieSymmetries(_equation(ode), dependent, independent, timeout=timeout)
+        except BasePolynomialError as error:
+            # an arbitrary function of x, y and y' together (PZ 2.9.4.86)
+            raise NotImplementedError("no determining equations for this ODE") from error
         if generators is None:
             # a group that is not solvable: the generators cannot integrate
             # the ODE (and may take long to find that out), the canonical form can
@@ -1680,6 +1729,72 @@ def _partial(
     if len(form[0]) - len(found.solutions) < 2:
         return []
     return [found]
+
+
+def _with_arbitrary_functions(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> bool:
+    """A second-order ODE with arbitrary functions that is not linear.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y, f = Function("y")(x), Function("f")
+    >>> rest = [f(x) * y, f(y), y**2]
+    >>> [_with_arbitrary_functions(y.diff(x, 2) - e, y, x) for e in rest]
+    [False, True, False]
+    """
+    equation = _equation(ode)
+    return (
+        ode_order(equation, dependent) == 2
+        and bool(equation.atoms(AppliedUndef) - {dependent})
+        and _linear_form(ode, dependent, independent) is None
+    )
+
+
+def _remaining(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[PartialSolution]:
+    """The first-order equation that remains of a second-order ODE with
+    arbitrary functions (remaining_equations), [] if none is found.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y, f, g = Function("y")(x), Function("f"), Function("g")
+    >>> first, second = y.diff(x), y.diff(x, 2)
+    >>> (found,) = _remaining(second - f(x) * g(first), y, x)
+    >>> print(found.equation, found.substitution)
+    Eq(Derivative(u(x), x), f(x)*g(u(x))) Eq(u(x), Derivative(y(x), x))
+    >>> (found,) = _remaining(second - f(y / x) / x, y, x)
+    >>> print(found.equation, found.variable)
+    Eq(Derivative(u(s), s), f(s)/(-s + u(s))) Eq(s, y(x)/x)
+    """
+    equation = _equation(ode)
+    w, jets = _jets(equation, dependent, independent)
+    names = _fresh(equation, ["s", "u", "C1"])
+    s, u, r = Dummy("s"), Dummy("u"), Dummy("r")
+    found = reduced_once(
+        jets, (independent, w[0], w[1], w[2]), (s, u, r), lambda f, t: _quadrature(f, t, t)
+    )
+    if found is None:
+        return []
+
+    def in_y(e: Expr) -> Expr:
+        return e.subs({w[1]: dependent.diff(independent), w[0]: dependent})
+
+    if not isinstance(found, tuple):
+        return [PartialSolution((), Eq(in_y(found), Symbol(names[2])), None)]
+    at_s, at_u, relation = found
+    same = at_s == independent
+    v = independent if same else Symbol(names[0])
+    new = Function(names[1])(v)  # pylint: disable=not-callable
+    rest = (r - relation).expand()
+    explicit = not rest.has(r)
+    left, right = (r, r - relation) if explicit else (relation, S.Zero)
+    back = {u: new, s: v, r: new.diff(v)}
+    return [
+        PartialSolution(
+            (),
+            Eq(left.subs(back), right.subs(back)),
+            Eq(new, in_y(at_u)),
+            None if same else Eq(v, in_y(at_s)),
+        )
+    ]
 
 
 def _linear(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:

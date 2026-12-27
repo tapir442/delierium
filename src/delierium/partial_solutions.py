@@ -59,16 +59,24 @@ type Quadrature = Callable[[Expr, Symbol], Expr]
 
 @dataclass(frozen=True)
 class PartialSolution:
-    """What is known of a linear ODE L y = R whose general solution is not
-    found: linearly independent solutions of L y = 0, the equation that
-    remains, of lower order in a new function u, and u in terms of y. Each
-    solution of the equation gives solutions y of the substitution. Without
-    known solutions (integrating factors only) the equation is one in y with
-    constants C1, ... on the right side, and the substitution None."""
+    """What is known of an ODE whose general solution is not found.
+
+    Linear, L y = R: linearly independent solutions of L y = 0, the equation
+    that remains, of lower order in a new function u, and u in terms of y.
+    Each solution of the equation gives solutions y of the substitution.
+    Without known solutions (integrating factors only) the equation is one in
+    y with constants C1, ... on the right side, and the substitution None.
+
+    Not linear, second order with arbitrary functions
+    (delierium.remaining_equations): no solutions, and an equation of first
+    order, in y with C1 (substitution None) or in u(x), or in u(s) with s in
+    variable, s in terms of x and y. The substitution is then a first-order
+    equation for y."""
 
     solutions: tuple[Expr, ...]
     equation: Eq
     substitution: Eq | None
+    variable: Eq | None = None
 
 
 def _applied(a: Sequence[Expr], f: Expr, x: Symbol) -> Expr:

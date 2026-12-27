@@ -27,6 +27,7 @@ from sympy import (
     Function,
     Integral,
     Pow,
+    Rational,
     S,
     Symbol,
     cos,
@@ -62,6 +63,8 @@ from delierium.kernel_factors import _vanishes
 
 # simplify is slow on larger expressions
 _SIMPLIFY_OPS = 150
+# expand and powsimp may not end on larger ones (PZ 2.9.1.16)
+_EXPAND_OPS = 60
 
 type Jet = tuple[Symbol, Symbol, Symbol, Symbol]
 type Pair = tuple[Expr, Expr]
@@ -223,6 +226,54 @@ def _free(K: Expr, variables: Sequence[Symbol]) -> Expr | None:
     return K
 
 
+def _is_function_of(K: Expr, pair: Pair, jet: Jet) -> bool:
+    """K(x, y, y') depends on s and z only: the Jacobian determinant of K, s,
+    z vanishes numerically. Fast, and no simplification that may not end.
+
+    >>> from sympy import Function, symbols
+    >>> x, y, p, q = symbols("x y p q", positive=True)
+    >>> f = Function("f")
+    >>> [_is_function_of(f(y / x) * K, (y / x, p), (x, y, p, q)) for K in (p, x)]
+    [True, False]
+    """
+    s, z = pair
+    a, b, c = ([e.diff(v) for v in jet[:3]] for e in (K, s, z))
+    terms = [
+        sign * a[i] * b[j] * c[k]
+        for i, j, k, sign in (
+            (0, 1, 2, 1),
+            (1, 2, 0, 1),
+            (2, 0, 1, 1),
+            (0, 2, 1, -1),
+            (1, 0, 2, -1),
+            (2, 1, 0, -1),
+        )
+    ]
+    return _vanishes(_concrete([t for t in terms if t != 0]))
+
+
+def _concrete(terms: list[Expr]) -> list[Expr]:
+    """The terms with the same polynomial for all occurrences of an arbitrary
+    function, also in integrals and derivatives.
+
+    >>> from sympy import Function, Integral, symbols
+    >>> x, r = symbols("x r", positive=True)
+    >>> f = Function("f")
+    >>> _concrete([f(x), -Integral(f(r), (r, x)).diff(x)]) == _concrete([f(x), -f(x)])
+    True
+    """
+    names = sorted({f.func for e in terms for f in e.atoms(AppliedUndef)}, key=str)
+    number = {f: k for k, f in enumerate(names)}
+
+    def value(f: Expr) -> Expr:
+        n = 5 * number[f.func]
+        return Rational(n + 17, 23) + Add(
+            *(Rational(n + 3 * k + 7, 19) * u + u**2 / (n + k + 3) for k, u in enumerate(f.args))
+        )
+
+    return [e.replace(lambda f: isinstance(f, AppliedUndef), value).doit() for e in terms]
+
+
 def _in_pair(e: Expr, pair: Pair, names: tuple[Symbol, Symbol], jet: Jet) -> Expr | None:
     """e(x, y, y') as a function of s and z, None if it is none.
 
@@ -233,6 +284,8 @@ def _in_pair(e: Expr, pair: Pair, names: tuple[Symbol, Symbol], jet: Jet) -> Exp
     z/s
     """
     x, y, p, _ = jet
+    if not _is_function_of(e, pair, jet):
+        return None
     marked = _marked(e, pair, names)
     equations = [pair[0] - names[0], pair[1] - names[1]]
     for unknowns in ((y, p), (x, p), (x, y)):
@@ -307,7 +360,8 @@ def _integrated(
         a, b = linear
         factor = exp(integral(a, t))
         return shown(factor) * (constant + integral(_powers(b / factor), t))
-    for form in dict.fromkeys((K, _powers(expand(K)))):
+    forms = (K, _powers(expand(K))) if K.count_ops() < _EXPAND_OPS else (K,)
+    for form in dict.fromkeys(forms):
         along = _along(form, names, constant, integral, relation=True)
         if along is not None:
             return shown(along)

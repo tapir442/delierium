@@ -202,16 +202,20 @@ def _eliminated(equations: Sequence[Expr], unknowns: Sequence[Symbol]) -> dict[S
 
 
 def _marked(E: Expr, new: Pair, names: tuple[Symbol, Symbol]) -> Expr:
-    """E with the names of the coordinates as arguments of its functions.
+    """E with the names of the coordinates as arguments of its functions;
+    derivatives stay (d f(s)/dx would be 0).
 
     >>> from sympy import Function, symbols
     >>> x, w, p, s, t = symbols("x w p s t")
     >>> f = Function("f")
     >>> _marked(f(x * p) - w * f(p), (p, x * p), (s, t))
     -w*f(s) + f(t)
+    >>> _marked(f(x).diff(x) + f(x), (x, p), (s, t))
+    f(s) + Derivative(f(x), x)
     """
     name = dict(zip(new, names, strict=True))
-    return E.xreplace({f: f.func(*(name.get(a, a) for a in f.args)) for f in E.atoms(AppliedUndef)})
+    functions = {f: f.func(*(name.get(a, a) for a in f.args)) for f in E.atoms(AppliedUndef)}
+    return E.xreplace({**functions, **{d: d for d in E.atoms(Derivative)}})
 
 
 def _surface(
