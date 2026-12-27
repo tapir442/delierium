@@ -1,0 +1,164 @@
+"""Nonlinear ODEs of order 3 and 4 reduced by one order (#276,
+Polyanin-Zaitsev 3.2-3.5, 4.2)."""
+
+import random
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+from sympy import (
+    Add,
+    Derivative,
+    Dummy,
+    Eq,
+    Expr,
+    Function,
+    N,
+    Rational,
+    S,
+    ode_order,
+    symbols,
+)
+
+from delierium import ParametricSolution, PartialSolution, integrate_ode
+from delierium.integration import _by_lower_order, _lowered
+from delierium.reduced_curves import _concrete
+from tests.polyanin_zaitsev import equations, x, y
+from tests.test_integration import constants, residual
+
+BY_NUMBER = {e.number: e for e in equations()}
+LOWERED = (Path(__file__).parent / "polyanin_zaitsev" / "lowered.txt").read_text().split()
+QUICK = {"3.5.1.8", "3.5.1.15", "4.2.6.1", "4.2.6.23"}
+
+
+def in_jet_variables(ode: Expr, found: PartialSolution) -> tuple[Expr, Expr, list[Dummy]]:
+    """The ODE and found.equation in x, y, ..., y^(n), arbitrary functions
+    replaced by the same polynomials in both."""
+    n = ode_order(ode, y)
+    jet = [Dummy(f"y{k}", positive=True) for k in range(n + 1)]
+
+    def in_jet(e: Expr) -> Expr:
+        for k in range(n, 0, -1):
+            e = e.subs(y.diff(x, k), jet[k])
+        return e.subs(y, jet[0])
+
+    def total(e: Expr) -> Expr:
+        return e.diff(x) + sum(e.diff(jet[k]) * jet[k + 1] for k in range(n))
+
+    new = found.substitution.lhs
+    (s,) = new.args
+    at_s = x if found.variable is None else in_jet(found.variable.rhs)
+    values = [in_jet(found.substitution.rhs)]
+    for _ in range(n - 1):
+        values.append(total(values[-1]) / total(at_s))
+    reduced = found.equation.lhs - found.equation.rhs
+    for k in range(n - 1, 0, -1):
+        reduced = reduced.subs(new.diff(s, k), values[k])
+    reduced = reduced.subs(new, values[0])
+    if s != x:
+        reduced = reduced.subs(s, at_s)
+    equation, reduced = _concrete([in_jet(ode).doit(), reduced.doit()])
+    return equation, reduced, jet
+
+
+def vanishes_at(equation: Expr, reduced: Expr, top: Dummy) -> bool | None:
+    """reduced = 0 where equation = 0, both in top = y^(n) only; None if a
+    value is not real or not finite. For F(...) = 0, not linear in top: both
+    are equal at some top."""
+    slope = equation.diff(top)
+    if slope == 0:
+        return None
+    if slope.has(top):
+        value: Expr = Rational(7, 5)
+        terms = [reduced.subs(top, value), -equation.subs(top, value)]
+    else:
+        value = -equation.subs(top, 0) / slope
+        terms = [t.subs(top, value) for t in Add.make_args(reduced)]
+    terms = [N(t, 30) for t in terms]
+    if any(t.has(S.NaN, S.ComplexInfinity) or t.free_symbols for t in terms):
+        return None
+    if any(abs(t.as_real_imag()[1]) > 1e-20 for t in terms):
+        # u is taken as positive where roots are combined
+        return None
+    return bool(abs(sum(terms)) <= 1e-12 * sum(abs(t) for t in terms))
+
+
+def remains_true(ode: Expr, found: PartialSolution) -> bool:
+    """found.equation holds on the solutions of the ODE, at three random
+    points."""
+    equation, reduced, jet = in_jet_variables(ode, found)
+    rng = random.Random(3)
+    variables = sorted((equation.free_symbols | reduced.free_symbols) - {jet[-1]}, key=str)
+    checked = []
+    for _ in range(30):
+        point = {v: Rational(rng.randint(31, 169), 100) for v in variables}
+        # x y' - 3 y > 0 at some points
+        point[jet[1]] = point.get(jet[1], S.One) * rng.choice((1, 6))
+        checked.append(vanishes_at(equation.subs(point), reduced.subs(point), jet[-1]))
+        if checked[-1] is False or checked.count(True) == 3:
+            break
+    return checked.count(True) == 3
+
+
+@pytest.mark.parametrize(
+    "number", [n if n in QUICK else pytest.param(n, marks=pytest.mark.slow) for n in LOWERED]
+)
+def test_handbook(number):
+    ode = BY_NUMBER[number].parsed()
+    (found,) = _lowered(ode, y, x)
+    n = ode_order(ode, y)
+    assert ode_order(found.equation.lhs - found.equation.rhs, found.substitution.lhs) == n - 1
+    assert not found.equation.has(y)
+    assert remains_true(ode, found)
+
+
+def test_wrong_equation_is_rejected():
+    ode = BY_NUMBER["4.2.6.1"].parsed()
+    (found,) = _lowered(ode, y, x)
+    wrong = Eq(found.equation.lhs + found.substitution.lhs / 50, 0)
+    assert remains_true(ode, found)
+    assert not remains_true(ode, replace(found, equation=wrong))
+
+
+@pytest.mark.parametrize(
+    "number",
+    [
+        # y does not occur, x does not occur, y'/y as the new function
+        "3.2.4.3",
+        "3.2.4.139",
+        "3.4.1.57",
+        # integrate does not end on the last quadrature
+        "3.3.1.2",
+    ],
+)
+def test_solved_by_lower_order(number):
+    ode = BY_NUMBER[number].parsed()
+    solutions = _by_lower_order(ode, y, x)
+    assert solutions
+    for solution in solutions:
+        assert len(constants(solution)) == 3
+        assert residual(ode, solution, 3)
+
+
+def test_partial_solves_where_it_can():
+    solutions = integrate_ode(BY_NUMBER["3.3.2.18"].parsed(), y, x, partial=True)
+    assert all(isinstance(s, ParametricSolution) for s in solutions)
+    (found,) = integrate_ode(BY_NUMBER["4.2.6.23"].parsed(), y, x, partial=True)
+    assert isinstance(found, PartialSolution)
+
+
+def test_names_of_the_ode_are_kept():
+    s, u = symbols("s u")
+    ode = y.diff(x, 3) - s * y**u
+    (found,) = _lowered(ode, y, x)
+    assert found.variable.lhs != s
+    assert {s, u} <= found.equation.free_symbols
+
+
+def test_no_reduction():
+    F = Function("F")
+    assert _lowered(y.diff(x, 3) - F(x, y), y, x) == []
+    assert _by_lower_order(y.diff(x, 3) - F(x, y), y, x) == []
+    # linear, or of order 2: other methods
+    assert _lowered(y.diff(x, 3) - y, y, x) == []
+    assert _lowered(y.diff(x, 2) - y**2, y, x) == []
