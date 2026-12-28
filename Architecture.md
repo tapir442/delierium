@@ -52,7 +52,7 @@ determining system, read without solving it. The functions below run for every e
 **Functions:** `determining_system`, `overdetermined_system_ode/odes/pde/pdes`,
 `_ring_determining_equations`, `_JetSpace`, `_jet_coefficients`
 
-Prolongation pr X in one sparse polynomial ring of jet coordinates, only the components eta_J
+Prolongation pr X in one sparse polynomial ring of jet coordinates, only the components eta<sub>J</sub>
 of the derivatives in the equation (and those they are computed from); on N = 0 by
 substitution or pseudo-remainder in the highest derivative; coefficients by jet monomials
 
@@ -124,7 +124,7 @@ Coefficients as elements of one rational function field (python-flint gcd); exac
 **Modules:** `janet_basis.py`  
 **Functions:** `JanetBasis.rank`, `type`, `janet_type`, `parametric_derivatives`
 
-Dimension = number of parametric derivatives; Schwarz's Janet type J(r)_{n,k}
+Dimension = number of parametric derivatives; Schwarz's Janet type J(r)<sub>n,k</sub>
 
 ### Lie algebra
 
@@ -235,13 +235,13 @@ timeout 10 s)
 *First order*
 
 * Riccati y' = P y² + Q y + R: particular solution k b, else -Q/P - k b, from an ansatz (terms
-  of the coefficients), then y = y0 + 1/v, two quadratures.
-* Abel equations of the first kind y' = f3 y³ + … and second kind (y + g) y' = f2 y² + f1
-  y + f0: linear changes of y and x to the canonical forms z' = z³ + Φ(ξ), w w' − w = Φ(ξ);
+  of the coefficients), then y = y₀ + 1/v, two quadratures.
+* Abel equations of the first kind y' = f₃ y³ + … and second kind (y + g) y' = f₂ y² + f₁
+  y + f₀: linear changes of y and x to the canonical forms z' = z³ + Φ(ξ), w w' − w = Φ(ξ);
   solved when Φ is constant (separable) or, second kind, linear in ξ (homogeneous); the tests
   need no quadrature.
-* Otherwise, second kind z z′ = F1 z + c, c constant: u = z − G, G = ∫F1, gives
-  dx/du = (u + G(x))/c, and for G = c1 e^(kx) + c0 + c₋₁ e^(−kx) (also cosh, sin) v = e^(kx)
+* Otherwise, second kind z z′ = F₁ z + c, c constant: u = z − G, G = ∫F₁, gives
+  dx/du = (u + G(x))/c, and for G = c₁ e^(kx) + c₀ + c₋₁ e^(−kx) (also cosh, sin) v = e^(kx)
   solves a Riccati equation in u, linearized to U″ − Q U′ + P R U = 0 and solved as below
   (Hermite type).
 * Then, second kind with ξ(x) invertible: Φ(ξ), also Φ(ξ − β) for the free constant of ξ (β
@@ -254,9 +254,9 @@ timeout 10 s)
   * the first mapped-back curve that satisfies the ODE is returned.
 * First kind without a constant invariant: a particular solution r = k b (b from the
   coefficients, k a common root of the residual) and y = r + 1/w give the second kind w
-  w′ = −G1 w² − G2 w − f3, solved as above.
+  w′ = −G₁ w² − G₂ w − f₃, solved as above.
 * Last, y' = M/N with an integrating factor μ(z) of M dx − N dy, z one of x, y, x ∓ y, x² ∓
-  y², x y, y/x ((P_y − Q_x)/(Q z_x − P z_y) a function of z): the potential F = C1, integrated
+  y², x y, y/x ((P<sub>y</sub> − Q<sub>x</sub>)/(Q z<sub>x</sub> − P z<sub>y</sub>) a function of z): the potential F = C₁, integrated
   in z at fixed y (x = u + y, …: exp(a/(x − y)) only integrates in u), else in x.
 * Then, M and N polynomials of degree ≤ 3: x as a function of t = y or of an invariant line
   t = y − k x − c (M − k N vanishes on it; k, c by `solve`), solved the same way once
@@ -277,9 +277,9 @@ timeout 10 s)
 
 * Linear y'' + P y' + Q y = R (second order, first): w = y'/y gives the Riccati equation
   w' = −w² − P w − Q;
-  * its particular solution w0, first `kernel_particular` (w free of a function K in the
+  * its particular solution w₀, first `kernel_particular` (w free of a function K in the
     coefficients, f(x), sin(x)ⁿ, xⁿ: the coefficients of each power of K vanish on their own,
-    w = −Q_j/P_j), else (R = 0) the ansatz, gives y1 = exp∫w0, reduction of order y2 = y1
+    w = −Q<sub>j</sub>/P<sub>j</sub>), else (R = 0) the ansatz, gives y₁ = exp∫w₀, reduction of order y₂ = y₁
     ∫E/y1² with E = exp(−∫P), variation of parameters for R (also with the special functions
     below);
   * without such a particular solution a left factor free of K (`kernel_left_factor`), then
@@ -301,13 +301,13 @@ timeout 10 s)
   multiples of u expanded): the new independent variable t = sin u, cos u, tan u cot u, sin² u
   (sinh u, cosh u, tanh u, coth u, sinh² u, e^u, e^(2u)), each that makes the coefficients
   (g″ + P g′)/g′², Q/g′², R/g′² rational in t, solved as above in t until one succeeds.
-* Last (R = 0): I = A + B1 e^(lx) + B2 e^(−lx) (A + B cos 2cx, sin, cosh) gives Mathieu's
+* Last (R = 0): I = A + B₁ e^(lx) + B₂ e^(−lx) (A + B cos 2cx, sin, cosh) gives Mathieu's
   equation, y in `mathieuc`, `mathieus` (no numeric values in mpmath; the residual vanishes
   symbolically).
 
 *Linear, order n > 2*
 
-* Order n > 2: constant coefficients or Euler's equation (a_k = c_k/x^(n−k)): the roots of the
+* Order n > 2: constant coefficients or Euler's equation (a<sub>k</sub> = c<sub>k</sub>/x^(n−k)): the roots of the
   characteristic (indicial) polynomial give the basis x^j e^(rx) (x^r log(x)^j)
   (`characteristic_basis`), returned directly for R = 0, else their y′/y as known solutions
   below.
@@ -316,16 +316,16 @@ timeout 10 s)
   L = Q M; then Q u = R and M y = u, or the same for the adjoint (`kernel_left_factor`, Q free
   of K; order 2 too).
 * Then products of 2 (order 3) or 3 (order 4) solutions of u″ + b₁u′ + b₀u = 0
-  (`symmetric_power`, R = 0), and P(θ)y + xᵐQ(θ)y = r, θ = x d/dx, r a sum of powers: ₚF_q at
+  (`symmetric_power`, R = 0), and P(θ)y + xᵐQ(θ)y = r, θ = x d/dx, r a sum of powers: ₚF<sub>q</sub> at
   each root of P (`hypergeometric_solutions`; x^c exp(k x^h) where the roots are c, c + h, …;
   None where two roots differ by a multiple of m, logarithms).
-* Otherwise an exponential solution y1 = exp∫k b (b from the coefficients, k a common root of
-  the residual's coefficients), y = y1 u gives a linear equation of order n − 1 in u',
+* Otherwise an exponential solution y₁ = exp∫k b (b from the coefficients, k a common root of
+  the residual's coefficients), y = y₁ u gives a linear equation of order n − 1 in u',
   recursively down to order 2 (Riccati) or 1 (quadrature);
-  * if the reduced equation is not solved, each further exponential solution y2 gives the
-    reduced equation's particular solution d′/d + d (d = w2 − w, in its Riccati variable), and
+  * if the reduced equation is not solved, each further exponential solution y₂ gives the
+    reduced equation's particular solution d′/d + d (d = w₂ − w, in its Riccati variable), and
     without any exponential solution a polynomial of degree ≤ 3 (`polynomial_solution`,
-    coefficients from the ODE at random points) is tried as y1.
+    coefficients from the ODE at random points) is tried as y₁.
 
 *Nonlinear, order ≥ 2*
 
@@ -335,7 +335,7 @@ timeout 10 s)
 * Then exact ODEs (after the exchange x ↔ y): the numerator of the ODE as a total derivative D
   F (`first_integral`: linear in its highest derivative y^(m), G = ∫A dy^(m−1) of its
   coefficient A, the rest of lower order continues, order 0 a function of x), F = K solved by
-  `integrate_ode`, K renamed C1
+  `integrate_ode`, K renamed C₁
 
 ### First-order ODEs with arbitrary functions of x and y
 
@@ -360,11 +360,11 @@ timeout 10 s)
 * Two functions s, t of x, y, p = y', arguments of the arbitrary functions, as coordinates on
   E = 0 (`_surface`);
   * on a solution dy = p dx, thus ds/dt = K(s, t), solved by the forms of `function_arguments`
-    (`_along`), or t = C1;
-  * where ∫ds/A(s) = ∫B(t) dt + C1 is not solved for s, a `ParametricSolution` with both
+    (`_along`), or t = C₁;
+  * where ∫ds/A(s) = ∫B(t) dt + C₁ is not solved for s, a `ParametricSolution` with both
     parameters and this `relation`.
 * s and t both constant on the solutions (contact bracket 0, `_in_involution`): F(s, t) = 0
-  with s = C1 and y' eliminated.
+  with s = C₁ and y' eliminated.
 * y'² ± y² by the first integrals of y'' ± y = 0 (`_framed`), sqrt(y'² + 1) by polar
   coordinates (`_polar`).
 * `_surface` checks the coordinates on E = 0 at random points.
@@ -377,8 +377,8 @@ timeout 10 s)
 **Issues:** #276
 
 * y''' from du/dx = 0 for an argument u; d/dx of the ODE vanishes there (`_constant_on`).
-* Three arguments: y', y'' eliminated from u = C1, v = C2 (`_eliminated`);
-  * else three-parameter curves (`_families`) from y''' = …, from u = C1, or from y''
+* Three arguments: y', y'' eliminated from u = C₁, v = C₂ (`_eliminated`);
+  * else three-parameter curves (`_families`) from y''' = …, from u = C₁, or from y''
     eliminated between u and v, by `integrate_ode`;
   * the ODE on them is the relation between the constants (`_on_curves`), solved for a
     constant or put into the solution (`_solved`).
@@ -391,7 +391,7 @@ timeout 10 s)
 **Issues:** #276
 
 * Coordinates s(x, y), z(x, y, y') with dz/ds = K(s, z) (`_in_pair`), from the arguments,
-  bases of powers, y' with a factor (`_absorbing`) and (du/dx)²/(c u_y) for a term c f(u)
+  bases of powers, y' with a factor (`_absorbing`) and (du/dx)²/(c u<sub>y</sub>) for a term c f(u)
   (`_squares`, the autonomous case);
   * z(s) or s(z) by `contact_curves._along` (`_first`), then x or y along the solution
     (`_second`; both roots where z is quadratic in y', `_slopes`).
@@ -421,7 +421,7 @@ timeout 10 s)
 **Issues:** #276
 
 * After `_transformed` (all methods without symmetries) and before the symmetries:
-  `exact_integral` (F(x, y, y') = C1, factors m(y), x m(y)), else `remaining_equation`: the
+  `exact_integral` (F(x, y, y') = C₁, factors m(y), x m(y)), else `remaining_equation`: the
   pairs s, z of `reduced_curves` and some more (`_pairs`), each tested numerically first
   (`_is_function_of`: the Jacobian determinant of dz/ds, s, z vanishes, arbitrary functions
   replaced by polynomials in `_concrete`), only then expressed in s and z (`_expressed`) and
@@ -452,11 +452,11 @@ timeout 10 s)
 **Input:** E(x, y, …, y^(n)) = 0, not linear  
 **Issues:** #276
 
-* `first_integrals`: for monomials m(y, y′, …) Euler's operator on h(x) m E is Σ h^(j) c_j;
-  * a rank test of the c_j at random points (mpmath, SVD) tells whether h ≠ 0 exists, h from
+* `first_integrals`: for monomials m(y, y′, …) Euler's operator on h(x) m E is Σ h^(j) c<sub>j</sub>;
+  * a rank test of the c<sub>j</sub> at random points (mpmath, SVD) tells whether h ≠ 0 exists, h from
     the coefficient of least order (h = 1, exp∫k, constant coefficients or Euler's type), F by
     integration in y^(n−1), …, x, D F = μ E checked at random points.
-* `_integral_chain` repeats this with F = C1, …; a second first integral is freed of y^(n−1)
+* `_integral_chain` repeats this with F = C₁, …; a second first integral is freed of y^(n−1)
   by the first (`eliminated`).
 * The equations left are tried without symmetries, lowest order first, unevaluated integrals
   as arbitrary functions of x (`named_integrals`); before the symmetry search, after
@@ -471,9 +471,9 @@ timeout 10 s)
 
 * `linear_in_power`: k from the coefficients of y^(n) and y′ y^(n−1), the linear equation from
   its values at w = 1, checked at random points.
-* `schwarzian_form`: R = f(x) y′² + g(y) y′⁴: u″ + f u/4 = 0, w″ = g w/4, w1(y)/w2(y) a linear
-  fractional function of u1/u2; R = f(x) y′² + g(x) y′^(5/2)/y: v = y/√y′ solves v″ + f
-  v/4 = −g/4, y = 1/(C3 − ∫dx/v²); R = f(y) y′⁴ + g(y) y′^(7/2)/x the same for x(y).
+* `schwarzian_form`: R = f(x) y′² + g(y) y′⁴: u″ + f u/4 = 0, w″ = g w/4, w₁(y)/w₂(y) a linear
+  fractional function of u₁/u₂; R = f(x) y′² + g(x) y′^(5/2)/y: v = y/√y′ solves v″ + f
+  v/4 = −g/4, y = 1/(C₃ − ∫dx/v²); R = f(y) y′⁴ + g(y) y′^(7/2)/x the same for x(y).
 * The linear equations by `_linear`, in `_transformed`; ∫dx/v² stays unevaluated unless v is
   rational.
 * `partial=True`: the linear equations (`PartialSolution.second` for the one in y).
@@ -504,8 +504,8 @@ for groups that are not solvable or when the generators fail
 **Input:** one generator  
 **Issues:** #42
 
-Characteristic system by quadratures, else `dsolve` (fast hints); parameter z_k preferably one
-whose xi depends on z_k alone, parameters aside
+Characteristic system by quadratures, else `dsolve` (fast hints); parameter z<sub>k</sub> preferably one
+whose xi depends on z<sub>k</sub> alone, parameters aside
 
 ### Similarity reduction
 
@@ -614,8 +614,8 @@ immutable `_System`s; `normal_form=False` skips the Groebner normal form
   * `linearizing_system`: the conditions on phi, psi and the Laguerre-Forsyth coefficients,
     split by `differential_thomas_decomposition` (Test II); arbitrary functions as a lower
     block of the ranking;
-  * `generators_by_linearization`: all 8 generators of y'' = F from a commuting pair X2 = rho
-    X1 among the found ones (t = rho, X1(u) = 1, u'' = f(t)), called by
+  * `generators_by_linearization`: all 8 generators of y'' = F from a commuting pair X₂ = rho
+    X₁ among the found ones (t = rho, X₁(u) = 1, u'' = f(t)), called by
     `LieSymmetries.generators` when fewer than 8 are found
 
 ### Branches of an ODE
@@ -648,7 +648,7 @@ needs it; many cite the catalogue entry or issue that forced it.
   None: infinitesimals or numerator with `Derivative`, `Subs` or arbitrary functions, or not
   polynomial in the jet coordinates
 * `_on_lower_derivative`: Equation not solvable for its highest derivative but linear in a
-  lower one: u_t + F(u_xx) = 0 (#84)
+  lower one: u<sub>t</sub> + F(u<sub>xx</sub>) = 0 (#84)
 * `_algebraic_in_highest_derivative`: One square root of the highest derivative: Kamke 1.558
   (#5)
 * `_power_generators`: Powers of jet variables with symbolic exponent: Kamke 6.57, y'' = a (x
@@ -701,7 +701,7 @@ needs it; many cite the catalogue entry or issue that forced it.
   independent over the constants, by one random combination of the components at each random
   point
 * `_characteristic_exponentials`: Constant-coefficient equations in several variables:
-  exp(x + t) for F_tt = F_xx
+  exp(x + t) for F<sub>tt</sub> = F<sub>xx</sub>
 * `_common_powers`, `_common_exponentials`: Symbolic exponents that SymPy merges: B^2 B^(c/a),
   exp(a x)
 * `_sines`: sin(n t), cos(n t) expanded so sin and cos split independently
@@ -764,8 +764,8 @@ In `riccati.py`:
 
 In `canonical_forms.py`:
 
-* `_s31_j37`, `_s34_j37`, alternatives in `_s31`, `_s33`, `_s34`, `_tidy`: Janet types J3,7 vs
-  J3,6; corrected formulas where Schwarz's book has errata; local simplification
+* `_s31_j37`, `_s34_j37`, alternatives in `_s31`, `_s33`, `_s34`, `_tidy`: Janet types J<sub>3,7</sub> vs
+  J<sub>3,6</sub>; corrected formulas where Schwarz's book has errata; local simplification
 
 The split is not always by function: `JanetBasis` itself carries assumption bookkeeping
 (`LHDP._assume`) on every division, which only matters for equations with parameters or
