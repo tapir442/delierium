@@ -15,7 +15,8 @@ without a SymPy form (Jacobi and Weierstrass functions, operators). Errata of
 the book are listed in errata.txt; verified.txt: the equations that
 integrate_ode solves, partial.txt: those of section 2.9 reduced to an equation
 of first order (partial=True), lowered.txt: those of order 3 and 4 reduced by one
-order (partial=True).
+order (partial=True), integrated.txt: those of order 3 and 4 with first
+integrals.
 """
 
 from dataclasses import dataclass

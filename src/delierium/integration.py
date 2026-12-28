@@ -110,6 +110,7 @@ from sympy.polys.polyerrors import BasePolynomialError
 from delierium.canonical_forms import canonical_form
 from delierium.constant_arguments import constant_solution
 from delierium.contact_curves import contact_solution
+from delierium.first_integrals import eliminated, first_integrals, named_integrals
 from delierium.function_arguments import argument_solution
 from delierium.helpers import (
     NUMERIC_TOLERANCE,
@@ -126,6 +127,7 @@ from delierium.hyperexponential import (
     rational_integral,
 )
 from delierium.invariants import FAST_HINTS, canonical_coordinates
+from delierium.kernel_factors import _vanishes
 from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField
 from delierium.named_functions import Known, with_arbitrary, with_known
 from delierium.ode_classes import (
@@ -151,7 +153,7 @@ from delierium.ode_classes import (
 )
 from delierium.order_reductions import Reduction, reductions, solution_back
 from delierium.partial_solutions import PartialSolution, integrated, partial_solution
-from delierium.reduced_curves import reduced_solution
+from delierium.reduced_curves import _concrete, reduced_solution
 from delierium.remaining_equations import reduced_once
 
 __all__ = [
@@ -1313,7 +1315,9 @@ def integrate_ode(
     For a second-order ODE with arbitrary functions that is not linear and
     not solved: the first-order equation that remains (_remaining). For a
     nonlinear ODE of order three or more that is not solved without symmetries:
-    the equation of one order less that remains (_lowered), if one is found.
+    the equation of one order less that remains (_lowered), or the equation in
+    y with constants C1, ... that first integrals leave (_integral_chain) if
+    these lower the order by more or there is no other.
 
     >>> f = Function("f")(x)
     >>> (found,) = integrate_ode(y.diff(x, 3) + f * (x * y.diff(x) - y), y, x, partial=True)
@@ -1332,12 +1336,18 @@ def integrate_ode(
             or _remaining(ode, dependent, independent)
             or _by_symmetries(ode, dependent, independent, None, timeout)
         )
-    if partial and (lowered := _lowered(ode, dependent, independent)):
-        return (
-            _transformed(ode, dependent, independent)
-            or _by_lower_order(ode, dependent, independent)
-            or lowered
-        )
+    if partial and ode_order(_equation(ode), dependent) > 2:
+        chain = _integral_chain(ode, dependent, independent)
+        left = [PartialSolution((), e, None) for e in chain[-1:]]
+        # one order less in new variables, more by two or more first integrals
+        lowered = left if len(chain) > 1 else _lowered(ode, dependent, independent) or left
+        if lowered:
+            return (
+                _transformed(ode, dependent, independent)
+                or _by_lower_order(ode, dependent, independent)
+                or _by_integrating_factors(ode, dependent, independent, chain)
+                or lowered
+            )
     return _general_solution(ode, dependent, independent, generators, timeout)
 
 
@@ -1358,8 +1368,10 @@ def _general_solution(
         return first_order
     if generators is not None:
         return _by_symmetries(ode, dependent, independent, generators, timeout)
-    if solved := _transformed(ode, dependent, independent) or _by_lower_order(
-        ode, dependent, independent
+    if solved := (
+        _transformed(ode, dependent, independent)
+        or _by_lower_order(ode, dependent, independent)
+        or _by_integrating_factors(ode, dependent, independent)
     ):
         return solved
     if not _rational_powers(ode, dependent, independent):
@@ -1521,6 +1533,130 @@ def _lowered(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Parti
     ]
 
 
+def _integral_chain(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Eq]:
+    """F1(x, y, ..., y^(n-1)) = C1 for an ODE of order n >= 3 that is not
+    linear, by an integrating factor (first_integrals), F2(x, y, ..., C1) =
+    C2 for this equation or from a second first integral without y^(n-1),
+    and so on down to order 1 or as far as there is one.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y, f = Function("y")(x), Function("f")
+    >>> first, second, third = (y.diff(x, k) for k in (1, 2, 3))
+    >>> _integral_chain(y * third - first * second - f(x) * y**2, y, x)
+    [Eq(Integral(-f(_rho), (_rho, x)) + Derivative(y(x), (x, 2))/y(x), C1)]
+    >>> len(_integral_chain(y * y.diff(x, 4) - second**2 - f(x), y, x))
+    2
+    """
+    equation = _equation(ode)
+    n = ode_order(equation, dependent)
+    if n < 3 or _linear_form(ode, dependent, independent) is not None:
+        return []
+    w, jets = _jets(equation, dependent, independent)
+    names = {v: Dummy(v.name, positive=True) for v in (independent, *w)}
+    # exp(a x) is positive for a real parameter a
+    names |= {v: Dummy(v.name, real=True) for v in jets.free_symbols - set(names)}
+    constants = [Symbol(c) for c in _fresh(equation, [f"C{k}" for k in range(1, n)])]
+    values = (dependent, *(dependent.diff(independent, k) for k in range(1, len(w))))
+    back = {new: old for old, new in names.items()}
+    back |= {names[v]: value for v, value in zip(w, values, strict=True)}
+    e = jets.subs(names, simultaneous=True).doit()
+    x, jet = names[independent], [names[v] for v in w]
+    chain: list[Eq] = []
+    while len(jet) > 2:
+        integrals = [F for _, F in first_integrals(e, x, jet, lambda f, t: _quadrature(f, t, t))]
+        if not integrals:
+            break
+        integrals.sort(key=lambda F: F.count_ops())
+        jet = jet[:-1]
+        e = integrals[0] - constants[len(chain)]
+        chain.append(Eq(integrals[0].subs(back), constants[len(chain)]))
+        if len(jet) > 2:
+            lower = (eliminated(e, F, jet) for F in integrals[1:])
+            F = next((F for F in lower if F is not None), None)
+            if F is not None:
+                jet = jet[:-1]
+                e = F - constants[len(chain)]
+                chain.append(Eq(F.subs(back), constants[len(chain)]))
+    return chain
+
+
+def _by_integrating_factors(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol, chain: Sequence[Eq] | None = None
+) -> list[Solution]:
+    """An ODE of order >= 3 with first integrals (chain = _integral_chain), the
+    equation of lowest order that remains solved without a search for
+    symmetries, else the one before; [] otherwise.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> first, second, third = (y.diff(x, k) for k in (1, 2, 3))
+    >>> _by_integrating_factors(y * third - first * second - y * second, y, x)[0].lhs
+    y(x)
+    """
+    if chain is None:
+        chain = _integral_chain(ode, dependent, independent)
+    known = _equation(ode).free_symbols
+    # the methods for the lower equation have a C1 of their own
+    names = _fresh(_equation(ode), [f"K{k}" for k in range(1, len(chain) + 1)])
+    neutral = {e.rhs: Symbol(name) for e, name in zip(chain, names, strict=True)}
+    for k in range(len(chain), 0, -1):
+        lower, integrals = named_integrals(chain[k - 1].xreplace(neutral), dependent, independent)
+        try:
+            solutions = _directly_solved(lower, dependent, independent)
+        except (NotImplementedError, BasePolynomialError):
+            continue
+        if solutions:
+            own = sorted(_constants(solutions) - known, key=lambda c: int(c.name[1:]))
+            new = {c: Symbol(f"C{int(c.name[1:]) + k}") for c in own}
+            found = _renamed(solutions, new | {name: c for c, name in neutral.items()})
+            for G, integral in integrals.items():
+                found = [
+                    replace(s, x=S(s.x).replace(G, integral), y=S(s.y).replace(G, integral))
+                    if isinstance(s, ParametricSolution)
+                    else s.replace(G, integral)
+                    for s in found
+                ]
+            return found
+    return []
+
+
+def _renamed(solutions: Sequence[Solution], names: dict[Symbol, Symbol]) -> list[Solution]:
+    """The solutions with other names of their constants.
+
+    >>> from sympy import symbols
+    >>> x, C1, C2, K = symbols("x C1 C2 K")
+    >>> _renamed([Eq(x, C1 + K)], {C1: C2, K: C1})
+    [Eq(x, C1 + C2)]
+    """
+    return [
+        replace(s, x=S(s.x).xreplace(names), y=S(s.y).xreplace(names))
+        if isinstance(s, ParametricSolution)
+        else s.xreplace(names)
+        for s in solutions
+    ]
+
+
+def _directly_solved(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """The solutions by the methods that need no symmetries, [] if none solves it.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _directly_solved(y.diff(x) - y / x, y, x)
+    [Eq(-y(x)/x, C1)]
+    """
+    if ode_order(_equation(ode), dependent) == 1:
+        by_translation = _first_order_by_translation(ode, dependent, independent)
+        return by_translation or _first_order_by_class(ode, dependent, independent)
+    return (
+        _transformed(ode, dependent, independent)
+        or _by_named_functions(ode, dependent, independent)
+        or _by_lower_order(ode, dependent, independent)
+    )
+
+
 def _rational_powers(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> bool:
     """The ODE consists of powers with rational exponents, those of the
     derivatives integers: no functions like sinh y, no y**n.
@@ -1561,6 +1697,7 @@ def _transformed(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[S
         or _linear(ode, dependent, independent)
         or _second_order_by_emden_fowler(ode, dependent, independent)
         or _by_square(ode, dependent, independent)
+        or _by_power(ode, dependent, independent)
         or _by_exchange(ode, dependent, independent)
         or _by_first_integral(ode, dependent, independent)
         or _by_reduced_curves(ode, dependent, independent)
@@ -2149,6 +2286,54 @@ def _by_square(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Sol
     ]
 
 
+def _by_power(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """An ODE of order n >= 3 linear in w = y**k, k from the coefficients of
+    y^(n) and y' y^(n-1) (PZ 3.4.3.12: k = m + 1), by _linear, its solutions
+    w = R as y**k = R; [] otherwise.
+
+    >>> from sympy import Function, symbols
+    >>> x, m = symbols("x m")
+    >>> y = Function("y")(x)
+    >>> first, second, third = (y.diff(x, k) for k in (1, 2, 3))
+    >>> left = y**2 * third + 3 * m * y * first * second + m * (m - 1) * first**3
+    >>> _by_power(left - y ** (2 - m), y, x)
+    [Eq(y(x)**(m + 1), C1*x + C2*x**2/2 + C3 + x**3*(m/6 + 1/6))]
+    """
+    equation = _equation(ode)
+    n = ode_order(equation, dependent)
+    if n < 3:
+        return []
+    v, e = _jets(equation, dependent, independent)
+    lead = e.diff(v[n])
+    if lead == 0 or lead.has(*v[1:]):
+        return []
+    mixed = expand(e.subs(v[n], 0)).coeff(v[n - 1]).coeff(v[1])
+    k = simplify(1 + mixed * v[0] / (n * lead))
+    if k in (0, 1, 2) or k.has(independent, *v):
+        return []
+    w = [Dummy(f"w{j}", positive=True) for j in range(n + 1)]
+    values = [w[0] ** (1 / k)]
+    for _ in range(n):
+        values.append(Add(*(values[-1].diff(a) * b for a, b in pairwise(w))))
+    at_w = (e / lead).subs(dict(zip(v, values, strict=True)), simultaneous=True)
+    at_w = expand(at_w / values[n].diff(w[n]))
+    # a linear equation is known by its values at w = 1
+    ones = {w[0]: S.One} | dict.fromkeys(w[1:], S.Zero)
+    coefficients = [simplify(at_w.diff(a).subs(ones)) for a in w]
+    rest = simplify(at_w.subs(ones) - coefficients[0])
+    linear = Add(*(c * a for c, a in zip(coefficients, w, strict=True)), rest)
+    x = Dummy("x", positive=True)
+    if not _vanishes(_concrete([a.subs(independent, x).doit() for a in (at_w, -linear)])):
+        return []
+    W = Function(_fresh(equation, ["w"])[0])(independent)  # pylint: disable=not-callable
+    back = {w[j]: W.diff(independent, j) for j in range(1, n + 1)} | {w[0]: W}
+    return [
+        Eq(dependent**k, s.rhs)
+        for s in _linear(linear.subs(back), W, independent)
+        if isinstance(s, Eq) and s.lhs == W and not s.rhs.has(W)
+    ]
+
+
 def _exchanged(equation: Expr, dependent: Expr, independent: Symbol, X: Expr) -> Expr:
     """The equation for x = X(t) as a function of t = y: d/dx = (1/X') d/dt.
 
@@ -2225,22 +2410,9 @@ def _by_first_integral(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> 
         solutions = _general_solution(reduced, dependent, independent)
     except NotImplementedError:
         return []
-    known = equation.free_symbols
-
-    def renamed(e: Expr) -> Expr:
-        shift = {
-            c: Symbol(f"C{int(c.name[1:]) + 1}")
-            for c in e.free_symbols - known
-            if c.name[0] == "C" and c.name[1:].isdigit()
-        }
-        return e.xreplace({**shift, K: Symbol("C1")})
-
-    return [
-        replace(s, x=renamed(s.x), y=renamed(s.y))
-        if isinstance(s, ParametricSolution)
-        else Eq(renamed(s.lhs), renamed(s.rhs))
-        for s in solutions
-    ]
+    own = _constants(solutions) - equation.free_symbols
+    new = {c: Symbol(f"C{int(c.name[1:]) + 1}") for c in own}
+    return _renamed(solutions, new | {K: Symbol("C1")})
 
 
 def _second_order_by_emden_fowler(
