@@ -76,12 +76,17 @@ class PartialSolution:
     Not linear, order three or more: the same with an equation of one order
     less (delierium.order_reductions), or first integrals
     (delierium.first_integrals): an equation in y with constants, the last
-    one alone on the right side, the substitution None."""
+    one alone on the right side, the substitution None. For the Schwarzian
+    type 2 y' y^(3) - 3 y''**2 = f(x) y'**2 + g(y) y'**4 (delierium.by_linear)
+    two linear equations, equation for u1(x), u2(x) and second for w1(s),
+    w2(s), s in variable; the substitution is then the general solution in
+    terms of these, any two independent solutions of each."""
 
     solutions: tuple[Expr, ...]
     equation: Eq
     substitution: Eq | None
     variable: Eq | None = None
+    second: Eq | None = None
 
 
 def _applied(a: Sequence[Expr], f: Expr, x: Symbol) -> Expr:

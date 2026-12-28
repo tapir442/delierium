@@ -604,6 +604,16 @@ What it does:
       >>> print(found.equation, found.substitution)
       Eq(-C1*x + y(x)*Derivative(y(x), (x, 2)) - exp(x) - Derivative(y(x), x)**2, C2) None
 
+  For 2 y' y‴ - 3 y″² = f(x) y'² + g(y) y'⁴ (Schwarzian derivatives) the two linear equations
+  that remain, with the general solution in terms of their solutions u1, u2 and w1, w2:
+
+      >>> left = 2 * first * diff(y, x, 3) - 3 * second**2
+      >>> (found,) = integrate_ode(left - f(x) * first**2 - g(y) * first**4, y, x, partial=True)
+      >>> print(found.equation, found.second, found.substitution, sep="\n")
+      Eq(f(x)*u(x)/4 + Derivative(u(x), (x, 2)), 0)
+      Eq(-g(s)*w(s)/4 + Derivative(w(s), (s, 2)), 0)
+      Eq(w1(y(x))/w2(y(x)), (C1*u1(x) + u2(x))/(C2*u1(x) + C3*u2(x)))
+
 * `lie_solve(ode, y)` integrates second and third order ODEs by the canonical form of their
   symmetry class (Schwarz ch. 7); `integrate_ode` uses it for algebras that are not
   solvable (sl(2), sl(3)) and when the generators fail.

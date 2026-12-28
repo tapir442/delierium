@@ -107,6 +107,12 @@ from sympy.functions.special.bessel import BesselBase
 from sympy.functions.special.hyper import TupleParametersBase
 from sympy.polys.polyerrors import BasePolynomialError
 
+from delierium.by_linear import (
+    linear_in_power,
+    schwarzian_form,
+    schwarzian_left,
+    schwarzian_solution,
+)
 from delierium.canonical_forms import canonical_form
 from delierium.constant_arguments import constant_solution
 from delierium.contact_curves import contact_solution
@@ -127,7 +133,6 @@ from delierium.hyperexponential import (
     rational_integral,
 )
 from delierium.invariants import FAST_HINTS, canonical_coordinates
-from delierium.kernel_factors import _vanishes
 from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField
 from delierium.named_functions import Known, with_arbitrary, with_known
 from delierium.ode_classes import (
@@ -153,7 +158,7 @@ from delierium.ode_classes import (
 )
 from delierium.order_reductions import Reduction, reductions, solution_back
 from delierium.partial_solutions import PartialSolution, integrated, partial_solution
-from delierium.reduced_curves import _concrete, reduced_solution
+from delierium.reduced_curves import reduced_solution
 from delierium.remaining_equations import reduced_once
 
 __all__ = [
@@ -1341,7 +1346,7 @@ def integrate_ode(
         left = [PartialSolution((), e, None) for e in chain[-1:]]
         # one order less in new variables, more by two or more first integrals
         lowered = left if len(chain) > 1 else _lowered(ode, dependent, independent) or left
-        if lowered:
+        if lowered := lowered or _by_schwarzian(ode, dependent, independent, True):
             return (
                 _transformed(ode, dependent, independent)
                 or _by_lower_order(ode, dependent, independent)
@@ -1698,6 +1703,7 @@ def _transformed(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[S
         or _second_order_by_emden_fowler(ode, dependent, independent)
         or _by_square(ode, dependent, independent)
         or _by_power(ode, dependent, independent)
+        or _by_schwarzian(ode, dependent, independent)
         or _by_exchange(ode, dependent, independent)
         or _by_first_integral(ode, dependent, independent)
         or _by_reduced_curves(ode, dependent, independent)
@@ -2287,9 +2293,8 @@ def _by_square(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Sol
 
 
 def _by_power(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
-    """An ODE of order n >= 3 linear in w = y**k, k from the coefficients of
-    y^(n) and y' y^(n-1) (PZ 3.4.3.12: k = m + 1), by _linear, its solutions
-    w = R as y**k = R; [] otherwise.
+    """An ODE of order n >= 3 linear in w = y**k (by_linear.linear_in_power, PZ
+    3.4.3.12: k = m + 1) by _linear, as y**k = R; [] otherwise.
 
     >>> from sympy import Function, symbols
     >>> x, m = symbols("x m")
@@ -2304,34 +2309,42 @@ def _by_power(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solu
     if n < 3:
         return []
     v, e = _jets(equation, dependent, independent)
-    lead = e.diff(v[n])
-    if lead == 0 or lead.has(*v[1:]):
+    if (found := linear_in_power(e, v, independent)) is None:
         return []
-    mixed = expand(e.subs(v[n], 0)).coeff(v[n - 1]).coeff(v[1])
-    k = simplify(1 + mixed * v[0] / (n * lead))
-    if k in (0, 1, 2) or k.has(independent, *v):
-        return []
-    w = [Dummy(f"w{j}", positive=True) for j in range(n + 1)]
-    values = [w[0] ** (1 / k)]
-    for _ in range(n):
-        values.append(Add(*(values[-1].diff(a) * b for a, b in pairwise(w))))
-    at_w = (e / lead).subs(dict(zip(v, values, strict=True)), simultaneous=True)
-    at_w = expand(at_w / values[n].diff(w[n]))
-    # a linear equation is known by its values at w = 1
-    ones = {w[0]: S.One} | dict.fromkeys(w[1:], S.Zero)
-    coefficients = [simplify(at_w.diff(a).subs(ones)) for a in w]
-    rest = simplify(at_w.subs(ones) - coefficients[0])
-    linear = Add(*(c * a for c, a in zip(coefficients, w, strict=True)), rest)
-    x = Dummy("x", positive=True)
-    if not _vanishes(_concrete([a.subs(independent, x).doit() for a in (at_w, -linear)])):
-        return []
+    k, a, rest = found
     W = Function(_fresh(equation, ["w"])[0])(independent)  # pylint: disable=not-callable
-    back = {w[j]: W.diff(independent, j) for j in range(1, n + 1)} | {w[0]: W}
+    linear = Add(*(c * W.diff(independent, j) for j, c in enumerate(a)), rest)
     return [
         Eq(dependent**k, s.rhs)
-        for s in _linear(linear.subs(back), W, independent)
+        for s in _linear(linear, W, independent)
         if isinstance(s, Eq) and s.lhs == W and not s.rhs.has(W)
     ]
+
+
+def _by_schwarzian(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol, partial: bool = False
+) -> list[Any]:
+    """2 y' y''' - 3 y''**2 = f(x) y'**2 + g(y) y'**4 and the like
+    (by_linear, PZ 3.5.4.7-9) by linear ODEs; partial: these ODEs. [] otherwise.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> left = 2 * y.diff(x) * y.diff(x, 3) - 3 * y.diff(x, 2) ** 2
+    >>> _by_schwarzian(left + 4 * y.diff(x) ** 2 - 4 * y.diff(x) ** 4, y, x)[0].rhs
+    (C1*exp(-x) + exp(x)/2)/(C2*exp(-x) + C3*exp(x)/2)
+    """
+    equation = _equation(ode)
+    w, e = _jets(equation, dependent, independent)
+    if (form := schwarzian_form(e, w, independent)) is None:
+        return []
+    form = replace(form, f=form.f.subs(w[0], dependent), g=form.g.subs(w[0], dependent))
+    names = _fresh(equation, ["v", "s", "u", "w", "C1", "C2", "C3"])
+    if partial:
+        return [schwarzian_left(form, dependent, independent, names)]
+    variables = (dependent, independent, symbols(names[4:]))
+    solution = schwarzian_solution(form, *variables, _linear, lambda f, t: _quadrature(f, t, t))
+    return [] if solution is None else [solution]
 
 
 def _exchanged(equation: Expr, dependent: Expr, independent: Symbol, X: Expr) -> Expr:

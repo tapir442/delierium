@@ -2,7 +2,8 @@
 equations listed in polyanin_zaitsev/verified.txt run: those whose solutions
 benchmarks/integrate_polyanin_zaitsev.py verified. The others are gaps, listed
 in BENCHMARK.md. Every solution is checked by the residual of the ODE, so a
-transcription error cannot make a test pass."""
+transcription error cannot make a test pass; for 2 y' y^(3) - 3 y''**2 = ... with
+y'**(5/2) on one of the two roots (test_by_linear.holds)."""
 
 import pytest
 from sympy import ode_order
@@ -10,6 +11,7 @@ from sympy import ode_order
 from delierium import integrate_ode
 
 from .polyanin_zaitsev import HERE, equations, x, y
+from .test_by_linear import holds, schwarzian
 from .test_integration import constants, residual
 
 pytestmark = pytest.mark.slow
@@ -34,4 +36,7 @@ def test_integrate_ode(number):
     assert solutions
     for s in solutions:
         assert len(constants(s)) == order, s
-        assert residual(ode, s, order), s
+        if schwarzian(ode):
+            assert holds(ode, s), s
+        else:
+            assert residual(ode, s, order), s
