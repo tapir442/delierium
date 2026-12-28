@@ -161,7 +161,7 @@ Built on the main path, each a main algorithm of its own:
 | [Inherited symmetries of first-order ODEs](#inherited-symmetries-of-first-order-odes) | `first_order.py` |
 | [ODE classes by transformations](#ode-classes-by-transformations) | `ode_classes.py` |
 | [First-order ODEs with arbitrary functions of x and y](#first-order-odes-with-arbitrary-functions-of-x-and-y) | `function_arguments.py` |
-| [First-order ODEs with arbitrary functions of y'](#first-order-odes-with-arbitrary-functions-of-y) | `contact_curves.py` |
+| [First-order ODEs with arbitrary functions of y′](#first-order-odes-with-arbitrary-functions-of-y) | `contact_curves.py` |
 | [Second-order ODEs F(u, v, …) = 0, arguments constant on the solutions](#second-order-odes-fu-v---0-arguments-constant-on-the-solutions) | `constant_arguments.py` |
 | [Second-order ODEs with arbitrary functions by two quadratures](#second-order-odes-with-arbitrary-functions-by-two-quadratures) | `reduced_curves.py` |
 | [Second-order ODEs with known functions](#second-order-odes-with-known-functions) | `named_functions.py` |
@@ -234,10 +234,10 @@ timeout 10 s)
 
 *First order*
 
-* Riccati y' = P y² + Q y + R: particular solution k b, else -Q/P - k b, from an ansatz (terms
+* Riccati y′ = P y² + Q y + R: particular solution k b, else -Q/P - k b, from an ansatz (terms
   of the coefficients), then y = y₀ + 1/v, two quadratures.
-* Abel equations of the first kind y' = f₃ y³ + … and second kind (y + g) y' = f₂ y² + f₁
-  y + f₀: linear changes of y and x to the canonical forms z' = z³ + Φ(ξ), w w' − w = Φ(ξ);
+* Abel equations of the first kind y′ = f₃ y³ + … and second kind (y + g) y′ = f₂ y² + f₁
+  y + f₀: linear changes of y and x to the canonical forms z′ = z³ + Φ(ξ), w w′ − w = Φ(ξ);
   solved when Φ is constant (separable) or, second kind, linear in ξ (homogeneous); the tests
   need no quadrature.
 * Otherwise, second kind z z′ = F₁ z + c, c constant: u = z − G, G = ∫F₁, gives
@@ -255,7 +255,7 @@ timeout 10 s)
 * First kind without a constant invariant: a particular solution r = k b (b from the
   coefficients, k a common root of the residual) and y = r + 1/w give the second kind w
   w′ = −G₁ w² − G₂ w − f₃, solved as above.
-* Last, y' = M/N with an integrating factor μ(z) of M dx − N dy, z one of x, y, x ∓ y, x² ∓
+* Last, y′ = M/N with an integrating factor μ(z) of M dx − N dy, z one of x, y, x ∓ y, x² ∓
   y², x y, y/x ((P<sub>y</sub> − Q<sub>x</sub>)/(Q z<sub>x</sub> − P z<sub>y</sub>) a function of z): the potential F = C₁, integrated
   in z at fixed y (x = u + y, …: exp(a/(x − y)) only integrates in u), else in x.
 * Then, M and N polynomials of degree ≤ 3: x as a function of t = y or of an invariant line
@@ -266,7 +266,7 @@ timeout 10 s)
 
 *Generalized Emden–Fowler, second order*
 
-* Generalized Emden–Fowler y'' = A xⁿ yᵐ y'ˡ (second order, before the symmetry search):
+* Generalized Emden–Fowler y″ = A xⁿ yᵐ (y′)ˡ (second order, before the symmetry search):
   breadth-first search over the swap x ↔ y, x = 1/t with y = w/t (l = 0) and the Bäcklund
   transformation of order 3 to an autonomous or y-free image, solved by `integrate_ode`, its
   solutions mapped back as `ParametricSolution` curves;
@@ -275,8 +275,8 @@ timeout 10 s)
 
 *Linear, second order*
 
-* Linear y'' + P y' + Q y = R (second order, first): w = y'/y gives the Riccati equation
-  w' = −w² − P w − Q;
+* Linear y″ + P y′ + Q y = R (second order, first): w = y′/y gives the Riccati equation
+  w′ = −w² − P w − Q;
   * its particular solution w₀, first `kernel_particular` (w free of a function K in the
     coefficients, f(x), sin(x)ⁿ, xⁿ: the coefficients of each power of K vanish on their own,
     w = −Q<sub>j</sub>/P<sub>j</sub>), else (R = 0) the ansatz, gives y₁ = exp∫w₀, reduction of order y₂ = y₁
@@ -286,7 +286,7 @@ timeout 10 s)
     (R = 0) a new variable t (`function_variable_solutions`: g(x), ∫g dx, ∫dx/g for an
     undefined function g; log x, atan x, …, xⁿ, e^(λx), 1/x, the quotient b/c for bⁿ⁻⁴/cⁿ),
     the normal form in t constant or solved as below;
-  * then the normal form u'' + I u = 0, y = exp(−∫P/2) u, I = Q − P²/4 − P′/2, matched against
+  * then the normal form u″ + I u = 0, y = exp(−∫P/2) u, I = Q − P²/4 − P′/2, matched against
     A x^(2k−2) + B x^(k−2) + C/x² (x shifted for I of degree 1 or 2) and A e^(2λx) + B
     e^(λx) + C: u in Bessel functions (B = 0) or Whittaker's M, W (Kummer's U as a Meijer G
     for 2μ an integer), z = α x^k or β e^(λx) and the Schwarzian of z in I.
@@ -300,7 +300,7 @@ timeout 10 s)
 * Else, coefficients in trigonometric or hyperbolic functions of one argument u = c x (integer
   multiples of u expanded): the new independent variable t = sin u, cos u, tan u cot u, sin² u
   (sinh u, cosh u, tanh u, coth u, sinh² u, e^u, e^(2u)), each that makes the coefficients
-  (g″ + P g′)/g′², Q/g′², R/g′² rational in t, solved as above in t until one succeeds.
+  (g″ + P g′)/(g′)², Q/(g′)², R/(g′)² rational in t, solved as above in t until one succeeds.
 * Last (R = 0): I = A + B₁ e^(lx) + B₂ e^(−lx) (A + B cos 2cx, sin, cosh) gives Mathieu's
   equation, y in `mathieuc`, `mathieus` (no numeric values in mpmath; the residual vanishes
   symbolically).
@@ -320,7 +320,7 @@ timeout 10 s)
   each root of P (`hypergeometric_solutions`; x^c exp(k x^h) where the roots are c, c + h, …;
   None where two roots differ by a multiple of m, logarithms).
 * Otherwise an exponential solution y₁ = exp∫k b (b from the coefficients, k a common root of
-  the residual's coefficients), y = y₁ u gives a linear equation of order n − 1 in u',
+  the residual's coefficients), y = y₁ u gives a linear equation of order n − 1 in u′,
   recursively down to order 2 (Riccati) or 1 (quadrature);
   * if the reduced equation is not solved, each further exponential solution y₂ gives the
     reduced equation's particular solution d′/d + d (d = w₂ − w, in its Riccati variable), and
@@ -340,7 +340,7 @@ timeout 10 s)
 ### First-order ODEs with arbitrary functions of x and y
 
 **Modules:** `function_arguments.py`, `integration.py`  
-**Input:** y' = R(x, y) with f(u(x, y))  
+**Input:** y′ = R(x, y) with f(u(x, y))  
 **Issues:** #276
 
 * An exact equation after a factor xⁱ yʲ e^(kx + ly) (`_exact_relation`), else an argument u
@@ -351,21 +351,21 @@ timeout 10 s)
   (`kernel_factors._vanishes`).
 * Runs before `exact_solution`, only for equations with arbitrary functions
 
-### First-order ODEs with arbitrary functions of y'
+### First-order ODEs with arbitrary functions of y′
 
 **Modules:** `contact_curves.py`, `integration.py`  
-**Input:** E(x, y, y') = 0 with f(u(x, y, y'))  
+**Input:** E(x, y, y′) = 0 with f(u(x, y, y′))  
 **Issues:** #276
 
-* Two functions s, t of x, y, p = y', arguments of the arbitrary functions, as coordinates on
+* Two functions s, t of x, y, p = y′, arguments of the arbitrary functions, as coordinates on
   E = 0 (`_surface`);
   * on a solution dy = p dx, thus ds/dt = K(s, t), solved by the forms of `function_arguments`
     (`_along`), or t = C₁;
   * where ∫ds/A(s) = ∫B(t) dt + C₁ is not solved for s, a `ParametricSolution` with both
     parameters and this `relation`.
 * s and t both constant on the solutions (contact bracket 0, `_in_involution`): F(s, t) = 0
-  with s = C₁ and y' eliminated.
-* y'² ± y² by the first integrals of y'' ± y = 0 (`_framed`), sqrt(y'² + 1) by polar
+  with s = C₁ and y′ eliminated.
+* (y′)² ± y² by the first integrals of y″ ± y = 0 (`_framed`), sqrt((y′)² + 1) by polar
   coordinates (`_polar`).
 * `_surface` checks the coordinates on E = 0 at random points.
 * Runs first in `integrate_ode`, only for these equations
@@ -373,12 +373,12 @@ timeout 10 s)
 ### Second-order ODEs F(u, v, …) = 0, arguments constant on the solutions
 
 **Modules:** `constant_arguments.py`, `integration.py`  
-**Input:** y, y', y'' in arbitrary functions  
+**Input:** y, y′, y″ in arbitrary functions  
 **Issues:** #276
 
-* y''' from du/dx = 0 for an argument u; d/dx of the ODE vanishes there (`_constant_on`).
-* Three arguments: y', y'' eliminated from u = C₁, v = C₂ (`_eliminated`);
-  * else three-parameter curves (`_families`) from y''' = …, from u = C₁, or from y''
+* y‴ from du/dx = 0 for an argument u; d/dx of the ODE vanishes there (`_constant_on`).
+* Three arguments: y′, y″ eliminated from u = C₁, v = C₂ (`_eliminated`);
+  * else three-parameter curves (`_families`) from y‴ = …, from u = C₁, or from y″
     eliminated between u and v, by `integrate_ode`;
   * the ODE on them is the relation between the constants (`_on_curves`), solved for a
     constant or put into the solution (`_solved`).
@@ -387,15 +387,15 @@ timeout 10 s)
 ### Second-order ODEs with arbitrary functions by two quadratures
 
 **Modules:** `reduced_curves.py`, `integration.py`  
-**Input:** E(x, y, y', y'') = 0  
+**Input:** E(x, y, y′, y″) = 0  
 **Issues:** #276
 
-* Coordinates s(x, y), z(x, y, y') with dz/ds = K(s, z) (`_in_pair`), from the arguments,
-  bases of powers, y' with a factor (`_absorbing`) and (du/dx)²/(c u<sub>y</sub>) for a term c f(u)
+* Coordinates s(x, y), z(x, y, y′) with dz/ds = K(s, z) (`_in_pair`), from the arguments,
+  bases of powers, y′ with a factor (`_absorbing`) and (du/dx)²/(c u<sub>y</sub>) for a term c f(u)
   (`_squares`, the autonomous case);
   * z(s) or s(z) by `contact_curves._along` (`_first`), then x or y along the solution
-    (`_second`; both roots where z is quadratic in y', `_slopes`).
-* An ODE not solved for y'' gives E(s, z, dz/ds) = 0, solved by `contact_solution`
+    (`_second`; both roots where z is quadratic in y′, `_slopes`).
+* An ODE not solved for y″ gives E(s, z, dz/ds) = 0, solved by `contact_solution`
   (`_implicit`).
 * Integrals stand as functions of their limit while the form of K is tested (`_integrated`).
 * Not solved where only a relation between s and z is found
@@ -403,7 +403,7 @@ timeout 10 s)
 ### Second-order ODEs with known functions
 
 **Modules:** `named_functions.py`, `integration.py` (`_by_named_functions`)  
-**Input:** y'' = K(x, y, y') without arbitrary functions  
+**Input:** y″ = K(x, y, y′) without arbitrary functions  
 **Issues:** #276
 
 * `with_arbitrary`: the factors of each term of K in one variable, functions and powers of one
@@ -421,7 +421,7 @@ timeout 10 s)
 **Issues:** #276
 
 * After `_transformed` (all methods without symmetries) and before the symmetries:
-  `exact_integral` (F(x, y, y') = C₁, factors m(y), x m(y)), else `remaining_equation`: the
+  `exact_integral` (F(x, y, y′) = C₁, factors m(y), x m(y)), else `remaining_equation`: the
   pairs s, z of `reduced_curves` and some more (`_pairs`), each tested numerically first
   (`_is_function_of`: the Jacobian determinant of dz/ds, s, z vanishes, arbitrary functions
   replaced by polynomials in `_concrete`), only then expressed in s and z (`_expressed`) and
@@ -434,16 +434,16 @@ timeout 10 s)
 **Input:** E(x, y, …, y^(n)) = 0, not linear  
 **Issues:** #276
 
-* `reductions`: linear u = q (y' − k y), k from the bases of powers and arguments, 0 or m/x,
+* `reductions`: linear u = q (y′ − k y), k from the bases of powers and arguments, 0 or m/x,
   where E depends on y through u only;
   * scalings x → c x or x → x + log c with y → cᵏ y, k from the weights of the terms at
     x = y = … = 1 (`_weight`), checked at random points, u(v) with v = y x^(−k) or y e^(−kx)
-    (u = y', v = y for k = 0), the derivatives by the recursion P′ = (k − j) P + v (u − k)
+    (u = y′, v = y for k = 0), the derivatives by the recursion P′ = (k − j) P + v (u − k)
     dP/dv.
 * The lower equation by the methods without symmetries, then `solution_back` with one
   quadrature; before the symmetry search.
 * With `partial=True` the first reduction as `PartialSolution`.
-* y' is taken as positive
+* y′ is taken as positive
 
 ### First integrals of nonlinear ODEs of order ≥ 3
 
@@ -466,18 +466,18 @@ timeout 10 s)
 ### Nonlinear ODEs by linear ones
 
 **Modules:** `by_linear.py`, `integration.py` (`_by_power`, `_by_schwarzian`)  
-**Input:** order ≥ 3 linear in yᵏ; 2 y′ y‴ − 3 y″² = R  
+**Input:** order ≥ 3 linear in yᵏ; 2 y′ y‴ − 3 (y″)² = R  
 **Issues:** #276
 
 * `linear_in_power`: k from the coefficients of y^(n) and y′ y^(n−1), the linear equation from
   its values at w = 1, checked at random points.
-* `schwarzian_form`: R = f(x) y′² + g(y) y′⁴: u″ + f u/4 = 0, w″ = g w/4, w₁(y)/w₂(y) a linear
-  fractional function of u₁/u₂; R = f(x) y′² + g(x) y′^(5/2)/y: v = y/√y′ solves v″ + f
-  v/4 = −g/4, y = 1/(C₃ − ∫dx/v²); R = f(y) y′⁴ + g(y) y′^(7/2)/x the same for x(y).
+* `schwarzian_form`: R = f(x) (y′)² + g(y) (y′)⁴: u″ + f u/4 = 0, w″ = g w/4, w₁(y)/w₂(y) a linear
+  fractional function of u₁/u₂; R = f(x) (y′)² + g(x) (y′)^(5/2)/y: v = y/√y′ solves v″ + f
+  v/4 = −g/4, y = 1/(C₃ − ∫dx/v²); R = f(y) (y′)⁴ + g(y) (y′)^(7/2)/x the same for x(y).
 * The linear equations by `_linear`, in `_transformed`; ∫dx/v² stays unevaluated unless v is
   rational.
 * `partial=True`: the linear equations (`PartialSolution.second` for the one in y).
-* One root of y′^(5/2): the solution holds where y v > 0
+* One root of (y′)^(5/2): the solution holds where y v > 0
 
 ### Point transformations
 
@@ -579,11 +579,11 @@ immutable `_System`s; `normal_form=False` skips the Groebner normal form
 ### Hyperexponential integrals
 
 **Modules:** `hyperexponential.py`  
-**Input:** f with f'/f rational  
+**Input:** f with f′/f rational  
 **Issues:** #276
 
-* `hyperexponential_integral`: int f = G f, G rational with G' + (f'/f) G = 1: its poles where
-  f'/f has positive integer residues (`_denominator`, modulo the irreducible factors), its
+* `hyperexponential_integral`: int f = G f, G rational with G′ + (f′/f) G = 1: its poles where
+  f′/f has positive integer residues (`_denominator`, modulo the irreducible factors), its
   numerator by `linsolve`; without such a G no full `integrate` for symbolic powers.
 * `rational_integral`: symbolic quadratic denominators by log and atan.
 * Used by `integration._quadrature` and `ode_classes._exp_integral`, before SymPy's
@@ -614,8 +614,8 @@ immutable `_System`s; `normal_form=False` skips the Groebner normal form
   * `linearizing_system`: the conditions on phi, psi and the Laguerre-Forsyth coefficients,
     split by `differential_thomas_decomposition` (Test II); arbitrary functions as a lower
     block of the ranking;
-  * `generators_by_linearization`: all 8 generators of y'' = F from a commuting pair X₂ = rho
-    X₁ among the found ones (t = rho, X₁(u) = 1, u'' = f(t)), called by
+  * `generators_by_linearization`: all 8 generators of y″ = F from a commuting pair X₂ = rho
+    X₁ among the found ones (t = rho, X₁(u) = 1, u″ = f(t)), called by
     `LieSymmetries.generators` when fewer than 8 are found
 
 ### Branches of an ODE
@@ -651,8 +651,8 @@ needs it; many cite the catalogue entry or issue that forced it.
   lower one: u<sub>t</sub> + F(u<sub>xx</sub>) = 0 (#84)
 * `_algebraic_in_highest_derivative`: One square root of the highest derivative: Kamke 1.558
   (#5)
-* `_power_generators`: Powers of jet variables with symbolic exponent: Kamke 6.57, y'' = a (x
-  y' - y)^r
+* `_power_generators`: Powers of jet variables with symbolic exponent: Kamke 6.57, y″ = a (x
+  y′ - y)^r
 * `_algebraic_generators`, `_power_remainder`, `helpers.grouped_coefficients` (also the
   solver's `_identity_coefficients`): Rational exponents of jet variables, with relations
   G^q - b = 0; the pseudo-remainder by such a relation and the coefficients by the jet
@@ -722,7 +722,7 @@ needs it; many cite the catalogue entry or issue that forced it.
   the later steps handle more slowly
 * `commutators`: Called by `LieSymmetries.generators` for a finite algebra with an incomplete
   solution (then `generators_by_linearization` for dimension 8; with `linearize=True` also
-  `canonical_form`'s transformation to v'' = 0 and `sl3_back`, slow: SymPy's `solve_riccati`
+  `canonical_form`'s transformation to v″ = 0 and `sl3_back`, slow: SymPy's `solve_riccati`
   in `_reduced_solutions`, #175): commutators of the found generators that are independent of
   them (Kamke 6.134, 6.184, 6.210)
 
