@@ -80,7 +80,9 @@ class PartialSolution:
     type 2 y' y^(3) - 3 y''**2 = f(x) y'**2 + g(y) y'**4 (delierium.by_linear)
     two linear equations, equation for u1(x), u2(x) and second for w1(s),
     w2(s), s in variable; the substitution is then the general solution in
-    terms of these, any two independent solutions of each."""
+    terms of these, any two independent solutions of each. For an ODE of
+    second degree with a linear derivative (delierium.by_derivative) this
+    linear equation of one order more: the ODE relates its constants."""
 
     solutions: tuple[Expr, ...]
     equation: Eq

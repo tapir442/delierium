@@ -614,6 +614,17 @@ What it does:
       Eq(-g(s)*w(s)/4 + Derivative(w(s), (s, 2)), 0)
       Eq(w1(y(x))/w2(y(x)), (C1*u1(x) + u2(x))/(C2*u1(x) + C3*u2(x)))
 
+  Where the derivative of the ODE is linear, y y″ and y‴ y′ among its terms, this linear equation
+  gives the solution, its constants related by the ODE; if it is not solved, `partial=True`
+  returns it:
+
+      >>> ode = 2 * y * second - first**2 + 4
+      >>> print(integrate_ode(ode, y, x)[0].rhs)
+      C1 + C2*x + x**2*(C2 - 2)*(C2 + 2)/(4*C1)
+      >>> (found,) = integrate_ode(2 * y * second - first**2 + f(x) * y**2 + 1, y, x, partial=True)
+      >>> print(found.equation)
+      Eq(f(x)*Derivative(y(x), x) + y(x)*Derivative(f(x), x)/2 + Derivative(y(x), (x, 3)), 0)
+
 * `lie_solve(ode, y)` integrates second and third order ODEs by the canonical form of their
   symmetry class (Schwarz ch. 7); `integrate_ode` uses it for algebras that are not
   solvable (sl(2), sl(3)) and when the generators fail.

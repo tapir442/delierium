@@ -17,7 +17,7 @@ integrate_ode solves, partial.txt: those of section 2.9 reduced to an equation
 of first order (partial=True), lowered.txt: those of order 3 and 4 reduced by one
 order (partial=True), integrated.txt: those of order 3 and 4 with first
 integrals, by_linear.txt: those of section 3.4 and 3.5 that linear equations of
-second order would solve.
+second order would solve, by_derivative.txt: those whose derivative is linear.
 """
 
 from dataclasses import dataclass
