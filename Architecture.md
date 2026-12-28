@@ -732,11 +732,11 @@ In `lie_algebra.py`:
 
 * `_RationalAtPoints`, `_exponentials_as_powers`, `_values_at_points`, `_parameter_symbols`,
   `_exp_form`: Transcendental coefficients: evaluation at random points instead of exact
-  algebra; roots and functions of parameters alone stay symbols (p = s**d keeps
-  sqrt(p)**2 = p); hyperbolic functions written by exp in the span check (#202)
+  algebra; roots and functions of parameters alone stay symbols (p = s^d keeps
+  sqrt(p)^2 = p); hyperbolic functions written by exp in the span check (#202)
 * `_jets_at_point`, `_vanishes_or_pole`: Base point where a coefficient has a pole or an
   assumed factor vanishes: sin(4 pi x) at integers; the candidate points (`_small_points`) are
-  generated lazily, 8**9 do not fit in memory; `_vanishes_or_pole` first at random values of
+  generated lazily, 8^9 do not fit in memory; `_vanishes_or_pole` first at random values of
   the remaining function values and parameters (nonzero there: no cancel)
 
 In `integration.py`:
