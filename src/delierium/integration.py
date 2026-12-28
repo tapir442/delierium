@@ -1412,8 +1412,8 @@ def _by_lower_order(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> lis
             p, at_x, at_y = solution_back(reduction, curve, x, constant, _last_quadrature)
             if at_x == p:
                 result.append(Eq(dependent, at_y.subs(p, independent)))
-            elif at_y == p:
-                result.append(Eq(independent, at_x.subs(p, dependent)))
+            elif reduction.kind == "autonomous" and curve[1] == p:
+                result.append(Eq(independent, at_x.subs(p, reduction.variable.subs(back))))
             else:
                 name = Symbol(_fresh(Tuple(equation, at_x, at_y), ["p"])[0])
                 result.append(ParametricSolution(name, at_x.subs(p, name), at_y.subs(p, name)))

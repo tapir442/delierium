@@ -16,7 +16,9 @@ from sympy import (
     N,
     Rational,
     S,
+    exp,
     ode_order,
+    simplify,
     symbols,
 )
 
@@ -138,6 +140,39 @@ def test_solved_by_lower_order(number):
     for solution in solutions:
         assert len(constants(solution)) == 3
         assert residual(ode, solution, 3)
+
+
+@pytest.mark.parametrize(
+    "g, rhs",
+    [
+        (x**2, lambda w: w.diff(x) * w.diff(x, 2) / w),
+        (exp(x), lambda w: w**2 * w.diff(x)),
+        (symbols("a") * x + 3, lambda w: w**2 * w.diff(x)),
+    ],
+)
+def test_solved_by_shift(g, rhs):
+    ode = (y + g).diff(x, 3) - rhs(y + g)
+    solutions = _by_lower_order(ode, y, x)
+    assert solutions
+    for solution in solutions:
+        assert solution.lhs == x
+        assert len(constants(solution)) == 3
+        assert residual(ode, solution, 3)
+
+
+def test_shift_of_both_variables():
+    """Two linear functions, both zero at (x0, y0)."""
+    (found,) = _lowered(BY_NUMBER["3.5.1.12"].parsed(), y, x)
+    a, b, c, al, be, ga = symbols("a b c al be ga")
+    s = found.variable.rhs
+    at = {a: 1, b: 1, c: 2, al: 1, be: -1, ga: 4}
+    # the lines x + y + 2 = 0 and x - y + 4 = 0
+    assert simplify(s.subs(at) - (y - 1) / (x + 3)) == 0
+
+
+def test_no_shift_with_derivatives():
+    """(y y'' - y'**2)**n: y - y'**2/y'' is no new function."""
+    assert _lowered(BY_NUMBER["4.2.1.29"].parsed(), y, x) == []
 
 
 def test_partial_solves_where_it_can():

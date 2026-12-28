@@ -594,6 +594,13 @@ What it does:
       Eq(u(s), Derivative(y(x), x))
       Eq(s, y(x))
 
+  If only y + g(x) occurs besides the derivatives, s is y + g(x) and u its derivative:
+
+      >>> (found,) = integrate_ode(diff(y, x, 3) - f(y + x**2), y, x, partial=True)
+      >>> print(found.variable, found.substitution, sep="\n")
+      Eq(s, x**2 + y(x))
+      Eq(u(s), 2*x + Derivative(y(x), x))
+
   Where no such reduction exists, or where they lower the order further: first integrals by
   integrating factors, repeated as long as there is one. The equation left is one in y with
   the constants C1, C2, ...; y y⁗ − y″² = eˣ is of second order afterwards:

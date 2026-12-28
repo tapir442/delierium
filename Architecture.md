@@ -440,7 +440,12 @@ timeout 10 s)
   * scalings x → c x or x → x + log c with y → cᵏ y, k from the weights of the terms at
     x = y = … = 1 (`_weight`), checked at random points, u(v) with v = y x^(−k) or y e^(−kx)
     (u = y′, v = y for k = 0), the derivatives by the recursion P′ = (k − j) P + v (u − k)
-    dP/dv.
+    dP/dv;
+  * the same scalings in x − x₀ and w = y + g(x) (`_shifted_reductions`): g from an argument or
+    base c (y + g(x)) if x is gone afterwards, x₀ and a constant g also from the common zero of
+    two linear functions a x + b y + c.
+* `_no_weight`: whether there is a weight k at all is tested first at random points (rank of
+  three rows), as `cancel` takes long on equations with many parameters.
 * The lower equation by the methods without symmetries, then `solution_back` with one
   quadrature; before the symmetry search.
 * With `partial=True` the first reduction as `PartialSolution`.
