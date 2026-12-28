@@ -71,7 +71,12 @@ class PartialSolution:
     (delierium.remaining_equations): no solutions, and an equation of first
     order, in y with C1 (substitution None) or in u(x), or in u(s) with s in
     variable, s in terms of x and y. The substitution is then a first-order
-    equation for y."""
+    equation for y.
+
+    Not linear, order three or more: the same with an equation of one order
+    less (delierium.order_reductions), or first integrals
+    (delierium.first_integrals): an equation in y with constants, the last
+    one alone on the right side, the substitution None."""
 
     solutions: tuple[Expr, ...]
     equation: Eq

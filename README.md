@@ -594,6 +594,16 @@ What it does:
       Eq(u(s), Derivative(y(x), x))
       Eq(s, y(x))
 
+  Where no such reduction exists, or where they lower the order further: first integrals by
+  integrating factors, repeated as long as there is one. The equation left is one in y with
+  the constants C1, C2, ...; y y⁗ − y″² = eˣ is of second order afterwards:
+
+      >>> from sympy import exp
+      >>> fourth = diff(y, x, 4)
+      >>> (found,) = integrate_ode(y * fourth - second**2 - exp(x), y, x, partial=True)
+      >>> print(found.equation, found.substitution)
+      Eq(-C1*x + y(x)*Derivative(y(x), (x, 2)) - exp(x) - Derivative(y(x), x)**2, C2) None
+
 * `lie_solve(ode, y)` integrates second and third order ODEs by the canonical form of their
   symmetry class (Schwarz ch. 7); `integrate_ode` uses it for algebras that are not
   solvable (sl(2), sl(3)) and when the generators fail.
