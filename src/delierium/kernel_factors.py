@@ -6,6 +6,7 @@ K is one of the adjoint (kernel_left_factor); for order 2 a solution w = y'/y
 free of K is read off (kernel_particular). circular_solutions: sinh, cosh, sin,
 cos for coefficients with such functions. Used by ode_classes."""
 
+import cmath
 import random
 from cmath import isfinite
 from collections.abc import Iterator, Sequence
@@ -65,6 +66,47 @@ def _vanishes(terms: Sequence[Expr]) -> bool:
     >>> _vanishes([f.diff(t) * f, -(f**2).diff(t) / 2]), _vanishes([f, -f.diff(t)])
     (True, False)
     """
+    return all(
+        len(values) == len(terms) and numerically_zero(sum(values, 0j), sum(abs(v) for v in values))
+        for values in _at_points(terms)
+    )
+
+
+def not_linear(rhs: Expr, w: Sequence[Symbol]) -> bool:
+    """Whether rhs is certainly not linear (with a constant) in w: B(p + u + v) -
+    B(p + u) - B(p + v) + B(p) is not 0 at random points. False if it has no
+    values there.
+
+    >>> from sympy import Function, symbols
+    >>> x, a, b = symbols("x a b")
+    >>> f = Function("f")
+    >>> [not_linear(e, [a, b]) for e in (f(x) * a + b, (a**2 - b**2) / (a + b), a * b, f(a))]
+    [False, False, True, True]
+    """
+    rng = random.Random(3)
+    p, u, v = ([Rational(rng.randint(31, 169), 100) for _ in w] for _ in range(3))
+
+    def moved(*steps: Sequence[Expr]) -> Expr:
+        return rhs.subs(
+            {s: sum(c, S.Zero) for s, c in zip(w, zip(*steps, strict=True), strict=True)}
+        )
+
+    terms = [moved(p, u, v), -moved(p, u), -moved(p, v), moved(p)]
+    return any(
+        len(values) == len(terms)
+        and all(map(cmath.isfinite, values))
+        and not numerically_zero(sum(values, 0j), sum(abs(c) for c in values))
+        for values in _at_points(terms)
+    )
+
+
+def _at_points(terms: Sequence[Expr]) -> Iterator[list[complex]]:
+    """The values of the terms at four random points, without those that have
+    none, see _vanishes.
+
+    >>> list(_at_points([S.One, S(2)]))[0]
+    [(1+0j), (2+0j)]
+    """
     rng = random.Random(1)
 
     def number() -> Rational:
@@ -82,12 +124,7 @@ def _vanishes(terms: Sequence[Expr]) -> bool:
     variables = sorted(set().union(*(e.free_symbols for e in terms)), key=str)
     for _ in range(4):
         point = {v: number() for v in variables}
-        values = [v for e in terms if (v := numeric_value(e, point)) is not None]
-        if len(values) < len(terms):
-            return False
-        if not numerically_zero(sum(values, 0j), sum(abs(v) for v in values)):
-            return False
-    return True
+        yield [v for e in terms if (v := numeric_value(e, point)) is not None]
 
 
 def _normal(c: Expr, x: Symbol) -> Expr:

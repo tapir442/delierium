@@ -134,6 +134,7 @@ from delierium.hyperexponential import (
     rational_integral,
 )
 from delierium.invariants import FAST_HINTS, canonical_coordinates
+from delierium.kernel_factors import not_linear
 from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField
 from delierium.named_functions import Known, with_arbitrary, with_known
 from delierium.ode_classes import (
@@ -2061,6 +2062,11 @@ def _linear_form(
     >>> _linear_form(x * y.diff(x, 2) + y - x, y, x)
     ([1/x, 0], 1)
     """
+    w, jets = _jets(_equation(ode), dependent, independent)
+    slope = jets.diff(w[-1])
+    # the time of factor in _solved depends on chance (PZ 2.9.3.19-21 as y**2)
+    if slope != 0 and not slope.has(w[-1]) and not_linear(-jets.subs(w[-1], 0) / slope, w[:-1]):
+        return None
     try:
         _, w, branches = _solved(ode, dependent, independent)
     except (NotImplementedError, ValueError):

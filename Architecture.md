@@ -767,6 +767,9 @@ In `integration.py`:
   floats: no underflow to 0 = 0); Piecewise from special parameter values; constants in
   exponents
 * `_agrees`, `_root`: Identity tests at random points instead of `simplify`
+* `kernel_factors.not_linear` (in `_linear_form`): linearity tested at random points before the
+  ODE is solved for its highest derivative; the time of SymPy's `factor` there depends on chance
+  (PZ 2.9.3.19–21: 1 s or over 900 s)
 
 In `invariants.py`:
 
