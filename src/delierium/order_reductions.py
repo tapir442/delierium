@@ -1,7 +1,7 @@
 """ODEs of order n >= 3 reduced by one order, without a search for symmetries
 (Polyanin-Zaitsev 3.2-3.5, 4.2, #276).
 
-Three kinds of reductions, each for one simple group:
+Four kinds of reductions, each for one simple group:
 
 * linear: u(x) = q (y' - k(x) y) where the ODE depends on y through u only
   (k = 0: y does not occur; k = 1/x: f(x, x y' - y)), then
@@ -12,6 +12,8 @@ Three kinds of reductions, each for one simple group:
 * shifted: a scaling in x - x0 and w = y + g(x) in place of x and y, with
   y + g(x) or two linear functions of x and y, zero at (x0, -g), read off the
   arguments of functions and the bases of powers.
+* projective: q d/dx + ((n - 1)/2 q' + k) y d/dy with a quadratic q(x): v = y/h with
+  h = q**((n - 1)/2) exp(k s), u(v) = dv/ds, s = int dx/q.
 
 y' is taken as positive.
 """
@@ -20,7 +22,7 @@ import cmath
 import random
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, replace
-from itertools import combinations, permutations
+from itertools import combinations, combinations_with_replacement, permutations
 from typing import Literal
 
 from sympy import (
@@ -29,6 +31,7 @@ from sympy import (
     Expr,
     Function,
     LeviCivita,
+    Mul,
     Pow,
     Rational,
     S,
@@ -36,11 +39,16 @@ from sympy import (
     cancel,
     exp,
     expand,
+    expand_mul,
+    expand_power_base,
     factor,
     fraction,
+    log,
     powdenest,
     powsimp,
     simplify,
+    sqrt,
+    tan,
     together,
 )
 
@@ -56,10 +64,10 @@ type Curve = tuple[Symbol, Expr, Expr]
 @dataclass(frozen=True)
 class Reduction:
     """E(v, u, u', ...) = 0 of one order less: equation in new = u(v); v and u
-    in x and the symbols jet of y, y'. k, q, x0 = origin and g = shift as in the
-    module's docstring."""
+    in x and the symbols jet of y, y'. k, q, h = scale, x0 = origin and g = shift
+    as in the module's docstring."""
 
-    kind: Literal["linear", "power", "exponential", "autonomous"]
+    kind: Literal["linear", "power", "exponential", "autonomous", "projective"]
     equation: Expr
     new: Expr
     variable: Expr
@@ -68,6 +76,7 @@ class Reduction:
     q: Expr = S.One
     origin: Expr = S.Zero
     shift: Expr = S.Zero
+    scale: Expr = S.One
 
 
 def _derivatives(y: Expr, n: int, rate: Callable[[Expr], Expr]) -> list[Expr]:
@@ -311,6 +320,179 @@ def _shifted_reductions(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[R
             )
 
 
+def _quadratics(e: Expr, x: Symbol) -> list[tuple[Expr, Expr]]:
+    """Candidates (l1, l2) for q = l1 l2: a base of degree 2 in x and 1, or two
+    bases of degree 1, x among them.
+
+    >>> from sympy import symbols
+    >>> x, y, a = symbols("x y a")
+    >>> _quadratics(y**2 * (x**2 + a) ** 3, x)
+    [(a + x**2, 1), (x, x)]
+    >>> _quadratics(x * (x + a) ** 3, x)
+    [(x, x), (x, a + x), (a + x, a + x)]
+    """
+    found: list[tuple[Expr, Expr]] = []
+    lines: list[Expr] = [x]
+    for b in _inside(e):
+        if b == x or not b.has(x) or not b.is_polynomial(x):
+            continue
+        slope = expand(b.diff(x))
+        if not slope.has(x):
+            lines.append(b)
+        elif not expand(slope.diff(x)).has(x):
+            found.append((b, S.One))
+    return found + list(combinations_with_replacement(lines, 2))
+
+
+def _log_rate(e: Expr, x: Symbol) -> Expr:
+    """e'/e for a product of powers.
+
+    >>> from sympy import symbols
+    >>> x, a, n = symbols("x a n")
+    >>> _log_rate(3 * x**n * (x + a) ** 2, x)
+    n/x + 2/(a + x)
+    """
+    powers = [w.as_base_exp() for w in Mul.make_args(e)]
+    return Add(*(n * b.diff(x) / b + n.diff(x) * log(b) for b, n in powers))
+
+
+def _factors_of_y(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> list[Expr]:
+    """h'/h for each argument of a function or base c y/h(x) in e.
+
+    >>> from sympy import Function, symbols
+    >>> x, y, p, q, r = symbols("x y p q r", positive=True)
+    >>> _factors_of_y(r - Function("f")(y / x**2), x, (y, p, q, r))
+    [2/x]
+    """
+    y = jet[0]
+    rates = [
+        -_log_rate(a.subs(y, 1), x)
+        for a in _inside(e)
+        if a.has(x) and a.has(y) and not expand(a.subs(y, 0)) and not a.diff(y).has(*jet)
+    ]
+    return list(dict.fromkeys(rates))
+
+
+def _projective_weights(e: Expr, x: Symbol, jet: Sequence[Symbol], q: Expr) -> list[Expr]:
+    """k for q d/dx + ((n - 1)/2 q' + k) y d/dy: from _factors_of_y, or from
+    y^(n) = c(x) y**m, where q c'/c + n q' + (m - 1) ((n - 1)/2 q' + k) = 0.
+
+    >>> from sympy import symbols
+    >>> x, y, p, z, r, a, m = symbols("x y p z r a m", positive=True)
+    >>> q = x**2 + a
+    >>> _projective_weights(r - y**m * q ** (-m - 2), x, (y, p, z, r), q)
+    [0]
+    """
+    y, top = jet[0], jet[-1]
+    n = len(jet) - 1
+    half = Rational(n - 1, 2) * q.diff(x)
+    found = [q * rate - half for rate in _factors_of_y(e, x, jet)]
+    slope, rest = e.diff(top), e.subs(top, 0)
+    if (
+        not found
+        and rest != 0
+        and not (rest.is_Add or slope.is_Add or (rest * slope).has(*jet[1:]))
+    ):
+        m = cancel(y * (_log_rate(rest, y) - _log_rate(slope, y)))
+        if m != 1 and not m.has(x, y):
+            rate = _log_rate(rest, x) - _log_rate(slope, x)
+            found = [-(q * rate + n * q.diff(x)) / (m - 1) - half]
+    weights = [factor(cancel(together(k))) for k in found]
+    return [k for k in dict.fromkeys(weights) if not k.has(x)]
+
+
+def _projective_reductions(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[Reduction]:
+    """The reductions by q d/dx + ((n - 1)/2 q' + k) y d/dy, q quadratic in x,
+    for e linear in y^(n).
+
+    >>> from sympy import Function, symbols
+    >>> x, y, p, q, r = symbols("x y p q r", positive=True)
+    >>> e = r - Function("f")(y / (x**2 + 1)) / y**2
+    >>> (found,) = _projective_reductions(e, x, (y, p, q, r))
+    >>> found.variable, found.unknown
+    (y/(x**2 + 1), (p*(x**2 + 1) - 2*x*y)/(x**2 + 1))
+    """
+    if e.diff(jet[-1]) == 0 or e.diff(jet[-1], 2) != 0:
+        return
+    for lines in _quadratics(e, x):
+        for k in _projective_weights(e, x, jet, lines[0] * lines[1]):
+            if found := _projective(e, x, jet, lines, k):
+                yield found
+
+
+def _projective(
+    e: Expr, x: Symbol, jet: Sequence[Symbol], lines: tuple[Expr, Expr], k: Expr
+) -> Reduction | None:
+    """The reduction for q = l1 l2 and k, None if x is left in it.
+
+    >>> from sympy import S, symbols
+    >>> x, y, p, q, r = symbols("x y p q r", positive=True)
+    >>> e = r - (x**2 + 1) ** -4 * y**2
+    >>> _projective(e, x, (y, p, q, r), (x**2 + 1, S.One), S.Zero).variable
+    y/(x**2 + 1)
+    >>> _projective(r - y**2, x, (y, p, q, r), (x**2 + 1, S.One), S.Zero)
+    """
+    (l1, l2), n = lines, len(jet) - 1
+    q, half = l1 * l2, Rational(n - 1, 2)
+    d = expand(l1.diff(x) * l2 - l1 * l2.diff(x))
+    if k != 0 and (l2 == 1 or d == 0):
+        return None
+    # h = q**half exp(int k dx/q), the exponential is (l1/l2)**(k/d)
+    power = cancel(k / d) if k != 0 else S.Zero
+    h = l1 ** cancel(half + power) * l2 ** cancel(half - power)
+    m = half * q.diff(x) + k
+    v = Dummy("v", positive=True)
+    u = Function("u")(v)  # pylint: disable=not-callable
+    # y^(j) = h q**(-j) P_j(x, v)
+    values: list[Expr] = [v]
+    for j in range(n):
+        P = values[-1]
+        values.append(expand(((m - j * q.diff(x)) * P + q * P.diff(x) + u * P.diff(v)).doit()))
+    at = {w: h * q**-j * P for j, (w, P) in enumerate(zip(jet[:-1], values[:-1], strict=True))}
+    over = q**n / (h * factor(e.diff(jet[-1])))
+    terms = Add.make_args(expand_mul(e.subs(jet[-1], 0)))
+    reduced = values[-1] + Add(*(_collected(t * over, at, lines) for t in terms))
+    if reduced.has(x):
+        reduced = expand(cancel(together(reduced.doit())))
+    if reduced.has(x):
+        return None
+    unknown = simplify((q * jet[1] - m * jet[0]) / h)
+    return Reduction("projective", reduced.doit(), u, jet[0] / h, unknown, k, q, scale=h)
+
+
+def _collected(e: Expr, at: dict[Expr, Expr], bases: Sequence[Expr]) -> Expr:
+    """e with the values at, the powers of the bases (as positive) combined.
+
+    >>> from sympy import symbols
+    >>> x, y, v, m = symbols("x y v m")
+    >>> _collected((x + 1) ** (-2 * m) * y**m, {y: v * (x + 1) ** 2}, [x + 1])
+    v**m
+    """
+    marks = {b: b if b.is_Symbol else Dummy("b", positive=True) for b in bases if b != 1}
+    e = e.xreplace(marks).subs(
+        {w: value.xreplace(marks) for w, value in at.items()}, simultaneous=True
+    )
+    e = e.replace(lambda a: isinstance(a, Function), lambda a: a.func(*map(_combined, a.args)))
+    return _combined(e).xreplace({m: b for b, m in marks.items()})
+
+
+def _combined(e: Expr) -> Expr:
+    """The powers of a product with equal bases combined, their exponents cancelled.
+
+    >>> from sympy import symbols
+    >>> x, m = symbols("x m", positive=True)
+    >>> _combined(x**m * (m * x ** (1 - m)) ** 2 * x ** (m - 2))
+    m**2
+    """
+    powers: dict[Expr, Expr] = {}
+    for w in Mul.make_args(
+        powdenest(expand_power_base(powdenest(e, force=True), force=True), force=True)
+    ):
+        base, power = w.as_base_exp()
+        powers[base] = powers.get(base, S.Zero) + power
+    return Mul(*(b ** cancel(n) for b, n in powers.items()))
+
+
 def reductions(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[Reduction]:
     """The reductions of e(x, y, y', ..., y^(n)) = 0 by one order; x and jet
     are positive symbols.
@@ -324,6 +506,21 @@ def reductions(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[Reduction]
     yield from _linear_reductions(e, x, jet)
     yield from _scaling_reductions(e, x, jet)
     yield from _shifted_reductions(e, x, jet)
+    yield from _projective_reductions(e, x, jet)
+
+
+def _along(q: Expr, x: Symbol, s: Expr) -> Expr:
+    """x with int dx/q = s for a quadratic q(x).
+
+    >>> from sympy import symbols
+    >>> x, s = symbols("x s")
+    >>> _along(x**2 + 1, x, s), _along(x**2, x, s)
+    (tan(s), -1/s)
+    """
+    q = expand(q)
+    a, b, c = q.coeff(x, 2), q.coeff(x, 1), q.coeff(x, 0)
+    root = sqrt(factor(4 * a * c - b**2))
+    return (root * tan(root * s / 2) - b) / (2 * a) if root != 0 else -1 / (a * s) - b / (2 * a)
 
 
 def solution_back(
@@ -351,6 +548,9 @@ def solution_back(
         return t, at_v, h.subs(x, at_v) * (constant + quadrature(at_u * speed / weight, t))
     if found.kind == "autonomous":
         return t, constant + quadrature(speed / at_u, t), at_v
+    if found.kind == "projective":
+        at_x = _along(found.q, x, constant + quadrature(speed / at_u, t))
+        return t, at_x, at_v * found.scale.subs(x, at_x)
     time = quadrature(speed / (at_v * (at_u - found.k)), t)
     if found.kind == "power":
         at_x = constant * exp(time)

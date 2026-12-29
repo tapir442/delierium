@@ -601,6 +601,15 @@ What it does:
       Eq(s, x**2 + y(x))
       Eq(u(s), 2*x + Derivative(y(x), x))
 
+  With a quadratic q(x) in the coefficients, such as q² y‴ = f(y/q), s is y/q and
+  u = q s′:
+
+      >>> q = x**2 + 1
+      >>> (found,) = integrate_ode(q**2 * diff(y, x, 3) - f(y / q), y, x, partial=True)
+      >>> print(found.equation, found.variable, sep="\n")
+      Eq(-f(s) + u(s)**2*Derivative(u(s), (s, 2)) + u(s)*Derivative(u(s), s)**2 + 4*u(s), 0)
+      Eq(s, y(x)/(x**2 + 1))
+
   Where no such reduction exists, or where they lower the order further: first integrals by
   integrating factors, repeated as long as there is one. The equation left is one in y with
   the constants C1, C2, ...; y y⁗ − y″² = eˣ is of second order afterwards:
