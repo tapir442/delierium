@@ -346,6 +346,20 @@ def _value(e):
         return 0j
 
 
+def _constant(e, F):
+    """The constant to eliminate from e by F = 0 and its values (none if e is free
+    of it): the last one in which F is linear, by division. Only else the last one
+    by solve, which simplifies and factors, with random points in SymPy's
+    dmp_zz_wang: 13 s for C3 (F = p + q C3 + r/C3) in PZ 3.4.1.69, now and then
+    many minutes."""
+    found = sorted((s for s in F.free_symbols if s.name[0] == "C"), key=str, reverse=True)
+    for c in found:
+        slope = F.diff(c)
+        if slope != 0 and not slope.has(c):
+            return c, [-F.subs(c, 0) / slope] if e.has(c) else []
+    return found[0], solve(F, found[0]) if e.has(found[0]) else []
+
+
 def _relation_residual(ode, relation, order, points):
     """residual for an equation relation."""
     Y = Dummy("Y")
@@ -358,8 +372,7 @@ def _relation_residual(ode, relation, order, points):
         e = e.subs(Derivative(y, (x, k)), derivatives[k])
     e = e.subs(y, Y)
     e, F = _as_symbols([e, F], rules)
-    c = sorted((s for s in F.free_symbols if s.name[0] == "C"), key=str)[-1]
-    explicit = solve(F, c) if e.has(c) else []
+    c, explicit = _constant(e, F)
     rng = random.Random(0)
     checked = 0
     for _ in range(20):
@@ -399,6 +412,28 @@ def _relation_residual(ode, relation, order, points):
 
 def constants(relation):
     return {s for s in relation.free_symbols if s.name[0] == "C" and s.name[1:].isdigit()}
+
+
+def test_residual_constant():
+    """The constant eliminated is the last one in which the relation is linear."""
+    c1, c2, c3 = symbols("C1:4")
+    assert _constant(c3, c1 + x * c2 + c3 + 1 / c3) == (c2, [])
+    assert _constant(c2, c1 + x * c2 + c3 + 1 / c3)[0] == c2
+    assert _constant(c1, x - c1**3) == (c1, solve(x - c1**3, c1))
+
+
+def test_residual_rejects():
+    """y'' + y'**2/y = 0: y**2 = C1 + C2 x, not y**2 = C1 + C2 x + x**2; and
+    y = C1 + C2 x + 1/C2 for y'' = 0 (C1 linear), not with x**2."""
+    c1, c2 = symbols("C1:3")
+    ode = y.diff(x, 2) + y.diff(x) ** 2 / y
+    assert residual(ode, Eq(y**2, c1 + c2 * x), 2)
+    with pytest.raises(AssertionError):
+        residual(ode, Eq(y**2, c1 + c2 * x + x**2), 2)
+    line = y.diff(x, 2)
+    assert residual(line, Eq(y, c1 + c2 * x + 1 / c2), 2)
+    with pytest.raises(AssertionError):
+        residual(line, Eq(y, c1 + c2 * x + 1 / c2 + x**2), 2)
 
 
 @pytest.mark.parametrize(
