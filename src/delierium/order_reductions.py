@@ -1,7 +1,7 @@
 """ODEs of order n >= 3 reduced by one order, without a search for symmetries
 (Polyanin-Zaitsev 3.2-3.5, 4.2, #276).
 
-Two kinds of reductions, each for one simple group:
+Three kinds of reductions, each for one simple group:
 
 * linear: u(x) = q (y' - k(x) y) where the ODE depends on y through u only
   (k = 0: y does not occur; k = 1/x: f(x, x y' - y)), then
@@ -9,12 +9,18 @@ Two kinds of reductions, each for one simple group:
 * scaling: x -> c x, y -> c**k y or x -> x + log c, y -> c**k y (k = 0: an
   autonomous ODE) with v = y x**(-k) and u(v) = x y'/y, or v = y e**(-k x)
   and u = y'/y (u = y' for k = 0). Then log x or x is C + int dv/(v (u - k)).
+* shifted: a scaling in x - x0 and w = y + g(x) in place of x and y, with
+  y + g(x) or two linear functions of x and y, zero at (x0, -g), read off the
+  arguments of functions and the bases of powers.
 
 y' is taken as positive.
 """
 
+import cmath
+import random
 from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from itertools import combinations, permutations
 from typing import Literal
 
 from sympy import (
@@ -22,12 +28,15 @@ from sympy import (
     Dummy,
     Expr,
     Function,
+    LeviCivita,
     Pow,
+    Rational,
     S,
     Symbol,
     cancel,
     exp,
     expand,
+    factor,
     fraction,
     powdenest,
     powsimp,
@@ -35,7 +44,8 @@ from sympy import (
     together,
 )
 
-from delierium.kernel_factors import _vanishes
+from delierium.helpers import numerically_zero
+from delierium.kernel_factors import _at_points, _vanishes
 from delierium.reduced_curves import _concrete
 
 type Quadrature = Callable[[Expr, Symbol], Expr]
@@ -46,7 +56,8 @@ type Curve = tuple[Symbol, Expr, Expr]
 @dataclass(frozen=True)
 class Reduction:
     """E(v, u, u', ...) = 0 of one order less: equation in new = u(v); v and u
-    in x and the symbols jet of y, y'. k and q as in the module's docstring."""
+    in x and the symbols jet of y, y'. k, q, x0 = origin and g = shift as in the
+    module's docstring."""
 
     kind: Literal["linear", "power", "exponential", "autonomous"]
     equation: Expr
@@ -55,6 +66,8 @@ class Reduction:
     unknown: Expr
     k: Expr
     q: Expr = S.One
+    origin: Expr = S.Zero
+    shift: Expr = S.Zero
 
 
 def _derivatives(y: Expr, n: int, rate: Callable[[Expr], Expr]) -> list[Expr]:
@@ -71,6 +84,18 @@ def _derivatives(y: Expr, n: int, rate: Callable[[Expr], Expr]) -> list[Expr]:
     return found
 
 
+def _inside(e: Expr) -> list[Expr]:
+    """The bases of powers and the arguments of functions in e.
+
+    >>> from sympy import symbols
+    >>> x, y, n = symbols("x y n")
+    >>> _inside(exp(x) + (x + y) ** n)
+    [x, x + y]
+    """
+    inside = [w.base for w in e.atoms(Pow)] + [a for f in e.atoms(Function) for a in f.args]
+    return sorted(set(inside), key=str)
+
+
 def _quotients(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> list[Expr]:
     """k(x) for the terms c (y' - k y) in e, as base of a power or argument of
     a function, k = 0 first, and m/x for m = 1, 2, 3.
@@ -81,9 +106,8 @@ def _quotients(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> list[Expr]:
     [0, a, 1/x, 2/x, 3/x]
     """
     y, p = jet[:2]
-    inside = [w.base for w in e.atoms(Pow)] + [a for f in e.atoms(Function) for a in f.args]
     found = [S.Zero]
-    for a in sorted(inside, key=str):
+    for a in _inside(e):
         c1, c0 = a.diff(p), a.diff(y)
         if c1 != 0 and c0 != 0 and (c1.free_symbols | c0.free_symbols).isdisjoint(jet):
             found.append(simplify(-c0 / c1))
@@ -118,6 +142,33 @@ def _linear_reductions(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[Re
         yield Reduction("linear", expand(reduced), u, x, expand(q * (p - k * y)), k, q)
 
 
+def _no_weight(e: Expr, moved: Expr, k: Symbol, variables: Sequence[Symbol]) -> bool:
+    """Whether moved = A + B k, linear in k, is certainly no constant multiple
+    W e of e for any k: the rows (A, B, e) at random points have rank 3. The
+    parameters are the same at all points. False if there are no values.
+
+    >>> from sympy import symbols
+    >>> x, y, k, a = symbols("x y k a", positive=True)
+    >>> def moved(e):
+    ...     return x * e.diff(x) + k * y * e.diff(y)
+    >>> [_no_weight(e, moved(e), k, [x, y]) for e in (y**2 + a * x, y**2 + a * x + 1)]
+    [False, True]
+    """
+    rng = random.Random(5)
+    parameters = sorted(e.free_symbols - set(variables), key=str)
+    at = {v: Rational(rng.randint(103, 169), 100) for v in parameters}
+    known, slope = moved.subs(k, 0).subs(at), moved.diff(k).subs(at)
+    rows = list(_at_points([known, slope, e.subs(at)]))[:3]
+    if len(rows) < 3 or not all(len(r) == 3 and all(map(cmath.isfinite, r)) for r in rows):
+        return False
+    products = [
+        rows[0][i] * rows[1][j] * rows[2][m] * LeviCivita(i, j, m)
+        for i, j, m in permutations(range(3))
+    ]
+    values = [complex(v) for v in products]
+    return not numerically_zero(sum(values, 0j), sum(abs(v) for v in values))
+
+
 def _weight(e: Expr, x: Symbol, jet: Sequence[Symbol], power: bool) -> Expr | None:
     """k such that e = 0 is invariant under x d/dx + k y d/dy (power) or
     d/dx + k y d/dy, None if there is none.
@@ -140,6 +191,8 @@ def _weight(e: Expr, x: Symbol, jet: Sequence[Symbol], power: bool) -> Expr | No
 
     ones = dict.fromkeys(jet, S.One) | {x: S.One}
     terms = _concrete(list(Add.make_args(expand(e, power_base=False, power_exp=False))))
+    if _no_weight(Add(*terms), Add(*map(moved, terms)), k, [x, *jet]):
+        return None
     weights = []
     for term in terms:
         value = term.subs(ones)
@@ -194,6 +247,70 @@ def _scaling_reductions(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[R
         yield Reduction(kind, expand(reduced), u, variable, p * (x if power else 1) / y, k)
 
 
+def _shifts(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[tuple[Expr, Expr]]:
+    """(x0, g) for x - x0 and y + g(x) as new variables: g from y + g(x), and
+    the common zero (x0, -g) of two linear functions; no y', y'', ... in them.
+
+    >>> from sympy import symbols
+    >>> x, y, p, a, n = symbols("x y p a n")
+    >>> list(_shifts((2 * y + a * x**2) ** n + (y - p) ** n, x, (y, p)))
+    [(0, a*x**2/2)]
+    >>> list(_shifts((x + y) ** n * (x - y + 2) ** a, x, (y, p)))
+    [(0, x), (0, -x - 2), (-1, -1)]
+    """
+    y, lines = jet[0], []
+    for a in _inside(e):
+        slope = a.diff(y)
+        inside = a.free_symbols
+        if a.is_Symbol or slope.has(x, y) or not inside & {x, y} or inside & set(jet[1:]):
+            continue
+        rest = expand(a.subs(y, 0))
+        if slope != 0 and rest != 0:
+            yield S.Zero, expand(rest / slope)
+        if not rest.diff(x).has(x):
+            lines.append((rest.diff(x), slope, rest.subs(x, 0)))
+    for (a1, b1, c1), (a2, b2, c2) in combinations(lines, 2):
+        determinant = expand(a1 * b2 - a2 * b1)
+        if determinant != 0 and (c1 != 0 or c2 != 0):
+            yield (
+                cancel((b1 * c2 - b2 * c1) / determinant),
+                -cancel((a2 * c1 - a1 * c2) / determinant),
+            )
+
+
+def _shifted_reductions(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[Reduction]:
+    """The scaling reductions in x - x0 and y + g(x).
+
+    >>> from sympy import Function, symbols
+    >>> x, y, p, q, r = symbols("x y p q r", positive=True)
+    >>> (found,) = _shifted_reductions(r - Function("f")(y + x**2), x, (y, p, q, r))
+    >>> found.variable, found.unknown
+    (x**2 + y, p + 2*x)
+    """
+    for origin, g in dict.fromkeys(_shifts(e, x, jet)):
+        there = {x: x + origin}
+        moved = {w: w - g.diff(x, j).subs(there) for j, w in enumerate(jet)}
+        shifted = e.subs(there).subs(moved, simultaneous=True).doit()
+        short = {a: s for a in _inside(shifted) if (s := cancel(a)) != a}
+        shifted = expand(shifted.xreplace(short))
+        if g.has(x) and shifted.has(x):
+            continue
+        back = {x: x - origin} | {w: w + g.diff(x, j) for j, w in enumerate(jet)}
+        for found in _scaling_reductions(shifted, x, jet):
+            values = [v.subs(back, simultaneous=True) for v in (found.variable, found.unknown)]
+            if origin != 0:
+                values = [factor(v) for v in values]
+            short = {a: s for a in _inside(found.equation) if (s := cancel(a)) != a}
+            yield replace(
+                found,
+                equation=found.equation.xreplace(short),
+                variable=values[0],
+                unknown=values[1],
+                origin=origin,
+                shift=g,
+            )
+
+
 def reductions(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[Reduction]:
     """The reductions of e(x, y, y', ..., y^(n)) = 0 by one order; x and jet
     are positive symbols.
@@ -206,6 +323,7 @@ def reductions(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[Reduction]
     """
     yield from _linear_reductions(e, x, jet)
     yield from _scaling_reductions(e, x, jet)
+    yield from _shifted_reductions(e, x, jet)
 
 
 def solution_back(
@@ -220,6 +338,11 @@ def solution_back(
     >>> solution_back(linear, (t, t, exp(t)), x, C, lambda e, v: e.integrate(v))
     (t, t, C + exp(t))
     """
+    if found.origin != 0 or found.shift != 0:
+        plain = replace(found, origin=S.Zero, shift=S.Zero)
+        t, at_x, at_y = solution_back(plain, curve, x, constant, quadrature)
+        at_x += found.origin
+        return t, at_x, at_y - found.shift.subs(x, at_x)
     t, at_v, at_u = curve
     speed = at_v.diff(t)
     if found.kind == "linear":
