@@ -30,7 +30,7 @@ from tests.test_integration import constants, residual
 
 BY_NUMBER = {e.number: e for e in equations()}
 LOWERED = (Path(__file__).parent / "polyanin_zaitsev" / "lowered.txt").read_text().split()
-QUICK = {"3.5.1.8", "3.5.1.15", "4.2.6.1", "4.2.6.23"}
+QUICK = {"3.4.1.10", "3.5.1.8", "3.5.1.11", "3.5.1.13", "3.5.1.15", "4.2.6.1", "4.2.6.23"}
 
 
 def in_jet_variables(ode: Expr, found: PartialSolution) -> tuple[Expr, Expr, list[Dummy]]:
@@ -168,6 +168,24 @@ def test_shift_of_both_variables():
     at = {a: 1, b: 1, c: 2, al: 1, be: -1, ga: 4}
     # the lines x + y + 2 = 0 and x - y + 4 = 0
     assert simplify(s.subs(at) - (y - 1) / (x + 3)) == 0
+
+
+@pytest.mark.parametrize("q", [x**2 + 1, x * (x + 2), (x + 1) ** 2, 2 * x**2 + x + 1])
+def test_solved_by_quadratic(q):
+    """u = y/q, t = int dx/q: autonomous, x by a tangent, tanh or 1/t."""
+    ode = q**2 * y.diff(x, 3) - exp(y / q) * q * (y / q).diff(x)
+    solutions = _by_lower_order(ode, y, x)
+    assert solutions
+    for solution in solutions:
+        assert len(constants(solution)) == 3
+        assert residual(ode, solution, 3)
+
+
+def test_quadratic_that_does_not_fit():
+    """x stays: f(y/q) with the wrong power of q in front."""
+    f, q = Function("f"), x**2 + 1
+    assert _lowered(q**2 * y.diff(x, 3) - f(y / q), y, x)
+    assert _lowered(q**3 * y.diff(x, 3) - f(y / q), y, x) == []
 
 
 def test_no_shift_with_derivatives():

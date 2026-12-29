@@ -443,7 +443,10 @@ timeout 10 s)
     dP/dv;
   * the same scalings in x − x₀ and w = y + g(x) (`_shifted_reductions`): g from an argument or
     base c (y + g(x)) if x is gone afterwards, x₀ and a constant g also from the common zero of
-    two linear functions a x + b y + c.
+    two linear functions a x + b y + c;
+  * q ∂<sub>x</sub> + ((n − 1)/2 q′ + k) y ∂<sub>y</sub> with a quadratic q(x) (`_projective_reductions`):
+    q a base of degree 2 or a product of two of degree 1, k from an argument c y/h(x) or the
+    exponents in y^(n) = c(x) yᵐ; v = y/h, u = q v′; only if x is gone afterwards.
 * `_no_weight`: whether there is a weight k at all is tested first at random points (rank of
   three rows), as `cancel` takes long on equations with many parameters.
 * The lower equation by the methods without symmetries, then `solution_back` with one
