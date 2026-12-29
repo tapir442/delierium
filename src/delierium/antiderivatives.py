@@ -2,7 +2,7 @@
 
 import random
 
-from sympy import Add, Expr, Pow, Symbol, exp, log
+from sympy import Add, Expr, Integral, Pow, Symbol, exp, integrate, log
 
 from delierium.helpers import NUMERIC_TOLERANCE, random_point
 
@@ -53,3 +53,19 @@ def root_of_symbolic_power(g: Expr, t: Symbol) -> bool:
         for total in root.base.atoms(Add)
         for e in total.atoms(exp)
     )
+
+
+def elementary_integral(f: Expr, t: Symbol) -> Expr | None:
+    """int f dt, None if integrate does not find it.
+
+    >>> from sympy import symbols
+    >>> t, a = symbols("t a")
+    >>> elementary_integral(t**a, t)
+    t**(a + 1)/(a + 1)
+    """
+    try:
+        F = integrate(f, t, conds="none")
+    except TypeError:
+        # SymPy compares zoo with 0 for b cot(lam x) + c (PZ 5.2.5.37)
+        return None
+    return None if F.has(Integral) else F

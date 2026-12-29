@@ -1,5 +1,5 @@
 """ODEs of order n >= 3 reduced by one order, without a search for symmetries
-(Polyanin-Zaitsev 3.2-3.5, 4.2, #276).
+(Polyanin-Zaitsev 3.2-3.5, 4.2, 5.2, #276).
 
 Six kinds of reductions, each for one simple group:
 

@@ -119,7 +119,6 @@ from sympy import (
     fraction,
     hyper,
     ilcm,
-    integrate,
     lambdify,
     limit,
     linear_eq_to_matrix,
@@ -152,6 +151,7 @@ from sympy.functions.elementary.trigonometric import (
 
 from delierium import abel_table as table
 from delierium.abel_table import TABLE
+from delierium.antiderivatives import elementary_integral
 from delierium.helpers import numerically_zero
 from delierium.hyperexponential import parametric_denominator, rational_integral
 from delierium.kernel_factors import (
@@ -1566,13 +1566,13 @@ def first_integral(L: Expr, x: Symbol, ys: Sequence[Symbol]) -> Expr | None:
         if m == 0:
             return None
         if m < 0:
-            integral = integrate(R, x, conds="none")
-            return None if integral.has(Integral) else F + integral
+            integral = elementary_integral(R, x)
+            return None if integral is None else F + integral
         A = R.diff(ys[m])
         if A.has(ys[m]):
             return None
-        G = integrate(A, ys[m - 1], conds="none")
-        if G.has(Integral):
+        G = elementary_integral(A, ys[m - 1])
+        if G is None:
             return None
         F, R = F + G, R - total(G)
     return None

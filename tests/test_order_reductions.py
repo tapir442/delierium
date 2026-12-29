@@ -1,5 +1,5 @@
-"""Nonlinear ODEs of order 3 and 4 reduced by one order (#276,
-Polyanin-Zaitsev 3.2-3.5, 4.2)."""
+"""Nonlinear ODEs of order 3 and more reduced by one order (#276,
+Polyanin-Zaitsev 3.2-3.5, 4.2, 5.2)."""
 
 import random
 from dataclasses import replace
@@ -52,15 +52,27 @@ def in_jet_variables(ode: Expr, found: PartialSolution) -> tuple[Expr, Expr, lis
     new = found.substitution.lhs
     (s,) = new.args
     at_s = x if found.variable is None else in_jet(found.variable.rhs)
-    values = [in_jet(found.substitution.rhs)]
+    # u and s as symbols U0, S0 with the total derivatives U1, S1, ...: the
+    # quotients d^k u/ds^k stay small (5.2.6.7: seconds instead of minutes)
+    U, V = ([Dummy(f"{name}{k}") for k in range(n + 1)] for name in "US")
+    values: list[Expr] = [U[0]]
     for _ in range(n - 1):
-        values.append(total(values[-1]) / total(at_s))
+        last = values[-1]
+        change = sum(last.diff(z[k]) * z[k + 1] for z in (U, V) for k in range(n))
+        values.append(change / V[1])
+    meaning = {}
+    for names, start in ((U, in_jet(found.substitution.rhs)), (V, at_s)):
+        level = start
+        for symbol in names[:n]:
+            meaning[symbol] = level
+            level = total(level)
     reduced = found.equation.lhs - found.equation.rhs
     for k in range(n - 1, 0, -1):
         reduced = reduced.subs(new.diff(s, k), values[k])
     reduced = reduced.subs(new, values[0])
     if s != x:
         reduced = reduced.subs(s, at_s)
+    reduced = reduced.xreplace(meaning)
     equation, reduced = _concrete([in_jet(ode).doit(), reduced.doit()])
     return equation, reduced, jet
 

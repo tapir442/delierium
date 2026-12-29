@@ -1238,12 +1238,12 @@ def integrate_ode(
     the function fails, ParametricSolution where a first integral is not
     solved for the derivative). Generators are tuples in the plain symbols of the
     variables, or VectorFields; by default those of lie_symmetries.
-    NotImplementedError if the symmetries do not suffice (an ODE of order
-    two or more without symmetries remains) or a step fails, and for an ODE
-    of order two or three the canonical form of its symmetry class does not
-    help either (lie_solve, #14: for groups that are not solvable, or
-    generators that are not all given). timeout limits the Janet basis of the
-    symmetries, in seconds (LimitExceededError).
+    NotImplementedError for a derivative of symbolic order, or if the
+    symmetries do not suffice (an ODE of order two or more without symmetries
+    remains) or a step fails, and for an ODE of order two or three the
+    canonical form of its symmetry class does not help either (lie_solve, #14:
+    for groups that are not solvable, or generators not all given).
+    timeout limits the Janet basis of the symmetries, in seconds (LimitExceededError).
 
     y'' = y'**2/y by the translation d/dx and the scaling y d/dy:
 
@@ -1287,6 +1287,8 @@ def integrate_ode(
     >>> print(found.equation, found.variable)
     Eq(Derivative(u(s), s), f(s)*g(u(s))/u(s)) Eq(s, y(x))
     """
+    if not all(S(d.derivative_count).is_Integer for d in _equation(ode).atoms(Derivative)):
+        raise NotImplementedError("a derivative of symbolic order")
     if partial and (known := _partial(ode, dependent, independent, generators)):
         return known
     if partial and (linear := _by_derivative(ode, dependent, independent, True)):
@@ -1308,7 +1310,7 @@ def integrate_ode(
         lowered = left if len(chain) > 1 else _lowered(ode, dependent, independent) or left
         if lowered := lowered or _by_schwarzian(ode, dependent, independent, True):
             return (
-                _transformed(ode, dependent, independent)
+                _transformed(ode, dependent, independent, search=False)
                 or _by_lower_order(ode, dependent, independent)
                 or _by_integrating_factors(ode, dependent, independent, chain)
                 or lowered
@@ -1616,7 +1618,7 @@ def _directly_solved(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> li
         by_translation = _first_order_by_translation(ode, dependent, independent)
         return by_translation or _first_order_by_class(ode, dependent, independent)
     return (
-        _transformed(ode, dependent, independent)
+        _transformed(ode, dependent, independent, search=False)
         or _by_named_functions(ode, dependent, independent)
         or _by_lower_order(ode, dependent, independent)
     )
@@ -1647,9 +1649,11 @@ def _rational_powers(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> bo
     )
 
 
-def _transformed(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+def _transformed(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol, search: bool = True
+) -> list[Solution]:
     """An ODE of order >= 2 by the methods that need no symmetries, [] if none
-    of them solves it.
+    of them solves it. search: symmetries for the first integral of an exact ODE.
 
     >>> from sympy import Function, symbols
     >>> x = symbols("x")
@@ -1666,7 +1670,7 @@ def _transformed(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[S
         or _by_power(ode, dependent, independent)
         or _by_schwarzian(ode, dependent, independent)
         or _by_exchange(ode, dependent, independent)
-        or _by_first_integral(ode, dependent, independent)
+        or _by_first_integral(ode, dependent, independent, search)
         or _by_reduced_curves(ode, dependent, independent)
     )
 
@@ -2382,11 +2386,13 @@ def _by_exchange(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[S
     ]
 
 
-def _by_first_integral(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+def _by_first_integral(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol, search: bool = True
+) -> list[Solution]:
     """An exact ODE of order >= 2 (the total derivative of F(x, y, ...,
     y^(n-1)), ode_classes.first_integral; PZ 3.4.3.35, #218): F = C1
-    solved by integrate_ode, its constants C2, C3, ... [] otherwise or if
-    the ODE of lower order is not solved.
+    solved by integrate_ode (search=False: without symmetries), its constants
+    C2, C3, ... [] otherwise or if the ODE of lower order is not solved.
 
     >>> from sympy import Function, symbols
     >>> x = symbols("x")
@@ -2409,7 +2415,8 @@ def _by_first_integral(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> 
     K = Symbol(_fresh(equation, ["K"])[0])
     reduced = F.subs({ys[k]: dependent.diff(independent, k) for k in range(n)}) - K
     try:
-        solutions = _general_solution(reduced, dependent, independent)
+        method = _general_solution if search else _directly_solved
+        solutions = method(reduced, dependent, independent)
     except NotImplementedError:
         return []
     own = _constants(solutions) - equation.free_symbols
