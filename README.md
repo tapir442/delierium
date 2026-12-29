@@ -610,6 +610,15 @@ What it does:
       Eq(-f(s) + u(s)**2*Derivative(u(s), (s, 2)) + u(s)*Derivative(u(s), s)**2 + 4*u(s), 0)
       Eq(s, y(x)/(x**2 + 1))
 
+  With x y, x² y, ... or xᵐ exp(y) in place of y:
+
+      >>> ode = x * diff(y, x, 3) + 3 * diff(y, x, 2) - f(x * y)
+      >>> (found,) = integrate_ode(ode, y, x, partial=True)
+      >>> print(found.equation, found.substitution, found.variable, sep="\n")
+      Eq(-f(s) + u(s)**2*Derivative(u(s), (s, 2)) + u(s)*Derivative(u(s), s)**2, 0)
+      Eq(u(s), x*Derivative(y(x), x) + y(x))
+      Eq(s, x*y(x))
+
   Where no such reduction exists, or where they lower the order further: first integrals by
   integrating factors, repeated as long as there is one. The equation left is one in y with
   the constants C1, C2, ...; y y⁗ − y″² = eˣ is of second order afterwards:

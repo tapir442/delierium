@@ -23,7 +23,8 @@ from sympy import (
 )
 
 from delierium import ParametricSolution, PartialSolution, integrate_ode
-from delierium.integration import _by_lower_order, _lowered
+from delierium.integration import _by_lower_order, _lowered, _reductions
+from delierium.order_reductions import solution_back
 from delierium.reduced_curves import _concrete
 from tests.polyanin_zaitsev import equations, x, y
 from tests.test_integration import constants, residual
@@ -31,6 +32,7 @@ from tests.test_integration import constants, residual
 BY_NUMBER = {e.number: e for e in equations()}
 LOWERED = (Path(__file__).parent / "polyanin_zaitsev" / "lowered.txt").read_text().split()
 QUICK = {"3.4.1.10", "3.5.1.8", "3.5.1.11", "3.5.1.13", "3.5.1.15", "4.2.6.1", "4.2.6.23"}
+QUICK |= {"3.4.1.7", "3.4.1.84", "3.4.4.1", "3.5.1.17", "3.5.3.34", "4.2.4.8"}
 
 
 def in_jet_variables(ode: Expr, found: PartialSolution) -> tuple[Expr, Expr, list[Dummy]]:
@@ -181,6 +183,29 @@ def test_solved_by_quadratic(q):
         assert residual(ode, solution, 3)
 
 
+@pytest.mark.parametrize("w", [x * y, x**2 * y])
+def test_solved_by_product(w):
+    """w''' = e**w w' for w = x**m y."""
+    ode = w.diff(x, 3) - exp(w) * w.diff(x)
+    solutions = _by_lower_order(ode, y, x)
+    assert solutions
+    for solution in solutions:
+        assert len(constants(solution)) == 3
+        assert residual(ode, solution, 3)
+
+
+def test_back_from_logarithm():
+    """x and y = log(w) along v = x e**y = t, u = x y' = 2."""
+    ode = Function("f")(x * exp(y)) - x**3 * y.diff(x, 3)
+    found, back = _reductions(ode, y, x)
+    reduction = next(r for r in found if r.logarithmic)
+    t, C = symbols("t C", positive=True)
+    at = next(v for v, value in back.items() if value == x)
+    _, at_x, at_y = solution_back(reduction, (t, t, S(2)), at, C, lambda f, v: f.integrate(v))
+    assert simplify(at_x * at_y.diff(t) / at_x.diff(t) - 2) == 0
+    assert simplify(at_x * exp(at_y) - t) == 0
+
+
 def test_quadratic_that_does_not_fit():
     """x stays: f(y/q) with the wrong power of q in front."""
     f, q = Function("f"), x**2 + 1
@@ -189,8 +214,10 @@ def test_quadratic_that_does_not_fit():
 
 
 def test_no_shift_with_derivatives():
-    """(y y'' - y'**2)**n: y - y'**2/y'' is no new function."""
-    assert _lowered(BY_NUMBER["4.2.1.29"].parsed(), y, x) == []
+    """(y y'' - y'**2)**n: y - y'**2/y'' is no new function, y' = u(y) is."""
+    (found,) = _lowered(BY_NUMBER["4.2.1.29"].parsed(), y, x)
+    assert found.variable.rhs == y
+    assert found.substitution.rhs == y.diff(x)
 
 
 def test_partial_solves_where_it_can():

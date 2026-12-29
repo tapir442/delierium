@@ -446,7 +446,11 @@ timeout 10 s)
     two linear functions a x + b y + c;
   * q ∂<sub>x</sub> + ((n − 1)/2 q′ + k) y ∂<sub>y</sub> with a quadratic q(x) (`_projective_reductions`):
     q a base of degree 2 or a product of two of degree 1, k from an argument c y/h(x) or the
-    exponents in y^(n) = c(x) yᵐ; v = y/h, u = q v′; only if x is gone afterwards.
+    exponents in y^(n) = c(x) yᵐ; v = y/h, u = q v′; only if x is gone afterwards;
+  * the scalings for w = exp(y), so y → y + k log c (`_logarithmic_reductions`), and for
+    w = xᵐ y as in x y‴ + 3 y″ = f(x y) (`_product_reductions`);
+  * last, all of them again with λ x + m log y as the logarithm of one product exp(λ x) yᵐ
+    (`_one_logarithm`).
 * `_no_weight`: whether there is a weight k at all is tested first at random points (rank of
   three rows), as `cancel` takes long on equations with many parameters.
 * The lower equation by the methods without symmetries, then `solution_back` with one

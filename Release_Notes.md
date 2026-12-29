@@ -25,6 +25,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 
 ### Not released yet
 * integrate_ode: nonlinear ODEs of order 3 and more with a quadratic q(x), like q² y‴ = f(y/q) or y‴ = k q⁻ⁿ⁻² yⁿ, by one order less; with `partial=True` the equation that remains for 10 more Polyanin-Zaitsev equations of 3.4, 3.5 and 4.2 ([#276](https://github.com/tapir442/delierium/issues/276))
+* integrate_ode: nonlinear ODEs of order 3 and more by one order less also with xᵐ y or xᵐ exp(y) as the new variable and with sums of logarithms; `partial=True` for 34 more Polyanin-Zaitsev equations of 3.2, 3.4, 3.5 and 4.2 ([#276](https://github.com/tapir442/delierium/issues/276))
 
 ### 2.16.0
 * Benchmarks: integrate_ode run again on 1150 Polyanin-Zaitsev equations: 3118 of 5876 solved and verified (was 1982) ([#276](https://github.com/tapir442/delierium/issues/276))
