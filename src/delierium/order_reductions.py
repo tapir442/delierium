@@ -1,7 +1,7 @@
 """ODEs of order n >= 3 reduced by one order, without a search for symmetries
 (Polyanin-Zaitsev 3.2-3.5, 4.2, #276).
 
-Four kinds of reductions, each for one simple group:
+Six kinds of reductions, each for one simple group:
 
 * linear: u(x) = q (y' - k(x) y) where the ODE depends on y through u only
   (k = 0: y does not occur; k = 1/x: f(x, x y' - y)), then
@@ -14,6 +14,13 @@ Four kinds of reductions, each for one simple group:
   arguments of functions and the bases of powers.
 * projective: q d/dx + ((n - 1)/2 q' + k) y d/dy with a quadratic q(x): v = y/h with
   h = q**((n - 1)/2) exp(k s), u(v) = dv/ds, s = int dx/q.
+* logarithmic: x -> c x, y -> y + k log c or x -> x + log c, y -> y + k log c,
+  a scaling of w = exp(y).
+* product: a scaling in x and w = y/h(x), with y/h read off the arguments of
+  functions and the bases of powers.
+
+A sum with logarithms as a factor, lam x + m log y, is taken as the logarithm
+of one product, exp(lam x) y**m.
 
 y' is taken as positive.
 """
@@ -22,7 +29,7 @@ import cmath
 import random
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, replace
-from itertools import combinations, combinations_with_replacement, permutations
+from itertools import combinations, combinations_with_replacement, pairwise, permutations
 from typing import Literal
 
 from sympy import (
@@ -32,6 +39,7 @@ from sympy import (
     Function,
     LeviCivita,
     Mul,
+    Poly,
     Pow,
     Rational,
     S,
@@ -39,9 +47,11 @@ from sympy import (
     cancel,
     exp,
     expand,
+    expand_log,
     expand_mul,
     expand_power_base,
     factor,
+    factor_terms,
     fraction,
     log,
     powdenest,
@@ -62,10 +72,10 @@ type Curve = tuple[Symbol, Expr, Expr]
 
 
 @dataclass(frozen=True)
-class Reduction:
+class Reduction:  # pylint: disable=too-many-instance-attributes
     """E(v, u, u', ...) = 0 of one order less: equation in new = u(v); v and u
     in x and the symbols jet of y, y'. k, q, h = scale, x0 = origin and g = shift
-    as in the module's docstring."""
+    as in the module's docstring; logarithmic: y = log(w)."""
 
     kind: Literal["linear", "power", "exponential", "autonomous", "projective"]
     equation: Expr
@@ -77,6 +87,7 @@ class Reduction:
     origin: Expr = S.Zero
     shift: Expr = S.Zero
     scale: Expr = S.One
+    logarithmic: bool = False
 
 
 def _derivatives(y: Expr, n: int, rate: Callable[[Expr], Expr]) -> list[Expr]:
@@ -189,6 +200,8 @@ def _weight(e: Expr, x: Symbol, jet: Sequence[Symbol], power: bool) -> Expr | No
     2
     >>> _weight(r - exp(x) * y**n, x, jet, False), _weight(r - x * exp(y), x, jet, True)
     (-1/(n - 1), None)
+    >>> _weight(r - (x * p - y) ** n, x, jet, True)
+    -3/(n - 1)
     """
     k = Dummy("k")
 
@@ -204,10 +217,15 @@ def _weight(e: Expr, x: Symbol, jet: Sequence[Symbol], power: bool) -> Expr | No
         return None
     weights = []
     for term in terms:
-        value = term.subs(ones)
+        at = ones
+        value = term.subs(at)
+        if value == 0 or any(w.base == 0 for w in value.atoms(Pow)):
+            # (x y' - y)**n
+            at = ones | {jet[1]: S(2)}
+            value = term.subs(at)
         if value == 0 or value.has(S.NaN, S.ComplexInfinity):
             return None
-        weights.append(expand(cancel(powsimp(moved(term).subs(ones) / value))))
+        weights.append(expand(cancel(powsimp(moved(term).subs(at) / value))))
     solved = S.Zero
     for w in weights[1:]:
         difference = expand(w - weights[0])
@@ -357,19 +375,26 @@ def _log_rate(e: Expr, x: Symbol) -> Expr:
 
 
 def _factors_of_y(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> list[Expr]:
-    """h'/h for each argument of a function or base c y/h(x) in e.
+    """h'/h for each argument of a function or base c y/h(x) in e, or a
+    polynomial in y/h, from its first two terms.
 
     >>> from sympy import Function, symbols
     >>> x, y, p, q, r = symbols("x y p q r", positive=True)
     >>> _factors_of_y(r - Function("f")(y / x**2), x, (y, p, q, r))
     [2/x]
+    >>> _factors_of_y(r - sqrt(y**2 + x**3 * y + x**6), x, (y, p, q, r))
+    [3/x]
     """
-    y = jet[0]
-    rates = [
-        -_log_rate(a.subs(y, 1), x)
-        for a in _inside(e)
-        if a.has(x) and a.has(y) and not expand(a.subs(y, 0)) and not a.diff(y).has(*jet)
-    ]
+    y, rates = jet[0], []
+    for a in _inside(e):
+        if not a.has(x) or not a.has(y) or a.has(*jet[1:]) or not a.is_polynomial(y):
+            continue
+        terms = Poly(a, y).terms()
+        if len(terms) == 1 and terms[0][0] == (1,):
+            rates.append(-_log_rate(a.subs(y, 1), x))
+        elif len(terms) > 1:
+            ((m,), c), ((j,), d) = terms[:2]
+            rates.append(cancel((_log_rate(factor(d), x) - _log_rate(factor(c), x)) / (m - j)))
     return list(dict.fromkeys(rates))
 
 
@@ -472,6 +497,9 @@ def _collected(e: Expr, at: dict[Expr, Expr], bases: Sequence[Expr]) -> Expr:
     e = e.xreplace(marks).subs(
         {w: value.xreplace(marks) for w, value in at.items()}, simultaneous=True
     )
+    e = e.replace(
+        lambda a: a.is_Pow and a.base.is_Add, lambda a: factor_terms(expand(a.base)) ** a.exp
+    )
     e = e.replace(lambda a: isinstance(a, Function), lambda a: a.func(*map(_combined, a.args)))
     return _combined(e).xreplace({m: b for b, m in marks.items()})
 
@@ -493,6 +521,102 @@ def _combined(e: Expr) -> Expr:
     return Mul(*(b ** cancel(n) for b, n in powers.items()))
 
 
+def _in_new_function(e: Expr, x: Symbol, jet: Sequence[Symbol], y: Expr) -> Expr:
+    """e for y = y(x, w), in x and jet = w, w', ...
+
+    >>> from sympy import symbols
+    >>> x, w, p, q = symbols("x w p q", positive=True)
+    >>> _in_new_function(x * q + 2 * p, x, (w, p, q), w / x)
+    q
+    """
+    follows = dict(pairwise(jet))
+
+    def rate(z: Expr) -> Expr:
+        return z.diff(x) + Add(*(z.diff(w) * d for w, d in follows.items()))
+
+    values = _derivatives(y, len(jet) - 1, rate)
+    moved = e.subs(dict(zip(jet, values, strict=True)), simultaneous=True).doit()
+    return expand(powsimp(expand(moved, log=False)), log=False)
+
+
+def _logarithmic_reductions(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[Reduction]:
+    """The scaling reductions in x and w = exp(y), where y is in an exponential.
+
+    >>> from sympy import symbols
+    >>> x, y, p, q, r, n = symbols("x y p q r n", positive=True)
+    >>> (found,) = _logarithmic_reductions(r - x**n * exp(y), x, (y, p, q, r))
+    >>> found.variable, found.unknown
+    (x**(n + 3)*exp(y), p*x)
+    """
+    y, p = jet[:2]
+    if not any(a.has(y) for a in e.atoms(exp)):
+        return
+    for found in _scaling_reductions(_in_new_function(e, x, jet, log(y)), x, jet):
+        if found.kind != "autonomous":
+            back = {y: exp(y), p: p * exp(y)}
+            variable = exp(y) * (x if found.kind == "power" else exp(x)) ** cancel(-found.k)
+            unknown = found.unknown.subs(back, simultaneous=True)
+            yield replace(found, variable=variable, unknown=unknown, logarithmic=True)
+
+
+def _product_reductions(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[Reduction]:
+    """The scaling reductions in x and w = y/h(x), h a power of x.
+
+    >>> from sympy import Function, symbols
+    >>> x, y, p, q, r = symbols("x y p q r", positive=True)
+    >>> (found,) = _product_reductions(x * r + 3 * q - Function("f")(x * y), x, (y, p, q, r))
+    >>> found.variable, found.unknown
+    (x*y, p*x + y)
+    """
+    y, p = jet[:2]
+    for rate in _factors_of_y(e, x, jet):
+        m = cancel(x * rate)
+        if m == 0 or m.has(x):
+            continue
+        h = x**m
+        for found in _scaling_reductions(_in_new_function(e, x, jet, h * y), x, jet):
+            if found.kind != "autonomous":
+                continue
+            back = {y: y / h, p: expand(p / h - m * y / (x * h))}
+            values = [v.subs(back, simultaneous=True) for v in (found.variable, found.unknown)]
+            yield replace(found, variable=values[0], unknown=values[1], scale=h)
+
+
+def _one_logarithm(e: Expr, variables: Sequence[Symbol], name: Callable[[Expr], Expr]) -> Expr:
+    """name(P) for each sum in a product of e that is log(P) with a logarithm
+    of the variables; and for each such logarithm alone.
+
+    >>> from sympy import Function, symbols
+    >>> x, y, a, m = symbols("x y a m", positive=True)
+    >>> _one_logarithm(a * y * (a * x + m * log(y)) + x, (x, y), Function("L"))
+    a*y*L(y**m*exp(a*x)) + x
+    """
+
+    def joined(a: Expr) -> Expr:
+        if isinstance(a, log):
+            return name(a.args[0]) if a.has(*variables) else a
+        if a.is_Add and any(t.atoms(log) for t in a.args if t.has(*variables)):
+            return name(Mul(*map(exponential, a.args)))
+        return a
+
+    def exponential(t: Expr) -> Expr:
+        logs = [w for w in Mul.make_args(t) if isinstance(w, log)]
+        return logs[0].args[0] ** (t / logs[0]) if logs else exp(t)
+
+    return Add(*(Mul(*map(joined, Mul.make_args(t))) for t in Add.make_args(e)))
+
+
+def _logarithms(e: Expr, name: Callable[[Expr], Expr]) -> Expr:
+    """log in place of name, of a product as a sum.
+
+    >>> from sympy import Function, symbols
+    >>> v, m, L = *symbols("v m", positive=True), Function("L")
+    >>> _logarithms(1 + L(v**m), L)
+    m*log(v) + 1
+    """
+    return e.replace(name, lambda a: expand_log(log(a)))
+
+
 def reductions(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[Reduction]:
     """The reductions of e(x, y, y', ..., y^(n)) = 0 by one order; x and jet
     are positive symbols.
@@ -503,10 +627,19 @@ def reductions(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[Reduction]
     >>> [(f.kind, f.unknown) for f in found]
     [('linear', p), ('autonomous', p)]
     """
-    yield from _linear_reductions(e, x, jet)
-    yield from _scaling_reductions(e, x, jet)
-    yield from _shifted_reductions(e, x, jet)
-    yield from _projective_reductions(e, x, jet)
+    name = Function(Dummy("L").name)
+    one = _one_logarithm(e, [x, *jet], name)
+    for form in dict.fromkeys((e, one)):
+        for kind in (
+            _linear_reductions,
+            _scaling_reductions,
+            _shifted_reductions,
+            _projective_reductions,
+            _logarithmic_reductions,
+            _product_reductions,
+        ):
+            for found in kind(form, x, jet):
+                yield replace(found, equation=_logarithms(found.equation, name))
 
 
 def _along(q: Expr, x: Symbol, s: Expr) -> Expr:
@@ -535,11 +668,25 @@ def solution_back(
     >>> solution_back(linear, (t, t, exp(t)), x, C, lambda e, v: e.integrate(v))
     (t, t, C + exp(t))
     """
-    if found.origin != 0 or found.shift != 0:
-        plain = replace(found, origin=S.Zero, shift=S.Zero)
-        t, at_x, at_y = solution_back(plain, curve, x, constant, quadrature)
-        at_x += found.origin
-        return t, at_x, at_y - found.shift.subs(x, at_x)
+    t, at_x, at_y = _scaled_back(found, curve, x, constant, quadrature)
+    if found.logarithmic:
+        return t, at_x, expand_log(log(at_y), force=True)
+    at_x += found.origin
+    return t, at_x, at_y * found.scale.subs(x, at_x) - found.shift.subs(x, at_x)
+
+
+def _scaled_back(
+    found: Reduction, curve: Curve, x: Symbol, constant: Symbol, quadrature: Quadrature
+) -> Curve:
+    """solution_back in the variables of the group: x - x0 and w = y + g,
+    y/h or exp(y).
+
+    >>> from sympy import symbols
+    >>> x, y, p, q, r, t, C = symbols("x y p q r t C", positive=True)
+    >>> (_, found) = reductions(r - y * p, x, (y, p, q, r))
+    >>> _scaled_back(found, (t, t, S(1)), x, C, lambda e, v: e.integrate(v))
+    (t, C*t**(1/3), t**(1/3)/C**2)
+    """
     t, at_v, at_u = curve
     speed = at_v.diff(t)
     if found.kind == "linear":
@@ -550,7 +697,7 @@ def solution_back(
         return t, constant + quadrature(speed / at_u, t), at_v
     if found.kind == "projective":
         at_x = _along(found.q, x, constant + quadrature(speed / at_u, t))
-        return t, at_x, at_v * found.scale.subs(x, at_x)
+        return t, at_x, at_v
     time = quadrature(speed / (at_v * (at_u - found.k)), t)
     if found.kind == "power":
         at_x = constant * exp(time)
