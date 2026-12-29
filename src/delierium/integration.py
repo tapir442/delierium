@@ -107,6 +107,8 @@ from sympy.functions.special.bessel import BesselBase
 from sympy.functions.special.hyper import TupleParametersBase
 from sympy.polys.polyerrors import BasePolynomialError
 
+from delierium.antiderivatives import differentiates_to, root_of_symbolic_power
+from delierium.by_derivative import derivative_solution
 from delierium.by_linear import (
     linear_in_power,
     schwarzian_form,
@@ -119,7 +121,6 @@ from delierium.contact_curves import contact_solution
 from delierium.first_integrals import eliminated, first_integrals, named_integrals
 from delierium.function_arguments import argument_solution
 from delierium.helpers import (
-    NUMERIC_TOLERANCE,
     matching_hints,
     numeric_value,
     numerically_zero,
@@ -133,6 +134,7 @@ from delierium.hyperexponential import (
     rational_integral,
 )
 from delierium.invariants import FAST_HINTS, canonical_coordinates
+from delierium.kernel_factors import not_linear
 from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField
 from delierium.named_functions import Known, with_arbitrary, with_known
 from delierium.ode_classes import (
@@ -867,7 +869,7 @@ def _quadrature(f: Expr, t: Symbol, upper: Expr) -> Expr:
         # integrate's manual method may return nan, or a wrong antiderivative
         if F.has(Integral, S.NaN, S.ComplexInfinity):
             continue
-        if _differentiates_to(F, integrand, local):
+        if differentiates_to(F, integrand, local):
             return F.subs(local, upper)
     rho = Dummy("rho")
     return Integral(f.subs(t, rho), (rho, upper))
@@ -916,7 +918,7 @@ def _attempts(g: Expr, t: Symbol) -> list[tuple[dict[str, bool], Expr]]:
         or g.has(lowergamma, uppergamma)
         or _transcendental_exponent(g, t)
     )
-    if symbolic or g.count_ops() > _SMALL or _root_of_symbolic_power(g, t):
+    if symbolic or g.count_ops() > _SMALL or root_of_symbolic_power(g, t):
         return attempts
     return [*attempts, ({}, g)]
 
@@ -980,54 +982,6 @@ def _circular_root_with_exp(g: Expr, t: Symbol) -> bool:
         and any(f.has(t) for f in p.base.atoms(TrigonometricFunction, HyperbolicFunction))
         for p in g.atoms(Pow)
     )
-
-
-def _root_of_symbolic_power(g: Expr, t: Symbol) -> bool:
-    """Whether g has a root of a sum with t**a written exp(a log(t)), a not a
-    number: integrate's heuristic method takes hours there (PZ 3.2.4.17).
-
-    >>> from sympy import exp, log, sqrt, symbols
-    >>> t, a = symbols("t a")
-    >>> _root_of_symbolic_power(1 / sqrt(t * exp(a * log(t)) - 1), t)
-    True
-    >>> _root_of_symbolic_power(1 / sqrt(t * exp(2 * t) - 1), t)
-    False
-    """
-    return any(
-        e.args[0].has(log(t)) and e.args[0].free_symbols - {t}
-        for root in g.atoms(Pow)
-        if not root.exp.is_integer
-        for total in root.base.atoms(Add)
-        for e in total.atoms(exp)
-    )
-
-
-def _differentiates_to(F: Expr, f: Expr, t: Symbol) -> bool:
-    """Whether F' = f at a random point (positive values), True where either
-    has no value there: integrate may return a wrong antiderivative
-    depending on SymPy's cache (exp(2 c x - G(x))/(2 c) for exp(2 c x -
-    G(x)), PZ 2.1.3.36 in the full test suite only).
-
-    >>> from sympy import exp, symbols
-    >>> x, c = symbols("x c", positive=True)
-    >>> _differentiates_to(exp(c * x) / c, exp(c * x), x)
-    True
-    >>> _differentiates_to(exp(c * x + x**2) / c, exp(c * x + x**2), x)
-    False
-    >>> _differentiates_to(exp(c * x - x**9) / c, exp(c * x - x**9), x)
-    False
-    """
-    point = random_point(sorted(F.free_symbols | f.free_symbols, key=str), random.Random(2))
-    # SymPy floats: values like exp(-10**4) underflow as complex numbers,
-    # and both sides 0 would accept any F (PZ 2.1.3.36 again)
-    try:
-        difference = abs((F.diff(t) - f).xreplace(point).evalf(30))
-        size = abs(f.xreplace(point).evalf(30))
-        if not (difference.is_number and size.is_number):
-            return True
-        return bool(difference <= NUMERIC_TOLERANCE * size if size != 0 else difference == 0)
-    except (TypeError, ValueError):
-        return True
 
 
 def _absorbed[B: Basic](e: B, constants: Sequence[Symbol]) -> B:
@@ -1335,6 +1289,12 @@ def integrate_ode(
     """
     if partial and (known := _partial(ode, dependent, independent, generators)):
         return known
+    if partial and (linear := _by_derivative(ode, dependent, independent, True)):
+        return (
+            _transformed(ode, dependent, independent)
+            or _by_lower_order(ode, dependent, independent)
+            or linear
+        )
     if partial and _with_arbitrary_functions(ode, dependent, independent):
         return (
             _transformed(ode, dependent, independent)
@@ -1701,6 +1661,7 @@ def _transformed(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[S
         _constant_arguments(ode, dependent, independent)
         or _linear(ode, dependent, independent)
         or _second_order_by_emden_fowler(ode, dependent, independent)
+        or _by_derivative(ode, dependent, independent)
         or _by_square(ode, dependent, independent)
         or _by_power(ode, dependent, independent)
         or _by_schwarzian(ode, dependent, independent)
@@ -2101,6 +2062,11 @@ def _linear_form(
     >>> _linear_form(x * y.diff(x, 2) + y - x, y, x)
     ([1/x, 0], 1)
     """
+    w, jets = _jets(_equation(ode), dependent, independent)
+    slope = jets.diff(w[-1])
+    # the time of factor in _solved depends on chance (PZ 2.9.3.19-21 as y**2)
+    if slope != 0 and not slope.has(w[-1]) and not_linear(-jets.subs(w[-1], 0) / slope, w[:-1]):
+        return None
     try:
         _, w, branches = _solved(ode, dependent, independent)
     except (NotImplementedError, ValueError):
@@ -2319,6 +2285,29 @@ def _by_power(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solu
         for s in _linear(linear, W, independent)
         if isinstance(s, Eq) and s.lhs == W and not s.rhs.has(W)
     ]
+
+
+def _by_derivative(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol, partial: bool = False
+) -> list[Any]:
+    """An ODE of second degree whose derivative is linear (by_derivative, PZ 2.8.1.64,
+    3.5.4.5); partial: the linear ODE. [] otherwise.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _by_derivative(2 * y * y.diff(x, 2) - y.diff(x) ** 2 + 4, y, x)
+    [Eq(y(x), C1 + C2*x + x**2*(C2 - 2)*(C2 + 2)/(4*C1))]
+    """
+    equation = _equation(ode)
+    w, e = _jets(equation, dependent, independent)
+    constants = symbols(_fresh(equation, [f"C{k}" for k in range(1, len(w) + 1)]))
+    found = derivative_solution(e, w, independent, dependent, constants, _linear)
+    if found is None:
+        return []
+    if partial:
+        return [PartialSolution((), Eq(found[0], 0), None)]
+    return [] if found[1] is None else [Eq(dependent, found[1])]
 
 
 def _by_schwarzian(

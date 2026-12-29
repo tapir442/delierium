@@ -169,6 +169,7 @@ Built on the main path, each a main algorithm of its own:
 | [Nonlinear ODEs of order ≥ 3 by one order less](#nonlinear-odes-of-order--3-by-one-order-less) | `order_reductions.py` |
 | [First integrals of nonlinear ODEs of order ≥ 3](#first-integrals-of-nonlinear-odes-of-order--3) | `first_integrals.py` |
 | [Nonlinear ODEs by linear ones](#nonlinear-odes-by-linear-ones) | `by_linear.py` |
+| [Nonlinear ODEs with a linear derivative](#nonlinear-odes-with-a-linear-derivative) | `by_derivative.py` |
 | [Point transformations](#point-transformations) | `canonical_forms.py` |
 | [lie_solve](#lie_solve) | `integration.py` |
 | [Invariants, canonical coordinates](#invariants-canonical-coordinates) | `invariants.py` |
@@ -479,6 +480,23 @@ timeout 10 s)
 * `partial=True`: the linear equations (`PartialSolution.second` for the one in y).
 * One root of (y′)^(5/2): the solution holds where y v > 0
 
+### Nonlinear ODEs with a linear derivative
+
+**Modules:** `by_derivative.py`, `integration.py` (`_by_derivative`)  
+**Input:** order ≥ 2, of second degree in y, y′, …, y^(n)  
+**Issues:** #276
+
+* `linear_derivative`: D E + λ E = A L with A = ∂E/∂y^(n), λ a function of x and L linear of
+  order n + 1: 2 y y″ − (y′)² + f(x) y² + a gives y‴ + f y′ + f′ y/2. λ from the remainder of
+  the division by A.
+* `derivative_solution`: L = 0 by `_linear`; `_promising` skips order 4 with arbitrary functions
+  and symbolic powers of functions, where the search does not end.
+* `relation`: on these solutions the ODE is one relation of second degree between the n + 1
+  constants, evaluated at x = 0 where all is regular, else with Bessel functions and integrals as
+  symbols (`_as_symbols`, the Wronskian of J and Y eliminates Y′).
+* `without_one`: the relation solved for a constant in which it is linear.
+* `partial=True`: the linear equation as `PartialSolution`, no substitution.
+
 ### Point transformations
 
 **Modules:** `canonical_forms.py`, `integration.py`  
@@ -742,13 +760,16 @@ In `lie_algebra.py`:
 In `integration.py`:
 
 * `_quadrature`, `ode_classes._simplified` (integrals kept: evaluated they may differ by a
-  constant), `_direct_integral`, `_attempts`, `_differentiates_to`, `_generic`, `_absorbed`;
+  constant), `_direct_integral`, `_attempts`, `antiderivatives.differentiates_to`, `_generic`, `_absorbed`;
   `hyperexponential.hard_denominator`: Integrals that `integrate` cannot finish (also those of
   Bessel and hypergeometric functions: its parts rule may not end); wrong antiderivatives
-  (depending on SymPy's cache), rejected by `_differentiates_to` at a random point (SymPy
+  (depending on SymPy's cache), rejected by `antiderivatives.differentiates_to` at a random point (SymPy
   floats: no underflow to 0 = 0); Piecewise from special parameter values; constants in
   exponents
 * `_agrees`, `_root`: Identity tests at random points instead of `simplify`
+* `kernel_factors.not_linear` (in `_linear_form`): linearity tested at random points before the
+  ODE is solved for its highest derivative; the time of SymPy's `factor` there depends on chance
+  (PZ 2.9.3.19–21: 1 s or over 900 s)
 
 In `invariants.py`:
 
