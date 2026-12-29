@@ -1,5 +1,5 @@
-"""First integrals of nonlinear ODEs of order 3 and 4 by integrating factors
-(#276, Polyanin-Zaitsev 3.4, 3.5, 4.2)."""
+"""First integrals of nonlinear ODEs of order 3 and more by integrating factors
+(#276, Polyanin-Zaitsev 3.4, 3.5, 4.2, 5.2)."""
 
 import random
 from pathlib import Path
@@ -36,7 +36,9 @@ def follows(ode: Expr | Eq, found: Eq, tries: int = 30) -> bool:
         last = levels[-1]
         levels.append(last.diff(x) + sum(last.diff(jet[k]) * jet[k + 1] for k in range(n)))
     # the same functions, and values for the integrals, in all of them
-    equation, *levels = _values([in_jet(S(ode)), *(level.doit() for level in levels)])
+    # integrals stay: integrate raises TypeError on log(sin(lam*x)) (5.2.5.37)
+    levels = [level.doit(integrals=False) for level in levels]
+    equation, *levels = _values([in_jet(S(ode)), *levels])
     G = levels[0]
     rng = random.Random(4)
     names = set().union(*(e.free_symbols for e in (equation, *levels)))
@@ -112,6 +114,31 @@ def test_partial():
     C1 = Symbol("C1")
     (found,) = _integral_chain(y * y.diff(x, 3) - first * second - C1 * y**2 / x, y, x)
     assert found.rhs != C1
+
+
+def test_integrate_raises_type_error():
+    """SymPy compares zoo with 0 on b cot(lam x) + c."""
+    (found,) = integrate_ode(BY_NUMBER["5.2.5.37"].parsed(), y, x, partial=True)
+    assert ode_order(found.equation.lhs, y) == 3
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("number", ["5.2.1.4", "5.2.1.6"])
+def test_exact_without_symmetry_search(number, monkeypatch):
+    """The search for symmetries of the first integral took minutes."""
+
+    def search(*_):
+        raise AssertionError("search for symmetries")
+
+    monkeypatch.setattr("delierium.integration._by_symmetries", search)
+    (found,) = integrate_ode(BY_NUMBER[number].parsed(), y, x, partial=True)
+    assert ode_order(found.equation.lhs, y) < 5
+
+
+def test_symbolic_order():
+    for partial in (False, True):
+        with pytest.raises(NotImplementedError, match="symbolic order"):
+            integrate_ode(BY_NUMBER["5.2.6.8"].parsed(), y, x, partial=partial)
 
 
 def test_no_first_integral():

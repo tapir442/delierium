@@ -455,7 +455,10 @@ timeout 10 s)
   three rows), as `cancel` takes long on equations with many parameters.
 * The lower equation by the methods without symmetries, then `solution_back` with one
   quadrature; before the symmetry search.
-* With `partial=True` the first reduction as `PartialSolution`.
+* With `partial=True` the first reduction as `PartialSolution`; before it the methods without
+  symmetries, exact ODEs also without a symmetry search for their first integral
+  (`_transformed(search=False)`, as in `_directly_solved`).
+* A derivative of symbolic order: `NotImplementedError` at the start of `integrate_ode`.
 * y′ is taken as positive
 
 ### First integrals of nonlinear ODEs of order ≥ 3
