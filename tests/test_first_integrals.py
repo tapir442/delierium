@@ -15,6 +15,9 @@ from tests.test_integration import constants, residual
 
 BY_NUMBER = {e.number: e for e in equations()}
 INTEGRATED = (Path(__file__).parent / "polyanin_zaitsev" / "integrated.txt").read_text().split()
+INTEGRATED_AT_ORDER = (
+    (Path(__file__).parent / "polyanin_zaitsev" / "integrated_at_order.txt").read_text().split()
+)
 QUICK = {"3.4.1.45", "3.5.3.16", "4.2.1.43"}
 
 
@@ -70,7 +73,17 @@ def follows(ode: Expr | Eq, found: Eq, tries: int = 30) -> bool:
     "number", [n if n in QUICK else pytest.param(n, marks=pytest.mark.slow) for n in INTEGRATED]
 )
 def test_handbook(number):
-    ode = BY_NUMBER[number].parsed()
+    check_integrals(BY_NUMBER[number].parsed())
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("number", INTEGRATED_AT_ORDER)
+def test_handbook_at_order(number):
+    """Equations of symbolic order at order 5 or 6."""
+    check_integrals(BY_NUMBER[number].at_order())
+
+
+def check_integrals(ode: Expr) -> None:
     chain = _integral_chain(ode, y, x)
     assert chain
     for k, found in enumerate(chain, start=1):
