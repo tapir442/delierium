@@ -31,13 +31,19 @@ from tests.test_integration import constants, residual
 
 BY_NUMBER = {e.number: e for e in equations()}
 LOWERED = (Path(__file__).parent / "polyanin_zaitsev" / "lowered.txt").read_text().split()
+LOWERED_AT_ORDER = (
+    (Path(__file__).parent / "polyanin_zaitsev" / "lowered_at_order.txt").read_text().split()
+)
 QUICK = {"3.4.1.10", "3.5.1.8", "3.5.1.11", "3.5.1.13", "3.5.1.15", "4.2.6.1", "4.2.6.23"}
 QUICK |= {"3.4.1.7", "3.4.1.84", "3.4.4.1", "3.5.1.17", "3.5.3.34", "4.2.4.8"}
 
 
-def in_jet_variables(ode: Expr, found: PartialSolution) -> tuple[Expr, Expr, list[Dummy]]:
-    """The ODE and found.equation in x, y, ..., y^(n), arbitrary functions
-    replaced by the same polynomials in both."""
+def in_jet_variables(
+    ode: Expr, found: PartialSolution
+) -> tuple[Expr, Expr, dict[Dummy, Expr], list[Dummy]]:
+    """The ODE in x, y, ..., y^(n), found.equation in the total derivatives of
+    s and u, and these in x, y, ..., y^(n), arbitrary functions replaced by the
+    same polynomials in all of them."""
     n = ode_order(ode, y)
     jet = [Dummy(f"y{k}", positive=True) for k in range(n + 1)]
 
@@ -72,25 +78,30 @@ def in_jet_variables(ode: Expr, found: PartialSolution) -> tuple[Expr, Expr, lis
     reduced = reduced.subs(new, values[0])
     if s != x:
         reduced = reduced.subs(s, at_s)
-    reduced = reduced.xreplace(meaning)
-    equation, reduced = _concrete([in_jet(ode).doit(), reduced.doit()])
-    return equation, reduced, jet
+    equation, reduced, *levels = _concrete([in_jet(ode).doit(), reduced.doit(), *meaning.values()])
+    return equation, reduced, dict(zip(meaning, levels, strict=True)), jet
 
 
-def vanishes_at(equation: Expr, reduced: Expr, top: Dummy) -> bool | None:
-    """reduced = 0 where equation = 0, both in top = y^(n) only; None if a
-    value is not real or not finite. For F(...) = 0, not linear in top: both
-    are equal at some top."""
+def vanishes_at(
+    equation: Expr, reduced: Expr, meaning: dict[Dummy, Expr], top: Dummy, point: dict[Expr, Expr]
+) -> bool | None:
+    """reduced = 0 where equation = 0, at values of all variables but top =
+    y^(n); None if a value is not real or not finite. For F(...) = 0, not
+    linear in top: both are equal at some top."""
+    equation = equation.subs(point)
     slope = equation.diff(top)
     if slope == 0:
         return None
-    if slope.has(top):
-        value: Expr = Rational(7, 5)
-        terms = [reduced.subs(top, value), -equation.subs(top, value)]
-    else:
-        value = -equation.subs(top, 0) / slope
-        terms = [t.subs(top, value) for t in Add.make_args(reduced)]
-    terms = [N(t, 30) for t in terms]
+    nonlinear = slope.has(top)
+    value = Rational(7, 5) if nonlinear else N(-equation.subs(top, 0) / slope, 60)
+    if value.has(S.NaN, S.ComplexInfinity) or value.free_symbols:
+        return None
+    at = {**point, top: value}
+    # numbers for the total derivatives: together they are too large (5.2.6.68)
+    at |= {symbol: N(level.subs(at), 60) for symbol, level in meaning.items()}
+    terms = [N(t.subs(at), 30) for t in Add.make_args(reduced)]
+    if nonlinear:
+        terms.append(N(-equation.subs(top, value), 30))
     if any(t.has(S.NaN, S.ComplexInfinity) or t.free_symbols for t in terms):
         return None
     if any(abs(t.as_real_imag()[1]) > 1e-20 for t in terms):
@@ -102,15 +113,16 @@ def vanishes_at(equation: Expr, reduced: Expr, top: Dummy) -> bool | None:
 def remains_true(ode: Expr, found: PartialSolution) -> bool:
     """found.equation holds on the solutions of the ODE, at three random
     points."""
-    equation, reduced, jet = in_jet_variables(ode, found)
+    equation, reduced, meaning, jet = in_jet_variables(ode, found)
     rng = random.Random(3)
-    variables = sorted((equation.free_symbols | reduced.free_symbols) - {jet[-1]}, key=str)
+    names = set().union(*(e.free_symbols for e in (equation, reduced, *meaning.values())))
+    variables = sorted(names - {jet[-1], *meaning}, key=str)
     checked = []
     for _ in range(30):
         point = {v: Rational(rng.randint(31, 169), 100) for v in variables}
         # x y' - 3 y > 0 at some points
         point[jet[1]] = point.get(jet[1], S.One) * rng.choice((1, 6))
-        checked.append(vanishes_at(equation.subs(point), reduced.subs(point), jet[-1]))
+        checked.append(vanishes_at(equation, reduced, meaning, jet[-1], point))
         if checked[-1] is False or checked.count(True) == 3:
             break
     return checked.count(True) == 3
@@ -120,7 +132,17 @@ def remains_true(ode: Expr, found: PartialSolution) -> bool:
     "number", [n if n in QUICK else pytest.param(n, marks=pytest.mark.slow) for n in LOWERED]
 )
 def test_handbook(number):
-    ode = BY_NUMBER[number].parsed()
+    check_lowered(BY_NUMBER[number].parsed())
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("number", LOWERED_AT_ORDER)
+def test_handbook_at_order(number):
+    """At order 5 or 6."""
+    check_lowered(BY_NUMBER[number].at_order())
+
+
+def check_lowered(ode: Expr) -> None:
     (found,) = _lowered(ode, y, x)
     n = ode_order(ode, y)
     assert ode_order(found.equation.lhs - found.equation.rhs, found.substitution.lhs) == n - 1

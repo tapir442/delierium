@@ -17,9 +17,12 @@ integrate_ode solves, partial.txt: those of section 2.9 reduced to an equation
 of first order (partial=True), lowered.txt: those of order 3 to 6 reduced by one
 order (partial=True), integrated.txt: those of order 3 to 6 with first
 integrals, by_linear.txt: those of section 3.4 and 3.5 that linear equations of
-second order would solve, by_derivative.txt: those whose derivative is linear.
+second order would solve, by_derivative.txt: those whose derivative is linear,
+lowered_at_order.txt and integrated_at_order.txt: as lowered.txt and
+integrated.txt, those of symbolic order at one order (Equation.at_order).
 """
 
+import re
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -67,6 +70,16 @@ class Equation:
             lhs, rhs = self.text.split("=")
             return sympify(lhs, locals=_LOCALS) - sympify(rhs, locals=_LOCALS)
         return sympify(self.text, locals=_LOCALS)
+
+    def at_order(self) -> Expr:
+        """An equation of symbolic order with n = 5, or 2n = 6, or 2n + 1 = 5;
+        a second order m or k, or bound m of a sum, is 2, exponents M(1), ... are symbols."""
+        n = 3 if "Dy(2*n)" in self.text else 2 if "2*n + 1" in self.text else 5
+        text = re.sub(r"\bn\b", str(n), self.text)
+        text = re.sub(r"\bM\((\d+)\)", r"m\1", text)
+        if re.search(r"Dy\([mk]|, m\)\)", text):
+            text = re.sub(r"\b[mk]\b", "2", text)
+        return Equation(self.number, self.page, text).parsed().doit()
 
 
 @cache
