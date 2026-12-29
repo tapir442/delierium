@@ -23,7 +23,8 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 
 * equivalence groups ([#156](https://github.com/tapir442/delierium/issues/156)), complete symmetry groups ([#159](https://github.com/tapir442/delierium/issues/159)), mappings between equations ([#47](https://github.com/tapir442/delierium/issues/47)), boundary value problems ([#49](https://github.com/tapir442/delierium/issues/49)), stochastic ([#189](https://github.com/tapir442/delierium/issues/189)), difference ([#152](https://github.com/tapir442/delierium/issues/152)) and fractional ([#87](https://github.com/tapir442/delierium/issues/87)) equations; an experimental port to the Wolfram Language ([#230](https://github.com/tapir442/delierium/issues/230))
 
-### Not released yet
+### 2.16.0
+* Benchmarks: integrate_ode run again on 1150 Polyanin-Zaitsev equations: 3118 of 5876 solved and verified (was 1982) ([#276](https://github.com/tapir442/delierium/issues/276))
 * integrate_ode: nonlinear ODEs of order 3 and more with y + g(x) as the new function, y⁗ = f(y + a eˣ) − a eˣ, or a x + b y + c and α x + β y + γ together, by one order less; with `partial=True` the equation that remains for 30 more Polyanin-Zaitsev equations of 3.4, 3.5 and 4.2 ([#276](https://github.com/tapir442/delierium/issues/276))
 * integrate_ode: ODEs of second degree whose derivative is linear, 2 y y'' − y'² + f(x) y² + a, 2 y' y''' − y''² + f(x) y'² + a y² + b y + c and others: 8 more Polyanin-Zaitsev equations verified, 2 in Mathieu functions; `partial=True` returns the linear equation for 13 more ([#276](https://github.com/tapir442/delierium/issues/276))
 * integrate_ode: no factoring of ODEs that are not linear, whose time depended on chance (Polyanin-Zaitsev 2.9.3.19-21: 1 s instead of up to 15 min) ([#276](https://github.com/tapir442/delierium/issues/276))

@@ -1,7 +1,8 @@
 """integrate_ode on the equations of Polyanin-Zaitsev (#216): one forked child
 per equation, at most PROCESSES at a time, each with a time and memory limit.
 Every returned solution is checked by the residual of the ODE at random points
-(tests/test_integration.py). Output: one JSON line per equation.
+(tests/test_integration.py), as in tests/test_polyanin_zaitsev.py. Output: one
+JSON line per equation.
 
     python benchmarks/integrate_polyanin_zaitsev.py OUT.jsonl [TIMEOUT] [FIRST:LAST]
 
@@ -23,6 +24,7 @@ from sympy import ode_order  # noqa: E402
 
 from delierium import integrate_ode  # noqa: E402
 from tests.polyanin_zaitsev import equations, x, y  # noqa: E402
+from tests.test_by_linear import holds, schwarzian  # noqa: E402
 from tests.test_integration import constants, residual  # noqa: E402
 
 # PZ_PROCESSES=1 for a quiet run (#216)
@@ -40,11 +42,12 @@ def run(entry, connection):
         order = ode_order(ode, y)
         result["order"] = order
         solutions = integrate_ode(ode, y, x)
+        root = schwarzian(ode)  # y'**(5/2) on one of the two roots
         checked = []
         for s in solutions:
             try:
                 complete = len(constants(s)) == order
-                checked.append(complete and residual(ode, s, order))
+                checked.append(complete and (holds(ode, s) if root else residual(ode, s, order)))
             except Exception:  # pylint: disable=broad-exception-caught
                 checked.append(False)
         result.update(
