@@ -9,7 +9,8 @@ from sympy import Add, Dummy, Eq, Expr, Function, N, Rational, S, Symbol, ode_or
 
 from delierium import PartialSolution, integrate_ode
 from delierium.first_integrals import _values
-from delierium.integration import _by_power, _integral_chain
+from delierium.integration import _by_power
+from delierium.lower_equations import _integral_chain
 from tests.polyanin_zaitsev import equations, x, y
 from tests.test_integration import constants, residual
 

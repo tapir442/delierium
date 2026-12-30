@@ -23,7 +23,8 @@ from sympy import (
 )
 
 from delierium import ParametricSolution, PartialSolution, integrate_ode
-from delierium.integration import _by_lower_order, _lowered, _reductions
+from delierium.integration import _by_lower_order
+from delierium.lower_equations import _lowered, _reductions
 from delierium.order_reductions import solution_back
 from delierium.reduced_curves import _concrete
 from tests.polyanin_zaitsev import equations, x, y

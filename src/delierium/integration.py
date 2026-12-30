@@ -54,12 +54,10 @@ variable), then the simplest. If an integration fails, the next choice is
 tried.
 """
 
-import random
 import re
-from cmath import isfinite
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
-from itertools import count, pairwise
+from itertools import count
 from typing import Any, Literal, overload
 
 from sympy import (
@@ -71,43 +69,29 @@ from sympy import (
     Expr,
     Function,
     Integral,
-    Matrix,
-    Piecewise,
-    Poly,
     Pow,
     S,
     Symbol,
     Tuple,
-    atan,
     cancel,
-    degree,
     dsolve,
     exp,
     expand,
-    factor,
     fraction,
-    integrate,
     log,
-    lowergamma,
     ode_order,
     simplify,
     solve,
     sqrt,
     symbols,
     together,
-    uppergamma,
 )
 from sympy.core.function import AppliedUndef
-from sympy.functions.elementary.hyperbolic import HyperbolicFunction
 from sympy.functions.elementary.trigonometric import (
     InverseTrigonometricFunction,
-    TrigonometricFunction,
 )
-from sympy.functions.special.bessel import BesselBase
-from sympy.functions.special.hyper import TupleParametersBase
 from sympy.polys.polyerrors import BasePolynomialError
 
-from delierium.antiderivatives import differentiates_to, root_of_symbolic_power
 from delierium.by_derivative import derivative_solution
 from delierium.by_linear import (
     linear_in_power,
@@ -118,25 +102,18 @@ from delierium.by_linear import (
 from delierium.canonical_forms import canonical_form
 from delierium.constant_arguments import constant_solution
 from delierium.contact_curves import contact_solution
-from delierium.first_integrals import cleared, eliminated, first_integrals, named_integrals
+from delierium.first_integrals import named_integrals
 from delierium.function_arguments import argument_solution
+from delierium.generator_reduction import _choices, _independent, _Level, _reduce
 from delierium.helpers import (
     matching_hints,
-    numeric_value,
-    numerically_zero,
     plain_symbol,
-    random_point,
-)
-from delierium.hyperexponential import (
-    hard_denominator,
-    hyperexponential_integral,
-    logarithmic_derivative,
-    rational_integral,
 )
 from delierium.invariants import FAST_HINTS, canonical_coordinates
-from delierium.kernel_factors import not_linear
-from delierium.lie_algebra import LieAlgebra, NotClosedError, VectorField
+from delierium.lie_algebra import VectorField
+from delierium.lower_equations import _integral_chain, _lowered, _reductions
 from delierium.named_functions import Known, with_arbitrary, with_known
+from delierium.ode_basics import _equation, _fresh, _jets, _linear_form, _solve, _solved
 from delierium.ode_classes import (
     abel_first_coefficients,
     abel_first_particular,
@@ -153,13 +130,13 @@ from delierium.ode_classes import (
     exact_solution,
     first_integral,
     invariant_lines,
-    linear_coefficients,
     linear_solution,
     riccati_coefficients,
     riccati_solution,
 )
-from delierium.order_reductions import Reduction, reductions, solution_back
+from delierium.order_reductions import solution_back
 from delierium.partial_solutions import PartialSolution, integrated, partial_solution
+from delierium.quadratures import _last_quadrature, _quadrature
 from delierium.reduced_curves import reduced_solution
 from delierium.remaining_equations import reduced_once
 
@@ -228,361 +205,6 @@ _BUDGET = 12
 # seconds for the Janet basis of the symmetries of a reduced ODE whose
 # inherited symmetries are used up (Hydon 6.2, #43)
 _ANEW_TIMEOUT = 10.0
-# integrands small enough for all of integrate's methods, and too large
-# for any (they may not end)
-_SMALL = 30
-_LARGE = 80
-
-
-@dataclass
-class _Level:
-    """An ODE w_n = rhs(t, w_0, ..., w_{n-1}) in jet symbols, with symmetries
-    (xi, eta) in (t, w_0); reduced: obtained by a reduction of order."""
-
-    t: Symbol
-    w: list[Symbol]
-    rhs: Expr
-    generators: list[tuple[Expr, Expr]]
-    reduced: bool = False
-
-    @property
-    def order(self) -> int:
-        """The order n.
-
-        >>> from sympy import symbols
-        >>> x, w0, w1, w2 = symbols("x w0 w1 w2")
-        >>> _Level(x, [w0, w1, w2], w1, []).order
-        2
-        """
-        return len(self.w) - 1
-
-
-def _total(f: Expr, t: Symbol, w: Sequence[Symbol]) -> Expr:
-    """The total derivative D_t f on the jet symbols w_0, w_1, ...
-
-    >>> from sympy import symbols
-    >>> x, w0, w1, w2 = symbols("x w0 w1 w2")
-    >>> _total(x * w0 * w1, x, [w0, w1, w2])
-    w0*w1 + w0*w2*x + w1**2*x
-    """
-    f = S(f)
-    return f.diff(t) + sum(b * f.diff(a) for a, b in pairwise(w))
-
-
-def _prolonged(
-    generator: tuple[Expr, Expr], t: Symbol, w: Sequence[Symbol], f: Expr, order: int
-) -> Expr:
-    """The prolongation of the generator up to order applied to f.
-
-    >>> from sympy import symbols
-    >>> x, w0, w1 = symbols("x w0 w1")
-    >>> _prolonged((x, w0), x, [w0, w1], w1, 1)  # a scaling leaves y' alone
-    0
-    """
-    xi, eta = S(generator[0]), S(generator[1])
-    f = S(f)
-    result = xi * f.diff(t) + eta * f.diff(w[0])
-    for k in range(1, order + 1):
-        eta = cancel(_total(eta, t, w) - w[k] * _total(xi, t, w))
-        result += eta * f.diff(w[k])
-    return result
-
-
-def _agrees(e: Expr, f: Expr) -> bool:
-    """e == f at four random points (positive values).
-
-    >>> from sympy import symbols, sqrt
-    >>> x = symbols("x", positive=True)
-    >>> _agrees(sqrt(x**2), x), _agrees(x, 2 * x)
-    (True, False)
-    """
-    rng = random.Random(1)
-    variables = sorted(e.free_symbols | f.free_symbols, key=str)
-    for _ in range(4):
-        point = random_point(variables, rng)
-        a, b = numeric_value(e, point), numeric_value(f, point)
-        if a is None or b is None or not numerically_zero(a - b, abs(a)):
-            return False
-    return True
-
-
-def _solve(e: Expr | Eq, z: Basic) -> list[Expr]:
-    """The solutions of e = 0 for z by solve. For a polynomial numerator each
-    is checked at random points: SymPy 1.14 solves z**3 - a*x*z + x**3 = 0
-    wrongly (its preprocessing scales z by x), but not with symbols for the
-    coefficients; NotImplementedError if that fails too. Other solutions may
-    hold up to a branch (log, roots), which the constants absorb.
-
-    >>> from sympy import symbols
-    >>> x, z, a = symbols("x z a")
-    >>> _solve(z**2 - x, z)
-    [-sqrt(x), sqrt(x)]
-    >>> len(_solve(z**3 - a * x * z + x**3, z))
-    3
-    """
-    e = e.lhs - e.rhs if isinstance(e, Eq) else e
-    try:
-        solutions = solve(e, z)
-    # SymPy's _tsolve recurses without end on some fractional powers and
-    # compares symbolic exponents (m/2 + 1/2 < m + 1) (#217); flint divides
-    # by zero on some polynomials (2.8.3.82)
-    except (RecursionError, TypeError, ZeroDivisionError) as error:
-        raise NotImplementedError(f"solve failed for {e} = 0") from error
-    numerator = cancel(e).as_numer_denom()[0]
-    if not numerator.is_polynomial(z) or all(_root(numerator, z, s) for s in solutions):
-        return solutions
-    coefficients = Poly(numerator, z).all_coeffs()
-    k = symbols(f"k0:{len(coefficients)}", cls=Dummy)
-    generic = sum(c * z**i for i, c in enumerate(reversed(k)))
-    back = dict(zip(k, coefficients, strict=True))
-    solutions = [s.xreplace(back) for s in solve(generic, z)]
-    if all(_root(numerator, z, s) for s in solutions):
-        return solutions
-    raise NotImplementedError(f"solve failed for {e} = 0")
-
-
-def _root(polynomial: Expr, z: Basic, value: Expr) -> bool:
-    """Whether value is a root of the polynomial in z, at random points.
-
-    >>> from sympy import symbols
-    >>> x, z = symbols("x z")
-    >>> _root(z**2 - x**2, z, x), _root(z**2 - x**2, z, 2 * x)
-    (True, False)
-    """
-    rng = random.Random(4)
-    variables = sorted(polynomial.free_symbols - {z}, key=str)
-    terms = Add.make_args(polynomial.expand().subs(z, value))
-    for _ in range(3):
-        point = random_point(variables, rng)
-        values = [v for term in terms if (v := numeric_value(term, point)) is not None]
-        if len(values) < len(terms) or not all(isfinite(v) for v in values):
-            continue
-        if not numerically_zero(sum(values), max(abs(v) for v in values)):
-            return False
-    return True
-
-
-def _in_invariant(e: Expr, t: Symbol, w0: Symbol, r: Expr, invariant: Symbol) -> Expr:
-    """e(t, w0, ...), constant on the orbits of the generator, as a function
-    of the invariant r(t, w0): r = invariant solved for w0 (or t), locally,
-    with the variables positive; if t or w0 remain, they are given a value
-    where e is checked not to depend on them.
-
-    >>> from sympy import symbols
-    >>> x, w0, r = symbols("x w0 r")
-    >>> _in_invariant(w0**2 / x**2 + 1, x, w0, w0 / x, r)
-    r**2 + 1
-    """
-    e = cancel(e)
-    if not e.has(t, w0):
-        return e
-    local = {z: Dummy(str(z), positive=True) for z in (t, w0, invariant)}
-    back = {v: k for k, v in local.items()}
-    e_local, r_local, invariant_local = (z.xreplace(local) for z in (e, r, invariant))
-    coordinates = {local[t], local[w0]}
-    for z in (local[w0], local[t]):
-        if not r_local.has(z):
-            continue
-        best = None
-        for solution in _solve(r_local - invariant_local, z):
-            g = simplify(e_local.subs(z, solution))
-            rest = sorted(g.free_symbols & coordinates, key=str)
-            if rest:
-                for value in (1, 2, 3, S(1) / 2, 5):
-                    h = simplify(g.subs(rest[0], value))
-                    if h.is_finite is not False and not h.has(*coordinates) and _agrees(g, h):
-                        g = h
-                        break
-                else:
-                    continue
-            if best is None or g.count_ops() < best.count_ops():
-                best = g
-        if best is not None:
-            return best.xreplace(back)
-    raise NotImplementedError(f"{e} not written as a function of {r}")
-
-
-def _reduce(
-    level: _Level, generator: tuple[Expr, Expr], others: Sequence[tuple[Expr, Expr]]
-) -> tuple[_Level, Expr, Expr]:
-    """The level reduced by the generator, with the others induced, and the
-    canonical coordinates r, s (new variable r, w_0 = ds/dr).
-
-    y'' = y'**2 / y by y d/dy: (log y)'' = 0, the translation of x stays:
-
-    >>> from sympy import symbols
-    >>> x, w0, w1, w2 = symbols("x w0 w1 w2")
-    >>> new, r, s = _reduce(_Level(x, [w0, w1, w2], w1**2 / w0, []), (0, w0), [(1, 0)])
-    >>> r, s, new.rhs, new.generators
-    (x, log(w0), 0, [(1, 0)])
-    """
-    t, w, n = level.t, level.w, level.order
-    (r,), s = canonical_coordinates(generator, [t, w[0]])
-    new_t = Dummy("r")
-    v = list(symbols(f"w0:{n}", cls=Dummy))
-    dr = _total(r, t, w)
-    # w_j in the jet of y, and y^(j+1) in terms of w_j
-    derivatives = [cancel(_total(s, t, w) / dr)]
-    for _ in range(1, n):
-        derivatives.append(cancel(_total(derivatives[-1], t, w) / dr))
-    solved: dict[Symbol, Expr] = {}
-    for j in range(n - 1):
-        solutions = _solve(derivatives[j].subs(solved) - v[j], w[j + 1])
-        if not solutions:
-            raise NotImplementedError(f"{derivatives[j]} not solved for {w[j + 1]}")
-        solved[w[j + 1]] = solutions[0]
-    highest = derivatives[-1].subs(w[n], level.rhs).subs(solved)
-    rhs = simplify(_in_invariant(highest, t, w[0], r, new_t))
-    induced = []
-    if n > 1:
-        for other in others:
-            a = _in_invariant(_prolonged(other, t, w, r, 0), t, w[0], r, new_t)
-            b = _prolonged(other, t, w, derivatives[0], 1).subs(w[1], solved[w[1]])
-            b = _in_invariant(simplify(b), t, w[0], r, new_t)
-            induced.append((simplify(a), simplify(b)))
-    return _Level(new_t, v, rhs, _independent(induced, new_t, v[0]), reduced=True), r, s
-
-
-def _independent(
-    generators: Sequence[tuple[Expr, Expr]], t: Symbol, w0: Symbol
-) -> list[tuple[Expr, Expr]]:
-    """The generators without those that are linear combinations (over
-    the numbers) of the ones before, checked at random points.
-
-    >>> from sympy import symbols
-    >>> x, y = symbols("x y")
-    >>> _independent([(1, 0), (0, 0), (2, 0), (x, y)], x, y)
-    [(1, 0), (x, y)]
-    """
-    rng = random.Random(2)
-    points = [random_point([t, w0], rng) for _ in range(6)]
-    chosen: list[tuple[Expr, Expr]] = []
-    rows: list[list[Expr]] = []
-    for g in generators:
-        # subs, not xreplace: a number for the variable of a derivative (psi'(x))
-        row = [S(c).subs(p) for p in points for c in g]
-        if _rank(Matrix([*rows, row])) > len(rows):
-            chosen.append(g)
-            rows.append(row)
-    return chosen
-
-
-def _rank(m: Matrix) -> int:
-    """The rank of m, with simplify; without where that fails (nan at a
-    point, integers too large to print), 0 where both fail: the generator
-    is then left out, which loses a solution but gives no wrong one.
-
-    >>> _rank(Matrix([[1, 2], [2, 4]]))
-    1
-    """
-    for simplified in (True, False):
-        try:
-            return m.rank(simplify=simplified)
-        except (TypeError, ValueError):
-            continue
-    return 0
-
-
-def _common_eigenvectors(matrices: Sequence[Matrix], n: int) -> list[Matrix]:
-    """Bases (columns) of the spaces of the vectors a with a^T M = lambda_M a^T
-    for every matrix M, lambda_M real.
-
-    >>> from sympy import Matrix
-    >>> _common_eigenvectors([Matrix([[0, 0], [1, 0]]), Matrix([[-1, 0], [0, 0]])], 2)
-    [Matrix([
-    [1],
-    [0]])]
-    """
-    spaces = [Matrix.eye(n)]
-    for m in matrices:
-        new = []
-        for value, _, vectors in m.T.eigenvects():
-            if value.is_real is False:
-                continue
-            eigenspace = Matrix.hstack(*vectors)
-            for space in spaces:
-                null = Matrix.hstack(space, -eigenspace).nullspace()
-                columns = (
-                    Matrix.hstack(*[space * u[: space.cols, :] for u in null]).columnspace()
-                    if null
-                    else []
-                )
-                if columns:
-                    new.append(Matrix.hstack(*columns))
-        spaces = new
-        if not spaces:
-            break
-    return spaces
-
-
-def _choices(
-    generators: Sequence[tuple[Expr, Expr]], t: Symbol, w0: Symbol
-) -> list[tuple[tuple[Expr, Expr], list[tuple[Expr, Expr]]]]:
-    """(X, the generators inducing symmetries of the ODE reduced by X), best
-    first (see the module docstring).
-
-    >>> from sympy import symbols
-    >>> x, y = symbols("x y")
-    >>> _choices([(x, y), (1, 0)], x, y)[0]
-    ((1, 0), [(x, y)])
-    """
-    n = len(generators)
-    candidates: list[tuple[tuple[Expr, Expr], list[tuple[Expr, Expr]]]] = []
-    try:
-        c = LieAlgebra([list(g) for g in generators], [t, w0]).structure_constants
-    except NotClosedError:
-        c = None
-    if c is not None:
-        # X spanning a common eigenvector of all ad X_j: [X_j, X] is a multiple
-        # of X, so every generator induces a symmetry of the reduced ODE
-        ads = [Matrix(n, n, lambda i, k, j=j: c[j][i][k]) for j in range(n)]
-        for space in _common_eigenvectors(ads, n):
-            for col in range(space.cols):
-                a = space[:, col]
-                X = (
-                    simplify(sum(a[i] * S(generators[i][0]) for i in range(n))),
-                    simplify(sum(a[i] * S(generators[i][1]) for i in range(n))),
-                )
-                candidates.append((X, _complement(a, generators)))
-    if not candidates:
-        # no common eigenvector (or no algebra): each generator X_i with those
-        # X_j that normalize it, [X_i, X_j] a multiple of X_i
-        for i, X in enumerate(generators):
-            normalizer = [
-                g
-                for j, g in enumerate(generators)
-                if j != i and c is not None and all(c[i][j][k] == 0 for k in range(n) if k != i)
-            ]
-            candidates.append((X, normalizer))
-    # most induced symmetries first, then X without a component along t
-    # (no new independent variable), then the simplest
-    return sorted(
-        candidates,
-        key=lambda cand: (
-            -len(cand[1]),
-            S(cand[0][0]) != 0,
-            sum(S(e).count_ops() for e in cand[0]),
-        ),
-    )
-
-
-def _complement(a: Matrix, generators: Sequence[tuple[Expr, Expr]]) -> list[tuple[Expr, Expr]]:
-    """Generators that extend a to a basis.
-
-    >>> from sympy import Matrix, symbols
-    >>> x, y = symbols("x y")
-    >>> _complement(Matrix([1, 1]), [(1, 0), (0, 1)])
-    [(1, 0)]
-    """
-    n = len(generators)
-    rows = [list(a)]
-    chosen = []
-    for i, g in enumerate(generators):
-        unit = [int(i == j) for j in range(n)]
-        if Matrix([*rows, unit]).rank() > len(rows):
-            rows.append(unit)
-            chosen.append(g)
-    return chosen
 
 
 class _Integration:
@@ -842,148 +464,6 @@ def _parametrized(relation: Eq, r: Symbol, v: Symbol) -> list[ParametricSolution
     return []
 
 
-def _quadrature(f: Expr, t: Symbol, upper: Expr) -> Expr:
-    """int f dt at t = upper; an unevaluated integral if integrate fails.
-    Rational functions by integrate, others by its manual and its risch
-    method, all its methods only for small integrands, none for large ones
-    and none for integrands holding an unevaluated integral, a Bessel or a
-    hypergeometric function (they may not end).
-
-    >>> from sympy import symbols
-    >>> r, x = symbols("r x")
-    >>> _quadrature(1 / r, r, x**2)
-    log(x**2)
-    """
-    local = Dummy(str(t), positive=True)
-    g = f.subs(t, local)
-    if (F := _direct_integral(g, local)) is not None:
-        return F.subs(local, upper)
-    for options, integrand in _attempts(g, local):
-        try:
-            F = _generic(integrate(integrand, local, **options))
-        except (NotImplementedError, TypeError, AttributeError, RecursionError):
-            # TypeError: integrate compares None with 0 on some integrands (CRC 3, 8.2.2, L3;8 III);
-            # AttributeError: a lazy exception message of SymPy (PZ 3.1.2.152);
-            # RecursionError: the manual method on tanh (PZ 3.1.4.61)
-            continue
-        # integrate's manual method may return nan, or a wrong antiderivative
-        if F.has(Integral, S.NaN, S.ComplexInfinity):
-            continue
-        if differentiates_to(F, integrand, local):
-            return F.subs(local, upper)
-    rho = Dummy("rho")
-    return Integral(f.subs(t, rho), (rho, upper))
-
-
-def _direct_integral(g: Expr, t: Symbol) -> Expr | None:
-    """int g dt without integrate: a rational function with a denominator
-    where integrate is slow, or a hyperexponential function.
-
-    >>> from sympy import exp, symbols
-    >>> t, a = symbols("t a")
-    >>> _direct_integral(t**a * (a + 1 + t) * exp(t), t)
-    t**(a + 1)*exp(t)
-    >>> _direct_integral(exp(t**2), t)
-    """
-    if g.is_rational_function(t):
-        return rational_integral(g, t) if hard_denominator(g, t) else None
-    r = logarithmic_derivative(g, t)
-    return None if r is None else hyperexponential_integral(g, r, t)
-
-
-def _attempts(g: Expr, t: Symbol) -> list[tuple[dict[str, bool], Expr]]:
-    """The options of integrate to try on g, with the integrand for each."""
-    if g.has(Integral, BesselBase, TupleParametersBase):
-        # an integral that failed inside: integrate may not end (#218); Bessel and
-        # hypergeometric solutions: its parts rule compares with equals at random
-        # points and may not end (PZ 3.1.2.86, about one run in seven)
-        return []
-    if g.is_rational_function(t):
-        return [] if hard_denominator(g, t) else [({}, g)]
-    r = logarithmic_derivative(g, t)
-    if r is not None and (g.count_ops() > _LARGE or hard_denominator(r, t) or g.has(atan)):
-        # not elementary (_direct_integral); exp(atan(t)): risch may not end (PZ 2.1.2.170)
-        return []
-    if (g := simplify(g)).count_ops() > _LARGE or _circular_root_with_exp(g, t):
-        return []
-    mixed = _mixed_exponent(g, t)
-    attempts: list[tuple[dict[str, bool], Expr]] = [({"risch": True}, g)]
-    if not mixed:
-        attempts.insert(0, ({"manual": True}, g))
-    # all methods together may not end for a symbolic power (PZ 3.1.2.144, 2.1.8.65)
-    # or an incomplete gamma function (2.1.8.57); manual finds the easy integrals
-    symbolic = (
-        mixed
-        or _symbolic_exponent(g, t)
-        or g.has(lowergamma, uppergamma)
-        or _transcendental_exponent(g, t)
-    )
-    if symbolic or g.count_ops() > _SMALL or root_of_symbolic_power(g, t):
-        return attempts
-    return [*attempts, ({}, g)]
-
-
-def _symbolic_exponent(g: Expr, t: Symbol) -> bool:
-    """Whether g has a power of a function of t with an exponent that is not
-    a number.
-
-    >>> from sympy import exp, symbols
-    >>> t, a = symbols("t a")
-    >>> _symbolic_exponent((a * t + 1) ** a * exp(t), t), _symbolic_exponent(t**3 * exp(a * t), t)
-    (True, False)
-    """
-    return any(p.base.has(t) and p.exp.free_symbols for p in g.atoms(Pow))
-
-
-def _mixed_exponent(g: Expr, t: Symbol) -> bool:
-    """Whether g has an exponent with a product of t and a log or an inverse
-    trigonometric function, exp(t asin(t)) or t**(a t): integrate's manual
-    method may not end (PZ 2.1.5.15, 2.1.7.8).
-
-    >>> from sympy import asin, exp, log, symbols
-    >>> t, a = symbols("t a")
-    >>> [_mixed_exponent(e, t) for e in (exp(t * asin(t)), t ** (a * t), exp(a * asin(t)), t**a)]
-    [True, True, False, False]
-    """
-    if any(p.base.has(t) and p.exp.has(t) for p in g.atoms(Pow)):
-        return True
-    return any(
-        term.atoms(log, InverseTrigonometricFunction) and not term.as_independent(t)[1].is_Function
-        for e in g.atoms(exp)
-        for term in Add.make_args(expand(e.exp))
-    )
-
-
-def _transcendental_exponent(g: Expr, t: Symbol) -> bool:
-    """Whether g has an exponential of a log or of an inverse trigonometric
-    function, exp(t log(t)) (PZ 2.1.5.15, 2.1.7.1).
-
-    >>> from sympy import asin, exp, log, sin, symbols
-    >>> t = symbols("t")
-    >>> [_transcendental_exponent(exp(e), t) for e in (t * log(t), asin(t), sin(t), t**2)]
-    [True, True, False, False]
-    """
-    inner = (e.exp.atoms(log, InverseTrigonometricFunction) for e in g.atoms(exp))
-    return any(f.has(t) for functions in inner for f in functions)
-
-
-def _circular_root_with_exp(g: Expr, t: Symbol) -> bool:
-    """Whether g has a root of a trigonometric or hyperbolic function and an
-    exponential, exp(-a t) (tanh(l t) - 1)**(3/2): integrate may not end
-    (PZ 3.1.4.98, 3.1.6.127).
-
-    >>> from sympy import exp, sqrt, symbols, tan
-    >>> t, a = symbols("t a")
-    >>> [_circular_root_with_exp(e * exp(a * t), t) for e in (sqrt(tan(t)), tan(t), sqrt(t))]
-    [True, False, False]
-    """
-    return any(e.exp.has(t) for e in g.atoms(exp)) and any(
-        not p.exp.is_integer
-        and any(f.has(t) for f in p.base.atoms(TrigonometricFunction, HyperbolicFunction))
-        for p in g.atoms(Pow)
-    )
-
-
 def _absorbed[B: Basic](e: B, constants: Sequence[Symbol]) -> B:
     """e with exp(k C + a) written C**k exp(a) for each constant C that
     occurs only in such exponentials (C for exp(C), another constant).
@@ -1008,45 +488,6 @@ def _absorbed[B: Basic](e: B, constants: Sequence[Symbol]) -> B:
     return e
 
 
-def _generic(e: Expr) -> Expr:
-    """e with every Piecewise replaced by its first case that is not an
-    equation: integrate puts the special values first (c = 0), dsolve the
-    generic case (c != 0).
-
-    >>> from sympy import Eq, Ne, Piecewise, log, symbols
-    >>> x, c = symbols("x c")
-    >>> _generic(Piecewise((log(x), Eq(c, 0)), (x**c / c, True)))
-    x**c/c
-    >>> _generic(Piecewise((x / c, Ne(c, 0)), (x, True)))
-    x/c
-    """
-
-    def case(piecewise: Piecewise) -> Expr:
-        for piece in piecewise.args:
-            if not piece.cond.atoms(Eq):
-                return piece.expr
-        return piecewise.args[-1].expr
-
-    return e.replace(lambda a: isinstance(a, Piecewise), case)
-
-
-def _jets(ode: Expr, y: Expr, x: Symbol) -> tuple[list[Symbol], Expr]:
-    """Jet symbols w_0, ..., w_n and the ODE in them.
-
-    >>> from sympy import Function, symbols
-    >>> x = symbols("x")
-    >>> y = Function("y")(x)
-    >>> w, ode = _jets(y.diff(x, 2) + y, y, x)
-    >>> ode == w[0] + w[2]
-    True
-    """
-    order = max((d.derivative_count for d in ode.atoms(Derivative) if d.expr == y), default=0)
-    w = list(symbols(f"w0:{order + 1}", cls=Dummy))
-    for k in range(order, 0, -1):
-        ode = ode.subs(Derivative(y, (x, k)), w[k])
-    return w, ode.subs(y, w[0])
-
-
 def _generators(generators: Sequence[Generator], y: Expr, w0: Symbol) -> list[tuple[Expr, Expr]]:
     """The generators as tuples (xi, eta), the plain symbol of y replaced by
     w0.
@@ -1063,17 +504,6 @@ def _generators(generators: Sequence[Generator], y: Expr, w0: Symbol) -> list[tu
         components = g.coefficients if isinstance(g, VectorField) else g
         result.append(tuple(S(c).subs(name, w0) for c in components))
     return result
-
-
-def _equation(ode: Expr | Eq) -> Expr:
-    """ode = 0 as an expression.
-
-    >>> from sympy import Eq, symbols
-    >>> x = symbols("x")
-    >>> _equation(Eq(x, 1))
-    x - 1
-    """
-    return ode.lhs - ode.rhs if isinstance(ode, Eq) else S(ode)
 
 
 @dataclass
@@ -1134,34 +564,6 @@ def reduce_order(
     )
 
 
-def _solved(
-    ode: Expr | Eq, dependent: Expr, independent: Symbol
-) -> tuple[Expr, list[Symbol], list[Expr]]:
-    """The ODE as an expression, its jet symbols w_0, ..., w_n and the
-    solutions for w_n.
-
-    >>> from sympy import Function, symbols
-    >>> x = symbols("x")
-    >>> y = Function("y")(x)
-    >>> _, w, branches = _solved(y.diff(x) ** 2 - y, y, x)
-    >>> len(w), len(branches)
-    (2, 2)
-    """
-    expression = _equation(ode)
-    w, jets = _jets(expression, dependent, independent)
-    if len(w) < 2:
-        raise ValueError("not a differential equation")
-    slope = jets.diff(w[-1])
-    if any(not p.exp.is_integer for p in jets.atoms(Pow)) and slope != 0 and not slope.has(w[-1]):
-        # solve may not end on (w0*w1)**(3/2) or w1**n in the coefficients (PZ 3.2.4.5, 10)
-        branches = [factor(-jets.subs(w[-1], 0) / slope)]
-    else:
-        branches = _solve(jets, w[-1])
-    if not branches:
-        raise NotImplementedError(f"{ode} not solved for its highest derivative")
-    return expression, w, branches
-
-
 def _normalizes(g: tuple[Expr, Expr], X: tuple[Expr, Expr], t: Symbol, w0: Symbol) -> bool:
     """Whether [X, g] is a constant multiple of X.
 
@@ -1176,27 +578,6 @@ def _normalizes(g: tuple[Expr, Expr], X: tuple[Expr, Expr], t: Symbol, w0: Symbo
         simplify(b) == 0 for a, b in zip(X, bracket.coefficients, strict=True) if S(a) == 0
     )
     return zero_outside and len(ratios) == 1 and not ratios.pop().has(t, w0)
-
-
-def _fresh(expression: Expr, names: Sequence[str]) -> list[str]:
-    """The names, with a number appended where they occur in expression.
-
-    >>> from sympy import symbols
-    >>> r = symbols("r")
-    >>> _fresh(r + 1, ["r", "w"])
-    ['r1', 'w']
-    """
-    used = {str(s) for s in expression.free_symbols} | {
-        f.func.__name__ for f in expression.atoms(Function)
-    }
-    result = []
-    for name in names:
-        candidate, k = name, 0
-        while candidate in used:
-            k += 1
-            candidate = f"{name}{k}"
-        result.append(candidate)
-    return result
 
 
 @overload
@@ -1355,29 +736,6 @@ def _general_solution(
     return solutions or _by_named_functions(ode, dependent, independent)
 
 
-def _reductions(
-    ode: Expr | Eq, dependent: Expr, independent: Symbol
-) -> tuple[Iterator[Reduction], dict[Expr, Expr]]:
-    """The reductions of an ODE of order >= 3 by one order (order_reductions)
-    and the way back from their positive symbols.
-
-    >>> from sympy import Function, symbols
-    >>> x = symbols("x")
-    >>> y = Function("y")(x)
-    >>> found, back = _reductions(y.diff(x, 3) - y.diff(x) ** 3, y, x)
-    >>> [r.unknown.subs(back) for r in found][0]
-    Derivative(y(x), x)
-    """
-    equation = _equation(ode)
-    w, jets = _jets(equation, dependent, independent)
-    names = {v: Dummy(v.name, positive=True) for v in (independent, *w)}
-    values = (dependent, *(dependent.diff(independent, k) for k in range(1, len(w))))
-    back = {names[independent]: independent}
-    back |= {names[v]: value for v, value in zip(w, values, strict=True)}
-    e = jets.subs(names, simultaneous=True).doit()
-    return reductions(e, names[independent], [names[v] for v in w]), back
-
-
 def _by_lower_order(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
     """An ODE of order >= 3 that is not linear, reduced by one order
     (order_reductions), where the reduced ODE is solved without a search for
@@ -1423,23 +781,6 @@ def _by_lower_order(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> lis
     return []
 
 
-def _last_quadrature(f: Expr, t: Symbol) -> Expr:
-    """_quadrature, but an unevaluated integral for a root of anything but a
-    polynomial of degree <= 2: elementary only by chance, and integrate may
-    not end (PZ 3.3.1.2).
-
-    >>> from sympy import symbols
-    >>> t, n = symbols("t n", positive=True)
-    >>> _last_quadrature(1 / sqrt(t), t), _last_quadrature(1 / sqrt(t**n + 1), t).func
-    (2*sqrt(t), <class 'sympy.integrals.integrals.Integral'>)
-    """
-    roots = [p.base for p in f.atoms(Pow) if p.has(t) and not p.exp.is_integer]
-    if all(b.is_polynomial(t) and degree(b, t) <= 2 for b in roots):
-        return _quadrature(f, t, t)
-    rho = Dummy("rho")
-    return Integral(f.subs(t, rho), (rho, t))
-
-
 def _curves(solution: Solution, y: Expr, x: Symbol) -> list[tuple[Symbol, Expr, Expr]]:
     """_curve, with both roots of a solution y**2 = R(x); the parameter is
     positive.
@@ -1460,95 +801,6 @@ def _curves(solution: Solution, y: Expr, x: Symbol) -> list[tuple[Symbol, Expr, 
             p = Dummy("p", positive=True)
             found.append((p, curve[1].subs(curve[0], p), curve[2].subs(curve[0], p)))
     return found
-
-
-def _lowered(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[PartialSolution]:
-    """The equation of one order less that remains of an ODE of order >= 3
-    that is not linear (order_reductions), [] if none is found.
-
-    >>> from sympy import Function, symbols
-    >>> x = symbols("x")
-    >>> y, f = Function("y")(x), Function("f")
-    >>> (found,) = _lowered(y.diff(x, 3) - f(x * y.diff(x) - y), y, x)
-    >>> print(found.equation, found.substitution, sep="\\n")
-    Eq(-f(u(x)) + Derivative(u(x), (x, 2))/x - Derivative(u(x), x)/x**2, 0)
-    Eq(u(x), x*Derivative(y(x), x) - y(x))
-    >>> (found,) = _lowered(y.diff(x, 3) - f(y), y, x)
-    >>> print(found.variable, found.substitution)
-    Eq(s, y(x)) Eq(u(s), Derivative(y(x), x))
-    """
-    equation = _equation(ode)
-    if ode_order(equation, dependent) < 3 or _linear_form(ode, dependent, independent) is not None:
-        return []
-    found, back = _reductions(ode, dependent, independent)
-    reduction = next(found, None)
-    if reduction is None:
-        return []
-    names = _fresh(equation, ["s", "u"])
-    same = reduction.kind == "linear"
-    s = independent if same else Symbol(names[0])
-    v = reduction.new.args[0]
-    new = Function(names[1])(s)  # pylint: disable=not-callable
-    lower = reduction.equation.subs(reduction.new, new.func(v)).doit().subs(v, s)
-    return [
-        PartialSolution(
-            (),
-            Eq(lower, 0),
-            Eq(new, reduction.unknown.subs(back)),
-            None if same else Eq(s, reduction.variable.subs(back)),
-        )
-    ]
-
-
-def _integral_chain(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Eq]:
-    """F1(x, y, ..., y^(n-1)) = C1 for an ODE of order n >= 3 that is not
-    linear, by an integrating factor (first_integrals), F2(x, y, ..., C1) =
-    C2 for this equation or from a second first integral without y^(n-1),
-    and so on down to order 1 or as far as there is one.
-
-    >>> from sympy import Function, symbols
-    >>> x = symbols("x")
-    >>> y, f = Function("y")(x), Function("f")
-    >>> first, second, third = (y.diff(x, k) for k in (1, 2, 3))
-    >>> _integral_chain(y * third - first * second - f(x) * y**2, y, x)
-    [Eq(Integral(-f(_rho), (_rho, x)) + Derivative(y(x), (x, 2))/y(x), C1)]
-    >>> len(_integral_chain(y * y.diff(x, 4) - second**2 - f(x), y, x))
-    2
-    """
-    equation = _equation(ode)
-    n = ode_order(equation, dependent)
-    if n < 3 or _linear_form(ode, dependent, independent) is not None:
-        return []
-    w, jets = _jets(equation, dependent, independent)
-    names = {v: Dummy(v.name, positive=True) for v in (independent, *w)}
-    # exp(a x) is positive for a real parameter a
-    names |= {v: Dummy(v.name, real=True) for v in jets.free_symbols - set(names)}
-    constants = [Symbol(c) for c in _fresh(equation, [f"C{k}" for k in range(1, n)])]
-    values = (dependent, *(dependent.diff(independent, k) for k in range(1, len(w))))
-    back = {new: old for old, new in names.items()}
-    back |= {names[v]: value for v, value in zip(w, values, strict=True)}
-    e = jets.subs(names, simultaneous=True).doit()
-    x, jet = names[independent], [names[v] for v in w]
-    chain: list[Eq] = []
-    while len(jet) > 2:
-        integrals = [F for _, F in first_integrals(e, x, jet, lambda f, t: _quadrature(f, t, t))]
-        if not integrals:
-            break
-        integrals.sort(key=lambda F: F.count_ops())
-        jet = jet[:-1]
-        e = cleared(integrals[0] - constants[len(chain)], jet[-1])
-        chain.append(Eq(integrals[0].subs(back), constants[len(chain)]))
-        if not any(e.diff(v).has(*jet) for v in jet):
-            # linear: solved better as a whole (PZ 5.2.6.67)
-            break
-        if len(jet) > 2:
-            lower = (eliminated(e, F, jet) for F in integrals[1:])
-            F = next((F for F in lower if F is not None), None)
-            if F is not None:
-                jet = jet[:-1]
-                e = F - constants[len(chain)]
-                chain.append(Eq(F.subs(back), constants[len(chain)]))
-    return chain
 
 
 def _by_integrating_factors(
@@ -2056,33 +1308,6 @@ def _abel_by_table(
         if curve_satisfies(_equation(ode), curve, independent, dependent, 1):
             return ParametricSolution(*curve)
     return None
-
-
-def _linear_form(
-    ode: Expr | Eq, dependent: Expr, independent: Symbol
-) -> tuple[list[Expr], Expr] | None:
-    """[a_0 ... a_(n-1)] and R of y^(n) + sum a_k y^(k) = R, n >= 2; None for
-    another ODE.
-
-    >>> from sympy import Function, symbols
-    >>> x = symbols("x")
-    >>> y = Function("y")(x)
-    >>> _linear_form(x * y.diff(x, 2) + y - x, y, x)
-    ([1/x, 0], 1)
-    """
-    w, jets = _jets(_equation(ode), dependent, independent)
-    slope = jets.diff(w[-1])
-    # the time of factor in _solved depends on chance (PZ 2.9.3.19-21 as y**2)
-    if slope != 0 and not slope.has(w[-1]) and not_linear(-jets.subs(w[-1], 0) / slope, w[:-1]):
-        return None
-    try:
-        _, w, branches = _solved(ode, dependent, independent)
-    except (NotImplementedError, ValueError):
-        return None
-    if len(w) < 3 or len(branches) != 1:
-        return None
-    found = linear_coefficients(branches[0], w[:-1])
-    return None if found is None else (list(found[0]), found[1])
 
 
 def _partial(
