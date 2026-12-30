@@ -270,8 +270,7 @@ class Progress:
 
 class LimitExceededError(Exception):
     """A JanetBasis computation stopped by its timeout, max_order or
-    max_terms: limit
-    names the limit, progress (Progress) tells how far it got.
+    max_terms: limit names the limit, progress (Progress) tells how far it got.
 
     >>> error = LimitExceededError("timeout", Progress(1, 2.0, 30, 5, 2))
     >>> error.limit, error.progress.passes
@@ -611,7 +610,7 @@ class JanetBasis:
     ([D(z(x, y), y), D(z(x, y), x) + (-x) * z(x, y)], 1)
     """
 
-    def __init__(
+    def __init__(  # pylint: disable=too-many-arguments
         self,
         S: Basic | Iterable[Basic],
         dependent: Iterable[Basic],
