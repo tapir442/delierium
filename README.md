@@ -220,7 +220,8 @@ needs no table: find the symmetries, look at their structure, integrate.
     >>> x = Symbol("x")
     >>> y = Function("y")(x)
     >>> ode = diff(y, x, 2) - diff(y, x) ** 2 / y - y**2 * diff(y, x)
-    >>> print(lie_symmetries(ode, y, x).generators())
+    >>> generators = lie_symmetries(ode, y, x).generators()
+    >>> print(generators)
     [(1, 0), (-2*x, y)]
 
 Two symmetries: the shift x → x + c, and the scaling x → λ⁻²x, y → λy (the generator
@@ -235,9 +236,10 @@ finds all point symmetries, including ones that are hard to guess.
     l2,1 True
 
 **3. Integrate.** `integrate_ode` reduces the order with one symmetry and integrates the
-first-order equation that is left with the other:
+first-order equation that is left with the other (without the generators it chooses among
+all its methods, and the solution may have another form):
 
-    >>> (solution,) = integrate_ode(ode, y, x)
+    >>> (solution,) = integrate_ode(ode, y, x, generators)
     >>> print(solution)
     Eq(x, C2 + log(-C1**2 + y(x)**2)/C1**2 - 2*log(y(x))/C1**2)
 
