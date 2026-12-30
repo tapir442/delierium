@@ -438,7 +438,7 @@ timeout 10 s)
 * `reductions`: linear u = q (y′ − k y), k from the bases of powers and arguments, 0 or m/x,
   where E depends on y through u only;
   * scalings x → c x or x → x + log c with y → cᵏ y, k from the weights of the terms at
-    x = y = … = 1 (`_weight`), checked at random points, u(v) with v = y x^(−k) or y e^(−kx)
+    x = y = … = 1 (`_weight`; a single term F(…) must be invariant itself), checked at random points, u(v) with v = y x^(−k) or y e^(−kx)
     (u = y′, v = y for k = 0), the derivatives by the recursion P′ = (k − j) P + v (u − k)
     dP/dv;
   * the same scalings in x − x₀ and w = y + g(x) (`_shifted_reductions`): g from an argument or
@@ -450,7 +450,7 @@ timeout 10 s)
   * the scalings for w = exp(y), so y → y + k log c (`_logarithmic_reductions`), and for
     w = xᵐ y as in x y‴ + 3 y″ = f(x y) (`_product_reductions`);
   * last, all of them again with λ x + m log y as the logarithm of one product exp(λ x) yᵐ
-    (`_one_logarithm`).
+    (`_one_logarithm`), also for terms a log x + b log y of the equation.
 * `_no_weight`: whether there is a weight k at all is tested first at random points (rank of
   three rows), as `cancel` takes long on equations with many parameters.
 * The lower equation by the methods without symmetries, then `solution_back` with one
@@ -468,12 +468,13 @@ timeout 10 s)
 **Input:** E(x, y, …, y^(n)) = 0, not linear  
 **Issues:** #276
 
-* `first_integrals`: for monomials m(y, y′, …) Euler's operator on h(x) m E is Σ h^(j) c<sub>j</sub>;
+* `first_integrals`: for monomials m(y, y′, …), 1/h(y^(n−1)) and 1/A² for a sum A(x, y) as
+  the coefficient of y^(n) (`_factors_of`) Euler's operator on h(x) m E is Σ h^(j) c<sub>j</sub>;
   * a rank test of the c<sub>j</sub> at random points (mpmath, SVD) tells whether h ≠ 0 exists, h from
     the coefficient of least order (h = 1, exp∫k, constant coefficients or Euler's type), F by
     integration in y^(n−1), …, x, D F = μ E checked at random points.
 * `_integral_chain` repeats this with F = C₁, …; a second first integral is freed of y^(n−1)
-  by the first (`eliminated`).
+  by the first (`eliminated`); it stops at a linear equation.
 * The equations left are tried without symmetries, lowest order first, unevaluated integrals
   as arbitrary functions of x (`named_integrals`); before the symmetry search, after
   `order_reductions`; with `partial=True` the last one as `PartialSolution` if there are two

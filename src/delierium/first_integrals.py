@@ -34,10 +34,13 @@ from sympy import (
     cancel,
     exp,
     expand,
+    factor_terms,
+    fraction,
     lambdify,
     powsimp,
     sqrt,
 )
+from sympy.core.function import AppliedUndef
 
 from delierium.kernel_factors import _vanishes
 from delierium.ode_classes import characteristic_basis
@@ -331,7 +334,26 @@ def _monomials(jet: Sequence[Symbol]) -> list[Expr]:
     if len(jet) > 4:
         r = jet[3]
         found += [1 / r, 1 / (y * r)]
+    if len(jet) > 5:
+        found += [1 / jet[-2], 1 / (y * jet[-2])]
     return found
+
+
+def _factors_of(e: Expr, jet: Sequence[Symbol]) -> list[Expr]:
+    """More factors, from the form of e: 1/h(y^(n-1)) for an arbitrary
+    function h, 1/A**2 for a sum A(x, y) as the coefficient of y^(n).
+
+    >>> from sympy import Function, symbols
+    >>> x, y, p, q, r = symbols("x y p q r", positive=True)
+    >>> f, h = Function("f"), Function("h")
+    >>> _factors_of(r - p * h(q), (y, p, q, r)), _factors_of((y + f(x)) * r - p, (y, p, q, r))
+    ([1/h(q)], [(y + f(x))**(-2)])
+    """
+    found = [1 / f for f in e.atoms(AppliedUndef) if f.args == (jet[-2],)]
+    slope = factor_terms(expand(e).coeff(jet[-1]))
+    if slope.is_Add and slope.has(jet[0]) and not slope.has(*jet[1:]):
+        found.append(slope**-2)
+    return sorted(found, key=str)
 
 
 def first_integrals(
@@ -350,7 +372,7 @@ def first_integrals(
     """
     n = len(jet) - 1
     top = [*jet, *(Dummy(f"y{k}", positive=True) for k in range(n + 1, 2 * n + 1))]
-    for m in _monomials(jet):
+    for m in [*_monomials(jet), *_factors_of(e, jet)]:
         L = expand(m * e)
         if not _may_be_exact(L, x, jet):
             continue
@@ -365,6 +387,18 @@ def first_integrals(
                 continue
             if _vanishes(_values([mu * e, -_total(F, x, jet).doit()])):
                 yield mu, F
+
+
+def cleared(e: Expr, top: Symbol) -> Expr:
+    """e without the denominator of the coefficient of top where that is a sum.
+
+    >>> from sympy import symbols
+    >>> x, y, p, C = symbols("x y p C")
+    >>> cleared(p / (x + y) + x / (x + y) - C, p), cleared(p / y - C, p)
+    (-C*x - C*y + p + x, -C + p/y)
+    """
+    below = fraction(cancel(expand(e).coeff(top)))[1]
+    return expand(cancel(e * below)) if below.is_Add else e
 
 
 def eliminated(first: Expr, second: Expr, jet: Sequence[Symbol]) -> Expr | None:

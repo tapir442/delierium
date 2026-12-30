@@ -148,6 +148,16 @@ def test_exact_without_symmetry_search(number, monkeypatch):
     assert ode_order(found.equation.lhs, y) < 5
 
 
+@pytest.mark.slow
+def test_linear_equation_that_remains():
+    """1/A**2 for A = y + f(x) leaves a linear equation; the constants of the
+    chain also occur in integrals (K1 was left there)."""
+    ode = BY_NUMBER["5.2.6.67"].at_order()
+    (solution,) = integrate_ode(ode, y, x)
+    assert {str(c) for c in solution.free_symbols} == {"C1", "C2", "C3", "C4", "C5", "a", "x"}
+    assert residual(ode, solution, 5)
+
+
 def test_symbolic_order():
     for partial in (False, True):
         with pytest.raises(NotImplementedError, match="symbolic order"):

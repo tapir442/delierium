@@ -202,6 +202,8 @@ def _weight(e: Expr, x: Symbol, jet: Sequence[Symbol], power: bool) -> Expr | No
     (-1/(n - 1), None)
     >>> _weight(r - (x * p - y) ** n, x, jet, True)
     -3/(n - 1)
+    >>> _weight(Function("F")(y / x**2, p / x, x * r), x, jet, True)
+    2
     """
     k = Dummy("k")
 
@@ -232,6 +234,9 @@ def _weight(e: Expr, x: Symbol, jet: Sequence[Symbol], power: bool) -> Expr | No
         if difference.coeff(k) != 0:
             solved = simplify(-difference.subs(k, 0) / difference.coeff(k))
             break
+    if len(terms) == 1 and weights[0].coeff(k) != 0:
+        # F(...) = 0: its arguments are invariant
+        solved = simplify(-weights[0].subs(k, 0) / weights[0].coeff(k))
     invariant = [moved(t).subs(k, solved) - weights[0].subs(k, solved) * t for t in terms]
     return solved if _vanishes([t for t in invariant if t != 0] or [S.Zero]) else None
 
@@ -375,7 +380,7 @@ def _log_rate(e: Expr, x: Symbol) -> Expr:
 
 
 def _factors_of_y(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> list[Expr]:
-    """h'/h for each argument of a function or base c y/h(x) in e, or a
+    """h'/h for each argument of a function or base c (y/h(x))**m in e, or a
     polynomial in y/h, from its first two terms.
 
     >>> from sympy import Function, symbols
@@ -390,8 +395,8 @@ def _factors_of_y(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> list[Expr]:
         if not a.has(x) or not a.has(y) or a.has(*jet[1:]) or not a.is_polynomial(y):
             continue
         terms = Poly(a, y).terms()
-        if len(terms) == 1 and terms[0][0] == (1,):
-            rates.append(-_log_rate(a.subs(y, 1), x))
+        if len(terms) == 1:
+            rates.append(cancel(-_log_rate(a.subs(y, 1), x) / terms[0][0][0]))
         elif len(terms) > 1:
             ((m,), c), ((j,), d) = terms[:2]
             rates.append(cancel((_log_rate(factor(d), x) - _log_rate(factor(c), x)) / (m - j)))
@@ -584,12 +589,15 @@ def _product_reductions(e: Expr, x: Symbol, jet: Sequence[Symbol]) -> Iterator[R
 
 def _one_logarithm(e: Expr, variables: Sequence[Symbol], name: Callable[[Expr], Expr]) -> Expr:
     """name(P) for each sum in a product of e that is log(P) with a logarithm
-    of the variables; and for each such logarithm alone.
+    of the variables; for the terms c log(P) of e with constant c together,
+    and for each such logarithm alone.
 
     >>> from sympy import Function, symbols
     >>> x, y, a, m = symbols("x y a m", positive=True)
     >>> _one_logarithm(a * y * (a * x + m * log(y)) + x, (x, y), Function("L"))
     a*y*L(y**m*exp(a*x)) + x
+    >>> _one_logarithm(x - a * log(x) - 2 * a * log(y), (x, y), Function("L"))
+    -a*L(x*y**2) + x
     """
 
     def joined(a: Expr) -> Expr:
@@ -603,7 +611,22 @@ def _one_logarithm(e: Expr, variables: Sequence[Symbol], name: Callable[[Expr], 
         logs = [w for w in Mul.make_args(t) if isinstance(w, log)]
         return logs[0].args[0] ** (t / logs[0]) if logs else exp(t)
 
-    return Add(*(Mul(*map(joined, Mul.make_args(t))) for t in Add.make_args(e)))
+    alone = {}
+    for t in Add.make_args(e):
+        c, rest = t.as_independent(*variables, as_Add=False)
+        if isinstance(rest, log):
+            alone[t] = (c, rest.args[0])
+    if len(alone) > 1:
+        forms = [
+            (c, Mul(*(P ** cancel(d / c) for d, P in alone.values()))) for c, _ in alone.values()
+        ]
+        # x*y**2, not sqrt(x)*y
+        c, product = min(forms, key=lambda form: (form[1].count_ops(), str(form)))
+        logarithm = c * name(product)
+        e = Add(*(t for t in Add.make_args(e) if t not in alone))
+    else:
+        logarithm = S.Zero
+    return Add(logarithm, *(Mul(*map(joined, Mul.make_args(t))) for t in Add.make_args(e)))
 
 
 def _logarithms(e: Expr, name: Callable[[Expr], Expr]) -> Expr:
