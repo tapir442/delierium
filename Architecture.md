@@ -94,8 +94,8 @@ C1), `integrability_conditions_by_function`, `minimize`; in `lhdp.py`: `Dterm`, 
   smallest equation first (`_autoreduce_smallest_first`), except with arbitrary functions in
   the coefficients (`Context.arbitrary_functions`) (#139).
 * Optional limits (`timeout`, `max_order`) and a `progress` callback: `_Limits` on
-  `Context.limits`, checked after every reduction and every pass, `LimitExceededError` carries
-  the `Progress`
+  `Context.limits`, checked for every term of a reduction and after every pass,
+  `LimitExceededError` carries the `Progress`
 
 ### Janet division
 

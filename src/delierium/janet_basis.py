@@ -291,9 +291,9 @@ class LimitExceededError(Exception):
 
 class _Limits:
     """The limits of one JanetBasis computation, set as context.limits:
-    check() after every reduction (the timeout), observe() after every
-    completion pass (max_order, the progress callback). A single reduction
-    is not interrupted, so a timeout can be overrun by one reduction.
+    check() after every reduction (the timeout), in_time() for every term in
+    a reduction, observe() after every completion pass (max_order, the progress
+    callback). The product of two coefficients is not interrupted.
 
     >>> limits = _Limits(timeout=None, max_order=1, progress=print)
     >>> limits.check()
@@ -331,6 +331,13 @@ class _Limits:
         delierium.janet_basis.LimitExceededError: timeout exceeded after 0 passes, ...
         """
         self.reductions += 1
+        self.in_time()
+
+    def in_time(self) -> None:
+        """LimitExceededError if the timeout has passed.
+
+        >>> _Limits(timeout=None, max_order=None, progress=None).in_time()
+        """
         if self.timeout is not None and time.perf_counter() - self.start > self.timeout:
             raise LimitExceededError("timeout", self.progress())
 
@@ -356,8 +363,7 @@ class _Limits:
             self.callback(self.progress())
         if self.max_order is not None and self.order > self.max_order:
             raise LimitExceededError("max_order", self.progress())
-        if self.timeout is not None and time.perf_counter() - self.start > self.timeout:
-            raise LimitExceededError("timeout", self.progress())
+        self.in_time()
 
 
 @dataclass(frozen=True)
@@ -605,7 +611,7 @@ class JanetBasis:
               function coefficients. The basis is made monic at the end.
             * timeout (seconds), max_order (of a leading derivative): stop
               with LimitExceededError, which carries the Progress, if exceeded
-              (#20); the timeout is checked after every reduction
+              (#20); the timeout is checked for every term of a reduction
             * progress: called with the Progress after every completion pass
 
         >>> from sympy import Function, symbols

@@ -1,5 +1,6 @@
 """Tests for delierium.janet_basis"""
 
+import time
 from itertools import product
 
 import pytest
@@ -32,6 +33,7 @@ from delierium.infinitesimals import (
 from delierium.janet_basis import (
     LHDP,
     JanetBasis,
+    LimitExceededError,
     integrability_conditions,
     is_janet_basis_of,
     janet_type,
@@ -783,3 +785,23 @@ def test_incremental_completion_gives_the_same_basis(monkeypatch):
 
     monkeypatch.setitem(janet_basis, "involutive_completion", give_up)
     assert [str(e) for e in JanetBasis(system, [w, z], [x, y]).S] == incremental
+
+
+def test_timeout_within_a_reduction():
+    # one reduction of this system takes more than a minute (PZ 3.2.4.139, #155)
+    v, w, a = symbols("v w a")
+    f, g, h = (Function(n)(v) for n in "fgh")
+    A, B, C = (Function(n)(v, w) for n in "ABC")
+    b0 = a * f * (w - 2 + 1 / w) + (3 - w - 2 / w) / v**2
+    b1 = 2 * a * g * (1 - 1 / w) + (3 / w - 4) / v
+    b2 = (a * h - 1) / w
+    system = [
+        A.diff(w) + 2 * b2 * A,
+        A.diff(v) + B.diff(w) + b2 * B + 2 * b1 * A,
+        B.diff(v) + C.diff(w) + b1 * B + 2 * b0 * A,
+        C.diff(v) + b0 * B,
+    ]
+    start = time.perf_counter()
+    with pytest.raises(LimitExceededError):
+        JanetBasis([expand(e) for e in system], [C, B, A], [v, w], timeout=1)
+    assert time.perf_counter() - start < 30

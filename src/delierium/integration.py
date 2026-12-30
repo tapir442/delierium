@@ -768,6 +768,27 @@ def _by_symmetries_or_later(
     return solutions if last else solutions or _by_named_functions(ode, dependent, independent)
 
 
+def _curves_of_lower(equation: Expr, y: Expr, x: Symbol) -> list[tuple[Symbol, Expr, Expr]]:
+    """The curves (_curves) of the solutions of an equation of _by_lower_order;
+    [] if it is not solved. An implicit solution may give no curve: then the
+    next method.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> ode = y * y.diff(x, 2) + y.diff(x) ** 2 - x
+    >>> [Y.subs(p, x) for p, _, Y in _curves_of_lower(ode, y, x)]
+    [sqrt(C1 + C2*x + x**3/3), -sqrt(C1 + C2*x + x**3/3)]
+    """
+    try:
+        for method in (_transformed, _by_named_functions, _by_lower_order):
+            if curves := [c for s in method(equation, y, x) for c in _curves(s, y, x)]:
+                return curves
+    except (NotImplementedError, BasePolynomialError):
+        pass
+    return []
+
+
 def _by_lower_order(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
     """An ODE of order >= 3 that is not linear, reduced by one order
     (order_reductions), where the reduced ODE is solved without a search for
@@ -788,15 +809,7 @@ def _by_lower_order(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> lis
     constant = Symbol(_fresh(equation, [f"C{n}"])[0])
     for reduction in found:
         new, v = reduction.new, reduction.new.args[0]
-        try:
-            solutions = (
-                _transformed(reduction.equation, new, v)
-                or _by_named_functions(reduction.equation, new, v)
-                or _by_lower_order(reduction.equation, new, v)
-            )
-        except (NotImplementedError, BasePolynomialError):
-            continue
-        curves = [c for s in solutions for c in _curves(s, new, v)]
+        curves = _curves_of_lower(reduction.equation, new, v)
         if not curves:
             continue
         result: list[Solution] = []
