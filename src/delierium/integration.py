@@ -118,7 +118,7 @@ from delierium.by_linear import (
 from delierium.canonical_forms import canonical_form
 from delierium.constant_arguments import constant_solution
 from delierium.contact_curves import contact_solution
-from delierium.first_integrals import eliminated, first_integrals, named_integrals
+from delierium.first_integrals import cleared, eliminated, first_integrals, named_integrals
 from delierium.function_arguments import argument_solution
 from delierium.helpers import (
     matching_hints,
@@ -1536,8 +1536,11 @@ def _integral_chain(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> lis
             break
         integrals.sort(key=lambda F: F.count_ops())
         jet = jet[:-1]
-        e = integrals[0] - constants[len(chain)]
+        e = cleared(integrals[0] - constants[len(chain)], jet[-1])
         chain.append(Eq(integrals[0].subs(back), constants[len(chain)]))
+        if not any(e.diff(v).has(*jet) for v in jet):
+            # linear: solved better as a whole (PZ 5.2.6.67)
+            break
         if len(jet) > 2:
             lower = (eliminated(e, F, jet) for F in integrals[1:])
             F = next((F for F in lower if F is not None), None)
@@ -1577,7 +1580,7 @@ def _by_integrating_factors(
         if solutions:
             own = sorted(_constants(solutions) - known, key=lambda c: int(c.name[1:]))
             new = {c: Symbol(f"C{int(c.name[1:]) + k}") for c in own}
-            found = _renamed(solutions, new | {name: c for c, name in neutral.items()})
+            found = solutions
             for G, integral in integrals.items():
                 found = [
                     replace(s, x=S(s.x).replace(G, integral), y=S(s.y).replace(G, integral))
@@ -1585,7 +1588,8 @@ def _by_integrating_factors(
                     else s.replace(G, integral)
                     for s in found
                 ]
-            return found
+            # last: the integrals hold constants of the chain, too
+            return _renamed(found, new | {name: c for c, name in neutral.items()})
     return []
 
 

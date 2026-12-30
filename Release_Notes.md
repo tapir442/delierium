@@ -10,7 +10,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 
 **Next**
 
-* integrate_ode: the remaining Polyanin-Zaitsev gaps (3114 of 5876 solved and verified in the test suite) ([#276](https://github.com/tapir442/delierium/issues/276))
+* integrate_ode: the remaining Polyanin-Zaitsev gaps (3116 of 5876 solved and verified in the test suite) ([#276](https://github.com/tapir442/delierium/issues/276))
 * stepwise integration by a solvable symmetry algebra ([#43](https://github.com/tapir442/delierium/issues/43)); the toolbox for linear ODEs: syzygies and modules, Loewy decomposition beyond order 3 ([#23](https://github.com/tapir442/delierium/issues/23))
 * catalogue: more sources ([#196](https://github.com/tapir442/delierium/issues/196), [#187](https://github.com/tapir442/delierium/issues/187), [#178](https://github.com/tapir442/delierium/issues/178), [#225](https://github.com/tapir442/delierium/issues/225)), the entries still too slow ([#176](https://github.com/tapir442/delierium/issues/176)); benchmark against Borgqvist's symSys ([#177](https://github.com/tapir442/delierium/issues/177))
 
@@ -27,7 +27,8 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 * integrate_ode: nonlinear ODEs of order 3 and more with a quadratic q(x), like q² y‴ = f(y/q) or y‴ = k q⁻ⁿ⁻² yⁿ, by one order less; with `partial=True` the equation that remains for 10 more Polyanin-Zaitsev equations of 3.4, 3.5 and 4.2 ([#276](https://github.com/tapir442/delierium/issues/276))
 * integrate_ode: nonlinear ODEs of order 3 and more by one order less also with xᵐ y or xᵐ exp(y) as the new variable and with sums of logarithms; `partial=True` for 34 more Polyanin-Zaitsev equations of 3.2, 3.4, 3.5 and 4.2 ([#276](https://github.com/tapir442/delierium/issues/276))
 * integrate_ode: `partial=True` for all 35 open Polyanin-Zaitsev equations of section 5.2 with a fixed order (5 and 6): no symmetry search for exact ODEs that are reduced already (5.2.1.4-6: 15 s instead of minutes), no `TypeError` of SymPy's integrate (5.2.5.37); `NotImplementedError` for derivatives of symbolic order ([#276](https://github.com/tapir442/delierium/issues/276))
-* Tests: 193 of the 231 open Polyanin-Zaitsev equations of section 5.2 with a symbolic order n, at one fixed order (5 or 6): 145 by one order less, 48 by first integrals ([#276](https://github.com/tapir442/delierium/issues/276))
+* Tests: 207 of the 231 open Polyanin-Zaitsev equations of section 5.2 with a symbolic order n, at one fixed order (5 or 6): 155 by one order less, 52 by first integrals ([#276](https://github.com/tapir442/delierium/issues/276))
+* integrate_ode: nonlinear ODEs of order 3 and more: scalings of F(xᵏ y, xᵏ⁺¹ y′, …) = 0, logarithms of x and y in separate terms, integrating factors 1/y⁽ⁿ⁻¹⁾, 1/h(y⁽ⁿ⁻¹⁾) and 1/(y + f(x))²; Polyanin-Zaitsev 3.4.1.59 and 3.5.3.24 solved; no internal constant K1 left in integrals of a solution ([#276](https://github.com/tapir442/delierium/issues/276))
 
 ### 2.16.0
 * Benchmarks: integrate_ode run again on 1150 Polyanin-Zaitsev equations: 3118 of 5876 solved and verified (was 1982) ([#276](https://github.com/tapir442/delierium/issues/276))

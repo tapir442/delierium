@@ -240,6 +240,16 @@ def test_back_from_logarithm():
     assert simplify(at_x * exp(at_y) - t) == 0
 
 
+def test_weight_of_one_term():
+    """F(...) = 0 has no second term to compare with."""
+    F, k = Function("F"), symbols("k")
+    ode = F(x**k * y, x ** (k + 1) * y.diff(x), x ** (k + 3) * y.diff(x, 3))
+    (found,) = _lowered(ode, y, x)
+    assert found.variable.rhs == x**k * y
+    assert remains_true(ode, found)
+    assert _lowered(F(x**k * y, x**k * y.diff(x), y.diff(x, 3)), y, x) == []
+
+
 def test_quadratic_that_does_not_fit():
     """x stays: f(y/q) with the wrong power of q in front."""
     f, q = Function("f"), x**2 + 1
