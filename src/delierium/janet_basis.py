@@ -269,7 +269,8 @@ class Progress:
 
 
 class LimitExceededError(Exception):
-    """A JanetBasis computation stopped by its timeout or max_order: limit
+    """A JanetBasis computation stopped by its timeout, max_order or
+    max_terms: limit
     names the limit, progress (Progress) tells how far it got.
 
     >>> error = LimitExceededError("timeout", Progress(1, 2.0, 30, 5, 2))
@@ -293,7 +294,8 @@ class _Limits:
     """The limits of one JanetBasis computation, set as context.limits:
     check() after every reduction (the timeout), in_time() for every term in
     a reduction, observe() after every completion pass (max_order, the progress
-    callback). The product of two coefficients is not interrupted.
+    callback). The product of two coefficients is not interrupted, but not begun
+    if it has more than max_terms terms before they are collected.
 
     >>> limits = _Limits(timeout=None, max_order=1, progress=print)
     >>> limits.check()
@@ -306,8 +308,10 @@ class _Limits:
         timeout: float | None,
         max_order: int | None,
         progress: Callable[[Progress], None] | None,
+        max_terms: int | None = None,
     ) -> None:
         self.timeout, self.max_order, self.callback = timeout, max_order, progress
+        self.max_terms = max_terms
         self.start = time.perf_counter()
         self.passes = self.reductions = self.size = self.order = 0
 
@@ -332,6 +336,26 @@ class _Limits:
         """
         self.reductions += 1
         self.in_time()
+
+    def combine(self, a: Coeff, b: Coeff) -> None:
+        """Before a and b are multiplied, or one subtracted from the other: in_time(),
+        and LimitExceededError if numerators and denominators are too large.
+
+        >>> from sympy import symbols
+        >>> x, y = symbols("x y")
+        >>> limits = _Limits(None, None, None, max_terms=5)
+        >>> limits.combine(Coeff(x + y), Coeff(x - y))
+        >>> limits.combine(Coeff(x + y + 1), Coeff(x - y))
+        Traceback (most recent call last):
+        ...
+        delierium.janet_basis.LimitExceededError: max_terms exceeded after 0 passes, ...
+        """
+        self.in_time()
+        if self.max_terms is None or a.f is None or b.f is None:
+            return
+        sizes = [max(len(c.f.numer), len(c.f.denom)) for c in (a, b)]
+        if sizes[0] * sizes[1] > self.max_terms:
+            raise LimitExceededError("max_terms", self.progress())
 
     def in_time(self) -> None:
         """LimitExceededError if the timeout has passed.
@@ -597,6 +621,7 @@ class JanetBasis:
         *,
         timeout: float | None = None,
         max_order: int | None = None,
+        max_terms: int | None = None,
         progress: Callable[[Progress], None] | None = None,
     ) -> None:
         """
@@ -612,6 +637,8 @@ class JanetBasis:
             * timeout (seconds), max_order (of a leading derivative): stop
               with LimitExceededError, which carries the Progress, if exceeded
               (#20); the timeout is checked for every term of a reduction
+            * max_terms: stop likewise before a product of coefficients of more
+              terms; the timeout does not interrupt such a product (#155)
             * progress: called with the Progress after every completion pass
 
         >>> from sympy import Function, symbols
@@ -726,8 +753,8 @@ class JanetBasis:
         # equal to one kept): their assumptions count as well (#31)
         self._dropped: list[LHDP] = []
         limits = None
-        if timeout is not None or max_order is not None or progress is not None:
-            limits = _Limits(timeout, max_order, progress)
+        if any(v is not None for v in (timeout, max_order, max_terms, progress)):
+            limits = _Limits(timeout, max_order, progress, max_terms)
         with fresh_field():  # a field of its own, see coefficients.fresh_field
             self._build(S, dependent, independent, sort_order, fraction_free, limits)
 

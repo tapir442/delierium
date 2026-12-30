@@ -1035,7 +1035,7 @@ def _subtract_derivative(e1: LHDP, e2: LHDP, factor: Coeff, variables: Sequence[
         assumptions |= {_Factor(lc)}
         for t in remaining.values():
             if e2.context.limits is not None:
-                e2.context.limits.in_time()
+                e2.context.limits.combine(t.coeff, lc)
             t.coeff *= lc
     _subtract_terms(remaining, e2_terms, factor, e2.context)
     dterms = [t for t in remaining.values() if t.coeff]
@@ -1087,7 +1087,7 @@ def _subtract_terms(
     for dterm in dterms:
         if context.limits is not None:
             # large coefficients: one reduction can take minutes
-            context.limits.in_time()
+            context.limits.combine(dterm.coeff, factor)
         subtrahend = dterm.coeff * factor if scaled else dterm.coeff
         key = dterm.comparison_vector
         hit = remaining.get(key)
@@ -1096,6 +1096,8 @@ def _subtract_terms(
         elif hit.coeff == subtrahend:
             del remaining[key]
         else:
+            if context.limits is not None:
+                context.limits.combine(hit.coeff, subtrahend)
             hit.coeff -= subtrahend
 
 

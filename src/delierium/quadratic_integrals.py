@@ -45,6 +45,8 @@ from delierium.remaining_equations import _antiderivative, _without
 
 # seconds for the Janet basis; it takes much less than one where there is an integral
 _TIMEOUT = 5.0
+# terms of a product of coefficients; less than 2000 for the integrals of the handbook
+_MAX_TERMS = 100_000
 
 
 @dataclass(frozen=True)
@@ -114,7 +116,7 @@ def quadratic_integral(second: Expr, jet: Jet) -> QuadraticIntegral | None:
     system = [e.doit() for e in _coefficients(b, jet)]
     A, B, C = (Function(f"A{k}")(x, y) for k in range(3))  # pylint: disable=not-callable
     try:
-        basis = JanetBasis(system, [C, B, A], [x, y], timeout=_TIMEOUT)
+        basis = JanetBasis(system, [C, B, A], [x, y], timeout=_TIMEOUT, max_terms=_MAX_TERMS)
     except (LimitExceededError, NotImplementedError):
         return None
     if basis.rank() != 2:
