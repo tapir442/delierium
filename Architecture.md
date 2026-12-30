@@ -157,7 +157,7 @@ Built on the main path, each a main algorithm of its own:
 | --- | --- |
 | [Symmetry class](#symmetry-class) | `symmetry_classes.py` |
 | [Canonical form](#canonical-form) | `canonical_forms.py` |
-| [Integration, order reduction](#integration-order-reduction) | `integration.py` |
+| [Integration, order reduction](#integration-order-reduction) | `integration.py`, `generator_reduction.py`, `quadratures.py`, `ode_basics.py` |
 | [Inherited symmetries of first-order ODEs](#inherited-symmetries-of-first-order-odes) | `first_order.py` |
 | [ODE classes by transformations](#ode-classes-by-transformations) | `ode_classes.py` |
 | [First-order ODEs with arbitrary functions of x and y](#first-order-odes-with-arbitrary-functions-of-x-and-y) | `function_arguments.py` |
@@ -167,6 +167,7 @@ Built on the main path, each a main algorithm of its own:
 | [Second-order ODEs with known functions](#second-order-odes-with-known-functions) | `named_functions.py` |
 | [The first-order equation that remains of these](#the-first-order-equation-that-remains-of-these) | `remaining_equations.py` |
 | [Nonlinear ODEs of order ≥ 3 by one order less](#nonlinear-odes-of-order--3-by-one-order-less) | `order_reductions.py` |
+| [Nonlinear ODEs in G(d/dx) y](#nonlinear-odes-in-gddx-y) | `operator_reductions.py` |
 | [First integrals of nonlinear ODEs of order ≥ 3](#first-integrals-of-nonlinear-odes-of-order--3) | `first_integrals.py` |
 | [Nonlinear ODEs by linear ones](#nonlinear-odes-by-linear-ones) | `by_linear.py` |
 | [Nonlinear ODEs with a linear derivative](#nonlinear-odes-with-a-linear-derivative) | `by_derivative.py` |
@@ -203,7 +204,10 @@ Schwarz Thms 6.7–6.33: sigma, rho from coefficient systems
 
 ### Integration, order reduction
 
-**Modules:** `integration.py`  
+**Modules:** `integration.py` (`integrate_ode`, the order of the methods, the way back up),
+`generator_reduction.py` (one order less by a generator, which one first), `quadratures.py`
+(∫ f dt: the methods of `integrate` that are safe for f), `ode_basics.py` (jet symbols, solving for
+the highest derivative, linear form), `lower_equations.py` (what remains with `partial=True`)  
 **Input:** generators  
 **Issues:** #43, #14
 
@@ -431,7 +435,8 @@ timeout 10 s)
 
 ### Nonlinear ODEs of order ≥ 3 by one order less
 
-**Modules:** `order_reductions.py`, `integration.py` (`_by_lower_order`, `_lowered`)  
+**Modules:** `order_reductions.py`, `lower_equations.py` (`_lowered`), `integration.py`
+(`_by_lower_order`)  
 **Input:** E(x, y, …, y^(n)) = 0, not linear  
 **Issues:** #276
 
@@ -461,10 +466,22 @@ timeout 10 s)
 * A derivative of symbolic order: `NotImplementedError` at the start of `integrate_ode`.
 * y′ is taken as positive
 
+### Nonlinear ODEs in G(d/dx) y
+
+**Modules:** `operator_reductions.py`, `lower_equations.py` (`_by_operators`), `integration.py`
+(`_by_linear_operator`)  
+**Input:** order n ≥ 3, not linear, y only through u = G(D) y, constant coefficients  
+**Issues:** #276
+
+* G: the characteristic polynomial of an argument or base linear in y, y′, …, or the gcd of two;
+  highest degree first; y^(m) = u − …, y^(m+1), … inserted, y, …, y^(m−1) must be gone.
+* The equation of order n − deg G for u without symmetries, then the linear G(D) y = u(x).
+* `_lowered` takes deg G ≥ 2 before, deg G = 1 after the reductions by one order.
+
 ### First integrals of nonlinear ODEs of order ≥ 3
 
-**Modules:** `first_integrals.py`, `integration.py` (`_integral_chain`,
-`_by_integrating_factors`)  
+**Modules:** `first_integrals.py`, `lower_equations.py` (`_integral_chain`), `integration.py`
+(`_by_integrating_factors`)  
 **Input:** E(x, y, …, y^(n)) = 0, not linear  
 **Issues:** #276
 
@@ -620,7 +637,7 @@ immutable `_System`s; `normal_form=False` skips the Groebner normal form
   f′/f has positive integer residues (`_denominator`, modulo the irreducible factors), its
   numerator by `linsolve`; without such a G no full `integrate` for symbolic powers.
 * `rational_integral`: symbolic quadratic denominators by log and atan.
-* Used by `integration._quadrature` and `ode_classes._exp_integral`, before SymPy's
+* Used by `quadratures._quadrature` and `ode_classes._exp_integral`, before SymPy's
   `integrate`
 
 ### Partial results of linear ODEs
@@ -773,7 +790,7 @@ In `lie_algebra.py`:
   generated lazily, 8^9 do not fit in memory; `_vanishes_or_pole` first at random values of
   the remaining function values and parameters (nonzero there: no cancel)
 
-In `integration.py`:
+In `quadratures.py`, `ode_basics.py` and `generator_reduction.py` (parts of `integration.py`):
 
 * `_quadrature`, `ode_classes._simplified` (integrals kept: evaluated they may differ by a
   constant), `_direct_integral`, `_attempts`, `antiderivatives.differentiates_to`, `_generic`, `_absorbed`;

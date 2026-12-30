@@ -10,7 +10,7 @@ from delierium.hyperexponential import (
     logarithmic_derivative,
     rational_integral,
 )
-from delierium.integration import _quadrature
+from delierium.quadratures import _quadrature
 
 x, a, b, c, k = symbols("x a b c k")
 

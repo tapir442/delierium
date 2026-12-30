@@ -23,12 +23,14 @@ from sympy import (
 )
 
 from delierium import ParametricSolution, PartialSolution, integrate_ode
-from delierium.integration import _by_lower_order, _lowered, _reductions
+from delierium.integration import _by_linear_operator, _by_lower_order
+from delierium.lower_equations import _by_operators, _lowered, _reductions
 from delierium.order_reductions import solution_back
 from delierium.reduced_curves import _concrete
 from tests.polyanin_zaitsev import equations, x, y
 from tests.test_integration import constants, residual
 
+A = symbols("a")
 BY_NUMBER = {e.number: e for e in equations()}
 LOWERED = (Path(__file__).parent / "polyanin_zaitsev" / "lowered.txt").read_text().split()
 LOWERED_AT_ORDER = (
@@ -145,7 +147,9 @@ def test_handbook_at_order(number):
 def check_lowered(ode: Expr) -> None:
     (found,) = _lowered(ode, y, x)
     n = ode_order(ode, y)
-    assert ode_order(found.equation.lhs - found.equation.rhs, found.substitution.lhs) == n - 1
+    # u = y'' + a y: two orders less
+    m = ode_order(found.substitution.rhs, y)
+    assert ode_order(found.equation.lhs - found.equation.rhs, found.substitution.lhs) == n - m
     assert not found.equation.has(y)
     assert remains_true(ode, found)
 
@@ -248,6 +252,45 @@ def test_weight_of_one_term():
     assert found.variable.rhs == x**k * y
     assert remains_true(ode, found)
     assert _lowered(F(x**k * y, x**k * y.diff(x), y.diff(x, 3)), y, x) == []
+
+
+@pytest.mark.parametrize(
+    "ode, order",
+    [
+        # G itself an argument
+        (y.diff(x, 4) - A**2 * y - Function("f")(x, y.diff(x, 2) + A * y), 2),
+        # two arguments with the common factor D - 1
+        (Function("F")(x, y.diff(x, 2) - y, y.diff(x, 3) - y), 2),
+    ],
+)
+def test_operator(ode, order):
+    ((equation, u, G),) = _by_operators(ode, y, x)
+    assert ode_order(equation.lhs, u) == order
+    assert remains_true(ode, PartialSolution((), equation, Eq(u, G), None))
+
+
+def test_no_operator():
+    f = Function("f")
+    # D**4 + 1 is no multiple of D**2 + 1
+    assert _by_operators(y.diff(x, 4) + y - f(x, y.diff(x, 2) + y), y, x) == []
+    # coefficients that depend on x
+    assert _by_operators(y.diff(x, 3) - f(x, y.diff(x) - x * y), y, x) == []
+
+
+@pytest.mark.parametrize(
+    "u, lower",
+    [
+        (y.diff(x, 2) - y, lambda u: u.diff(x) - u**2),
+        (y.diff(x, 2) + A * y, lambda u: u.diff(x) - x * u**2),
+    ],
+)
+def test_solved_by_operator(u, lower):
+    ode = lower(u).doit()
+    solutions = _by_linear_operator(ode, y, x)
+    assert solutions
+    for solution in solutions:
+        assert len(constants(solution)) == 3
+        assert residual(ode, solution, 3)
 
 
 def test_quadratic_that_does_not_fit():
