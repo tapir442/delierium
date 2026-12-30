@@ -9,6 +9,7 @@ from sympy import (
     Function,
     Integral,
     Rational,
+    S,
     atan,
     exp,
     solve,
@@ -60,8 +61,13 @@ def follows(ode, found):
         assert found.equation.rhs.name == "C1"
         left = found.equation.lhs.diff(x)
     else:
-        u = found.substitution
-        left = (found.equation.lhs - found.equation.rhs).subs(u.lhs, u.rhs)
+        u, left = found.substitution, found.equation.lhs - found.equation.rhs
+        (v,) = u.lhs.args
+        # d/ds = (1/y') d/dx for s = y
+        rate = S.One if v == x else first
+        by_v = u.rhs.diff(x) / rate
+        left = left.subs(u.lhs.diff(v, 2), by_v.diff(x) / rate).subs(u.lhs.diff(v), by_v)
+        left = left.subs(u.lhs, u.rhs).subs(v, x if v == x else y)
     left, ode = concrete(left.doit(integrals=False)), concrete(ode)
     factor = left.expand().coeff(second) / ode.expand().coeff(second)
     assert not vanishes(factor)

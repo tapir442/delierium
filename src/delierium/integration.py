@@ -110,7 +110,7 @@ from delierium.helpers import (
     plain_symbol,
 )
 from delierium.invariants import FAST_HINTS, canonical_coordinates
-from delierium.lambda_symmetries import first_integral_of, lambda_reduction, linear_in
+from delierium.lambda_symmetries import Jet, first_integral_of, lambda_reduction, linear_in
 from delierium.lie_algebra import VectorField
 from delierium.lower_equations import (
     _by_operators,
@@ -143,6 +143,7 @@ from delierium.ode_classes import (
 )
 from delierium.order_reductions import solution_back
 from delierium.partial_solutions import PartialSolution, integrated, partial_solution
+from delierium.quadratic_integrals import quadratic_solution, x_of_y
 from delierium.quadratures import _last_quadrature, _quadrature
 from delierium.reduced_curves import reduced_solution
 from delierium.remaining_equations import reduced_once
@@ -737,18 +738,34 @@ def _general_solution(
         or _by_integrating_factors(ode, dependent, independent)
     ):
         return solved
-    if not _rational_powers(ode, dependent, independent):
-        # the symmetries of such an ODE often take minutes
-        return _by_named_functions(ode, dependent, independent) or _by_symmetries(
-            ode, dependent, independent, None, timeout
-        )
+    return _by_symmetries_or_later(ode, dependent, independent, timeout)
+
+
+def _by_symmetries_or_later(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol, timeout: float | None
+) -> list[Solution]:
+    """The symmetries, and what is tried before or after them: _by_named_functions
+    and the energy of an autonomous ODE (_by_quadratic_integral).
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _by_symmetries_or_later(y.diff(x, 2) - y.diff(x) ** 2 / y, y, x, None)
+    [Eq(y(x), exp(C1*x + C2))]
+    """
+    # the symmetries of an ODE with other powers often take minutes
+    last = not _rational_powers(ode, dependent, independent)
+    if last and (named := _by_named_functions(ode, dependent, independent)):
+        return named
     try:
         solutions = _by_symmetries(ode, dependent, independent, None, timeout)
     except NotImplementedError:
-        if named := _by_named_functions(ode, dependent, independent):
+        if not last and (named := _by_named_functions(ode, dependent, independent)):
             return named
+        if found := _by_quadratic_integral(ode, dependent, independent, energy=True):
+            return found
         raise
-    return solutions or _by_named_functions(ode, dependent, independent)
+    return solutions if last else solutions or _by_named_functions(ode, dependent, independent)
 
 
 def _by_lower_order(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
@@ -974,13 +991,36 @@ def _transformed(
         or _by_first_integral(ode, dependent, independent, search)
         or _by_reduced_curves(ode, dependent, independent)
         or _by_lambda_symmetry(ode, dependent, independent)
+        or _by_quadratic_integral(ode, dependent, independent)
     )
+
+
+def _second_derivative(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol
+) -> tuple[Expr, Jet, dict[Expr, Expr]] | None:
+    """y'' of a second-order ODE that is linear in y'' but not linear, in positive
+    symbols, these, and the way back; None for other ODEs.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> second, _, back = _second_derivative(x * y.diff(x, 2) - y.diff(x) ** 2, y, x)
+    >>> second.subs(back)
+    Derivative(y(x), x)**2/x
+    """
+    if ode_order(_equation(ode), dependent) != 2 or _linear_form(ode, dependent, independent):
+        return None
+    e, x, (y, p, q), back = _in_symbols(ode, dependent, independent)
+    lead = e.diff(q)
+    if lead.has(q):
+        return None
+    return expand(-e.subs(q, 0) / lead), (x, y, p, q), back
 
 
 def _lambda_reduced(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[PartialSolution]:
     """The equation that remains of a second-order ODE quadratic in y'
-    (lambda_symmetries, #155): one of first order for y, with C1, or a linear
-    one for u(x). [] for other ODEs.
+    (lambda_symmetries, #155), or quadratic in x' for x(y): one of first order for y,
+    with C1, or a linear one for u(x) or u(s), s = y. [] for other ODEs.
 
     >>> from sympy import Function, symbols
     >>> x, a = symbols("x a")
@@ -991,31 +1031,71 @@ def _lambda_reduced(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> lis
     >>> (found,) = _lambda_reduced(y * second + first**2 + x * y**2 + 1, y, x)
     >>> print(found.equation, found.substitution)
     Eq(2*x*u(x) + Derivative(u(x), (x, 2)), -1) Eq(u(x), y(x)**2/2)
+    >>> (found,) = _lambda_reduced(x * second - first - x**2 * y * first**3, y, x)
+    >>> print(found.equation, found.substitution, found.variable)
+    Eq(2*s*u(s) + Derivative(u(s), (s, 2)), 0) Eq(u(s), x**2/2) Eq(s, y(x))
     """
-    equation = _equation(ode)
-    if ode_order(equation, dependent) != 2 or _linear_form(ode, dependent, independent) is not None:
+    if (given := _second_derivative(ode, dependent, independent)) is None:
         return []
-    e, x, jet, back = _in_symbols(ode, dependent, independent)
-    lead = e.diff(jet[2])
-    if lead.has(jet[1], jet[2]):
-        return []
-    second = expand(-e.subs(jet[2], 0) / lead)
-    names = _fresh(equation, ["C1", "u"])
+    second, jet, back = given
+    return _of_lambda(second, jet, back, _equation(ode)) or _of_lambda(
+        *x_of_y(second, jet), back, _equation(ode)
+    )
+
+
+def _of_lambda(
+    second: Expr, jet: Jet, back: dict[Expr, Expr], equation: Expr
+) -> list[PartialSolution]:
+    """_lambda_reduced for y'' = second or, x and y exchanged in jet, x'' = second."""
+    x, _, p, _ = jet
+    independent = back[x]
+    swapped = bool(independent.is_Function)
+    names = _fresh(equation, ["C1", "u", "s"])
 
     def integral(f: Expr, t: Symbol) -> Expr:
         return _quadrature(f, t, t)
 
-    if (found := lambda_reduction(second, (x, *jet), integral)) is not None:
+    if (found := lambda_reduction(second, jet, integral)) is not None:
         r, s = first_integral_of(found, x, integral)
-        lower = Eq((r * found.invariant(jet[1]) - s).subs(back), Symbol(names[0]))
-        return [PartialSolution((), lower, None)]
-    if (linear := linear_in(second, (x, *jet), integral)) is None:
+        lower = r * found.invariant(1 / p if swapped else p) - s
+        return [PartialSolution((), Eq(lower.subs(back), Symbol(names[0])), None)]
+    if (linear := linear_in(second, jet, integral)) is None:
         return []
     u, c = linear
-    new = Function(names[1])(independent)  # pylint: disable=not-callable
-    c0, c1, c2 = (k.subs(back) for k in c)
-    left = new.diff(independent, 2) - c2 * new.diff(independent) - c1 * new
-    return [PartialSolution((), Eq(left, c0), Eq(new, u.subs(back)))]
+    v = Symbol(names[2]) if swapped else independent
+    new = Function(names[1])(v)  # pylint: disable=not-callable
+    c0, c1, c2 = (k.subs(x, v).subs(back) for k in c)
+    left = Eq(new.diff(v, 2) - c2 * new.diff(v) - c1 * new, c0)
+    at = Eq(v, independent) if swapped else None
+    return [PartialSolution((), left, Eq(new, u.subs(back)), at)]
+
+
+def _by_quadratic_integral(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol, energy: bool = False
+) -> list[Solution]:
+    """A second-order ODE with one first integral quadratic in y', or in x' for x(y)
+    (quadratic_integrals, #155), by quadratures: both signs of the root; [] for
+    other ODEs, without energy also where it is the energy of an autonomous ODE: the
+    symmetry d/dx gives shorter solutions.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _by_quadratic_integral(y.diff(x, 2) - 6 * y**2 / x**5, y, x)[0].rhs
+    C2 - 1/x
+    """
+    if (given := _second_derivative(ode, dependent, independent)) is None:
+        return []
+    second, jet, back = given
+    C1, C2 = symbols(_fresh(_equation(ode), ["C1", "C2"]))
+
+    def integral(e: Expr, t: Symbol) -> Expr:
+        return _quadrature(e, t, t)
+
+    for e, own in ((second, jet), x_of_y(second, jet)):
+        if found := quadratic_solution(e, own, (C1, C2), integral, energy):
+            return [Eq(left.subs(back), right.subs(back)) for left, right in found]
+    return []
 
 
 def _by_lambda_symmetry(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
@@ -1032,8 +1112,9 @@ def _by_lambda_symmetry(ode: Expr | Eq, dependent: Expr, independent: Symbol) ->
         return []
     lower, u = found[0].equation, found[0].substitution
     if u is not None:
-        solved = _linear(lower, u.lhs, independent)
-        return [Eq(u.rhs, s.rhs) for s in solved if isinstance(s, Eq)]
+        solved = _linear(lower, u.lhs, u.lhs.args[0])
+        at = {} if found[0].variable is None else {u.lhs.args[0]: dependent}
+        return [Eq(u.rhs, s.rhs.subs(at)) for s in solved if isinstance(s, Eq)]
     K = Symbol(_fresh(_equation(ode), ["K1"])[0])
     first = lower.rhs
     named, integrals = named_integrals(lower.xreplace({first: K}), dependent, independent)

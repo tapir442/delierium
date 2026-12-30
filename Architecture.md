@@ -167,6 +167,7 @@ Built on the main path, each a main algorithm of its own:
 | [Second-order ODEs with known functions](#second-order-odes-with-known-functions) | `named_functions.py` |
 | [The first-order equation that remains of these](#the-first-order-equation-that-remains-of-these) | `remaining_equations.py` |
 | [Second-order ODEs quadratic in y′: λ-symmetries](#second-order-odes-quadratic-in-y-λ-symmetries) | `lambda_symmetries.py` |
+| [Second-order ODEs with a quadratic first integral](#second-order-odes-with-a-quadratic-first-integral) | `quadratic_integrals.py` |
 | [Nonlinear ODEs of order ≥ 3 by one order less](#nonlinear-odes-of-order--3-by-one-order-less) | `order_reductions.py` |
 | [Nonlinear ODEs in G(d/dx) y](#nonlinear-odes-in-gddx-y) | `operator_reductions.py` |
 | [First integrals of nonlinear ODEs of order ≥ 3](#first-integrals-of-nonlinear-odes-of-order--3) | `first_integrals.py` |
@@ -447,10 +448,25 @@ timeout 10 s)
   (`_vanishes`);
 * S₁ ≠ 0 (`lambda_reduction`): b is a quotient of derivatives of the bᵢ, no search; w = m y′ − G
   with w′ = h(x) w + k(x), so r w − ∫ r k dx = C₁, of first order for y;
+* the same for x(y) (`quadratic_integrals.x_of_y`): ODEs cubic in y′;
 * S₁ = 0 (`linear_in`): u = ∫ m dy, m = exp(−∫ b₂ dy), linear equation for u(x);
 * last of the methods without symmetries (`_transformed`): the linear equation by `_linear`, that of
   first order by the direct methods and inherited symmetries only (a full search takes long);
 * `partial=True`: the equation as a `PartialSolution`; with arbitrary functions after `_remaining`
+
+### Second-order ODEs with a quadratic first integral
+
+**Modules:** `quadratic_integrals.py`, `integration.py` (`_by_quadratic_integral`)  
+**Input:** as before, or the same for x(y)  
+**Issues:** #155
+
+* I = A y′² + B y′ + C constant: linear PDEs for A, B, C(x, y), their `JanetBasis` (limit 5 s); rank 2
+  (I and 1) → B/A, A<sub>x</sub>/A from the basis; other ranks belong to `lambda_symmetries.py` and
+  `by_derivative.py`;
+* `autonomous`: u = g(x) ∫ m dy + s(x), dt = g/√a dx, I = u<sub>t</sub>² + V(u), so
+  ∫ du/√(C₁ − V) = ±t + C₂, two solutions; not evaluated where SymPy gives a hypergeometric function;
+* last in `_transformed`, but the energy of an autonomous ODE only after the symmetries fail
+  (`energy=True`, `_by_energy`): d/dx gives shorter solutions
 
 ### Nonlinear ODEs of order ≥ 3 by one order less
 
