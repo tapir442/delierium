@@ -462,7 +462,7 @@ timeout 10 s)
 
 * I = A y′² + B y′ + C constant: linear PDEs for A, B, C(x, y), their `JanetBasis` (limit 5 s); rank 2
   (I and 1) → B/A, A<sub>x</sub>/A from the basis; other ranks belong to `lambda_symmetries.py` and
-  `by_derivative.py`;
+  `by_derivative.py`; only with coefficients in the rational function field (`_in_field`);
 * `autonomous`: u = g(x) ∫ m dy + s(x), dt = g/√a dx, I = u<sub>t</sub>² + V(u), so
   ∫ du/√(C₁ − V) = ±t + C₂, two solutions; not evaluated where SymPy gives a hypergeometric function;
 * before the λ-symmetries (`_by_integrals`), but the energy of an autonomous ODE only after the symmetries fail

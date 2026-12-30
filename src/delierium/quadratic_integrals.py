@@ -35,6 +35,7 @@ from dataclasses import dataclass
 
 from sympy import Add, Dummy, Expr, Function, Integral, S, exp, expand, hyper, meijerg, sqrt
 
+from delierium.coefficients import Coeff, fresh_field
 from delierium.contact_curves import _eliminated
 from delierium.janet_basis import JanetBasis, LimitExceededError
 from delierium.kernel_factors import _vanishes
@@ -79,6 +80,21 @@ def _coefficients(second: list[Expr], jet: Jet) -> list[Expr]:
     ]
 
 
+def _in_field(b: list[Expr], jet: Jet) -> bool:
+    """The coefficients and their derivatives are in the field of the Janet basis:
+    the arithmetic with other expressions can take minutes and gigabytes, and no
+    timeout stops it (PZ 2.8.6.55).
+
+    >>> from sympy import sqrt, symbols
+    >>> x, y, p, q = symbols("x y p q", positive=True)
+    >>> [_in_field([e], (x, y, p, q)) for e in (x**2 / y, sqrt(2) * y)]
+    [True, False]
+    """
+    x, y, *_ = jet
+    with fresh_field():
+        return all(Coeff(e).is_field for c in b for e in (c, c.diff(x), c.diff(y)))
+
+
 def quadratic_integral(second: Expr, jet: Jet) -> QuadraticIntegral | None:
     """The first integral of y'' = second quadratic in y' if there is exactly
     one, None otherwise or if the Janet basis takes too long. jet: positive symbols
@@ -93,7 +109,7 @@ def quadratic_integral(second: Expr, jet: Jet) -> QuadraticIntegral | None:
     """
     x, y, *_ = jet
     b = _slopes(second, jet)
-    if b is None:
+    if b is None or not _in_field(b, jet):
         return None
     system = [e.doit() for e in _coefficients(b, jet)]
     A, B, C = (Function(f"A{k}")(x, y) for k in range(3))  # pylint: disable=not-callable
@@ -256,6 +272,9 @@ def quadratic_solution(
     >>> [t for _, t in quadratic_solution(y**2 / x**5, (x, y, p, q), (C1, C2), f)]
     [C2 - 1/x, C2 + 1/x]
     """
+    if not energy and (b := _slopes(second, jet)) and b[1] == 0 and not second.has(jet[0]):
+        # y'' = b2(y) y'**2 + b0(y): if there is one, it is the energy
+        return []
     integral = quadratic_integral(second, jet)
     if integral is None or (not energy and integral.is_energy(jet[0])):
         return []
