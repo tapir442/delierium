@@ -334,8 +334,9 @@ class _Integration:
         for hint in matching_hints(ode, f, FAST_HINTS):
             try:
                 solution = dsolve(ode, f, hint=hint)
-            # TypeError: SymPy compares symbolic interval ends (2.6.2.20)
-            except (NotImplementedError, ValueError, TypeError):
+            # TypeError: SymPy compares symbolic interval ends (2.6.2.20);
+            # RecursionError in its solve (3.5.3.45)
+            except (NotImplementedError, ValueError, TypeError, RecursionError):
                 continue
             solutions = solution if isinstance(solution, list) else [solution]
             # 1st_exact may "solve" for f with f still on the right (#217)

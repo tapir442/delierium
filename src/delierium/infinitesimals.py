@@ -1655,7 +1655,12 @@ def _on_lower_derivative(eq: Expr, r: Expr, dep: list[Expr], highest_term: Expr)
     Derivative(u(x, t), (x, 2)))*Derivative(u(x, t), (x, 3))
     """
     candidates = sorted(
-        (d for d in eq.atoms(Derivative) if d != highest_term and d.expr in dep),
+        (
+            d
+            for d in eq.atoms(Derivative)
+            # y(3) is a derivative of y(2): no solution for that (PZ 3.5.5.23)
+            if d.expr in dep and not _derivative_of(highest_term, d)
+        ),
         key=lambda d: (-len(d.variables), default_sort_key(d)),
     )
     for d in candidates:

@@ -403,6 +403,8 @@ timeout 10 s)
 * An ODE not solved for y″ gives E(s, z, dz/ds) = 0, solved by `contact_solution`
   (`_implicit`).
 * Integrals stand as functions of their limit while the form of K is tested (`_integrated`).
+* In positive symbols √(-C1 - s²) would be imaginary: C1 with the sign for which a root is real
+  (`_real_roots`), and (-1)^(2m) = 1 (`_even_powers`).
 * Not solved where only a relation between s and z is found
 
 ### Second-order ODEs with known functions
@@ -699,7 +701,7 @@ needs it; many cite the catalogue entry or issue that forced it.
   None: infinitesimals or numerator with `Derivative`, `Subs` or arbitrary functions, or not
   polynomial in the jet coordinates
 * `_on_lower_derivative`: Equation not solvable for its highest derivative but linear in a
-  lower one: u<sub>t</sub> + F(u<sub>xx</sub>) = 0 (#84)
+  lower one: u<sub>t</sub> + F(u<sub>xx</sub>) = 0 (#84), not y″ for y‴
 * `_algebraic_in_highest_derivative`: One square root of the highest derivative: Kamke 1.558
   (#5)
 * `_power_generators`: Powers of jet variables with symbolic exponent: Kamke 6.57, y″ = a (x
@@ -738,6 +740,8 @@ needs it; many cite the catalogue entry or issue that forced it.
   polynomial (sqrt(x^2 + y^2 + z^2), hydrogen atom; EqWorld ODE 3.11) as a generator s, every
   element kept linear in s with a denominator free of s (#176)
 * `_exponents_in_partial_fractions`: Exponents that are fractions of parameters: x^(l/(l + 2))
+* `_cancel`: x^(n - 1) and x^(-2n) as powers of x and x^n, or a zero is not recognized (PZ
+  3.2.4.173)
 * `_derivative_of_compound`: d/dx f(y/x): arbitrary functions of non-symbol arguments
 * `_field_mul`: Huge numerators via python-flint (EqWorld 3.32); cross gcds first, no cancel
   of the product

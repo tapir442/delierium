@@ -39,6 +39,7 @@ from sympy import (
     together,
     zoo,
 )
+from sympy.core.function import AppliedUndef
 from sympy.polys.polyerrors import PolynomialError
 from sympy.solvers.ode.riccati import solve_riccati
 
@@ -245,8 +246,14 @@ def path_integral(P: Expr, Q: Expr, x: Symbol, y: Symbol) -> Expr:
     >>> path_integral(2 * x * y, x**2 + 1, x, y)
     x**2*y + y
     """
-    F = integrate(P, x)
-    return F + integrate(simplify(Q - F.diff(y)), y)
+
+    def integral(e: Expr, v: Symbol) -> Expr:
+        # the heuristic method may not end with an arbitrary function (PZ 3.5.3.37)
+        options = {"heurisch": False} if e.atoms(AppliedUndef) else {}
+        return integrate(e, v, **options)
+
+    F = integral(P, x)
+    return F + integral(simplify(Q - F.diff(y)), y)
 
 
 def riccati_second_order(  # pylint: disable=too-many-arguments,too-many-positional-arguments

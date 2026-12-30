@@ -179,6 +179,18 @@ def _as_symbols(expressions, rules):
     return expressions
 
 
+def _curve_points(variables, rng):
+    """40 random points, all positive, then 40 with constants of both signs:
+    x > 0 in log(x) may need a negative one (PZ 3.4.4.10)."""
+    for k in range(80):
+        yield [
+            mpmath.mpf(rng.randint(11, 97))
+            / 37
+            * (rng.choice((1, -1)) if k >= 40 and s.name[0] == "C" else 1)
+            for s in variables
+        ]
+
+
 def _parametric_residual(ode, curve, order, points):
     """residual for a ParametricSolution: y', y'', ... as quotients of
     derivatives by the parameter p; antiderivatives in p as in residual."""
@@ -214,8 +226,7 @@ def _parametric_residual(ode, curve, order, points):
     f = lambdify(variables, e, modules="mpmath")
     rng = random.Random(0)
     checked = 0
-    for _ in range(40):
-        point = [mpmath.mpf(rng.randint(11, 97)) / 37 for _ in variables]
+    for point in _curve_points(variables, rng):
         try:
             with mpmath.workdps(30):
                 value = complex(f(*point))
@@ -690,3 +701,21 @@ def test_no_solution_inside_an_integral():
     for s in solutions:
         assert isinstance(s, ParametricSolution)
         assert curve_satisfies(ode, (s.parameter, s.x, s.y), x, y, 2)
+
+
+def test_root_with_a_real_solution():
+    """y(3) = y y' (y(2))**(3/2) (PZ 3.2.4.28): y'**2 = G(y), and u = y(2) = G'/2
+    with u' = y u**(3/2) for C1 > y**2/2 (4/(-C1 - ...)**2 before: for no
+    positive C1)."""
+    ode = y.diff(x, 3) - y * y.diff(x) * y.diff(x, 2) ** Rational(3, 2)
+    (solution,) = integrate_ode(ode, y, x)
+    (integral,) = (i for i in solution.rhs.atoms(Integral) if i.limits[0][-1] == y)
+    r = integral.limits[0][0]
+    u = (integral.function**-2).diff(r) / 2
+    c1, c2 = symbols("C1 C2")
+    for value in (Rational(1, 3), Rational(6, 5)):
+        point = {c1: 3, c2: 50, r: value}
+        size = complex(u.subs(point).evalf())
+        assert size.real > 0 and abs(size.imag) < 1e-9
+        difference = complex((u.diff(r) - r * u ** Rational(3, 2)).subs(point).evalf())
+        assert abs(difference) < 1e-9
