@@ -1136,7 +1136,8 @@ def _by_lambda_symmetry(ode: Expr | Eq, dependent: Expr, independent: Symbol) ->
         solutions = _directly_solved(named, dependent, independent) or _first_order_by_inherited(
             named, dependent, independent
         )
-    except (NotImplementedError, BasePolynomialError):
+    except (NotImplementedError, BasePolynomialError, ValueError):
+        # ValueError: SymPy, y in the limit of an integral (PZ 2.9.2.33)
         return []
     own = _constants(solutions) - _equation(ode).free_symbols
     new_names = {c: Symbol(f"C{int(c.name[1:]) + 1}") for c in own}
