@@ -744,8 +744,9 @@ def _general_solution(
 def _by_symmetries_or_later(
     ode: Expr | Eq, dependent: Expr, independent: Symbol, timeout: float | None
 ) -> list[Solution]:
-    """The symmetries, and what is tried before or after them: _by_named_functions
-    and the energy of an autonomous ODE (_by_quadratic_integral).
+    """The symmetries, and what is tried after them: _by_named_functions (with powers
+    that are not rational already in _by_integrals) and the energy of an autonomous
+    ODE (_by_quadratic_integral).
 
     >>> from sympy import Function, symbols
     >>> x = symbols("x")
@@ -753,19 +754,18 @@ def _by_symmetries_or_later(
     >>> _by_symmetries_or_later(y.diff(x, 2) - y.diff(x) ** 2 / y, y, x, None)
     [Eq(y(x), exp(C1*x + C2))]
     """
-    # the symmetries of an ODE with other powers often take minutes
-    last = not _rational_powers(ode, dependent, independent)
-    if last and (named := _by_named_functions(ode, dependent, independent)):
-        return named
+    named_before = not _rational_powers(ode, dependent, independent)
     try:
         solutions = _by_symmetries(ode, dependent, independent, None, timeout)
     except NotImplementedError:
-        if not last and (named := _by_named_functions(ode, dependent, independent)):
+        if not named_before and (named := _by_named_functions(ode, dependent, independent)):
             return named
         if found := _by_quadratic_integral(ode, dependent, independent, energy=True):
             return found
         raise
-    return solutions if last else solutions or _by_named_functions(ode, dependent, independent)
+    if solutions or named_before:
+        return solutions
+    return _by_named_functions(ode, dependent, independent)
 
 
 def _curves_of_lower(equation: Expr, y: Expr, x: Symbol) -> list[tuple[Symbol, Expr, Expr]]:
@@ -1003,8 +1003,29 @@ def _transformed(
         or _by_exchange(ode, dependent, independent)
         or _by_first_integral(ode, dependent, independent, search)
         or _by_reduced_curves(ode, dependent, independent)
+        or _by_integrals(ode, dependent, independent)
+    )
+
+
+def _by_integrals(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """_by_quadratic_integral and _by_lambda_symmetry; before the latter, with powers
+    that are not rational or functions like sinh, _by_named_functions: the integrals
+    of such functions can take minutes and gigabytes (PZ 2.6.4.12, 2.8.4.76).
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _by_integrals(y.diff(x, 2) - 6 * y**2 / x**5, y, x)[0].rhs
+    C2 - 1/x
+    """
+    return (
+        _by_quadratic_integral(ode, dependent, independent)
+        or (
+            _by_named_functions(ode, dependent, independent)
+            if not _rational_powers(ode, dependent, independent)
+            else []
+        )
         or _by_lambda_symmetry(ode, dependent, independent)
-        or _by_quadratic_integral(ode, dependent, independent)
     )
 
 

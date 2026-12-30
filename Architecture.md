@@ -420,8 +420,8 @@ timeout 10 s)
   variable);
   * `_transformed` solves that ODE, `with_known` puts the known functions back (integrals of
     powers and exponentials by a rule); else `reduced_solution` on the ODE itself.
-* Before the symmetry search, except for ODEs with rational powers only (`_rational_powers`):
-  there after it, if it fails
+* Before the λ-symmetries and the symmetry search (`_by_integrals`), except for ODEs with rational
+  powers only (`_rational_powers`): there after the search, if it fails
 
 ### The first-order equation that remains of these
 
@@ -450,7 +450,7 @@ timeout 10 s)
   with w′ = h(x) w + k(x), so r w − ∫ r k dx = C₁, of first order for y;
 * the same for x(y) (`quadratic_integrals.x_of_y`): ODEs cubic in y′;
 * S₁ = 0 (`linear_in`): u = ∫ m dy, m = exp(−∫ b₂ dy), linear equation for u(x);
-* last of the methods without symmetries (`_transformed`): the linear equation by `_linear`, that of
+* last of the methods without symmetries (`_by_integrals` in `_transformed`): the linear equation by `_linear`, that of
   first order by the direct methods and inherited symmetries only (a full search takes long);
 * `partial=True`: the equation as a `PartialSolution`; with arbitrary functions after `_remaining`
 
@@ -465,7 +465,7 @@ timeout 10 s)
   `by_derivative.py`;
 * `autonomous`: u = g(x) ∫ m dy + s(x), dt = g/√a dx, I = u<sub>t</sub>² + V(u), so
   ∫ du/√(C₁ − V) = ±t + C₂, two solutions; not evaluated where SymPy gives a hypergeometric function;
-* last in `_transformed`, but the energy of an autonomous ODE only after the symmetries fail
+* before the λ-symmetries (`_by_integrals`), but the energy of an autonomous ODE only after the symmetries fail
   (`energy=True`, `_by_energy`): d/dx gives shorter solutions
 
 ### Nonlinear ODEs of order ≥ 3 by one order less
