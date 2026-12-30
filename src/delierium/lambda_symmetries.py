@@ -30,7 +30,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from sympy import Add, Expr, S, Symbol, exp, expand
+from sympy import Add, Expr, Integer, S, Symbol, cancel, exp, expand, lerchphi, nan, oo, zoo
 
 from delierium.kernel_factors import _vanishes
 from delierium.reduced_curves import _powers, _short
@@ -62,19 +62,27 @@ def _in_x(e: Expr, y: Symbol) -> Expr | None:
     >>> x, y = symbols("x y", positive=True)
     >>> _in_x((x * y + x) / (y + 1), y), _in_x(x + y, y)
     (x, None)
+    >>> _in_x((x * y - x) / (y - 1), y)  # 0/0 at y = 1
+    x
     """
     if not e.has(y):
         return e
     if not _vanishes([e.diff(y).doit(), S.Zero]):
         return None
     short = _short(e)
-    return _short(short.subs(y, S.One).doit()) if short.has(y) else short
+    if not short.has(y):
+        return short
+    # any y does, but for the poles of single terms
+    values = (short.subs(y, Integer(n)).doit() for n in range(1, 6))
+    return next((_short(v) for v in values if not v.has(nan, zoo, oo, -oo)), None)
 
 
 def _slopes(second: Expr, jet: Jet) -> list[Expr] | None:
-    """b0, b1, b2, None if y'' is not quadratic in y'."""
+    """b0, b1, b2 in lowest terms, None if y'' is not quadratic in y'."""
     b = _in_slope(second, jet)
-    return None if b is None or any(c.has(jet[2], jet[3]) for c in b) else b
+    if b is None or any(c.has(jet[2], jet[3]) for c in b):
+        return None
+    return [cancel(c) for c in b]
 
 
 def lambda_reduction(second: Expr, jet: Jet, quadrature: Quadrature) -> LambdaReduction | None:
@@ -100,18 +108,22 @@ def lambda_reduction(second: Expr, jet: Jet, quadrature: Quadrature) -> LambdaRe
         return None
     # the second condition differentiated by y, the first one put in
     s2 = expand((b0.diff(y) - b2 * b0).diff(y).doit() - by_y.diff(x).doit() + b1 * by_y)
-    part = _short(s2 / Add(*s1).doit())
+    # in lowest terms, m part too: the integral may take minutes otherwise (PZ 3.2.4.140)
+    part = _short(cancel(s2 / Add(*s1).doit()))
     if not _vanishes([part.diff(y).doit(), -by_y]) or not _vanishes(
         [part.diff(x).doit(), part**2, -b1 * part, -b0.diff(y).doit(), b2 * b0]
     ):
         return None
     m = _powers(exp(-_antiderivative(b2, y, quadrature)))
-    G = Add(*(_antiderivative(t, y, quadrature) for t in Add.make_args(expand(m * part))))
+    G = Add(*(_antiderivative(t, y, quadrature) for t in Add.make_args(expand(cancel(m * part)))))
     h = _in_x(expand(m.diff(x).doit() / m + b1 - part), y)
     if h is None:
         return None
     k = _in_x(expand(m * b0 - G.diff(x).doit() + h * G), y)
-    return None if k is None else LambdaReduction(b2 * p + part, m, G, h, k)
+    if k is None or k.has(lerchphi):
+        # lerchphi(1, 1, a) is infinite, not found by _in_x
+        return None
+    return LambdaReduction(b2 * p + part, m, G, h, k)
 
 
 def first_integral_of(

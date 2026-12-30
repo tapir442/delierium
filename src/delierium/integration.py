@@ -1072,9 +1072,15 @@ def _lambda_reduced(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> lis
     if (given := _second_derivative(ode, dependent, independent)) is None:
         return []
     second, jet, back = given
-    return _of_lambda(second, jet, back, _equation(ode)) or _of_lambda(
-        *x_of_y(second, jet), back, _equation(ode)
-    )
+    for e, own in ((second, jet), x_of_y(second, jet)):
+        try:
+            found = _of_lambda(e, own, back, _equation(ode))
+        except TypeError:
+            # SymPy, integrals with symbolic exponents (PZ 3.2.4.140)
+            continue
+        if found:
+            return found
+    return []
 
 
 def _of_lambda(
