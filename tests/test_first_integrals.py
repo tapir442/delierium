@@ -137,16 +137,21 @@ def test_integrate_raises_type_error():
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("number", ["5.2.1.4", "5.2.1.6"])
-def test_exact_without_symmetry_search(number, monkeypatch):
+@pytest.mark.parametrize("number, solved", [("5.2.1.4", True), ("5.2.1.6", False)])
+def test_exact_without_symmetry_search(number, solved, monkeypatch):
     """The search for symmetries of the first integral took minutes."""
 
     def search(*_):
         raise AssertionError("search for symmetries")
 
     monkeypatch.setattr("delierium.integration._by_symmetries", search)
-    (found,) = integrate_ode(BY_NUMBER[number].parsed(), y, x, partial=True)
-    assert ode_order(found.equation.lhs, y) < 5
+    found = integrate_ode(BY_NUMBER[number].parsed(), y, x, partial=True)
+    if solved:
+        # by an integral quadratic in y' of the equation that remains (#155); the
+        # residual takes minutes
+        assert [len(constants(s)) for s in found] == [5, 5]
+    else:
+        assert ode_order(found[0].equation.lhs, y) < 5
 
 
 @pytest.mark.slow
