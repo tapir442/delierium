@@ -74,11 +74,13 @@ from typing import Any
 import flint
 from more_itertools import first
 from sympy import (
+    Add,
     Basic,
     Derivative,
     Dummy,
     Expr,
     Float,
+    Mul,
     Pow,
     Rational,
     S,
@@ -816,6 +818,39 @@ def _lift(f: FracElement) -> FracElement:
     return _to_field(_prepare(f.as_expr()))
 
 
+def _cancel(e: Expr) -> Expr:
+    """cancel(e) with x**(n - 1), x**(-2*n) and the like in powers of x and
+    x**n: cancel takes them for independent, and a coefficient that is 0 for
+    something else (PZ 3.2.4.173).
+
+    >>> from sympy import symbols
+    >>> x, n = symbols("x n")
+    >>> e = x ** (-2 * n - 1) * x ** (n + 1) - x ** (-n)
+    >>> cancel(e) == 0, _cancel(e)
+    (False, 0)
+    """
+    symbolic: dict[Expr, set[Pow]] = {}
+    for power in e.atoms(Pow):
+        if power.base.is_Symbol and not power.exp.is_number:
+            symbolic.setdefault(power.base, set()).add(power)
+    names: dict[Expr, Dummy] = {}
+    rule = {}
+    for base, powers in symbolic.items():
+        if len(powers) < 2:
+            continue
+        for power in powers:
+            factors = []
+            for term in Add.make_args(power.exp.expand()):
+                k, s = term.as_coeff_Mul()
+                factors.append(
+                    base**term if s == 1 else names.setdefault(base**s, Dummy(positive=True)) ** k
+                )
+            rule[power] = Mul(*factors)
+    if not rule:
+        return cancel(e)
+    return cancel(e.xreplace(rule)).xreplace({name: power for power, name in names.items()})
+
+
 class Coeff:
     """A coefficient: an element of the current rational function field, or,
     if the field cannot represent it, a SymPy expression. As before this
@@ -872,7 +907,7 @@ class Coeff:
         2*sqrt(2)*x + sqrt(2)
         """
         if not self._canonical:
-            self._expr = cancel(self._expr)
+            self._expr = _cancel(self._expr)
             self._canonical = True
             # back into the field where the roots have cancelled (Kepler:
             # (x**2 + y**2)**(3/2) only in some equations), so that the
@@ -1121,10 +1156,14 @@ class Coeff:
     def _diff(self, v: Basic) -> "Coeff":
         """d/dv, in the field: the chain rule over the generators depending on v.
 
-        >>> from sympy import exp, symbols
+        >>> from sympy import Function, exp, sqrt, symbols
         >>> x = symbols("x")
         >>> Coeff(x * exp(x))._diff(x)
         x*exp(x) + exp(x)
+        >>> f = Function("f")
+        >>> with fresh_field():
+        ...     Coeff(x * f(sqrt(x)))._diff(x).as_expr().has(sqrt(x))
+        True
         """
         if self.f is None:
             return Coeff._new(expr=self._expr.diff(v))
@@ -1148,6 +1187,9 @@ class Coeff:
                 if d.f is None:
                     return Coeff._new(expr=self.as_expr().diff(v))
                 dgens.append((g, d))
+        if any(g not in state.index for g, _ in dgens):
+            # a derivative has replaced a generator x by a root of it (PZ 3.5.3.37)
+            return self._diff(v)
         f = self._field_element()
         field = f.field
         result = field.zero

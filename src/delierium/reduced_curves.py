@@ -297,8 +297,26 @@ def _in_pair(e: Expr, pair: Pair, names: tuple[Symbol, Symbol], jet: Jet) -> Exp
                 K = marked.subs(values, simultaneous=True)
                 if K.has(S.NaN, S.ComplexInfinity):
                     continue
-                return _free(K, (x, y, p))
+                K = _free(K, (x, y, p))
+                return None if K is None else _even_powers(K)
     return None
+
+
+def _even_powers(K: Expr) -> Expr:
+    """K with 1 for (-1)**(2 m): (-p)**m is (-1)**m p**m in positive symbols,
+    again so for p = -z, and z**m is left (PZ 3.3.3.26).
+
+    >>> from sympy import symbols
+    >>> z = symbols("z", positive=True)
+    >>> m = symbols("m")
+    >>> _even_powers((-1) ** (2 * m + 2) * z**m + (-1) ** m * z)
+    (-1)**m*z + z**m
+    """
+
+    def even(e: Expr) -> bool:
+        return all((t.as_coeff_Mul()[0] / 2).is_integer for t in Add.make_args(expand(e)))
+
+    return K.replace(lambda e: isinstance(e, Pow) and e.base == -1 and even(e.exp), lambda e: S.One)
 
 
 def _without_polar(e: Expr) -> Expr:
@@ -404,12 +422,37 @@ def _first(
         return
     along = _integrated(K, (z, s), constant, quadrature)
     if along is not None and not isinstance(along, Eq):
+        along = _real_roots(along, K, constant)
         yield [(s, s, value, S.One) for value in ((along, -along) if _odd(K, z) else (along,))]
         return
     along = _integrated(1 / K, (s, z), constant, quadrature)
     if along is not None and not isinstance(along, Eq):
+        along = _real_roots(along, K, constant)
         values = (along, -along) if _odd(1 / K, s) else (along,)
         yield [(z, value, z, (1 / K).subs(s, value)) for value in values]
+
+
+def _real_roots(e: Expr, K: Expr, constant: Symbol) -> Expr:
+    """e, a solution for the rate K, with the other sign of the constant where
+    a root has -constant in it: sqrt(-C1 - s**2) in positive symbols is
+    I sqrt(C1 + s**2) for integrate, the wrong sign where the root is real (PZ
+    3.2.4.50, 125, 143). For a root in K also in integer powers: 4/(C1 - s)**2
+    from z**(3/2) holds for C1 > s, 4/(-C1 - s)**2 for no positive C1 (3.2.4.28).
+
+    >>> from sympy import symbols
+    >>> s, z, C1 = symbols("s z C1", positive=True)
+    >>> _real_roots((-C1 - s**2) ** Rational(-5, 2), z, C1)
+    (C1 - s**2)**(-5/2)
+    >>> [_real_roots((-C1 - s) ** -2, K, C1) for K in (z, sqrt(z) * z)]
+    [(-C1 - s)**(-2), (C1 - s)**(-2)]
+    """
+    roots = any(not power.exp.is_integer for power in K.atoms(Pow))
+    signs = {
+        c.is_negative
+        for power in e.atoms(Pow)
+        if (roots or not power.exp.is_integer) and (c := expand(power.base).coeff(constant)) != 0
+    }
+    return e.subs(constant, -constant) if signs == {True} else e
 
 
 def _odd(K: Expr, v: Symbol) -> bool:

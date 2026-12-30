@@ -40,3 +40,10 @@ def test_integrate_ode(number):
             assert holds(ode, s), s
         else:
             assert residual(ode, s, order), s
+
+
+@pytest.mark.parametrize("number", ["3.2.4.173", "3.5.3.45", "3.5.5.23", "3.5.5.24"])
+def test_not_solved(number):
+    """NotImplementedError, no error of SymPy or of the coefficient field (#276)."""
+    with pytest.raises(NotImplementedError):
+        integrate_ode(BY_NUMBER[number].parsed(), y, x)
