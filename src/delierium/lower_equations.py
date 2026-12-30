@@ -15,9 +15,32 @@ from sympy import (
 
 from delierium.first_integrals import cleared, eliminated, first_integrals
 from delierium.ode_basics import _equation, _fresh, _jets, _linear_form
+from delierium.operator_reductions import operator_reductions
 from delierium.order_reductions import Reduction, reductions
 from delierium.partial_solutions import PartialSolution
 from delierium.quadratures import _quadrature
+
+
+def _in_symbols(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol
+) -> tuple[Expr, Symbol, list[Symbol], dict[Expr, Expr]]:
+    """The ODE in positive symbols, those of x and of y, y', ..., and the way
+    back.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> e, at, jet, back = _in_symbols(y.diff(x) - x * y, y, x)
+    >>> e == jet[1] - at * jet[0], e.subs(back)
+    (True, -x*y(x) + Derivative(y(x), x))
+    """
+    w, jets = _jets(_equation(ode), dependent, independent)
+    names = {v: Dummy(v.name, positive=True) for v in (independent, *w)}
+    values = (dependent, *(dependent.diff(independent, k) for k in range(1, len(w))))
+    back = {names[independent]: independent}
+    back |= {names[v]: value for v, value in zip(w, values, strict=True)}
+    e = jets.subs(names, simultaneous=True).doit()
+    return e, names[independent], [names[v] for v in w], back
 
 
 def _reductions(
@@ -33,19 +56,44 @@ def _reductions(
     >>> [r.unknown.subs(back) for r in found][0]
     Derivative(y(x), x)
     """
+    e, x, jet, back = _in_symbols(ode, dependent, independent)
+    return reductions(e, x, jet), back
+
+
+def _by_operators(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol
+) -> list[tuple[Eq, Expr, Expr]]:
+    """The equations that remain for u(x) = G(D) y (operator_reductions) of an
+    ODE of order >= 3 that is not linear, the lowest order first; with u(x) and
+    G(D) y.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y, f = Function("y")(x), Function("f")
+    >>> ((equation, u, G),) = _by_operators(y.diff(x, 4) - y - f(x, y.diff(x, 2) + y), y, x)
+    >>> print(equation, G, sep="\\n")
+    Eq(-f(x, u(x)) - u(x) + Derivative(u(x), (x, 2)), 0)
+    y(x) + Derivative(y(x), (x, 2))
+    """
     equation = _equation(ode)
-    w, jets = _jets(equation, dependent, independent)
-    names = {v: Dummy(v.name, positive=True) for v in (independent, *w)}
-    values = (dependent, *(dependent.diff(independent, k) for k in range(1, len(w))))
-    back = {names[independent]: independent}
-    back |= {names[v]: value for v, value in zip(w, values, strict=True)}
-    e = jets.subs(names, simultaneous=True).doit()
-    return reductions(e, names[independent], [names[v] for v in w]), back
+    if ode_order(equation, dependent) < 3 or _linear_form(ode, dependent, independent) is not None:
+        return []
+    e, x, jet, back = _in_symbols(ode, dependent, independent)
+    new = Function(_fresh(equation, ["u"])[0])(independent)  # pylint: disable=not-callable
+    return [
+        (
+            Eq(lower.subs(x, independent).subs(u.subs(x, independent), new).doit(), 0),
+            new,
+            G.subs(back),
+        )
+        for lower, u, G in operator_reductions(e, x, jet)
+    ]
 
 
 def _lowered(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[PartialSolution]:
     """The equation of one order less that remains of an ODE of order >= 3
-    that is not linear (order_reductions), [] if none is found.
+    that is not linear (order_reductions), or of a lower one (_by_operators);
+    [] if none is found.
 
     >>> from sympy import Function, symbols
     >>> x = symbols("x")
@@ -61,10 +109,15 @@ def _lowered(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Parti
     equation = _equation(ode)
     if ode_order(equation, dependent) < 3 or _linear_form(ode, dependent, independent) is not None:
         return []
+    by_operators = _by_operators(ode, dependent, independent)
+    operators = [PartialSolution((), lower, Eq(u, G), None) for lower, u, G in by_operators]
+    two_less = any(ode_order(G, dependent) > 1 for _, _, G in by_operators[:1])
+    if two_less:
+        return operators[:1]
     found, back = _reductions(ode, dependent, independent)
     reduction = next(found, None)
     if reduction is None:
-        return []
+        return operators[:1]
     names = _fresh(equation, ["s", "u"])
     same = reduction.kind == "linear"
     s = independent if same else Symbol(names[0])

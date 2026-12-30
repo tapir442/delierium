@@ -167,6 +167,7 @@ Built on the main path, each a main algorithm of its own:
 | [Second-order ODEs with known functions](#second-order-odes-with-known-functions) | `named_functions.py` |
 | [The first-order equation that remains of these](#the-first-order-equation-that-remains-of-these) | `remaining_equations.py` |
 | [Nonlinear ODEs of order ≥ 3 by one order less](#nonlinear-odes-of-order--3-by-one-order-less) | `order_reductions.py` |
+| [Nonlinear ODEs in G(d/dx) y](#nonlinear-odes-in-gddx-y) | `operator_reductions.py` |
 | [First integrals of nonlinear ODEs of order ≥ 3](#first-integrals-of-nonlinear-odes-of-order--3) | `first_integrals.py` |
 | [Nonlinear ODEs by linear ones](#nonlinear-odes-by-linear-ones) | `by_linear.py` |
 | [Nonlinear ODEs with a linear derivative](#nonlinear-odes-with-a-linear-derivative) | `by_derivative.py` |
@@ -464,6 +465,18 @@ timeout 10 s)
   (`_transformed(search=False)`, as in `_directly_solved`).
 * A derivative of symbolic order: `NotImplementedError` at the start of `integrate_ode`.
 * y′ is taken as positive
+
+### Nonlinear ODEs in G(d/dx) y
+
+**Modules:** `operator_reductions.py`, `lower_equations.py` (`_by_operators`), `integration.py`
+(`_by_linear_operator`)  
+**Input:** order n ≥ 3, not linear, y only through u = G(D) y, constant coefficients  
+**Issues:** #276
+
+* G: the characteristic polynomial of an argument or base linear in y, y′, …, or the gcd of two;
+  highest degree first; y^(m) = u − …, y^(m+1), … inserted, y, …, y^(m−1) must be gone.
+* The equation of order n − deg G for u without symmetries, then the linear G(D) y = u(x).
+* `_lowered` takes deg G ≥ 2 before, deg G = 1 after the reductions by one order.
 
 ### First integrals of nonlinear ODEs of order ≥ 3
 

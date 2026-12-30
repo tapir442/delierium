@@ -111,7 +111,7 @@ from delierium.helpers import (
 )
 from delierium.invariants import FAST_HINTS, canonical_coordinates
 from delierium.lie_algebra import VectorField
-from delierium.lower_equations import _integral_chain, _lowered, _reductions
+from delierium.lower_equations import _by_operators, _integral_chain, _lowered, _reductions
 from delierium.named_functions import Known, with_arbitrary, with_known
 from delierium.ode_basics import _equation, _fresh, _jets, _linear_form, _solve, _solved
 from delierium.ode_classes import (
@@ -693,6 +693,7 @@ def integrate_ode(
             return (
                 _transformed(ode, dependent, independent, search=False)
                 or _by_lower_order(ode, dependent, independent)
+                or _by_linear_operator(ode, dependent, independent)
                 or _by_integrating_factors(ode, dependent, independent, chain)
                 or lowered
             )
@@ -719,6 +720,7 @@ def _general_solution(
     if solved := (
         _transformed(ode, dependent, independent)
         or _by_lower_order(ode, dependent, independent)
+        or _by_linear_operator(ode, dependent, independent)
         or _by_integrating_factors(ode, dependent, independent)
     ):
         return solved
@@ -778,6 +780,43 @@ def _by_lower_order(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> lis
                 name = Symbol(_fresh(Tuple(equation, at_x, at_y), ["p"])[0])
                 result.append(ParametricSolution(name, at_x.subs(p, name), at_y.subs(p, name)))
         return result
+    return []
+
+
+def _by_linear_operator(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """An ODE of order >= 3 for u = G(D) y (_by_operators) solved for u(x)
+    without a search for symmetries, then the linear ODE G(D) y = u(x); []
+    otherwise.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> u = y.diff(x, 2) - y
+    >>> _by_linear_operator(u.diff(x) - u**2, y, x)[0].lhs
+    y(x)
+    """
+    known = _equation(ode).free_symbols
+    for equation, new, G in _by_operators(ode, dependent, independent):
+        m = ode_order(equation.lhs, new)
+        try:
+            lower = _directly_solved(equation, new, independent)
+            solutions: list[Solution] = []
+            names = _fresh(_equation(ode), [f"K{k}" for k in range(1, m + 1)])
+            back = {Symbol(name): Symbol(f"C{k}") for k, name in enumerate(names, start=1)}
+            for s in lower:
+                if not isinstance(s, Eq) or s.lhs != new or s.rhs.has(new):
+                    # not all branches
+                    solutions = []
+                    break
+                own = sorted(_constants([s]) - known, key=lambda c: int(c.name[1:]))
+                u = s.rhs.xreplace(dict(zip(own, back, strict=False)))
+                found = _linear(G - u, dependent, independent)
+                mine = {c: Symbol(f"C{int(c.name[1:]) + m}") for c in _constants(found) - known}
+                solutions += _renamed(found, mine | back)
+        except (NotImplementedError, BasePolynomialError):
+            continue
+        if solutions:
+            return solutions
     return []
 
 
