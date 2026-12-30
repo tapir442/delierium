@@ -166,6 +166,7 @@ Built on the main path, each a main algorithm of its own:
 | [Second-order ODEs with arbitrary functions by two quadratures](#second-order-odes-with-arbitrary-functions-by-two-quadratures) | `reduced_curves.py` |
 | [Second-order ODEs with known functions](#second-order-odes-with-known-functions) | `named_functions.py` |
 | [The first-order equation that remains of these](#the-first-order-equation-that-remains-of-these) | `remaining_equations.py` |
+| [Second-order ODEs quadratic in y′: λ-symmetries](#second-order-odes-quadratic-in-y-λ-symmetries) | `lambda_symmetries.py` |
 | [Nonlinear ODEs of order ≥ 3 by one order less](#nonlinear-odes-of-order--3-by-one-order-less) | `order_reductions.py` |
 | [Nonlinear ODEs in G(d/dx) y](#nonlinear-odes-in-gddx-y) | `operator_reductions.py` |
 | [First integrals of nonlinear ODEs of order ≥ 3](#first-integrals-of-nonlinear-odes-of-order--3) | `first_integrals.py` |
@@ -434,6 +435,22 @@ timeout 10 s)
   replaced by polynomials in `_concrete`), only then expressed in s and z (`_expressed`) and
   checked numerically again;
   * result a `PartialSolution` with `variable` s
+
+### Second-order ODEs quadratic in y′: λ-symmetries
+
+**Modules:** `lambda_symmetries.py`, `integration.py` (`_lambda_reduced`, `_by_lambda_symmetry`)  
+**Input:** y″ = b₂ y′² + b₁ y′ + b₀, bᵢ(x, y), not linear  
+**Literature:** Muriel, Romero (2009); Orhan (2026)  
+**Issues:** #155
+
+* ∂<sub>y</sub> with λ = b₂ y′ + b; S₁ = b₁<sub>y</sub> − 2 b₂<sub>x</sub>, all conditions tested numerically
+  (`_vanishes`);
+* S₁ ≠ 0 (`lambda_reduction`): b is a quotient of derivatives of the bᵢ, no search; w = m y′ − G
+  with w′ = h(x) w + k(x), so r w − ∫ r k dx = C₁, of first order for y;
+* S₁ = 0 (`linear_in`): u = ∫ m dy, m = exp(−∫ b₂ dy), linear equation for u(x);
+* last of the methods without symmetries (`_transformed`): the linear equation by `_linear`, that of
+  first order by the direct methods and inherited symmetries only (a full search takes long);
+* `partial=True`: the equation as a `PartialSolution`; with arbitrary functions after `_remaining`
 
 ### Nonlinear ODEs of order ≥ 3 by one order less
 

@@ -33,7 +33,7 @@ from sympy import (
     symbols,
     together,
 )
-from sympy.polys.polyerrors import BasePolynomialError
+from sympy.polys.polyerrors import BasePolynomialError, PolificationFailed
 
 __all__ = [
     "hard_denominator",
@@ -196,18 +196,25 @@ def hard_denominator(g: Expr, t: Symbol) -> bool:
     subresultants with symbolic coefficients then, which may exhaust the
     memory (ODEBench 14, 15, 18).
 
-    >>> from sympy import symbols
+    >>> from sympy import sqrt, symbols
     >>> t, a, b, c = symbols("t a b c")
     >>> [hard_denominator(1 / q, t) for q in (t**3 + a * t + 1, a * t**2 + b * t + c)]
     [True, True]
     >>> [hard_denominator(1 / q, t) for q in (t**3 + t + 1, t**2 + a, a * t**2 + b)]
     [False, False, False]
+    >>> hard_denominator(1 / (sqrt(a) * t**2), t)
+    False
     """
     denominator = cancel(g).as_numer_denom()[1]
     if not denominator.has(t):
         # factor_list fails on a constant (PZ 1.4.5.16)
         return False
-    for f, _ in factor_list(denominator)[1]:
+    try:
+        factors = factor_list(denominator)[1]
+    except PolificationFailed:
+        # sqrt(x)*t**2 (PZ 2.6.3.55)
+        factors = [(f.as_expr(), k) for f, k in factor_list(Poly(denominator, t))[1]]
+    for f, _ in factors:
         degree, parameters = Poly(f, t).degree(), len(f.free_symbols - {t})
         if parameters and (degree >= 3 or (degree == 2 and parameters >= 3)):
             return True

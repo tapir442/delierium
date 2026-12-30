@@ -110,8 +110,15 @@ from delierium.helpers import (
     plain_symbol,
 )
 from delierium.invariants import FAST_HINTS, canonical_coordinates
+from delierium.lambda_symmetries import first_integral_of, lambda_reduction, linear_in
 from delierium.lie_algebra import VectorField
-from delierium.lower_equations import _by_operators, _integral_chain, _lowered, _reductions
+from delierium.lower_equations import (
+    _by_operators,
+    _in_symbols,
+    _integral_chain,
+    _lowered,
+    _reductions,
+)
 from delierium.named_functions import Known, with_arbitrary, with_known
 from delierium.ode_basics import _equation, _fresh, _jets, _linear_form, _solve, _solved
 from delierium.ode_classes import (
@@ -654,7 +661,9 @@ def integrate_ode(
     by an integrating factor; that search as usual if neither is found or only
     an equation of first order would remain. Not with generators (ValueError).
     For a second-order ODE with arbitrary functions that is not linear and
-    not solved: the first-order equation that remains (_remaining). For a
+    not solved: the first-order equation that remains (_remaining); for one
+    quadratic in y' with a lambda-symmetry such an equation, or a linear one
+    of second order (_lambda_reduced, #155). For a
     nonlinear ODE of order three or more that is not solved without symmetries:
     the equation of one order less that remains (_lowered), or the equation in
     y with constants C1, ... that first integrals leave (_integral_chain) if
@@ -683,8 +692,11 @@ def integrate_ode(
         return (
             _transformed(ode, dependent, independent)
             or _remaining(ode, dependent, independent)
+            or _lambda_reduced(ode, dependent, independent)
             or _by_symmetries(ode, dependent, independent, None, timeout)
         )
+    if partial and (reduced := _lambda_reduced(ode, dependent, independent)):
+        return _transformed(ode, dependent, independent) or reduced
     if partial and ode_order(_equation(ode), dependent) > 2:
         chain = _integral_chain(ode, dependent, independent)
         left = [PartialSolution((), e, None) for e in chain[-1:]]
@@ -872,14 +884,7 @@ def _by_integrating_factors(
         if solutions:
             own = sorted(_constants(solutions) - known, key=lambda c: int(c.name[1:]))
             new = {c: Symbol(f"C{int(c.name[1:]) + k}") for c in own}
-            found = solutions
-            for G, integral in integrals.items():
-                found = [
-                    replace(s, x=S(s.x).replace(G, integral), y=S(s.y).replace(G, integral))
-                    if isinstance(s, ParametricSolution)
-                    else s.replace(G, integral)
-                    for s in found
-                ]
+            found = _with_integrals(solutions, integrals)
             # last: the integrals hold constants of the chain, too
             return _renamed(found, new | {name: c for c, name in neutral.items()})
     return []
@@ -968,7 +973,100 @@ def _transformed(
         or _by_exchange(ode, dependent, independent)
         or _by_first_integral(ode, dependent, independent, search)
         or _by_reduced_curves(ode, dependent, independent)
+        or _by_lambda_symmetry(ode, dependent, independent)
     )
+
+
+def _lambda_reduced(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[PartialSolution]:
+    """The equation that remains of a second-order ODE quadratic in y'
+    (lambda_symmetries, #155): one of first order for y, with C1, or a linear
+    one for u(x). [] for other ODEs.
+
+    >>> from sympy import Function, symbols
+    >>> x, a = symbols("x a")
+    >>> y = Function("y")(x)
+    >>> first, second = y.diff(x), y.diff(x, 2)
+    >>> _lambda_reduced(second - a * x * exp(y) * first - a * exp(y), y, x)[0].equation
+    Eq(-a*x*exp(y(x)) + Derivative(y(x), x), C1)
+    >>> (found,) = _lambda_reduced(y * second + first**2 + x * y**2 + 1, y, x)
+    >>> print(found.equation, found.substitution)
+    Eq(2*x*u(x) + Derivative(u(x), (x, 2)), -1) Eq(u(x), y(x)**2/2)
+    """
+    equation = _equation(ode)
+    if ode_order(equation, dependent) != 2 or _linear_form(ode, dependent, independent) is not None:
+        return []
+    e, x, jet, back = _in_symbols(ode, dependent, independent)
+    lead = e.diff(jet[2])
+    if lead.has(jet[1], jet[2]):
+        return []
+    second = expand(-e.subs(jet[2], 0) / lead)
+    names = _fresh(equation, ["C1", "u"])
+
+    def integral(f: Expr, t: Symbol) -> Expr:
+        return _quadrature(f, t, t)
+
+    if (found := lambda_reduction(second, (x, *jet), integral)) is not None:
+        r, s = first_integral_of(found, x, integral)
+        lower = Eq((r * found.invariant(jet[1]) - s).subs(back), Symbol(names[0]))
+        return [PartialSolution((), lower, None)]
+    if (linear := linear_in(second, (x, *jet), integral)) is None:
+        return []
+    u, c = linear
+    new = Function(names[1])(independent)  # pylint: disable=not-callable
+    c0, c1, c2 = (k.subs(back) for k in c)
+    left = new.diff(independent, 2) - c2 * new.diff(independent) - c1 * new
+    return [PartialSolution((), Eq(left, c0), Eq(new, u.subs(back)))]
+
+
+def _by_lambda_symmetry(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """A second-order ODE quadratic in y' by the equation of _lambda_reduced,
+    if that is solved without a search for symmetries; [] otherwise.
+
+    >>> from sympy import Function, symbols
+    >>> x = symbols("x")
+    >>> y = Function("y")(x)
+    >>> _by_lambda_symmetry(y * y.diff(x, 2) + y.diff(x) ** 2 - y**2 / 2 + x, y, x)
+    [Eq(y(x)**2/2, C1*exp(-x) + C2*exp(x)/2 + x)]
+    """
+    if not (found := _lambda_reduced(ode, dependent, independent)):
+        return []
+    lower, u = found[0].equation, found[0].substitution
+    if u is not None:
+        solved = _linear(lower, u.lhs, independent)
+        return [Eq(u.rhs, s.rhs) for s in solved if isinstance(s, Eq)]
+    K = Symbol(_fresh(_equation(ode), ["K1"])[0])
+    first = lower.rhs
+    named, integrals = named_integrals(lower.xreplace({first: K}), dependent, independent)
+    try:
+        # not all methods: the search for symmetries of this equation takes long
+        solutions = _directly_solved(named, dependent, independent) or _first_order_by_inherited(
+            named, dependent, independent
+        )
+    except (NotImplementedError, BasePolynomialError):
+        return []
+    own = _constants(solutions) - _equation(ode).free_symbols
+    new_names = {c: Symbol(f"C{int(c.name[1:]) + 1}") for c in own}
+    return _renamed(_with_integrals(solutions, integrals), new_names | {K: first})
+
+
+def _with_integrals(solutions: Sequence[Solution], integrals: dict[Any, Any]) -> list[Solution]:
+    """The solutions with the integrals that named_integrals has named.
+
+    >>> from sympy import Function, Lambda, symbols
+    >>> x, y = symbols("x y")
+    >>> G = Function("G1")
+    >>> _with_integrals([Eq(y, G(2 * x))], {G: Lambda(x, x**2)})
+    [Eq(y, 4*x**2)]
+    """
+    found = list(solutions)
+    for G, integral in integrals.items():
+        found = [
+            replace(s, x=S(s.x).replace(G, integral), y=S(s.y).replace(G, integral))
+            if isinstance(s, ParametricSolution)
+            else s.replace(G, integral)
+            for s in found
+        ]
+    return found
 
 
 def _by_symmetries(
