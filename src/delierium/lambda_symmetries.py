@@ -102,14 +102,16 @@ def lambda_reduction(second: Expr, jet: Jet, quadrature: Quadrature) -> LambdaRe
     if b is None:
         return None
     b0, b1, b2 = b
-    by_y = (b1.diff(y) - b2.diff(x)).doit()
+    # every part in lowest terms: together they are too large for cancel, and the
+    # integral of m part may take minutes otherwise (PZ 3.2.4.140)
+    by_y = cancel((b1.diff(y) - b2.diff(x)).doit())
     s1 = [b1.diff(y).doit(), -2 * b2.diff(x).doit()]
     if _vanishes(s1):
         return None
     # the second condition differentiated by y, the first one put in
-    s2 = expand((b0.diff(y) - b2 * b0).diff(y).doit() - by_y.diff(x).doit() + b1 * by_y)
-    # in lowest terms, m part too: the integral may take minutes otherwise (PZ 3.2.4.140)
-    part = _short(cancel(s2 / Add(*s1).doit()))
+    of_b0 = cancel(cancel(b0.diff(y).doit() - b2 * b0).diff(y).doit())
+    s2 = cancel(of_b0 - cancel(by_y.diff(x).doit()) + cancel(b1 * by_y))
+    part = _short(cancel(s2 / cancel(Add(*s1))))
     if not _vanishes([part.diff(y).doit(), -by_y]) or not _vanishes(
         [part.diff(x).doit(), part**2, -b1 * part, -b0.diff(y).doit(), b2 * b0]
     ):
