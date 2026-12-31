@@ -6,7 +6,7 @@ or linear, solved in ode_classes), 3 (two parameters from a cubic), 6 and
 73-76 (particular solutions only), 44-52 (Weierstrass' function), 61-72
 (transformations to other equations), and 11, 13, 42, 59, whose printed
 solutions do not satisfy their equations. Corrected misprints, found by
-fitting A along the curves: the relations of 10 (base (1 - m)/(m + 3)), 19
+fitting A along the curves: the relations of 10 (base (1 - m)/(m + 3), and a second form), 19
 (A = -a**3/6), 24 (A = 3 sqrt(a)), 26 (A = 16/9 (3a)**(3/2)), 27 (A = 5
 (48 a)**(2/5) a**2), 38 (A = -2 sqrt(3a) with I, K), 39 (A = -+sqrt(a)/3),
 and in 31, 2 deg., x squared and theta_2**3 in y.
@@ -324,6 +324,15 @@ def _table() -> list[AbelEntry]:  # pylint: disable=too-many-locals
             -2 * (m + 1) / (m + 3) ** 2 * x + A * x**m,
             (A, m),
             A - s * (m + 1) / 2 * ((1 - m) / (m + 3)) ** (m + 1) * a ** (1 - m),
+            (m + 3) / (m - 1) * a * tau * Em ** (2 / (m - 1)),
+            a * Em ** (2 / (m - 1)) * (Rm * Em + 2 / (m - 1) * tau),
+        ),
+        # 10 for m > 1 and a symbol m: the base above is negative there, A complex
+        AbelEntry(
+            10,
+            -2 * (m + 1) / (m + 3) ** 2 * x + A * x**m,
+            (A, m),
+            A - s * (m + 1) / 2 * ((m - 1) / (m + 3)) ** (m + 1) * a ** (1 - m),
             (m + 3) / (m - 1) * a * tau * Em ** (2 / (m - 1)),
             a * Em ** (2 / (m - 1)) * (Rm * Em + 2 / (m - 1) * tau),
         ),

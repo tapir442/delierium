@@ -253,7 +253,7 @@ timeout 10 s)
   (Hermite type).
 * Then, second kind with ξ(x) invertible: Φ(ξ), also Φ(ξ − β) for the free constant of ξ (β
   from the bases p ξ + q of fractional powers), is matched against the handbook's table of
-  solvable canonical forms (`abel_table.TABLE`, 1.3.1-2: 41 entries, parametric curves in
+  solvable canonical forms (`abel_table.TABLE`, 1.3.1-2: 43 equations, parametric curves in
   Bessel functions, elliptic and other integrals, signs ± as a symbol s; misprints corrected
   by fitting A along the curves) — a shape filter (kinds of t-terms, growth for large t)
   before solving for the entry's parameters (coefficients of t-factors by elimination,

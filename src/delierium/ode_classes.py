@@ -780,7 +780,8 @@ def curve_satisfies(ode: Expr, curve: Curve, x: Symbol, y: Expr, order: int) -> 
     """Whether the curve (parameter, x, y) satisfies ode = 0 (in x and the
     function y) at random points: the derivatives of y as quotients of
     derivatives by the parameter, antiderivatives (Integral) as free values.
-    True if it vanishes at two of twenty points: the fractional powers of a
+    True if it vanishes at two of 80 points (of both signs after the first 20: some
+    curves hold at 1 of 60 near 1, PZ 1.3.1.43): the fractional powers of a
     back transformation hold on one branch, y = s**2 solves an equation in
     sqrt(y) = s only where s > 0, and a wrong curve vanishes at none.
 
@@ -793,7 +794,7 @@ def curve_satisfies(ode: Expr, curve: Curve, x: Symbol, y: Expr, order: int) -> 
     >>> curve_satisfies(y.diff(X, 2) + 2, (t, t, t**2), X, y, 2)
     False
     """
-    hits = _curve_hits(ode, curve, (x, y), order, _near_one(20))
+    hits = _curve_hits(ode, curve, (x, y), order, _both_signs(60))
     return len(list(islice(hits, 2))) == 2
 
 
