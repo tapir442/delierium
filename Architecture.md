@@ -282,7 +282,8 @@ timeout 10 s)
     the end by a scaling of x or y;
   * sums in a curve are named by positive symbols, else SymPy makes Abs of the root of a square;
   * a curve is kept if it satisfies the ODE at two random points (fractional powers hold on one
-    branch); curves with real points before complex ones (`curve_is_real`);
+    branch); curves with real points before complex ones (`curve_is_real`,
+    zero relative to the largest term of the equation);
   * without such a curve: the image solved by `integrate_ode` with A, mapped back
     (`emden_fowler_back`).
 

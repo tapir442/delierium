@@ -17,11 +17,12 @@ from delierium.emden_fowler import (
     emden_fowler_parameters,
     emden_fowler_path,
 )
+from delierium.ode_classes import curve_is_real
 from tests.polyanin_zaitsev import equations, x, y
 from tests.test_integration import constants, residual
 
 BY_NUMBER = {e.number: e for e in equations()}
-A, a, m, n = symbols("A a m n")
+A, a, m, n, t = symbols("A a m n t")
 CONSTANTS = symbols("C1 C2")
 
 
@@ -137,3 +138,13 @@ def test_scaling_of_x():
     p = (A, S.One, S.One, S.Zero)
     curves = emden_fowler_curves(p, None, CONSTANTS)
     assert [simplify(X.diff(t) ** 3 * A) for t, X, _ in curves] == [-1, 1]
+
+
+def test_tiny_terms_hide_no_wrong_curve():
+    # y = 1e-20 t**3: every term of y'' = 6 y/x**2 is tiny, not only the sum
+    ode = y.diff(x, 2) - 6 * y / x**2
+    small = Rational(1, 10**20)
+    assert curve_is_real(ode, (t, t, small * t**3), x, y, 2)
+    assert curve_is_real(ode, (t, t, small * t**4), x, y, 2) is None
+    assert residual(ode, ParametricSolution(t, t, small * t**3), 2)
+    assert not residual(ode, ParametricSolution(t, t, small * t**4), 2)

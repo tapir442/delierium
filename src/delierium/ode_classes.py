@@ -109,6 +109,7 @@ from sympy import (
     exp_polar,
     expand,
     expand_func,
+    expand_mul,
     expand_power_base,
     expand_trig,
     factor_list,
@@ -152,7 +153,6 @@ from sympy.functions.elementary.trigonometric import (
 from delierium import abel_table as table
 from delierium.abel_table import TABLE
 from delierium.antiderivatives import elementary_integral
-from delierium.helpers import numerically_zero
 from delierium.hyperexponential import parametric_denominator, rational_integral
 from delierium.kernel_factors import (
     _may_have_common_root,
@@ -811,25 +811,28 @@ def curve_is_real(ode: Expr, curve: Curve, x: Symbol, y: Expr, order: int) -> bo
     """
     found = 0
     real = 0
-    for is_real in _curve_hits(ode, curve, (x, y), order, _both_signs(80)):
+    for is_real in _curve_hits(ode, curve, (x, y), order, _both_signs(300)):
         found += 1
         real += is_real
         if real == 2:
             return True
+        if found == 40 and not real:
+            # 20 of them of both signs; all 300 take a minute (PZ 2.5.2.99)
+            return False
     return False if found >= 2 else None
 
 
 def _near_one(count: int) -> Iterator[Callable[[], Rational]]:
     """count times the same generator of numbers between 0.31 and 1.69."""
     rng = random.Random(1)
-    return (lambda: Rational(rng.randint(31, 169), 100) for _ in range(count))
+    return (lambda: Rational(rng.randint(310001, 1689999), 1000000) for _ in range(count))
 
 
 def _both_signs(count: int) -> Iterator[Callable[[], Rational]]:
     """Numbers near 1 for some points, then between -4 and 4."""
     yield from _near_one(20)
     rng = random.Random(1)
-    yield from (lambda: Rational(rng.randint(-400, 400), 100) for _ in range(count))
+    yield from (lambda: Rational(rng.randint(-4000000, 4000000), 1000000) for _ in range(count))
 
 
 def _curve_hits(
@@ -840,28 +843,41 @@ def _curve_hits(
     points: Iterable[Callable[[], Rational]],
 ) -> Iterator[bool]:
     """For each point where the curve satisfies ode = 0 (curve_satisfies), whether
-    x, y and y' are real there."""
+    x, y and y' are real there. The value is compared with the largest term of ode:
+    where all of them are tiny, a wrong curve would pass (PZ 2.5.2.72)."""
     (p, X, Y), (x, y) = curve, variables
     derivatives = [Y]
     for _ in range(order):
         derivatives.append(derivatives[-1].diff(p) / X.diff(p))
-    e = ode.xreplace({y.diff(x, k): derivatives[k] for k in range(1, order + 1)})
-    e = e.xreplace({y: Y}).xreplace({x: X})
-    integrals = set().union(*(k.atoms(Integral) for k in (e, X, Y, derivatives[1])))
-    free = {i: Dummy("J") for i in integrals}
-    values = [k.xreplace(free) for k in (e, X, Y, derivatives[1])]
+    on_curve = {y.diff(x, k): derivatives[k] for k in range(1, order + 1)}
+    terms = [
+        e.xreplace(on_curve).xreplace({y: Y}).xreplace({x: X})
+        for e in Add.make_args(expand_mul(ode))
+    ]
+    values = [X, Y, derivatives[1], *terms]
+    free = {i: Dummy("J") for i in set().union(*(k.atoms(Integral) for k in values))}
+    values = [k.xreplace(free) for k in values]
     names = sorted(set().union(*(k.free_symbols for k in values)), key=str)
     # lambdify: evalf on the large expressions of several Bäcklund steps is slow
     f = lambdify(names, values, modules="mpmath")
-    with mpmath.workdps(30):
+    with mpmath.workdps(50):
         for number in points:
             point = [mpmath.mpf(q.p) / q.q for q in (number() for _ in names)]
             try:
-                value, *rest = (complex(v) for v in f(*point))
+                found = [mpmath.mpmathify(v) for v in f(*point)]
             except (ZeroDivisionError, ValueError, TypeError, OverflowError):
                 continue
-            if numerically_zero(value, 1):
-                yield all(numerically_zero(v.imag, 1) for v in rest)
+            if _cancels(found[3:]):
+                yield all(abs(mpmath.im(v)) <= abs(v) * mpmath.mpf("1e-15") for v in found[:3])
+
+
+def _cancels(terms: list[mpmath.mpc]) -> bool:
+    """Whether the sum of the terms is zero relative to the largest one; a single
+    term must be zero itself."""
+    size = max(abs(t) for t in terms) if len(terms) > 1 else mpmath.mpf(1)
+    if not mpmath.isfinite(size):
+        return False
+    return bool(abs(mpmath.fsum(terms)) <= size * mpmath.mpf("1e-15"))
 
 
 def linear_second_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments
