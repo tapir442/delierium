@@ -302,6 +302,9 @@ timeout 10 s)
     zero relative to the largest term of the equation);
   * without such a curve: the image solved by `integrate_ode` with A, mapped back
     (`emden_fowler_back`).
+* Modified y″ = k y′/x + A xⁿ yᵐ (#276): z = xᵏ⁺¹ removes the y′ term (`modified_emden_fowler`),
+  the equation in z solved by `integrate_ode` with a symbol for A, x = z^(1/(k+1)) put back
+  (`_by_power_of_x`); not if it is autonomous in z (the symmetries give shorter solutions).
 
 *Linear, second order*
 

@@ -108,6 +108,7 @@ from delierium.emden_fowler import (
     emden_fowler_image,
     emden_fowler_parameters,
     emden_fowler_path,
+    modified_emden_fowler,
 )
 from delierium.first_integrals import named_integrals
 from delierium.function_arguments import argument_solution
@@ -1001,6 +1002,7 @@ def _transformed(
         _constant_arguments(ode, dependent, independent)
         or _linear(ode, dependent, independent)
         or _second_order_by_emden_fowler(ode, dependent, independent)
+        or _by_power_of_x(ode, dependent, independent)
         or _by_derivative(ode, dependent, independent)
         or _by_square(ode, dependent, independent)
         or _by_power(ode, dependent, independent)
@@ -1966,6 +1968,52 @@ def _second_order_by_emden_fowler(
     ]
     # a solution without a curve: not all of them
     return _on_curves(ode, dependent, independent, curves) if len(curves) == len(solutions) else []
+
+
+def _by_power_of_x(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list[Solution]:
+    """A modified Emden-Fowler equation y'' = k y'/x + A x**n y**m, k != -1 (handbook
+    2.6.1, #276): in z = x**(k + 1) it is y'' = A/(k + 1)**2 z**((n - 2 k)/(k + 1)) y**m,
+    solved with a symbol for the coefficient, its solutions mapped back as curves.
+    [] if it is no such equation, that one is autonomous (the original is solved by its
+    symmetries), or it is not solved.
+
+    >>> from sympy import Function, sqrt, symbols
+    >>> x, A = symbols("x A")
+    >>> y = Function("y")(x)
+    >>> ode = y.diff(x, 2) + 2 * y.diff(x) / x - A * x**-5 / sqrt(y)
+    >>> [type(s).__name__ for s in _by_power_of_x(ode, y, x)]
+    ['ParametricSolution']
+    """
+    try:
+        _, w, branches = _solved(ode, dependent, independent)
+    except (NotImplementedError, ValueError):
+        return []
+    if (
+        len(w) != 3
+        or len(branches) != 1
+        or not (modified := modified_emden_fowler(branches[0], independent, w[0], w[1]))
+    ):
+        return []
+    (A, n, m, _), power = modified
+    a = Dummy("A")
+    image = dependent.diff(independent, 2) - a * independent**n * dependent**m
+    try:
+        solutions = _general_solution(image, dependent, independent)
+    except NotImplementedError:
+        return []
+    names = dict(zip(symbols("C1 C2"), symbols(_fresh(_equation(ode), ["C1", "C2"])), strict=True))
+    result: list[Solution] = []
+    curves = []
+    for s in _renamed(solutions, names):
+        if isinstance(s, Eq):
+            relation = s.xreplace({dependent: w[0]}).subs(independent, independent**power)
+            result.append(relation.subs({a: A, w[0]: dependent}))
+        elif s.relation is None:
+            X, Y = (e.subs(a, A) for e in (s.x, s.y))
+            curves.append((s.parameter, X ** cancel(1 / power), Y))
+        else:
+            return []
+    return [*result, *_on_curves(ode, dependent, independent, curves)]
 
 
 def _on_curves(
