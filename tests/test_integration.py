@@ -8,6 +8,7 @@ import mpmath
 import pytest
 from mpmath.libmp import NoConvergence
 from sympy import (
+    Add,
     Derivative,
     Dummy,
     Eq,
@@ -22,6 +23,7 @@ from sympy import (
     checkodesol,
     exp,
     expand,
+    expand_mul,
     expand_power_base,
     factor,
     lambdify,
@@ -181,12 +183,14 @@ def _as_symbols(expressions, rules):
 
 def _curve_points(variables, rng):
     """40 random points, all positive, then 40 with constants of both signs:
-    x > 0 in log(x) may need a negative one (PZ 3.4.4.10)."""
-    for k in range(80):
+    x > 0 in log(x) may need a negative one (PZ 3.4.4.10), then 920 with every
+    symbol of both signs (2.3.1.14: real only there; 2.5.2.38: true at 1 of 20).
+    No fractions of small numbers: three of 200 points had p = 37/37, a zero of a wrong curve."""
+    for k in range(1000):
         yield [
-            mpmath.mpf(rng.randint(11, 97))
+            mpmath.mpf(rng.uniform(11, 97))
             / 37
-            * (rng.choice((1, -1)) if k >= 40 and s.name[0] == "C" else 1)
+            * (rng.choice((1, -1)) if k >= 80 or (k >= 40 and s.name[0] == "C") else 1)
             for s in variables
         ]
 
@@ -214,25 +218,35 @@ def _parametric_residual(ode, curve, order, points):
     derivatives = [Y]
     for _ in range(order):
         derivatives.append(dp(derivatives[-1]) / dp(X))
-    e = ode
-    for k in range(order, 0, -1):
-        e = e.subs(Derivative(y, (x, k)), derivatives[k])
-    (e,) = _as_symbols([e.subs(y, Y).subs(x, X)], rules)
+    terms = []
+    for e in Add.make_args(expand_mul(ode)):
+        for k in range(order, 0, -1):
+            e = e.subs(Derivative(y, (x, k)), derivatives[k])
+        terms.append(e.subs(y, Y).subs(x, X))
+    terms = _as_symbols(terms, rules)
     # the principal branches of fractional powers hold on part of the curve
     # (Emden-Fowler, #218, y = s**2 in sqrt(y) = s): enough points where it
-    # vanishes, a wrong curve vanishes nowhere
-    variables = sorted(e.free_symbols, key=str)
+    # vanishes, a wrong curve vanishes nowhere. Compared with the largest term:
+    # where all are tiny, every curve would pass (2.5.2.72)
+    variables = sorted(set().union(*(e.free_symbols for e in terms)), key=str)
+    return _vanishes(variables, terms, points)
+
+
+def _vanishes(variables, terms, points):
+    """Whether the sum of the terms is zero, relative to the largest one, at
+    enough points."""
     # lambdify: evalf on the large curves of several Bäcklund steps is slow
-    f = lambdify(variables, e, modules="mpmath")
-    rng = random.Random(0)
+    f = lambdify(variables, terms, modules="mpmath")
     checked = 0
-    for point in _curve_points(variables, rng):
+    for point in _curve_points(variables, random.Random(0)):
         try:
-            with mpmath.workdps(30):
-                value = complex(f(*point))
+            with mpmath.workdps(50):
+                values = [mpmath.mpmathify(v) for v in f(*point)]
+                size = max(abs(v) for v in values) if len(values) > 1 else 1
+                value = abs(mpmath.fsum(values)) / size
         except (ValueError, ZeroDivisionError, TypeError, OverflowError):
             continue
-        if abs(value) < 1e-8:
+        if value < 1e-15:
             checked += 1
             if checked == points:
                 return True

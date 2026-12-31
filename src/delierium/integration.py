@@ -102,6 +102,13 @@ from delierium.by_linear import (
 from delierium.canonical_forms import canonical_form
 from delierium.constant_arguments import constant_solution
 from delierium.contact_curves import contact_solution
+from delierium.emden_fowler import (
+    emden_fowler_back,
+    emden_fowler_curves,
+    emden_fowler_image,
+    emden_fowler_parameters,
+    emden_fowler_path,
+)
 from delierium.first_integrals import named_integrals
 from delierium.function_arguments import argument_solution
 from delierium.generator_reduction import _choices, _independent, _Level, _reduce
@@ -122,6 +129,7 @@ from delierium.lower_equations import (
 from delierium.named_functions import Known, with_arbitrary, with_known
 from delierium.ode_basics import _equation, _fresh, _jets, _linear_form, _solve, _solved
 from delierium.ode_classes import (
+    Curve,
     abel_first_coefficients,
     abel_first_particular,
     abel_first_solution,
@@ -129,11 +137,8 @@ from delierium.ode_classes import (
     abel_second_coefficients,
     abel_second_curves,
     abel_second_solution,
+    curve_is_real,
     curve_satisfies,
-    emden_fowler_back,
-    emden_fowler_image,
-    emden_fowler_parameters,
-    emden_fowler_path,
     exact_solution,
     first_integral,
     invariant_lines,
@@ -1917,26 +1922,34 @@ def _second_order_by_emden_fowler(
     ode: Expr | Eq, dependent: Expr, independent: Symbol
 ) -> list[Solution]:
     """A generalized Emden-Fowler equation y'' = A x**n y**m y'**l mapped by
-    discrete transformations (ode_classes.emden_fowler_path, #218) to an
-    autonomous or y-free one, that solved, and its solutions mapped back as
-    curves. [] if it is no such equation, no chain reaches one, or a step
-    fails.
+    discrete transformations (emden_fowler.emden_fowler_path, #218) to an
+    autonomous, y-free or linear one, or to one with known solutions
+    (emden_fowler.emden_fowler_curves, #155), and its solutions mapped back as curves.
+    [] if it is no such equation, no chain reaches one, or a step fails.
 
     >>> from sympy import Function, Rational, symbols
     >>> x, A = symbols("x A")
     >>> y = Function("y")(x)
     >>> ode = y.diff(x, 2) - A * x**-5 * y**2
     >>> [type(s).__name__ for s in _second_order_by_emden_fowler(ode, y, x)]
-    ['ParametricSolution', 'ParametricSolution']
+    ['ParametricSolution', 'ParametricSolution', 'ParametricSolution', 'ParametricSolution']
     """
     try:
         _, w, branches = _solved(ode, dependent, independent)
     except (NotImplementedError, ValueError):
         return []
-    if len(w) != 3 or len(branches) != 1:
+    if (
+        len(w) != 3
+        or len(branches) != 1
+        or not (parameters := emden_fowler_parameters(branches[0], independent, w[0], w[1]))
+    ):
         return []
-    parameters = emden_fowler_parameters(branches[0], independent, w[0], w[1])
-    if parameters is None or (path := emden_fowler_path(parameters)) is None:
+    path = emden_fowler_path(parameters)
+    C1, C2 = symbols(_fresh(_equation(ode), ["C1", "C2"]))
+    curves = emden_fowler_curves(parameters, path, (C1, C2))
+    if found := _on_curves(ode, dependent, independent, curves):
+        return found
+    if path is None:
         return []
     A, n, m, l = emden_fowler_image(parameters, path)
     image = dependent.diff(independent, 2) - (
@@ -1946,17 +1959,33 @@ def _second_order_by_emden_fowler(
         solutions = _general_solution(image, dependent, independent)
     except NotImplementedError:
         return []
-    result: list[Solution] = []
-    for solution in solutions:
-        curve = _curve(solution, dependent, independent)
-        if curve is None:
-            return []
-        back = emden_fowler_back(curve, path)
-        # the fractional powers of the back transformation: a curve may lie
-        # on another branch of them
-        if curve_satisfies(_equation(ode), back, independent, dependent, 2):
-            result.append(ParametricSolution(*back))
-    return result
+    curves = [
+        emden_fowler_back(curve, path)
+        for s in solutions
+        if (curve := _curve(s, dependent, independent)) is not None
+    ]
+    # a solution without a curve: not all of them
+    return _on_curves(ode, dependent, independent, curves) if len(curves) == len(solutions) else []
+
+
+def _on_curves(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol, curves: Iterable[Curve]
+) -> list[Solution]:
+    """The curves on which the second-order ODE holds: the fractional powers of
+    a back transformation may lie on another branch. The real ones if there are any.
+
+    >>> from sympy import Function, symbols
+    >>> x, t = symbols("x t")
+    >>> y = Function("y")(x)
+    >>> _on_curves(y.diff(x, 2) - 2, y, x, [(t, t, t**2), (t, t, t**3)])
+    [ParametricSolution(parameter=t, x=t, y=t**2)]
+    """
+    checked = [
+        (curve, curve_is_real(_equation(ode), curve, independent, dependent, 2)) for curve in curves
+    ]
+    # curves in the complex plane only if there are no others
+    best = any(real for _, real in checked)
+    return [ParametricSolution(*curve) for curve, real in checked if real is best]
 
 
 def _first_order_by_inherited(

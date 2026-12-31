@@ -69,7 +69,7 @@ operator of order 3 without them may have a right factor of order 2.
 import random
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from functools import cache, partial
-from itertools import combinations, permutations
+from itertools import combinations, islice, permutations
 
 import mpmath
 from mpmath.libmp import NoConvergence
@@ -109,6 +109,7 @@ from sympy import (
     exp_polar,
     expand,
     expand_func,
+    expand_mul,
     expand_power_base,
     expand_trig,
     factor_list,
@@ -152,7 +153,6 @@ from sympy.functions.elementary.trigonometric import (
 from delierium import abel_table as table
 from delierium.abel_table import TABLE
 from delierium.antiderivatives import elementary_integral
-from delierium.helpers import numerically_zero
 from delierium.hyperexponential import parametric_denominator, rational_integral
 from delierium.kernel_factors import (
     _may_have_common_root,
@@ -773,145 +773,15 @@ def invariant_lines(M: Expr, N: Expr, x: Symbol, w: Symbol) -> list[Expr] | None
     return lines
 
 
-type EmdenFowler = tuple[Expr, Expr, Expr, Expr]
 type Curve = tuple[Symbol, Expr, Expr]
-
-
-def emden_fowler_parameters(rhs: Expr, x: Symbol, w0: Symbol, w1: Symbol) -> EmdenFowler | None:
-    """A, n, m, l of a generalized Emden-Fowler equation y'' = A x**n y**m
-    y'**l (rhs in the jet symbols w0 = y, w1 = y'), A != 0 free of x, y,
-    y'; None if rhs is no such monomial.
-
-    >>> from sympy import symbols
-    >>> x, w0, w1, a = symbols("x w0 w1 a")
-    >>> emden_fowler_parameters(a * x**2 * w1**3 / w0, x, w0, w1)
-    (a, 2, -1, 3)
-    >>> emden_fowler_parameters(w0 + x, x, w0, w1) is None
-    True
-    """
-    if rhs == 0:
-        return None
-    factor, monomial = powsimp(rhs).as_independent(x, w0, w1, as_Add=False)
-    powers = monomial.as_powers_dict()
-    if set(powers) - {x, w0, w1} or any(e.has(x, w0, w1) for e in powers.values()):
-        return None
-    return factor, powers.get(x, S.Zero), powers.get(w0, S.Zero), powers.get(w1, S.Zero)
-
-
-def _swap(p: EmdenFowler) -> EmdenFowler:
-    """x <-> y: x'' = -A t**m x**n x'**(3 - l) in t = y."""
-    A, n, m, l = p
-    return -A, m, n, 3 - l
-
-
-def _projective(p: EmdenFowler) -> EmdenFowler | None:
-    """x = 1/t, y = w/t for l = 0: w'' = A t**(-n - m - 3) w**m."""
-    A, n, m, l = p
-    return (A, cancel(-n - m - 3), m, l) if l == 0 else None
-
-
-def _backlund_constant(p: EmdenFowler) -> Expr:
-    A, n, _, l = p
-    return (n + 1) / ((1 - l) * A)
-
-
-def _backlund(p: EmdenFowler) -> EmdenFowler | None:
-    """The Bäcklund transformation of order 3 (Zaitsev, Polyanin): X = y'**(1
-    - l), Y = x**(n + 1), then Y' = c y**(-m), c = (n + 1)/((1 - l) A), and
-    Y'' = A' X**(1/(1 - l)) Y**(-n/(n + 1)) Y'**((2 m + 1)/m)."""
-    A, n, m, l = p
-    if n == -1 or l == 1 or m == 0:
-        return None
-    c = _backlund_constant(p)
-    new = -m * (n + 1) / (A**2 * (1 - l) ** 2) * c ** (-(2 * m + 1) / m)
-    return new, cancel(1 / (1 - l)), cancel(-n / (n + 1)), cancel((2 * m + 1) / m)
-
-
-_MAPS: dict[str, Callable[[EmdenFowler], EmdenFowler | None]] = {
-    "S": _swap,
-    "P": _projective,
-    "B": _backlund,
-}
-
-
-def emden_fowler_path(p: EmdenFowler, depth: int = 8) -> list[tuple[str, EmdenFowler]] | None:
-    """The shortest chain of discrete transformations (handbook 2.3, 2.5.2:
-    the swap x <-> y, x = 1/t with y = w/t, and the Bäcklund transformation of
-    order 3) from y'' = A x**n y**m y'**l to an autonomous (n = 0) or
-    y-free (m = 0) equation: the steps with the parameters before each step.
-    None if the equation is one already, or no chain of at most depth steps
-    reaches one.
-
-    >>> from sympy import symbols
-    >>> A = symbols("A")
-    >>> [s for s, _ in emden_fowler_path((A, S(1), Rational(-5, 3), S.Zero))]
-    ['B', 'B', 'P']
-    """
-
-    def simple(q: EmdenFowler) -> bool:
-        return q[1] == 0 or q[2] == 0
-
-    if simple(p):
-        return None
-    frontier: list[tuple[EmdenFowler, list[tuple[str, EmdenFowler]]]] = [(p, [])]
-    seen = {p[1:]}
-    for _ in range(depth):
-        following = []
-        for q, path in frontier:
-            for name, step in _MAPS.items():
-                r = step(q)
-                if r is None or r[1:] in seen:
-                    continue
-                if simple(r):
-                    return [*path, (name, q)]
-                seen.add(r[1:])
-                following.append((r, [*path, (name, q)]))
-        frontier = following
-    return None
-
-
-def emden_fowler_image(p: EmdenFowler, path: Sequence[tuple[str, EmdenFowler]]) -> EmdenFowler:
-    """The parameters at the end of the path.
-
-    >>> from sympy import symbols
-    >>> A = symbols("A")
-    >>> emden_fowler_image((A, S(-5), S(2), S.Zero), [("P", (A, S(-5), S(2), S.Zero))])
-    (A, 0, 2, 0)
-    """
-    for name, q in path:
-        result = _MAPS[name](q)
-        assert result is not None
-        p = result
-    return p
-
-
-def emden_fowler_back(curve: Curve, path: Sequence[tuple[str, EmdenFowler]]) -> Curve:
-    """A solution curve (parameter, x, y) of the image equation mapped back
-    along the path to one of the original equation.
-
-    >>> from sympy import symbols
-    >>> A, t = symbols("A t")
-    >>> emden_fowler_back((t, t**2, t), [("S", (A, S(1), S(2), S.Zero))])
-    (t, t, t**2)
-    """
-    tau, X, Y = curve
-    for name, q in reversed(path):
-        if name == "S":
-            X, Y = Y, X
-        elif name == "P":
-            X, Y = 1 / X, Y / X
-        else:
-            _, n, m, _ = q
-            slope = Y.diff(tau) / X.diff(tau)
-            X, Y = Y ** (1 / (n + 1)), (slope / _backlund_constant(q)) ** (-1 / m)
-    return tau, X, Y
 
 
 def curve_satisfies(ode: Expr, curve: Curve, x: Symbol, y: Expr, order: int) -> bool:
     """Whether the curve (parameter, x, y) satisfies ode = 0 (in x and the
     function y) at random points: the derivatives of y as quotients of
     derivatives by the parameter, antiderivatives (Integral) as free values.
-    True if it vanishes at two of twenty points: the fractional powers of a
+    True if it vanishes at two of 80 points (of both signs after the first 20: some
+    curves hold at 1 of 60 near 1, PZ 1.3.1.43): the fractional powers of a
     back transformation hold on one branch, y = s**2 solves an equation in
     sqrt(y) = s only where s > 0, and a wrong curve vanishes at none.
 
@@ -924,30 +794,91 @@ def curve_satisfies(ode: Expr, curve: Curve, x: Symbol, y: Expr, order: int) -> 
     >>> curve_satisfies(y.diff(X, 2) + 2, (t, t, t**2), X, y, 2)
     False
     """
-    p, X, Y = curve
+    hits = _curve_hits(ode, curve, (x, y), order, _both_signs(60))
+    return len(list(islice(hits, 2))) == 2
+
+
+def curve_is_real(ode: Expr, curve: Curve, x: Symbol, y: Expr, order: int) -> bool | None:
+    """Whether the curve satisfies ode = 0 at two points with real x, y and y', with
+    values of both signs for the parameter and all symbols; None if it does not
+    even at complex points.
+
+    >>> from sympy import Function, I, symbols
+    >>> X, t = symbols("X t")
+    >>> y = Function("y")(X)
+    >>> ode = y.diff(X, 2) - 2
+    >>> [curve_is_real(ode, (t, *c), X, y, 2) for c in ((t, t**2), (t, t**2 + I * t), (t, t**3))]
+    [True, False, None]
+    """
+    found = 0
+    real = 0
+    for is_real in _curve_hits(ode, curve, (x, y), order, _both_signs(300)):
+        found += 1
+        real += is_real
+        if real == 2:
+            return True
+        if found == 40 and not real:
+            # 20 of them of both signs; all 300 take a minute (PZ 2.5.2.99)
+            return False
+    return False if found >= 2 else None
+
+
+def _near_one(count: int) -> Iterator[Callable[[], Rational]]:
+    """count times the same generator of numbers between 0.31 and 1.69."""
+    rng = random.Random(1)
+    return (lambda: Rational(rng.randint(310001, 1689999), 1000000) for _ in range(count))
+
+
+def _both_signs(count: int) -> Iterator[Callable[[], Rational]]:
+    """Numbers near 1 for some points, then between -4 and 4."""
+    yield from _near_one(20)
+    rng = random.Random(1)
+    yield from (lambda: Rational(rng.randint(-4000000, 4000000), 1000000) for _ in range(count))
+
+
+def _curve_hits(
+    ode: Expr,
+    curve: Curve,
+    variables: tuple[Symbol, Expr],
+    order: int,
+    points: Iterable[Callable[[], Rational]],
+) -> Iterator[bool]:
+    """For each point where the curve satisfies ode = 0 (curve_satisfies), whether
+    x, y and y' are real there. The value is compared with the largest term of ode:
+    where all of them are tiny, a wrong curve would pass (PZ 2.5.2.72)."""
+    (p, X, Y), (x, y) = curve, variables
     derivatives = [Y]
     for _ in range(order):
         derivatives.append(derivatives[-1].diff(p) / X.diff(p))
-    e = ode.xreplace({y.diff(x, k): derivatives[k] for k in range(1, order + 1)})
-    e = e.xreplace({y: Y}).xreplace({x: X})
-    e = e.xreplace({i: Dummy("J") for i in e.atoms(Integral)})
-    variables = sorted(e.free_symbols, key=str)
+    on_curve = {y.diff(x, k): derivatives[k] for k in range(1, order + 1)}
+    terms = [
+        e.xreplace(on_curve).xreplace({y: Y}).xreplace({x: X})
+        for e in Add.make_args(expand_mul(ode))
+    ]
+    values = [X, Y, derivatives[1], *terms]
+    free = {i: Dummy("J") for i in set().union(*(k.atoms(Integral) for k in values))}
+    values = [k.xreplace(free) for k in values]
+    names = sorted(set().union(*(k.free_symbols for k in values)), key=str)
     # lambdify: evalf on the large expressions of several Bäcklund steps is slow
-    f = lambdify(variables, e, modules="mpmath")
-    rng = random.Random(1)
-    hits = 0
-    with mpmath.workdps(30):
-        for _ in range(20):
-            point = [mpmath.mpf(rng.randint(31, 169)) / 100 for _ in variables]
+    f = lambdify(names, values, modules="mpmath")
+    with mpmath.workdps(50):
+        for number in points:
+            point = [mpmath.mpf(q.p) / q.q for q in (number() for _ in names)]
             try:
-                value = complex(f(*point))
+                found = [mpmath.mpmathify(v) for v in f(*point)]
             except (ZeroDivisionError, ValueError, TypeError, OverflowError):
                 continue
-            if numerically_zero(value, 1):
-                hits += 1
-                if hits == 2:
-                    return True
-    return False
+            if _cancels(found[3:]):
+                yield all(abs(mpmath.im(v)) <= abs(v) * mpmath.mpf("1e-15") for v in found[:3])
+
+
+def _cancels(terms: list[mpmath.mpc]) -> bool:
+    """Whether the sum of the terms is zero relative to the largest one; a single
+    term must be zero itself."""
+    size = max(abs(t) for t in terms) if len(terms) > 1 else mpmath.mpf(1)
+    if not mpmath.isfinite(size):
+        return False
+    return bool(abs(mpmath.fsum(terms)) <= size * mpmath.mpf("1e-15"))
 
 
 def linear_second_solution(  # pylint: disable=too-many-arguments,too-many-positional-arguments

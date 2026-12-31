@@ -25,8 +25,8 @@ VALUES = {
 }
 
 
-def _holds(entry, sign):
-    values = dict(VALUES)
+def _holds(entry, sign, other=()):
+    values = {**VALUES, **dict(other)}
     target = entry.parameters[0]
     if entry.relation is not None and target != a:
         values.pop(target)
@@ -43,6 +43,14 @@ def _holds(entry, sign):
 def test_table_entry(index):
     entry = TABLE[index]
     assert _holds(entry, 1) or _holds(entry, -1)
+
+
+def test_both_forms_of_entry_10():
+    # as in the handbook: not for m = 9/5, so not for a symbol m either
+    first, second = (e for e in TABLE if e.number == 10)
+    values = [((m, Rational(5, 7)),), ((m, Rational(9, 5)),)]
+    assert [_holds(first, 1, v) for v in values] == [True, False]
+    assert [_holds(second, 1, v) for v in values] == [True, True]
 
 
 BY_NUMBER = {e.number: e for e in equations()}
