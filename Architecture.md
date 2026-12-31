@@ -159,7 +159,7 @@ Built on the main path, each a main algorithm of its own:
 | [Canonical form](#canonical-form) | `canonical_forms.py` |
 | [Integration, order reduction](#integration-order-reduction) | `integration.py`, `generator_reduction.py`, `quadratures.py`, `ode_basics.py` |
 | [Inherited symmetries of first-order ODEs](#inherited-symmetries-of-first-order-odes) | `first_order.py` |
-| [ODE classes by transformations](#ode-classes-by-transformations) | `ode_classes.py` |
+| [ODE classes by transformations](#ode-classes-by-transformations) | `ode_classes.py`, `emden_fowler.py` |
 | [First-order ODEs with arbitrary functions of x and y](#first-order-odes-with-arbitrary-functions-of-x-and-y) | `function_arguments.py` |
 | [First-order ODEs with arbitrary functions of y′](#first-order-odes-with-arbitrary-functions-of-y) | `contact_curves.py` |
 | [Second-order ODEs F(u, v, …) = 0, arguments constant on the solutions](#second-order-odes-fu-v---0-arguments-constant-on-the-solutions) | `constant_arguments.py` |
@@ -235,7 +235,7 @@ timeout 10 s)
 
 ### ODE classes by transformations
 
-**Modules:** `ode_classes.py`, `kernel_factors.py`, `abel_table.py`, `integration.py`  
+**Modules:** `ode_classes.py`, `emden_fowler.py`, `kernel_factors.py`, `abel_table.py`, `integration.py`  
 **Input:** ODEs of order 1, Emden–Fowler, linear of any order, some nonlinear of order ≥ 2  
 **Issues:** #218
 
@@ -271,14 +271,20 @@ timeout 10 s)
 * `integrate_ode` tries these before the inherited symmetries (the symmetry search of a
   Riccati equation is slow).
 
-*Generalized Emden–Fowler, second order*
+*Generalized Emden–Fowler, second order* (`emden_fowler.py`)
 
 * Generalized Emden–Fowler y″ = A xⁿ yᵐ (y′)ˡ (second order, before the symmetry search):
   breadth-first search over the swap x ↔ y, x = 1/t with y = w/t (l = 0) and the Bäcklund
-  transformation of order 3 to an autonomous or y-free image, solved by `integrate_ode`, its
-  solutions mapped back as `ParametricSolution` curves;
-  * a curve is kept if it satisfies the ODE at two of twenty random points (fractional powers
-    hold on one branch).
+  transformation of order 3 (`emden_fowler_path`) to an autonomous, y-free or linear image (Bessel
+  functions), or to one of three with known curves (`_ROOTS`: 2.3.1.9, 11, 20);
+  * `emden_fowler_curves` (#155): the image with a number for A, solved by one quadrature; its
+    curves mapped back with their slope y′ by powers only, nothing differentiated; A put in at
+    the end by a scaling of x or y;
+  * sums in a curve are named by positive symbols, else SymPy makes Abs of the root of a square;
+  * a curve is kept if it satisfies the ODE at two random points (fractional powers hold on one
+    branch); curves with real points before complex ones (`curve_is_real`);
+  * without such a curve: the image solved by `integrate_ode` with A, mapped back
+    (`emden_fowler_back`).
 
 *Linear, second order*
 

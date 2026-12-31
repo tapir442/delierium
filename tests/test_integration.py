@@ -181,12 +181,13 @@ def _as_symbols(expressions, rules):
 
 def _curve_points(variables, rng):
     """40 random points, all positive, then 40 with constants of both signs:
-    x > 0 in log(x) may need a negative one (PZ 3.4.4.10)."""
-    for k in range(80):
+    x > 0 in log(x) may need a negative one (PZ 3.4.4.10), then 120 with every
+    symbol of both signs (2.3.1.14: real only there)."""
+    for k in range(200):
         yield [
             mpmath.mpf(rng.randint(11, 97))
             / 37
-            * (rng.choice((1, -1)) if k >= 40 and s.name[0] == "C" else 1)
+            * (rng.choice((1, -1)) if k >= 80 or (k >= 40 and s.name[0] == "C") else 1)
             for s in variables
         ]
 

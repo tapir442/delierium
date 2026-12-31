@@ -150,7 +150,7 @@ x(p), y(p):
 
     >>> emden_fowler = diff(y, x, 2) - A * y**2 / x**5
     >>> print(integrate_ode(emden_fowler, y, x)[0])
-    ParametricSolution(parameter=_p, x=1/(C2 + Integral(-sqrt(6)*sqrt(1/(A*(_rho**3 - C1**3)))/2, (_rho, _p))), y=_p/(C2 + Integral(-sqrt(6)*sqrt(1/(A*(_rho**3 - C1**3)))/2, (_rho, _p))))
+    ParametricSolution(parameter=p, x=1/(C2 + Integral(1/sqrt(2*_rho**3/3 + C1), (_rho, p))), y=p/(A*(C2 + Integral(1/sqrt(2*_rho**3/3 + C1), (_rho, p)))))
 
 It has two symmetries, a scaling and a projective transformation, enough for a second-order
 ODE; they give curves as well, with other integrals:
