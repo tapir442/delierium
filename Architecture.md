@@ -45,6 +45,7 @@ determining system, read without solving it. The functions below run for every e
 | [Lie algebra](#lie-algebra) | `lie_algebra.py` |
 | [Generators](#generators) | `solve.py` |
 | [Front door](#front-door) | `symmetries.py` |
+| [Contact symmetries](#contact-symmetries) | `contact_symmetries.py` |
 
 ### Determining equations, ODE/PDE
 
@@ -148,6 +149,21 @@ Step chain: `integrate_one_term`, `solve_linear_ode`, `solve_euler_ode`, `solve_
 **Functions:** `LieSymmetries`, `lie_symmetries`
 
 Lazy combination of the steps; `verify_symmetries` checks a generator against the equation
+
+### Contact symmetries
+
+**Modules:** `contact_symmetries.py`  
+**Issue:** #157
+
+`contact_symmetries(ode, y, x)` for one ODE of order n ≥ 3 (order 2 has infinitely many):
+
+* one unknown function, the characteristic W(x, y, p), p = y′: ξ = −W<sub>p</sub>, η = W − p W<sub>p</sub>,
+  ζ = W<sub>x</sub> + p W<sub>y</sub>; a point symmetry if W is linear in p;
+* determining equation DⁿW = Σ f<sub>y⁽ᵏ⁾</sub> DᵏW on the solutions, split by y″, …, y⁽ⁿ⁻¹⁾ with
+  `split_jet_coefficients` (y″, … as derivatives of a dummy function, p is a coordinate);
+* Janet basis, dimension and generators by the same code as for point symmetries; the roots of
+  the factors in the basis' denominators (√(1 + p²) for circles) are tried first in the ansatz;
+* `vector_field(W)` on (x, y, p), `algebra()` from these fields, `verify(W)`.
 
 ## Applications
 

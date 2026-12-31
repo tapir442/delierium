@@ -11,6 +11,8 @@ The public interface is what this package exports (``from delierium import
   prolongation; verify_symmetry, verify_symmetries (a given generator
   substituted into them: VerificationResult); scaling_symmetries (by linear
   algebra on the exponents, without the determining equations)
+* contact symmetries (infinitesimals that also depend on y') of an ODE of
+  order 3 or higher: contact_symmetries (a ContactSymmetries object)
 * Janet bases: JanetBasis, determining_janet_basis (of the determining
   equations; rank() is the dimension of the symmetry algebra),
   janet_basis_from_ode, janet_basis_from_odes,
@@ -72,6 +74,7 @@ from importlib.metadata import version as _version
 
 from .canonical_forms import CanonicalForm, canonical_form, transform_ode
 from .classification import Case, classify, group_classification, symmetry_algebra
+from .contact_symmetries import ContactSymmetries, contact_symmetries
 from .derivative_operators import (
     adjoint_frechet_derivative,
     euler_operator,
@@ -137,6 +140,7 @@ __all__ = [
     "Branch",
     "CanonicalForm",
     "Case",
+    "ContactSymmetries",
     "Context",
     "DifferentialSystem",
     "JanetBasis",
@@ -169,6 +173,7 @@ __all__ = [
     "canonical_coordinates",
     "canonical_form",
     "classify",
+    "contact_symmetries",
     "create_infinitesimals",
     "determining_janet_basis",
     "differential_invariants",
