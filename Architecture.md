@@ -93,9 +93,9 @@ C1), `integrability_conditions_by_function`, `minimize`; in `lhdp.py`: `Dterm`, 
 * If a reduction makes the coefficients grow (`_check_growth`), `_autoreduce` starts again
   smallest equation first (`_autoreduce_smallest_first`), except with arbitrary functions in
   the coefficients (`Context.arbitrary_functions`) (#139).
-* Optional limits (`timeout`, `max_order`) and a `progress` callback: `_Limits` on
-  `Context.limits`, checked after every reduction and every pass, `LimitExceededError` carries
-  the `Progress`
+* Optional limits (`timeout`, `max_order`, `max_terms`) and a `progress` callback: `_Limits` on
+  `Context.limits`, checked for every term of a reduction and after every pass,
+  `LimitExceededError` carries the `Progress`
 
 ### Janet division
 
@@ -166,6 +166,8 @@ Built on the main path, each a main algorithm of its own:
 | [Second-order ODEs with arbitrary functions by two quadratures](#second-order-odes-with-arbitrary-functions-by-two-quadratures) | `reduced_curves.py` |
 | [Second-order ODEs with known functions](#second-order-odes-with-known-functions) | `named_functions.py` |
 | [The first-order equation that remains of these](#the-first-order-equation-that-remains-of-these) | `remaining_equations.py` |
+| [Second-order ODEs quadratic in y′: λ-symmetries](#second-order-odes-quadratic-in-y-λ-symmetries) | `lambda_symmetries.py` |
+| [Second-order ODEs with a quadratic first integral](#second-order-odes-with-a-quadratic-first-integral) | `quadratic_integrals.py` |
 | [Nonlinear ODEs of order ≥ 3 by one order less](#nonlinear-odes-of-order--3-by-one-order-less) | `order_reductions.py` |
 | [Nonlinear ODEs in G(d/dx) y](#nonlinear-odes-in-gddx-y) | `operator_reductions.py` |
 | [First integrals of nonlinear ODEs of order ≥ 3](#first-integrals-of-nonlinear-odes-of-order--3) | `first_integrals.py` |
@@ -418,8 +420,8 @@ timeout 10 s)
   variable);
   * `_transformed` solves that ODE, `with_known` puts the known functions back (integrals of
     powers and exponentials by a rule); else `reduced_solution` on the ODE itself.
-* Before the symmetry search, except for ODEs with rational powers only (`_rational_powers`):
-  there after it, if it fails
+* Before the λ-symmetries and the symmetry search (`_by_integrals`), except for ODEs with rational
+  powers only (`_rational_powers`): there after the search, if it fails
 
 ### The first-order equation that remains of these
 
@@ -434,6 +436,37 @@ timeout 10 s)
   replaced by polynomials in `_concrete`), only then expressed in s and z (`_expressed`) and
   checked numerically again;
   * result a `PartialSolution` with `variable` s
+
+### Second-order ODEs quadratic in y′: λ-symmetries
+
+**Modules:** `lambda_symmetries.py`, `integration.py` (`_lambda_reduced`, `_by_lambda_symmetry`)  
+**Input:** y″ = b₂ y′² + b₁ y′ + b₀, bᵢ(x, y), not linear  
+**Literature:** Muriel, Romero (2009); Orhan (2026)  
+**Issues:** #155
+
+* ∂<sub>y</sub> with λ = b₂ y′ + b; S₁ = b₁<sub>y</sub> − 2 b₂<sub>x</sub>, all conditions tested numerically
+  (`_vanishes`);
+* S₁ ≠ 0 (`lambda_reduction`): b is a quotient of derivatives of the bᵢ, no search; w = m y′ − G
+  with w′ = h(x) w + k(x), so r w − ∫ r k dx = C₁, of first order for y;
+* the same for x(y) (`quadratic_integrals.x_of_y`): ODEs cubic in y′;
+* S₁ = 0 (`linear_in`): u = ∫ m dy, m = exp(−∫ b₂ dy), linear equation for u(x);
+* last of the methods without symmetries (`_by_integrals` in `_transformed`): the linear equation by `_linear`, that of
+  first order by the direct methods and inherited symmetries only (a full search takes long);
+* `partial=True`: the equation as a `PartialSolution`; with arbitrary functions after `_remaining`
+
+### Second-order ODEs with a quadratic first integral
+
+**Modules:** `quadratic_integrals.py`, `integration.py` (`_by_quadratic_integral`)  
+**Input:** as before, or the same for x(y)  
+**Issues:** #155
+
+* I = A y′² + B y′ + C constant: linear PDEs for A, B, C(x, y), their `JanetBasis` (limit 5 s); rank 2
+  (I and 1) → B/A, A<sub>x</sub>/A from the basis; other ranks belong to `lambda_symmetries.py` and
+  `by_derivative.py`; only with coefficients in the rational function field (`_in_field`);
+* `autonomous`: u = g(x) ∫ m dy + s(x), dt = g/√a dx, I = u<sub>t</sub>² + V(u), so
+  ∫ du/√(C₁ − V) = ±t + C₂, two solutions; not evaluated where SymPy gives a hypergeometric function;
+* before the λ-symmetries (`_by_integrals`), but the energy of an autonomous ODE only after the symmetries fail
+  (`energy=True`, `_by_energy`): d/dx gives shorter solutions
 
 ### Nonlinear ODEs of order ≥ 3 by one order less
 

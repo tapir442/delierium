@@ -18,6 +18,8 @@ of first order (partial=True), lowered.txt: those of order 3 to 6 reduced by one
 order (partial=True), integrated.txt: those of order 3 to 6 with first
 integrals, by_linear.txt: those of section 3.4 and 3.5 that linear equations of
 second order would solve, by_derivative.txt: those whose derivative is linear,
+lambda.txt: those of section 2.2, 2.6, 2.8 and 2.9 not solved, reduced by a
+lambda-symmetry (partial=True),
 lowered_at_order.txt and integrated_at_order.txt: as lowered.txt and
 integrated.txt, those of symbolic order at one order (Equation.at_order).
 """
