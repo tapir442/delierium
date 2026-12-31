@@ -23,6 +23,7 @@ from sympy import (
     cos,
     cosh,
     exp,
+    factor,
     log,
     powsimp,
     sin,
@@ -39,6 +40,7 @@ __all__ = [
     "emden_fowler_parameters",
     "emden_fowler_path",
     "is_root",
+    "modified_emden_fowler",
 ]
 
 
@@ -59,11 +61,37 @@ def emden_fowler_parameters(rhs: Expr, x: Symbol, w0: Symbol, w1: Symbol) -> Emd
     """
     if rhs == 0:
         return None
-    factor, monomial = powsimp(rhs).as_independent(x, w0, w1, as_Add=False)
+    coefficient, monomial = powsimp(rhs).as_independent(x, w0, w1, as_Add=False)
     powers = monomial.as_powers_dict()
     if set(powers) - {x, w0, w1} or any(e.has(x, w0, w1) for e in powers.values()):
         return None
-    return factor, powers.get(x, S.Zero), powers.get(w0, S.Zero), powers.get(w1, S.Zero)
+    return coefficient, powers.get(x, S.Zero), powers.get(w0, S.Zero), powers.get(w1, S.Zero)
+
+
+def modified_emden_fowler(
+    rhs: Expr, x: Symbol, w0: Symbol, w1: Symbol
+) -> tuple[EmdenFowler, Expr] | None:
+    """The parameters of y'' = A z**n y**m for a modified equation y'' = k y'/x + B x**j
+    y**m (handbook 2.6.1), and the power k + 1 of z = x**(k + 1); None for another
+    equation, for k = 0 or -1, and if n = 0 (not needed, solved by its symmetries).
+
+    >>> from sympy import symbols
+    >>> x, w0, w1, A = symbols("x w0 w1 A")
+    >>> modified_emden_fowler(-2 * w1 / x + A * w0**2 / x**5, x, w0, w1)
+    ((A, 1, 2, 0), -1)
+    >>> modified_emden_fowler(-2 * w1 / x + A * w0**2 / x**4, x, w0, w1) is None
+    True
+    """
+    k = cancel(rhs.diff(w1) * x)
+    if k in (0, -1) or k.has(x, w0, w1):
+        return None
+    parameters = emden_fowler_parameters(factor(rhs.subs(w1, 0)), x, w0, w1)
+    if parameters is None:
+        return None
+    B, j, m, _ = parameters
+    power = cancel(k + 1)
+    n = cancel((j - 2 * k) / power)
+    return None if n == 0 else ((B / power**2, n, m, S.Zero), power)
 
 
 def _swap(p: EmdenFowler) -> EmdenFowler:
