@@ -175,7 +175,7 @@ Built on the main path, each a main algorithm of its own:
 | [Canonical form](#canonical-form) | `canonical_forms.py` |
 | [Integration, order reduction](#integration-order-reduction) | `integration.py`, `generator_reduction.py`, `quadratures.py`, `ode_basics.py` |
 | [Inherited symmetries of first-order ODEs](#inherited-symmetries-of-first-order-odes) | `first_order.py` |
-| [ODE classes by transformations](#ode-classes-by-transformations) | `ode_classes.py`, `emden_fowler.py` |
+| [ODE classes by transformations](#ode-classes-by-transformations) | `ode_classes.py`, `emden_fowler.py`, `two_terms.py` |
 | [First-order ODEs with arbitrary functions of x and y](#first-order-odes-with-arbitrary-functions-of-x-and-y) | `function_arguments.py` |
 | [First-order ODEs with arbitrary functions of y′](#first-order-odes-with-arbitrary-functions-of-y) | `contact_curves.py` |
 | [Second-order ODEs F(u, v, …) = 0, arguments constant on the solutions](#second-order-odes-fu-v---0-arguments-constant-on-the-solutions) | `constant_arguments.py` |
@@ -251,7 +251,7 @@ timeout 10 s)
 
 ### ODE classes by transformations
 
-**Modules:** `ode_classes.py`, `emden_fowler.py`, `kernel_factors.py`, `abel_table.py`, `integration.py`  
+**Modules:** `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `kernel_factors.py`, `abel_table.py`, `integration.py`  
 **Input:** ODEs of order 1, Emden–Fowler, linear of any order, some nonlinear of order ≥ 2  
 **Issues:** #218
 
@@ -305,6 +305,14 @@ timeout 10 s)
 * Modified y″ = k y′/x + A xⁿ yᵐ (#276): z = xᵏ⁺¹ removes the y′ term (`modified_emden_fowler`),
   the equation in z solved by `integrate_ode` with a symbol for A, x = z^(1/(k+1)) put back
   (`_by_power_of_x`); not if it is autonomous in z (the symmetries give shorter solutions).
+* Two terms, y″ = (y′)ˡ (A x^n₁ y^m₁ + B x^n₂ y^m₂) (`two_terms.py`, #276):
+  * steps (`two_term_path`, breadth-first): the swap, x = 1/t with y = w/t (l = 0), and for
+    y″ = (y′)ˡ (A xᵃ y + B xᵇ) the equation of u = (y′)^(1−l) in t = xᵃ⁺¹, which has no u′, and its
+    inverse; a chain without one of these two is left to the symmetries (shorter solutions);
+  * ends: autonomous; autonomous in s for x = eˢ, y = e^(s/2) w; Airy's equation with a constant;
+  * the curves mapped back with their slope, nothing differentiated, and checked
+    (`two_term_curves`, `_second_order_by_two_terms`). `AIRY` in `ode_classes.py`: Airy functions
+    and their derivatives for lambdify with mpmath, cached.
 
 *Linear, second order*
 

@@ -43,7 +43,7 @@ from sympy.core.evalf import PrecisionExhausted
 from sympy.core.function import AppliedUndef
 
 from delierium import OrderReduction, ParametricSolution, integrate_ode, lie_solve, reduce_order
-from delierium.ode_classes import curve_satisfies
+from delierium.ode_classes import AIRY, curve_satisfies
 
 x, y_ = symbols("x y")
 y = Function("y")(x)
@@ -236,7 +236,7 @@ def _vanishes(variables, terms, points):
     """Whether the sum of the terms is zero, relative to the largest one, at
     enough points."""
     # lambdify: evalf on the large curves of several Bäcklund steps is slow
-    f = lambdify(variables, terms, modules="mpmath")
+    f = lambdify(variables, terms, modules=[AIRY, "mpmath"])
     checked = 0
     for point in _curve_points(variables, random.Random(0)):
         try:

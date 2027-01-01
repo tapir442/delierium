@@ -153,6 +153,7 @@ from delierium.quadratic_integrals import quadratic_solution, x_of_y
 from delierium.quadratures import _last_quadrature, _quadrature
 from delierium.reduced_curves import reduced_solution
 from delierium.remaining_equations import reduced_once
+from delierium.two_terms import two_term_curves, two_term_path, two_terms
 
 __all__ = [
     "OrderReduction",
@@ -1003,6 +1004,7 @@ def _transformed(
         or _linear(ode, dependent, independent)
         or _second_order_by_emden_fowler(ode, dependent, independent)
         or _by_power_of_x(ode, dependent, independent)
+        or _second_order_by_two_terms(ode, dependent, independent)
         or _by_derivative(ode, dependent, independent)
         or _by_square(ode, dependent, independent)
         or _by_power(ode, dependent, independent)
@@ -2016,6 +2018,37 @@ def _by_power_of_x(ode: Expr | Eq, dependent: Expr, independent: Symbol) -> list
     return [*result, *_on_curves(ode, dependent, independent, curves)]
 
 
+def _second_order_by_two_terms(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol
+) -> list[Solution]:
+    """An equation y'' = y'**l (A x**n1 y**m1 + B x**n2 y**m2) mapped by transformations
+    (two_terms.two_term_path, #276) to one with known solutions, and these mapped back as
+    curves. [] if it is no such equation, no chain reaches one, or a chain without the
+    step to or from the slope does: then it is solved by its symmetries.
+
+    >>> from sympy import Function, symbols
+    >>> x, A, B = symbols("x A B")
+    >>> y = Function("y")(x)
+    >>> ode = y.diff(x, 2) - y.diff(x) ** 2 * (A * y + B * x)
+    >>> [type(s).__name__ for s in _second_order_by_two_terms(ode, y, x)]
+    ['ParametricSolution', 'ParametricSolution']
+    """
+    try:
+        _, w, branches = _solved(ode, dependent, independent)
+    except (NotImplementedError, ValueError):
+        return []
+    if (
+        len(w) != 3
+        or len(branches) != 1
+        or not (terms := two_terms(branches[0], independent, w[0], w[1]))
+        or not (chain := two_term_path(terms))
+        or not any(name.endswith("slope") for name, _ in chain[0])
+    ):
+        return []
+    C1, C2 = symbols(_fresh(_equation(ode), ["C1", "C2"]))
+    return _on_curves(ode, dependent, independent, two_term_curves(*chain, (C1, C2)))
+
+
 def _on_curves(
     ode: Expr | Eq, dependent: Expr, independent: Symbol, curves: Iterable[Curve]
 ) -> list[Solution]:
@@ -2201,6 +2234,9 @@ def _explicit(relation: Eq, y: Expr) -> Eq:
     >>> _explicit(Eq(log(y), c * x), y)
     Eq(y(x), exp(c*x))
     """
+    if relation.lhs == y and relation.rhs.has(Integral) and not relation.rhs.has(y):
+        # solve would evaluate the integral, which may not end (PZ 2.6.2.57)
+        return relation
     try:
         solutions = solve(relation, y)
     except NotImplementedError:
