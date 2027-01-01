@@ -175,7 +175,7 @@ Built on the main path, each a main algorithm of its own:
 | [Canonical form](#canonical-form) | `canonical_forms.py` |
 | [Integration, order reduction](#integration-order-reduction) | `integration.py`, `generator_reduction.py`, `quadratures.py`, `ode_basics.py` |
 | [Inherited symmetries of first-order ODEs](#inherited-symmetries-of-first-order-odes) | `first_order.py` |
-| [ODE classes by transformations](#ode-classes-by-transformations) | `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `legendre.py`, `linear_factor.py` |
+| [ODE classes by transformations](#ode-classes-by-transformations) | `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `legendre.py`, `linear_factor.py`, `one_term.py` |
 | [First-order ODEs with arbitrary functions of x and y](#first-order-odes-with-arbitrary-functions-of-x-and-y) | `function_arguments.py` |
 | [First-order ODEs with arbitrary functions of y′](#first-order-odes-with-arbitrary-functions-of-y) | `contact_curves.py` |
 | [Second-order ODEs F(u, v, …) = 0, arguments constant on the solutions](#second-order-odes-fu-v---0-arguments-constant-on-the-solutions) | `constant_arguments.py` |
@@ -251,7 +251,7 @@ timeout 10 s)
 
 ### ODE classes by transformations
 
-**Modules:** `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `legendre.py`, `linear_factor.py`, `kernel_factors.py`, `abel_table.py`, `integration.py`  
+**Modules:** `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `legendre.py`, `linear_factor.py`, `one_term.py`, `kernel_factors.py`, `abel_table.py`, `integration.py`  
 **Input:** ODEs of order 1, Emden–Fowler, linear of any order, some nonlinear of order ≥ 2  
 **Issues:** #218
 
@@ -321,6 +321,11 @@ timeout 10 s)
   * l = 1, k = −1: Lambert's function of x y′/y; l = 0, N = ±1, M = −1: a linear equation for x
     (`linear_factor.py`);
   * what a point transformation makes autonomous or linear is left to the symmetries.
+* One term after a change of x and y (`one_term.py`, #276, `_second_order_by_one_term`), also with
+  x and y exchanged:
+  * y″ = x⁻² (k y + A yᵐ): y = x^q w, q (q − 1) = k, X = x^(1−2q); with two symmetries left to these;
+  * y″ = A (a x + b)ⁿ (c x + d)^(−n−m−3) yᵐ: X = (a x + b)/(c x + d), y = (c x + d) w; for odd n
+    also with −X, where the curves for X are not real (`_on_curves` takes alternatives).
 
 *Linear, second order*
 

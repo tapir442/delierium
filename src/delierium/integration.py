@@ -150,6 +150,7 @@ from delierium.ode_classes import (
     riccati_coefficients,
     riccati_solution,
 )
+from delierium.one_term import one_term, one_term_curves
 from delierium.order_reductions import solution_back
 from delierium.partial_solutions import PartialSolution, integrated, partial_solution
 from delierium.quadratic_integrals import quadratic_solution, x_of_y
@@ -1009,6 +1010,7 @@ def _transformed(
         or _by_power_of_x(ode, dependent, independent)
         or _second_order_by_two_terms(ode, dependent, independent)
         or _second_order_by_linear_factor(ode, dependent, independent)
+        or _second_order_by_one_term(ode, dependent, independent)
         or _by_derivative(ode, dependent, independent)
         or _by_square(ode, dependent, independent)
         or _by_power(ode, dependent, independent)
@@ -2087,11 +2089,41 @@ def _second_order_by_linear_factor(
     return []
 
 
+def _second_order_by_one_term(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol
+) -> list[Solution]:
+    """An equation y'' = x**(-2) (k y + A y**m) or y'' = A (a x + b)**n (c x + d)**(-n - m
+    - 3) y**m (handbook 2.7, #276), also with x and y exchanged, by the Emden-Fowler
+    equation it is equivalent to (one_term.one_term). [] if it is no such equation or not
+    solved.
+
+    >>> from sympy import Function, symbols
+    >>> x, A, B = symbols("x A B")
+    >>> y = Function("y")(x)
+    >>> ode = y.diff(x, 2) - (A * x + B) / (x * y) ** 2
+    >>> [type(s).__name__ for s in _second_order_by_one_term(ode, y, x)]
+    ['ParametricSolution']
+    """
+    try:
+        _, w, branches = _solved(ode, dependent, independent)
+    except (NotImplementedError, ValueError):
+        return []
+    if (
+        len(w) != 3
+        or len(branches) != 1
+        or not (form := one_term(branches[0], independent, w[0], w[1]))
+    ):
+        return []
+    C1, C2 = symbols(_fresh(_equation(ode), ["C1", "C2"]))
+    return _on_curves(ode, dependent, independent, *one_term_curves(form, (C1, C2)))
+
+
 def _on_curves(
-    ode: Expr | Eq, dependent: Expr, independent: Symbol, curves: Iterable[Curve]
+    ode: Expr | Eq, dependent: Expr, independent: Symbol, *alternatives: Iterable[Curve]
 ) -> list[Solution]:
     """The curves on which the second-order ODE holds: the fractional powers of
-    a back transformation may lie on another branch. The real ones if there are any.
+    a back transformation may lie on another branch. The real ones of the first
+    alternative that has any, all if there are none.
 
     >>> from sympy import Function, symbols
     >>> x, t = symbols("x t")
@@ -2099,12 +2131,17 @@ def _on_curves(
     >>> _on_curves(y.diff(x, 2) - 2, y, x, [(t, t, t**2), (t, t, t**3)])
     [ParametricSolution(parameter=t, x=t, y=t**2)]
     """
-    checked = [
-        (curve, curve_is_real(_equation(ode), curve, independent, dependent, 2)) for curve in curves
-    ]
+    others: list[Solution] = []
+    for curves in alternatives:
+        real: list[Solution] = []
+        for curve in curves:
+            kind = curve_is_real(_equation(ode), curve, independent, dependent, 2)
+            if kind is not None:
+                (real if kind else others).append(ParametricSolution(*curve))
+        if real:
+            return real
     # curves in the complex plane only if there are no others
-    best = any(real for _, real in checked)
-    return [ParametricSolution(*curve) for curve, real in checked if real is best]
+    return others
 
 
 def _first_order_by_inherited(
