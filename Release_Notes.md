@@ -23,7 +23,8 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 
 * equivalence groups ([#156](https://github.com/tapir442/delierium/issues/156)), complete symmetry groups ([#159](https://github.com/tapir442/delierium/issues/159)), mappings between equations ([#47](https://github.com/tapir442/delierium/issues/47)), boundary value problems ([#49](https://github.com/tapir442/delierium/issues/49)), stochastic ([#189](https://github.com/tapir442/delierium/issues/189)), difference ([#152](https://github.com/tapir442/delierium/issues/152)) and fractional ([#87](https://github.com/tapir442/delierium/issues/87)) equations; an experimental port to the Wolfram Language ([#230](https://github.com/tapir442/delierium/issues/230))
 
-### Not released yet
+### 2.19.0
+* Benchmarks: integrate_ode run again on the 107 Polyanin-Zaitsev equations verified since 2.18.0: 3449 of 5876 solved and verified (was 3342) ([#276](https://github.com/tapir442/delierium/issues/276))
 * integrate_ode: modified Emden-Fowler equations y″ = k y′/x + A xⁿ yᵐ by z = xᵏ⁺¹: 19 more Polyanin-Zaitsev equations, now all of 2.6.1 ([#276](https://github.com/tapir442/delierium/issues/276))
 * integrate_ode: two-term equations y″ = y′ˡ (A x^n₁ y^m₁ + B x^n₂ y^m₂) by transformations, among them u = y′¹⁻ˡ: 36 more Polyanin-Zaitsev equations of 2.4, 2.6.2 and 2.7, and 2 solved before now verified ([#276](https://github.com/tapir442/delierium/issues/276))
 * integrate_ode: y″ = A xⁿ yᵐ y′ˡ (y + k x y′) by Legendre's transformation or a first integral: 50 more Polyanin-Zaitsev equations, all but five of 2.6.3 ([#276](https://github.com/tapir442/delierium/issues/276))
