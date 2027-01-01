@@ -175,7 +175,7 @@ Built on the main path, each a main algorithm of its own:
 | [Canonical form](#canonical-form) | `canonical_forms.py` |
 | [Integration, order reduction](#integration-order-reduction) | `integration.py`, `generator_reduction.py`, `quadratures.py`, `ode_basics.py` |
 | [Inherited symmetries of first-order ODEs](#inherited-symmetries-of-first-order-odes) | `first_order.py` |
-| [ODE classes by transformations](#ode-classes-by-transformations) | `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `legendre.py`, `linear_factor.py`, `one_term.py` |
+| [ODE classes by transformations](#ode-classes-by-transformations) | `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `legendre.py`, `linear_factor.py`, `one_term.py`, `slope_variable.py` |
 | [First-order ODEs with arbitrary functions of x and y](#first-order-odes-with-arbitrary-functions-of-x-and-y) | `function_arguments.py` |
 | [First-order ODEs with arbitrary functions of y′](#first-order-odes-with-arbitrary-functions-of-y) | `contact_curves.py` |
 | [Second-order ODEs F(u, v, …) = 0, arguments constant on the solutions](#second-order-odes-fu-v---0-arguments-constant-on-the-solutions) | `constant_arguments.py` |
@@ -251,7 +251,7 @@ timeout 10 s)
 
 ### ODE classes by transformations
 
-**Modules:** `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `legendre.py`, `linear_factor.py`, `one_term.py`, `kernel_factors.py`, `abel_table.py`, `integration.py`  
+**Modules:** `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `legendre.py`, `linear_factor.py`, `one_term.py`, `slope_variable.py`, `kernel_factors.py`, `abel_table.py`, `integration.py`  
 **Input:** ODEs of order 1, Emden–Fowler, linear of any order, some nonlinear of order ≥ 2  
 **Issues:** #218
 
@@ -326,6 +326,15 @@ timeout 10 s)
   * y″ = x⁻² (k y + A yᵐ): y = x^q w, q (q − 1) = k, X = x^(1−2q); with two symmetries left to these;
   * y″ = A (a x + b)ⁿ (c x + d)^(−n−m−3) yᵐ: X = (a x + b)/(c x + d), y = (c x + d) w; for odd n
     also with −X, where the curves for X are not real (`_on_curves` takes alternatives).
+* Functions like exp, sinh, sin of y, or roots of y′ (`slope_variable.py`, #276,
+  `_second_order_by_slope_variable`), also with x and y exchanged; a power or root of y′ is the
+  new function:
+  * y″ = x g(y) y′ˡ: z = ∫ g dy, P = y′^(2−l) gives P″ = K P^(−1/(2−l))/g; for sinh, cosh, sin, cos
+    it is K q(z)ⁿ P^(−2n−3) with q quadratic, solved by P = √q v, dT = dz/q;
+  * y″ = A xᵏ e^(ay) y′ˡ: z = e^(ay), an Emden–Fowler equation; l = 1: separable in
+    u = a x y′ and t = A x^(k+1) e^(ay) (Lambert's function);
+  * y″ = A x^(−1/2) e^(ay) y′ √(c y′ + d): √(c y′ + d) as a function of z; y″ = A x^(−1/2) y⁻²
+    √(c y′² + d): y′ = r sinh u (cosh, sin) leads to the first form.
 
 *Linear, second order*
 

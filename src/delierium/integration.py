@@ -157,6 +157,7 @@ from delierium.quadratic_integrals import quadratic_solution, x_of_y
 from delierium.quadratures import _last_quadrature, _quadrature
 from delierium.reduced_curves import reduced_solution
 from delierium.remaining_equations import reduced_once
+from delierium.slope_variable import slope_variable_curves
 from delierium.two_terms import two_term_curves, two_term_path, two_terms
 
 __all__ = [
@@ -1011,6 +1012,7 @@ def _transformed(
         or _second_order_by_two_terms(ode, dependent, independent)
         or _second_order_by_linear_factor(ode, dependent, independent)
         or _second_order_by_one_term(ode, dependent, independent)
+        or _second_order_by_slope_variable(ode, dependent, independent)
         or _by_derivative(ode, dependent, independent)
         or _by_square(ode, dependent, independent)
         or _by_power(ode, dependent, independent)
@@ -2116,6 +2118,32 @@ def _second_order_by_one_term(
         return []
     C1, C2 = symbols(_fresh(_equation(ode), ["C1", "C2"]))
     return _on_curves(ode, dependent, independent, *one_term_curves(form, (C1, C2)))
+
+
+def _second_order_by_slope_variable(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol
+) -> list[Solution]:
+    """An equation like y'' = A x sinh(y) y'**(3/2) or y'' = A x**n exp(y) y' (handbook
+    2.7.2 - 2.7.5, #276), also with x and y exchanged, by an equation for a power or a
+    root of y' (slope_variable.slope_variable_curves). [] if it is no such equation or not
+    solved.
+
+    >>> from sympy import Function, sin, symbols
+    >>> x, A = symbols("x A")
+    >>> y = Function("y")(x)
+    >>> ode = y.diff(x, 2) - A * x * y.diff(x) / sin(y) ** 2
+    >>> [type(s).__name__ for s in _second_order_by_slope_variable(ode, y, x)]
+    ['ParametricSolution', 'ParametricSolution']
+    """
+    try:
+        _, w, branches = _solved(ode, dependent, independent)
+    except (NotImplementedError, ValueError):
+        return []
+    if len(w) != 3 or len(branches) != 1:
+        return []
+    C1, C2 = symbols(_fresh(_equation(ode), ["C1", "C2"]))
+    alternatives = slope_variable_curves(branches[0], independent, w[0], w[1], (C1, C2))
+    return _on_curves(ode, dependent, independent, *alternatives)
 
 
 def _on_curves(
