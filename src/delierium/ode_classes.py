@@ -70,6 +70,7 @@ import random
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from functools import cache, lru_cache, partial
 from itertools import combinations, islice, permutations
+from typing import Any
 
 import mpmath
 from mpmath.libmp import NoConvergence
@@ -836,26 +837,27 @@ def _both_signs(count: int) -> Iterator[Callable[[], Rational]]:
     yield from (lambda: Rational(rng.randint(-4000000, 4000000), 1000000) for _ in range(count))
 
 
-@lru_cache(maxsize=256)
-def _airy_at(name: str, derivative: int, _precision: int, z: mpmath.mpf) -> mpmath.mpf:
-    return getattr(mpmath, name)(z, derivative=derivative)
+@lru_cache(maxsize=1024)
+def _special_at(name: str, derivative: int, _precision: int, *args: Any) -> mpmath.mpf:
+    options = {"derivative": derivative} if derivative else {}
+    return getattr(mpmath, name)(*args, **options)
 
 
-def _airy(name: str, derivative: int, z: mpmath.mpf) -> mpmath.mpf:
-    """Ai or Bi, or the derivative, at the precision of mpmath now.
+def _special(name: str, derivative: int, *args: Any) -> mpmath.mpf:
+    """The function name of mpmath, or its derivative, at the precision of mpmath now.
 
-    >>> _airy("airyai", 1, mpmath.mpf(0)) < 0
+    >>> _special("airyai", 1, mpmath.mpf(0)) < 0
     True
     """
-    return _airy_at(name, derivative, mpmath.mp.prec, z)
+    return _special_at(name, derivative, mpmath.mp.prec, *args)
 
 
-# the Airy functions for lambdify, which does not know their derivatives in mpmath;
-# the same values appear many times in a curve and are slow
-AIRY: dict[str, Callable[[mpmath.mpf], mpmath.mpf]] = {
-    name + suffix: partial(_airy, name, k)
-    for name in ("airyai", "airybi")
-    for k, suffix in enumerate(("", "prime"))
+# special functions for lambdify: the same values appear many times in a curve and
+# are slow; it does not know the derivatives of the Airy functions in mpmath
+SPECIAL: dict[str, Callable[..., mpmath.mpf]] = {
+    **{name: partial(_special, name, 0) for name in ("airyai", "airybi")},
+    **{name + "prime": partial(_special, name, 1) for name in ("airyai", "airybi")},
+    **{name: partial(_special, name, 0) for name in ("besselj", "bessely", "besseli", "besselk")},
 }
 
 
@@ -883,13 +885,19 @@ def _curve_hits(
     values = [k.xreplace(free) for k in values]
     names = sorted(set().union(*(k.free_symbols for k in values)), key=str)
     # lambdify: evalf on the large expressions of several Bäcklund steps is slow
-    f = lambdify(names, values, modules=[AIRY, "mpmath"])
+    f = lambdify(names, values, modules=[SPECIAL, "mpmath"], cse=True)
     with mpmath.workdps(50):
         for number in points:
             point = [mpmath.mpf(q.p) / q.q for q in (number() for _ in names)]
             try:
                 found = [mpmath.mpmathify(v) for v in f(*point)]
-            except (ZeroDivisionError, ValueError, TypeError, OverflowError):
+            except (
+                ZeroDivisionError,
+                ValueError,
+                TypeError,
+                OverflowError,
+                mpmath.libmp.NoConvergence,
+            ):
                 continue
             if _cancels(found[3:]):
                 yield all(abs(mpmath.im(v)) <= abs(v) * mpmath.mpf("1e-15") for v in found[:3])

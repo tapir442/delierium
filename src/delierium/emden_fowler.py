@@ -15,6 +15,7 @@ from sympy import (
     Rational,
     S,
     Symbol,
+    Tuple,
     besseli,
     besselj,
     besselk,
@@ -39,6 +40,7 @@ __all__ = [
     "emden_fowler_image",
     "emden_fowler_parameters",
     "emden_fowler_path",
+    "emden_fowler_slope_curves",
     "is_root",
     "modified_emden_fowler",
 ]
@@ -370,10 +372,7 @@ def emden_fowler_curves(
     path: Sequence[tuple[str, EmdenFowler]] | None,
     constants: tuple[Symbol, Symbol],
 ) -> list[Curve]:
-    """Curves (t, x, y) with y'' = A x**n y**m y'**l, parameters = (A, n, m, l),
-    by the solutions of the equation at the end of the path (emden_fowler_path), or
-    for None of the path to a root (is_root); [] if there is none. The powers hold on
-    one branch: to be checked.
+    """emden_fowler_slope_curves without the slope.
 
     >>> from sympy import symbols
     >>> A, C1, C2 = symbols("A C1 C2")
@@ -381,6 +380,26 @@ def emden_fowler_curves(
     >>> curves = emden_fowler_curves(p, [("P", p)], (C1, C2))
     >>> len(curves)
     4
+    """
+    return [(t, x, y) for t, x, y, _ in emden_fowler_slope_curves(parameters, path, constants)]
+
+
+def emden_fowler_slope_curves(
+    parameters: EmdenFowler,
+    path: Sequence[tuple[str, EmdenFowler]] | None,
+    constants: tuple[Symbol, Symbol],
+) -> list[tuple[Symbol, Expr, Expr, Expr]]:
+    """Curves (t, x, y, y') with y'' = A x**n y**m y'**l, parameters = (A, n, m, l),
+    by the solutions of the equation at the end of the path (emden_fowler_path), or
+    for None of the path to a root (is_root); [] if there is none. The powers hold on
+    one branch: to be checked.
+
+    >>> from sympy import symbols
+    >>> A, C1, C2 = symbols("A C1 C2")
+    >>> t, x, y, slope = emden_fowler_slope_curves((A, S(1), S(1), S.Zero), None, (C1, C2))[0]
+    >>> difference = y.diff(t) / x.diff(t) - slope
+    >>> abs(difference.subs({A: 2, C1: 3, C2: 1, t: 2}).evalf()) < 1e-9
+    True
     """
     if path is None:
         path = [] if is_root(parameters) else emden_fowler_path(parameters, end=is_root)
@@ -406,8 +425,9 @@ def emden_fowler_curves(
             continue
         plain = Symbol("p")
         x, y = a * c ** (1 - m - l) * curve.x, b * c ** (n + 2 - l) * curve.y
-        while x.has(*values) or y.has(*values):
-            x, y = x.xreplace(values), y.xreplace(values)
-        x, y = x.xreplace({t: plain}), y.xreplace({t: plain})
-        result.append((plain, x, y))
+        slope = y / x * curve.x * curve.u / curve.y
+        found = Tuple(x, y, slope)
+        while found.has(*values):
+            found = found.xreplace(values)
+        result.append((plain, *found.xreplace({t: plain})))
     return result

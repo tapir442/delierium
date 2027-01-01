@@ -175,7 +175,7 @@ Built on the main path, each a main algorithm of its own:
 | [Canonical form](#canonical-form) | `canonical_forms.py` |
 | [Integration, order reduction](#integration-order-reduction) | `integration.py`, `generator_reduction.py`, `quadratures.py`, `ode_basics.py` |
 | [Inherited symmetries of first-order ODEs](#inherited-symmetries-of-first-order-odes) | `first_order.py` |
-| [ODE classes by transformations](#ode-classes-by-transformations) | `ode_classes.py`, `emden_fowler.py`, `two_terms.py` |
+| [ODE classes by transformations](#ode-classes-by-transformations) | `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `legendre.py`, `linear_factor.py` |
 | [First-order ODEs with arbitrary functions of x and y](#first-order-odes-with-arbitrary-functions-of-x-and-y) | `function_arguments.py` |
 | [First-order ODEs with arbitrary functions of y′](#first-order-odes-with-arbitrary-functions-of-y) | `contact_curves.py` |
 | [Second-order ODEs F(u, v, …) = 0, arguments constant on the solutions](#second-order-odes-fu-v---0-arguments-constant-on-the-solutions) | `constant_arguments.py` |
@@ -251,7 +251,7 @@ timeout 10 s)
 
 ### ODE classes by transformations
 
-**Modules:** `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `kernel_factors.py`, `abel_table.py`, `integration.py`  
+**Modules:** `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `legendre.py`, `linear_factor.py`, `kernel_factors.py`, `abel_table.py`, `integration.py`  
 **Input:** ODEs of order 1, Emden–Fowler, linear of any order, some nonlinear of order ≥ 2  
 **Issues:** #218
 
@@ -311,8 +311,16 @@ timeout 10 s)
     inverse; a chain without one of these two is left to the symmetries (shorter solutions);
   * ends: autonomous; autonomous in s for x = eˢ, y = e^(s/2) w; Airy's equation with a constant;
   * the curves mapped back with their slope, nothing differentiated, and checked
-    (`two_term_curves`, `_second_order_by_two_terms`). `AIRY` in `ode_classes.py`: Airy functions
-    and their derivatives for lambdify with mpmath, cached.
+    (`two_term_curves`, `_second_order_by_two_terms`). `SPECIAL` in `ode_classes.py`: Airy and
+    Bessel functions for lambdify with mpmath, cached.
+* A factor linear in y′, y″ = A xᴺ⁻¹ yᴹ⁻¹ (y′)ˡ (y + k x y′) (#276, `_second_order_by_linear_factor`):
+  * k = −1: Legendre's transformation X = y′, Y = y − x y′ with the swap and x = 1/t, y = w/t to
+    an Emden–Fowler equation, its curves with their slope mapped back (`legendre.py`);
+  * k N = M: first integral (y′)^(1−l) = K xᴺ yᴹ + C, solved as a homogeneous, Riccati (Bessel
+    functions) or Abel equation of the table (`abel_table.py`), or separated in x (y′)^(1/(N+1));
+  * l = 1, k = −1: Lambert's function of x y′/y; l = 0, N = ±1, M = −1: a linear equation for x
+    (`linear_factor.py`);
+  * what a point transformation makes autonomous or linear is left to the symmetries.
 
 *Linear, second order*
 
