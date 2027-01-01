@@ -57,6 +57,7 @@ tried.
 import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
+from itertools import chain as concatenated
 from itertools import count
 from typing import Any, Literal, overload
 
@@ -119,7 +120,9 @@ from delierium.helpers import (
 )
 from delierium.invariants import FAST_HINTS, canonical_coordinates
 from delierium.lambda_symmetries import Jet, first_integral_of, lambda_reduction, linear_in
+from delierium.legendre import legendre_curves
 from delierium.lie_algebra import VectorField
+from delierium.linear_factor import linear_factor, linear_factor_curves
 from delierium.lower_equations import (
     _by_operators,
     _in_symbols,
@@ -1005,6 +1008,7 @@ def _transformed(
         or _second_order_by_emden_fowler(ode, dependent, independent)
         or _by_power_of_x(ode, dependent, independent)
         or _second_order_by_two_terms(ode, dependent, independent)
+        or _second_order_by_linear_factor(ode, dependent, independent)
         or _by_derivative(ode, dependent, independent)
         or _by_square(ode, dependent, independent)
         or _by_power(ode, dependent, independent)
@@ -2047,6 +2051,40 @@ def _second_order_by_two_terms(
         return []
     C1, C2 = symbols(_fresh(_equation(ode), ["C1", "C2"]))
     return _on_curves(ode, dependent, independent, two_term_curves(*chain, (C1, C2)))
+
+
+def _second_order_by_linear_factor(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol
+) -> list[Solution]:
+    """An equation y'' = A x**n y**m y'**l (y + k x y') (handbook 2.6.3, #276) by
+    Legendre's transformation (legendre.legendre_curves) or its first integral and the
+    like (linear_factor.linear_factor_curves). [] if it is no such equation or not solved.
+
+    >>> from sympy import Function, symbols
+    >>> x, A = symbols("x A")
+    >>> y = Function("y")(x)
+    >>> ode = y.diff(x, 2) - A * (y - 2 * x * y.diff(x)) / y**2
+    >>> [type(s).__name__ for s in _second_order_by_linear_factor(ode, y, x)]
+    ['ParametricSolution']
+    """
+    try:
+        _, w, branches = _solved(ode, dependent, independent)
+    except (NotImplementedError, ValueError):
+        return []
+    if (
+        len(w) != 3
+        or len(branches) != 1
+        or not (form := linear_factor(branches[0], independent, w[0], w[1]))
+    ):
+        return []
+    C1, C2 = symbols(_fresh(_equation(ode), ["C1", "C2"]))
+    for curves in concatenated(
+        legendre_curves(form, (C1, C2)),
+        linear_factor_curves(form, (C1, C2)),
+    ):
+        if found := _on_curves(ode, dependent, independent, curves):
+            return found
+    return []
 
 
 def _on_curves(
