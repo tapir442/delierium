@@ -68,7 +68,7 @@ operator of order 3 without them may have a right factor of order 2.
 
 import random
 from collections.abc import Callable, Iterable, Iterator, Sequence
-from functools import cache, partial
+from functools import cache, lru_cache, partial
 from itertools import combinations, islice, permutations
 
 import mpmath
@@ -836,6 +836,29 @@ def _both_signs(count: int) -> Iterator[Callable[[], Rational]]:
     yield from (lambda: Rational(rng.randint(-4000000, 4000000), 1000000) for _ in range(count))
 
 
+@lru_cache(maxsize=256)
+def _airy_at(name: str, derivative: int, _precision: int, z: mpmath.mpf) -> mpmath.mpf:
+    return getattr(mpmath, name)(z, derivative=derivative)
+
+
+def _airy(name: str, derivative: int, z: mpmath.mpf) -> mpmath.mpf:
+    """Ai or Bi, or the derivative, at the precision of mpmath now.
+
+    >>> _airy("airyai", 1, mpmath.mpf(0)) < 0
+    True
+    """
+    return _airy_at(name, derivative, mpmath.mp.prec, z)
+
+
+# the Airy functions for lambdify, which does not know their derivatives in mpmath;
+# the same values appear many times in a curve and are slow
+AIRY: dict[str, Callable[[mpmath.mpf], mpmath.mpf]] = {
+    name + suffix: partial(_airy, name, k)
+    for name in ("airyai", "airybi")
+    for k, suffix in enumerate(("", "prime"))
+}
+
+
 def _curve_hits(
     ode: Expr,
     curve: Curve,
@@ -860,7 +883,7 @@ def _curve_hits(
     values = [k.xreplace(free) for k in values]
     names = sorted(set().union(*(k.free_symbols for k in values)), key=str)
     # lambdify: evalf on the large expressions of several Bäcklund steps is slow
-    f = lambdify(names, values, modules="mpmath")
+    f = lambdify(names, values, modules=[AIRY, "mpmath"])
     with mpmath.workdps(50):
         for number in points:
             point = [mpmath.mpf(q.p) / q.q for q in (number() for _ in names)]
