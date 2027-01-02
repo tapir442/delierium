@@ -112,6 +112,7 @@ from delierium.emden_fowler import (
     modified_emden_fowler,
 )
 from delierium.first_integrals import named_integrals
+from delierium.five_thirds import five_thirds_curves
 from delierium.function_arguments import argument_solution
 from delierium.generator_reduction import _choices, _independent, _Level, _reduce
 from delierium.helpers import (
@@ -1013,6 +1014,7 @@ def _transformed(
         or _second_order_by_linear_factor(ode, dependent, independent)
         or _second_order_by_one_term(ode, dependent, independent)
         or _second_order_by_slope_variable(ode, dependent, independent)
+        or _second_order_by_five_thirds(ode, dependent, independent)
         or _by_derivative(ode, dependent, independent)
         or _by_square(ode, dependent, independent)
         or _by_power(ode, dependent, independent)
@@ -2146,12 +2148,42 @@ def _second_order_by_slope_variable(
     return _on_curves(ode, dependent, independent, *alternatives)
 
 
+def _second_order_by_five_thirds(
+    ode: Expr | Eq, dependent: Expr, independent: Symbol
+) -> list[Solution]:
+    """An equation y'' = (a x**2 + b x + c) y**(-5/3) + k y**(-1/3) (handbook 2.7.1, 2.8.1,
+    #276) or one equivalent to it, also with x and y exchanged, by a linear equation of order
+    4 for x(t) (five_thirds.five_thirds_curves). [] if it is no such equation or not solved.
+
+    >>> from sympy import Function, Rational, symbols
+    >>> x, A, B = symbols("x A B")
+    >>> y = Function("y")(x)
+    >>> ode = y.diff(x, 2) - (A * x + B) * y ** Rational(-5, 3)
+    >>> [type(s).__name__ for s in _second_order_by_five_thirds(ode, y, x)]
+    ['ParametricSolution']
+    """
+    try:
+        _, w, branches = _solved(ode, dependent, independent)
+    except (NotImplementedError, ValueError):
+        return []
+    if len(w) != 3 or len(branches) != 1:
+        return []
+    C1, C2 = symbols(_fresh(_equation(ode), ["C1", "C2"]))
+    curves = five_thirds_curves(branches[0], independent, w[0], w[1], (C1, C2))
+    # some are real for few values of the parameters only
+    return _on_curves(ode, dependent, independent, curves, complex_points=2000)
+
+
 def _on_curves(
-    ode: Expr | Eq, dependent: Expr, independent: Symbol, *alternatives: Iterable[Curve]
+    ode: Expr | Eq,
+    dependent: Expr,
+    independent: Symbol,
+    *alternatives: Iterable[Curve],
+    complex_points: int = 40,
 ) -> list[Solution]:
     """The curves on which the second-order ODE holds: the fractional powers of
     a back transformation may lie on another branch. The real ones of the first
-    alternative that has any, all if there are none.
+    alternative that has any, all if there are none; complex_points as in curve_is_real.
 
     >>> from sympy import Function, symbols
     >>> x, t = symbols("x t")
@@ -2163,7 +2195,7 @@ def _on_curves(
     for curves in alternatives:
         real: list[Solution] = []
         for curve in curves:
-            kind = curve_is_real(_equation(ode), curve, independent, dependent, 2)
+            kind = curve_is_real(_equation(ode), curve, independent, dependent, 2, complex_points)
             if kind is not None:
                 (real if kind else others).append(ParametricSolution(*curve))
         if real:
