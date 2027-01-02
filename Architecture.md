@@ -175,7 +175,7 @@ Built on the main path, each a main algorithm of its own:
 | [Canonical form](#canonical-form) | `canonical_forms.py` |
 | [Integration, order reduction](#integration-order-reduction) | `integration.py`, `generator_reduction.py`, `quadratures.py`, `ode_basics.py` |
 | [Inherited symmetries of first-order ODEs](#inherited-symmetries-of-first-order-odes) | `first_order.py` |
-| [ODE classes by transformations](#ode-classes-by-transformations) | `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `legendre.py`, `linear_factor.py`, `one_term.py`, `slope_variable.py` |
+| [ODE classes by transformations](#ode-classes-by-transformations) | `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `legendre.py`, `linear_factor.py`, `one_term.py`, `slope_variable.py`, `five_thirds.py` |
 | [First-order ODEs with arbitrary functions of x and y](#first-order-odes-with-arbitrary-functions-of-x-and-y) | `function_arguments.py` |
 | [First-order ODEs with arbitrary functions of y′](#first-order-odes-with-arbitrary-functions-of-y) | `contact_curves.py` |
 | [Second-order ODEs F(u, v, …) = 0, arguments constant on the solutions](#second-order-odes-fu-v---0-arguments-constant-on-the-solutions) | `constant_arguments.py` |
@@ -251,7 +251,7 @@ timeout 10 s)
 
 ### ODE classes by transformations
 
-**Modules:** `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `legendre.py`, `linear_factor.py`, `one_term.py`, `slope_variable.py`, `kernel_factors.py`, `abel_table.py`, `integration.py`  
+**Modules:** `ode_classes.py`, `emden_fowler.py`, `two_terms.py`, `legendre.py`, `linear_factor.py`, `one_term.py`, `slope_variable.py`, `five_thirds.py`, `kernel_factors.py`, `abel_table.py`, `integration.py`  
 **Input:** ODEs of order 1, Emden–Fowler, linear of any order, some nonlinear of order ≥ 2  
 **Issues:** #218
 
@@ -335,6 +335,13 @@ timeout 10 s)
     u = a x y′ and t = A x^(k+1) e^(ay) (Lambert's function);
   * y″ = A x^(−1/2) e^(ay) y′ √(c y′ + d): √(c y′ + d) as a function of z; y″ = A x^(−1/2) y⁻²
     √(c y′² + d): y′ = r sinh u (cosh, sin) leads to the first form.
+* y″ = (a x² + b x + c) y^(−5/3) + k y^(−1/3) (`five_thirds.py`, #276,
+  `_second_order_by_five_thirds`), also with x and y exchanged, and by X = 1/L for powers of a
+  linear L(x):
+  * y = (dx/dt)^(3/2) gives 3/2 (x′ x‴ − x″²/2) = a x² + b x + c + k x′², differentiated
+    x⁗ = 2/3 (2 a x + b + 2 k x″); the equation is one relation for its constants, t is shifted;
+  * a curve for each case of the characteristic roots that the signs of a and k allow; more
+    sample points for real curves (`complex_points`), as some are real for few values only.
 
 *Linear, second order*
 

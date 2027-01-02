@@ -799,10 +799,12 @@ def curve_satisfies(ode: Expr, curve: Curve, x: Symbol, y: Expr, order: int) -> 
     return len(list(islice(hits, 2))) == 2
 
 
-def curve_is_real(ode: Expr, curve: Curve, x: Symbol, y: Expr, order: int) -> bool | None:
+def curve_is_real(
+    ode: Expr, curve: Curve, x: Symbol, y: Expr, order: int, complex_points: int = 40
+) -> bool | None:
     """Whether the curve satisfies ode = 0 at two points with real x, y and y', with
     values of both signs for the parameter and all symbols; None if it does not
-    even at complex points.
+    even at complex points. Not real after that many complex points without a real one.
 
     >>> from sympy import Function, I, symbols
     >>> X, t = symbols("X t")
@@ -813,13 +815,13 @@ def curve_is_real(ode: Expr, curve: Curve, x: Symbol, y: Expr, order: int) -> bo
     """
     found = 0
     real = 0
-    for is_real in _curve_hits(ode, curve, (x, y), order, _both_signs(300)):
+    for is_real in _curve_hits(ode, curve, (x, y), order, _both_signs(max(300, complex_points))):
         found += 1
         real += is_real
         if real == 2:
             return True
-        if found == 40 and not real:
-            # 20 of them of both signs; all 300 take a minute (PZ 2.5.2.99)
+        if found == complex_points and not real:
+            # of 40 20 of both signs; all 300 take a minute (PZ 2.5.2.99)
             return False
     return False if found >= 2 else None
 
