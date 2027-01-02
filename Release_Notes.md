@@ -23,7 +23,8 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 
 * equivalence groups ([#156](https://github.com/tapir442/delierium/issues/156)), complete symmetry groups ([#159](https://github.com/tapir442/delierium/issues/159)), mappings between equations ([#47](https://github.com/tapir442/delierium/issues/47)), boundary value problems ([#49](https://github.com/tapir442/delierium/issues/49)), stochastic ([#189](https://github.com/tapir442/delierium/issues/189)), difference ([#152](https://github.com/tapir442/delierium/issues/152)) and fractional ([#87](https://github.com/tapir442/delierium/issues/87)) equations; an experimental port to the Wolfram Language ([#230](https://github.com/tapir442/delierium/issues/230))
 
-### Not released yet
+### 2.20.0
+* Benchmarks: integrate_ode run again on the 132 Polyanin-Zaitsev equations verified since 2.19.0: 3581 of 5876 solved and verified (was 3449) ([#276](https://github.com/tapir442/delierium/issues/276))
 * integrate_ode: y″ = x⁻² (k y + A yᵐ) and y″ = A (a x + b)ⁿ (c x + d)^(−n−m−3) yᵐ, also with x and y exchanged, by the Emden-Fowler equation they are equivalent to: 35 more Polyanin-Zaitsev equations of 2.7 ([#276](https://github.com/tapir442/delierium/issues/276))
 * integrate_ode: equations with exp, sinh, cosh, sin or cos of y, or roots of y′, like y″ = A x sinh(y) y′^(3/2), by a power or root of y′ as the new function, also with x and y exchanged: 32 more Polyanin-Zaitsev equations of 2.7 ([#276](https://github.com/tapir442/delierium/issues/276))
 * integrate_ode: y″ = (a x² + b x + c) y^(−5/3) + k y^(−1/3) and equivalent equations by y = x′(t)^(3/2) and a linear equation of order 4: 20 more Polyanin-Zaitsev equations of 2.7 and 2.8.1; 37 equations of 2.4, 2.6.2 and 2.8.1 solved by this and the two steps above now verified ([#276](https://github.com/tapir442/delierium/issues/276))
