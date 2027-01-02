@@ -23,6 +23,10 @@ METHODS = [
     "2.7.2.35",
     "2.7.1.37",  # by one_term
     "2.6.2.38",  # real for few values of the parameters
+    "2.7.1.25",  # A + B x**(-2/3)
+    "2.7.1.24",  # the same, by 1/x
+    "2.7.2.24",  # x and y exchanged
+    "2.7.2.25",
 ]
 
 
@@ -52,15 +56,18 @@ def test_integrate_ode(number):
         ((A * x + B) * y**F, 1),
         (((2 * x + 3) ** 2 + 5) * (x + 4) ** (2 * F) * y**F + 3 * (x + 4) ** (8 * G) * y**G, 1),
         ((y**2 + 1) * x**F * y.diff(x) ** 3, 1),
+        ((2 + 3 * x ** (2 * G)) * y**F, None),  # by the projective symmetries
+        ((2 - 3 * x ** (2 * G)) * y**F, None),
+        ((-2 + 3 * x ** (2 * G)) * y**F, None),
     ],
 )
 def test_signs_of_the_coefficients(rhs, count):
     ode = y.diff(x, 2) - rhs
     solutions = _second_order_by_five_thirds(ode, y, x)
-    assert len(solutions) == count
+    assert len(solutions) == count if count else solutions
     for s in solutions:
         assert residual(ode, s, 2)
-        assert curve_is_real(ode, (s.parameter, s.x, s.y), x, y, 2)
+        assert curve_is_real(ode, (s.parameter, s.x, s.y), x, y, 2, 2000)
 
 
 @pytest.mark.parametrize(
@@ -87,7 +94,8 @@ def test_constants_get_other_names():
         A * w0**F + B * w0**G,
         (A * x**3 + B) * w0**F,
         (A * x**2 + B) * w0 ** Rational(-4, 3),
-        (A + B * x ** Rational(-2, 3)) * w0**F,
+        (A + B * x ** Rational(-1, 3)) * w0**F,
+        (A + B * x ** Rational(-2, 3)) * w0**F + k * w0**G,
         (A * x + B) * w0**F + k * x * w0**G,
         (A * x + B) * w0**F + w0,
         x * exp(w0) * w0**F,
