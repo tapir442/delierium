@@ -10,7 +10,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 
 **Next**
 
-* integrate_ode: the remaining Polyanin-Zaitsev gaps (3573 of 5876 solved and verified) ([#276](https://github.com/tapir442/delierium/issues/276))
+* integrate_ode: the remaining Polyanin-Zaitsev gaps (3581 of 5876 solved and verified) ([#276](https://github.com/tapir442/delierium/issues/276))
 * stepwise integration by a solvable symmetry algebra ([#43](https://github.com/tapir442/delierium/issues/43)); the toolbox for linear ODEs: syzygies and modules, Loewy decomposition beyond order 3 ([#23](https://github.com/tapir442/delierium/issues/23))
 * catalogue: more sources ([#196](https://github.com/tapir442/delierium/issues/196), [#187](https://github.com/tapir442/delierium/issues/187), [#178](https://github.com/tapir442/delierium/issues/178), [#225](https://github.com/tapir442/delierium/issues/225)), the entries still too slow ([#176](https://github.com/tapir442/delierium/issues/176)); benchmark against Borgqvist's symSys ([#177](https://github.com/tapir442/delierium/issues/177))
 
@@ -27,6 +27,7 @@ Plans, not promises: the order follows what users ask for and what the benchmark
 * integrate_ode: y″ = x⁻² (k y + A yᵐ) and y″ = A (a x + b)ⁿ (c x + d)^(−n−m−3) yᵐ, also with x and y exchanged, by the Emden-Fowler equation they are equivalent to: 35 more Polyanin-Zaitsev equations of 2.7 ([#276](https://github.com/tapir442/delierium/issues/276))
 * integrate_ode: equations with exp, sinh, cosh, sin or cos of y, or roots of y′, like y″ = A x sinh(y) y′^(3/2), by a power or root of y′ as the new function, also with x and y exchanged: 32 more Polyanin-Zaitsev equations of 2.7 ([#276](https://github.com/tapir442/delierium/issues/276))
 * integrate_ode: y″ = (a x² + b x + c) y^(−5/3) + k y^(−1/3) and equivalent equations by y = x′(t)^(3/2) and a linear equation of order 4: 20 more Polyanin-Zaitsev equations of 2.7 and 2.8.1; 37 equations of 2.4, 2.6.2 and 2.8.1 solved by this and the two steps above now verified ([#276](https://github.com/tapir442/delierium/issues/276))
+* integrate_ode: y″ = (A + B x^(−2/3)) y^(−5/3) and equivalent equations by the projective symmetries of x⁗ = k x^(−5/3): the last 4 Polyanin-Zaitsev equations of 2.7, and 4 of 2.4 and 2.6.2 ([#276](https://github.com/tapir442/delierium/issues/276))
 
 ### 2.19.0
 * Benchmarks: integrate_ode run again on the 107 Polyanin-Zaitsev equations verified since 2.18.0: 3449 of 5876 solved and verified (was 3342) ([#276](https://github.com/tapir442/delierium/issues/276))

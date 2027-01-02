@@ -342,6 +342,9 @@ timeout 10 s)
     x⁗ = 2/3 (2 a x + b + 2 k x″); the equation is one relation for its constants, t is shifted;
   * a curve for each case of the characteristic roots that the signs of a and k allow; more
     sample points for real curves (`complex_points`), as some are real for few values only.
+  * (A + B x^(−2/3)) y^(−5/3): x⁗ = k x^(−5/3) is invariant under the projective transformations of
+    t; x = (K/(q cosh² u))^(3/2) with q as parameter, du = c dq/(q q′), q′² a cubic, and the
+    equation gives A K = −27/2 c² (one elliptic integral; also sinh, cos).
 
 *Linear, second order*
 
